@@ -2,7 +2,6 @@ import LolItemShop from '~/components/Lol/LolItemShop.vue';
 
 let resolve: (() => void) | undefined;
 const damageSourceRef = ref<DamageSource>();
-const targetProp = shallowRef<IItemVariableCalculationTarget>();
 const dialogRef = ref<InstanceType<typeof LolItemShop>>();
 
 async function selectItems(damageSource: DamageSource): Promise<void> {
@@ -13,7 +12,6 @@ async function selectItems(damageSource: DamageSource): Promise<void> {
 	}).finally(() => {
 		resolve = undefined;
 		damageSourceRef.value = undefined;
-		targetProp.value = undefined;
 	});
 }
 
