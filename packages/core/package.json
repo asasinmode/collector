@@ -5,5 +5,9 @@
 	"private": true,
 	"description": "core, game related functionality for lolcalc",
 	"author": "Stanisław Perek<https://github.com/asasinmode>",
-	"license": "AGPL-3.0-only"
+	"license": "AGPL-3.0-only",
+	"devDependencies": {
+		"typescript": "catalog:dev",
+		"vue": "catalog:dev"
+	}
 }
