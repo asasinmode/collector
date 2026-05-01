@@ -1,0 +1,9 @@
+{
+	"name": "@lolcalc/data",
+	"type": "module",
+	"version": "0.0.1",
+	"private": true,
+	"description": "data used by lolcalc and scripts for updating it",
+	"author": "Stanisław Perek<https://github.com/asasinmode>",
+	"license": "AGPL-3.0-only"
+}
