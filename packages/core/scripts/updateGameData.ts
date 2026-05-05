@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:packages/core/scripts/updateGameData.ts
 import type { IDragonName } from '../app/composables/useMisc';
 import type { IChampionSpecific } from '../app/utils/champion';
 import type { IGameVariableType, IGameVariableValueParameters } from '../app/utils/gameVariable';
@@ -6,18 +7,39 @@ import type { IRuneSpecific } from '../app/utils/rune';
 import type { ITexture } from '../app/utils/types';
 import type { IChampion, IChampionAbility, IChampionAbilityKey, IChampionAbilityVariant, IChampionId, IListedChampion } from '../shared/types/champion';
 import type { IItem } from '../shared/types/item';
+========
+import type { IChampionSpecific } from '@lolcalc/core/specifics/champion.ts';
+import type { IRuneSpecific } from '@lolcalc/core/specifics/rune';
+import type { IGameVariableType, IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import type { IEffectData } from '@lolcalc/data';
+import type { IItemShopStatFilter } from '@lolcalc/data/meta';
+import type { IChampion, IChampionAbility, IChampionAbilityVariant, IChampionId, IDragonName, IItem, IListedChampion } from '@lolcalc/data/types';
+import type { IChampionAbilityKey, IEffectObjectName, IItemCategory } from '@lolcalc/shared';
+import type { ITexture } from '@lolcalc/shared/types';
+>>>>>>>> feat/separate-logic-package:scripts/updateData.ts
 import buffer from 'node:buffer';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion.ts';
+import { EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect.ts';
+import { RUNE_SPECIFICS } from '@lolcalc/core/specifics/rune.ts';
+import { replaceGameVariables } from '@lolcalc/core/variables/game.ts';
+import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable.ts';
+import { ITEM_STAT_META, SHAPESHIFTING_CHAMPION_IDS } from '@lolcalc/data/meta.ts';
+import { ABILITY_TYPE, EFFECT_OBJECT_NAME, KEPT_UNPURCHASABLE_ITEMS } from '@lolcalc/shared';
+import { KNOWN_GAME_DESCRIPTION_TAGS } from '@lolcalc/website';
 import fnv1a from '@sindresorhus/fnv1a';
 import { imageSize } from 'image-size';
+<<<<<<<< HEAD:packages/core/scripts/updateGameData.ts
 import { CHAMPION_SPECIFICS } from '../shared/specifics/champion.ts';
 import { replaceGameDescriptionVariables } from '../shared/variables/game.ts';
 import { EFFECT_SPECIFICS_OBJECT_ENTRIES } from '../shared/specifics/effect.ts';
 import { replaceGameDescriptionStringtableVariables } from '../shared/variables/stringtable.ts';
 import { RUNE_SPECIFICS } from '../shared/specifics/rune.ts';
 import { ABILITY_TYPE, EFFECT_OBJECT_NAME, ITEM_STAT_META, KEPT_UNPURCHASABLE_ITEMS, KNOWN_GAME_DESCRIPTION_TAGS, SHAPESHIFTING_CHAMPION_IDS } from '../shared/meta.ts';
+========
+>>>>>>>> feat/separate-logic-package:scripts/updateData.ts
 
 let latestVersion = process.argv[2];
 
@@ -54,7 +76,7 @@ const debug = {
 	misc: { variables: new Map(), stringtableVariables: new Map(), tags: [[], new Set()] } as IDebugCategory,
 };
 
-const textFilePath = `${import.meta.dirname}/../app/assets/text.json`;
+const textFilePath = `${import.meta.dirname}/../packages/data/files/text.json`;
 let textData = {
 	version: latestVersion,
 	data: {
@@ -64,21 +86,21 @@ let textData = {
 		},
 		stringtable: {},
 	},
-} as typeof import('../app/assets/text.json');
+} as typeof import('../packages/data/files/text.json');
 
 try {
 	await fs.access(textFilePath);
 	textData = JSON.parse(await fs.readFile(textFilePath, 'utf8'));
 	textData.data.stringtable ||= {} as any;
-} catch {}
+} catch { }
 
-const championFilePath = `${import.meta.dirname}/../app/assets/champion.json`;
-let championData: typeof import('../app/assets/champion.json') | undefined;
+const championFilePath = `${import.meta.dirname}/../packages/data/files/champion.json`;
+let championData: typeof import('../packages/data/files/champion.json') | undefined;
 
 try {
 	await fs.access(championFilePath);
 	championData = JSON.parse(await fs.readFile(championFilePath, 'utf8'));
-} catch {}
+} catch { }
 
 const potentialShapeshifters = new Set<string>();
 
@@ -218,7 +240,7 @@ if (!championData || championData?.version !== latestVersion) {
 						stats.attackdamageperlevel = formatNumber(damagePerLevelModifiable.baseValue);
 					}
 
-					const dedicatedChampionFilePath = `${import.meta.dirname}/../public/data/champion/${id}.json`;
+					const dedicatedChampionFilePath = `${import.meta.dirname}/../packages/data/files/champion/${id}.json`;
 					const championFileDataStringtable: IChampion['stringtable'] = {};
 
 					const dedicatedChampionFileData: IChampion = {
@@ -279,19 +301,19 @@ if (!championData || championData?.version !== latestVersion) {
 		}
 	}
 
-	await fs.writeFile(`${import.meta.dirname}/../public/data/champion/${TargetDummy.id}.json`, stringifyObject(TargetDummy));
+	await fs.writeFile(`${import.meta.dirname}/../packages/data/files/champion/${TargetDummy.id}.json`, stringifyObject(TargetDummy));
 
 	await fs.writeFile(championFilePath, stringifyObject(championData));
 	await fs.writeFile(textFilePath, stringifyObject(textData));
 }
 
-const itemFilePath = `${import.meta.dirname}/../app/assets/item.json`;
-let itemData: typeof import('../app/assets/item.json') | undefined;
+const itemFilePath = `${import.meta.dirname}/../packages/data/files/item.json`;
+let itemData: typeof import('../packages/data/files/item.json') | undefined;
 
 try {
 	await fs.access(itemFilePath);
 	itemData = JSON.parse(await fs.readFile(itemFilePath, 'utf8'));
-} catch {}
+} catch { }
 
 if (!itemData || itemData?.version !== latestVersion || !textData.data.items) {
 	console.log('item data not present or outdated, fetching...');
@@ -348,12 +370,9 @@ if (!itemData || itemData?.version !== latestVersion || !textData.data.items) {
 				const { name, stats, gold, image, into: rawInto, from: rawFrom, tags } = itemData as any;
 
 				const searchTerms = Array.from(
-					new Set(`${name};${
-						(stringtable[`generatedtip_item_${itemId}_colloquialism`] || ';')
-					};${
-						tags.join(';').replace('NonbootsMovement', 'movement').replace('SpellBlock', 'magic resist').replace('Lane', '')
-					};${
-						Object.keys(stats).map(stat => ITEM_STAT_META[stat as keyof typeof ITEM_STAT_META]!.name).join(';')
+					new Set(`${name};${(stringtable[`generatedtip_item_${itemId}_colloquialism`] || ';')
+					};${tags.join(';').replace('NonbootsMovement', 'movement').replace('SpellBlock', 'magic resist').replace('Lane', '')
+					};${Object.keys(stats).map(stat => ITEM_STAT_META[stat as keyof typeof ITEM_STAT_META]!.name).join(';')
 					}`
 						.toLocaleLowerCase()
 						.replaceAll(/[^a-z;]/g, '')
@@ -521,13 +540,13 @@ if (!itemData || itemData?.version !== latestVersion || !textData.data.items) {
 	await fs.writeFile(textFilePath, stringifyObject(textData));
 }
 
-const runeFilePath = `${import.meta.dirname}/../app/assets/rune.json`;
-let runeData: typeof import('../app/assets/rune.json') | undefined;
+const runeFilePath = `${import.meta.dirname}/../packages/data/files/rune.json`;
+let runeData: typeof import('../packages/data/files/rune.json') | undefined;
 
 try {
 	await fs.access(runeFilePath);
 	runeData = JSON.parse(await fs.readFile(runeFilePath, 'utf8'));
-} catch {}
+} catch { }
 
 if (!runeData || runeData?.version !== latestVersion || !textData.data.runes) {
 	console.log('rune data not present or outdated, fetching...');
@@ -640,13 +659,13 @@ const DRAGONS: ([name: IDragonName] | [name: IDragonName, spellDataKey: string])
 	['Chemtech', 'ChemTech'],
 	['Hextech'],
 ];
-const miscFilePath = `${import.meta.dirname}/../app/assets/misc.json`;
-let miscData: typeof import('../app/assets/misc.json') | undefined;
+const miscFilePath = `${import.meta.dirname}/../packages/data/files/misc.json`;
+let miscData: typeof import('../packages/data/files/misc.json') | undefined;
 
 try {
 	await fs.access(miscFilePath);
 	miscData = JSON.parse(await fs.readFile(miscFilePath, 'utf8'));
-} catch {}
+} catch { }
 
 if (!miscData || miscData?.version !== latestVersion) {
 	console.log('misc data not present or outdated, fetching...');
@@ -751,13 +770,13 @@ if (!miscData || miscData?.version !== latestVersion) {
 	await fs.writeFile(textFilePath, stringifyObject(textData));
 }
 
-const uiFilePath = `${import.meta.dirname}/../app/assets/ui.json`;
-let uiData: typeof import('../app/assets/ui.json') | undefined;
+const uiFilePath = `${import.meta.dirname}/../packages/data/files/ui.json`;
+let uiData: typeof import('../packages/data/files/ui.json') | undefined;
 
 try {
 	await fs.access(uiFilePath);
 	uiData = JSON.parse(await fs.readFile(uiFilePath, 'utf8'));
-} catch {}
+} catch { }
 
 const uiAutoAtlasData: Record<string, any> = {};
 const autoAtlasImages: Record<string, {
@@ -834,23 +853,23 @@ if (!uiData || uiData?.version !== latestVersion) {
 						];
 					},
 				))),
-				stats: Object.fromEntries(await Promise.all(([
-					['attackDamage', 'PhysicalDmg', 'PhysicalDamage'],
-					['crit', 'CritStrike', 'CriticalStrike'],
-					['attackSpeed', 'AttackSpeed'],
-					['onHit', 'OnHit'],
-					['armorPen', 'ArmorPenetration', 'ArmorPen'],
-					['abilityPower', 'AbilityPower'],
-					['mana', 'Mana'],
-					['magicPen', 'MagicPenetration', 'MagicPen'],
-					['health', 'Health'],
-					['magicResist', 'MagicResist'],
-					['armor', 'Armor'],
-					['abilityHaste', 'AbilityHaste'],
-					['movement', 'Movespeed'],
-					['vamp', 'Vamp'],
-				] satisfies ([IItemShopStatFilter, string] | [IItemShopStatFilter, string, string])[]).map(
-					async ([itemCategory, dataPath1, dataPath2]) => {
+				stats: Object.fromEntries(await Promise.all(Object.entries({
+					attackDamage: ['PhysicalDmg', 'PhysicalDamage'],
+					crit: ['CritStrike', 'CriticalStrike'],
+					attackSpeed: ['AttackSpeed'],
+					onHit: ['OnHit'],
+					armorPen: ['ArmorPenetration', 'ArmorPen'],
+					abilityPower: ['AbilityPower'],
+					mana: ['Mana'],
+					magicPen: ['MagicPenetration', 'MagicPen'],
+					health: ['Health'],
+					magicResist: ['MagicResist'],
+					armor: ['Armor'],
+					abilityHaste: ['AbilityHaste'],
+					movement: ['Movespeed'],
+					vamp: ['Vamp'],
+				} satisfies Record<IItemShopStatFilter, string[]>).map(
+					async ([itemCategory, [dataPath1, dataPath2]]) => {
 						const { uv: selectedUv } = await getTexture(itemshopUiBase[`ClientStates/Gameplay/UX/ItemShop/UIBase/ItemShop/ItemShop_TabView_AllItems/statfilters/${dataPath1}Btn/${dataPath2 || dataPath1}_Selected`], `stat | ${itemCategory} | ${dataPath1} | ${dataPath2 || dataPath1} selected`);
 
 						return [
@@ -915,15 +934,15 @@ if (!uiData || uiData?.version !== latestVersion) {
 	await fs.writeFile(uiFilePath, stringifyObject(uiData));
 }
 
-const effectFilePath = `${import.meta.dirname}/../app/assets/effect.json`;
-let effectData: typeof import('../app/assets/effect.json') | undefined;
+const effectFilePath = `${import.meta.dirname}/../packages/data/files/effect.json`;
+let effectData: typeof import('../packages/data/files/effect.json') | undefined;
 
 try {
 	await fs.access(effectFilePath);
 	effectData = JSON.parse(await fs.readFile(effectFilePath, 'utf8'));
-} catch {}
+} catch { }
 
-const CUSTOM_EFFECTS: Partial<Record<IEffectObjectName, Omit<IEffectData['data'][string], 'dataKey'> | string>> = {
+const CUSTOM_EFFECTS: Partial<Record<IEffectObjectName, Omit<IEffectData[string], 'dataKey'> | string>> = {
 	/* items */
 	[EFFECT_OBJECT_NAME.knightsVowSacrifice]: {
 		description: 'This unit takes reduced damage thanks to a nearby ally\'s sacrifice.',
@@ -1311,7 +1330,7 @@ function getStringtableValue(path: string, variableDebug: string | IStringtableV
 function debugStringVariables(value: string, variableDebug: IStringtableVariableDebug) {
 	const { category, key, stringtableVariableSaveUnder, variables } = variableDebug;
 
-	const { replaced: stringtableReplaced, stringtableVariables, unknownStringtableVariables } = replaceGameDescriptionStringtableVariables(value, stringtable, (variables?.variableValueParameters[0] as any)?.dynamicValues, false);
+	const { replaced: stringtableReplaced, stringtableVariables, unknownStringtableVariables } = replaceStringtableVariables(value, stringtable, (variables?.variableValueParameters[0] as any)?.dynamicValues, false);
 
 	if (stringtableVariables.size && stringtableVariableSaveUnder) {
 		stringtableVariableSaveUnder.stringtable ||= {};
@@ -1334,7 +1353,7 @@ function debugStringVariables(value: string, variableDebug: IStringtableVariable
 		const { variableType, variableValueParameters, variableSourceKeys } = variables;
 		const variableSource = variableValueParameters[0];
 
-		const { unknownVariables } = replaceGameDescriptionVariables(stringtableReplaced, variableType as any, variableValueParameters as any);
+		const { unknownVariables } = replaceGameVariables(stringtableReplaced, variableType as any, variableValueParameters as any);
 
 		outer: for (let i = unknownVariables.length - 1; i >= 0; i--) {
 			const variableName = unknownVariables[i]![1] || unknownVariables[i]![0];
@@ -1403,7 +1422,7 @@ function championAbilityData(
 		const championDataEntries = Object.entries(championData);
 		for (const form of characterToolData.alternateForms) {
 			if (form.spells) {
-				const maybeKey = championDataEntries.find(([,value]: any[]) => value.ObjectName === form.spells[abilityInfo[1]])?.[0];
+				const maybeKey = championDataEntries.find(([, value]: any[]) => value.ObjectName === form.spells[abilityInfo[1]])?.[0];
 				if (maybeKey) {
 					variantKeys.push(maybeKey);
 				} else {
@@ -1883,7 +1902,7 @@ async function fetchCached(url: string, filename: string, responseMethod: 'text'
 			: responseMethod === 'json'
 				? JSON.parse(data.toString('utf8'))
 				: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-	} catch {};
+	} catch { };
 	if (!data || (typeof data === 'object' && !Object.keys(data).length)) {
 		data = await fetch(url).then(r => r[responseMethod]()).catch((err) => {
 			console.log(`[fetchCached] ${url} ${responseMethod}`);
