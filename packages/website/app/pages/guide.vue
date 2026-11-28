@@ -28,11 +28,11 @@ function clearResetTutorialButton(event: Event) {
 
 const definitions = {
 	configElSource: useSimpleDescription(
-		'guide-definition-config-el-source',
+		'ui-config-el-source',
 		`Some effects support configuring their source. For example, ${linkedFormattedChampionImage('Ashe', "Ashe's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0))}<b>Frost Shot</b> scales with her level. You can select an Ashe you've configured and the effect will be applied as if it was from her (using her configured level).`,
 	),
 	configElSnapshot: useSimpleDescription(
-		'guide-definition-config-el-snapshow',
+		'ui-config-el-snapshot',
 		`Other effects scale with a value that <strong>lolcalc</strong> cannot deterministically calculate. They allow you to snapshot what they scale off of and <u>must be manually refreshed</u> when its <i>source</i> changes. For example, ${linkedFormattedChampionImage('Nami', "Nami's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0))}<b>Surging Tides</b> scales with her <scaleap>ability power %i:${STAT_ICON.abilityPower}%</scaleap>. When the effect's <i>source</i> is selected, its current <scaleap>AP</scaleap> will be saved and the effect will be calculated using it. If at any point the <scaleap>AP</scaleap> changes, it must be manually refreshed using the rotating arrow button in the top right corner. Hovering (or long pressing if using a touch device) the buttons shows the underlying values currently used by the effect.`,
 	),
 };
@@ -43,69 +43,75 @@ const tutorialExternalEffect = {
 		`Either search for or find ${linkedFormattedItemImage('frozenHeart', "Frozen Heart's")} passive effect - <b>Winter's Caress</b>. Check to apply it, then find ${linkedFormattedItemImage('blackCleaver', "Black Cleaver's")} <b>Carve</b> and set a non-0 number of stacks. Close the dialog and the applied effects' icons will appear above the stats panel.`,
 	),
 	modifiedStatsVisible: useSimpleDescription(
-		'guide-tutorial-external-effect',
+		'tutorial-external-effect',
 		`At this point, the champion's modified <attackspeed>%i:${STAT_ICON.attackSpeed}%attack speed</attackspeed> and <scalearmor>%i:${STAT_ICON.armor}%armor</scalearmor> should already be visible. If you're not sure, toggle the effects on and off or adjust their strength (like number of <b>Carve</b> stacks) and watch for changes. You could also make a copy of the champion you are working with without any effects and put it on the other side of the <i>scoreboard</i> for easier comparison.`,
 	),
 	extraExample: useSimpleDescription(
-		'guide-tutorial-external-effect-extra-example',
+		'tutorial-external-effect-extra-example',
 		`For example, if you give a champion ${linkedFormattedChampionImage('Ornn', "Ornn's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0))}<b>Masterwork item slot</b> and set the value to <span class="code-like">1</span>, but then make the champion ${linkedFormattedChampionImage('Ornn')} themselves, changing the slot on his dedicated <i>config element</i> will override the one set from the external effect. If the result values don't look right, make sure no unwanted effect is being applied.`,
 	),
 };
 
 const tutorialApplyOnTarget = {
 	info: useSimpleDescription(
-		'guide-tutorial-apply-on-target-info',
+		'tutorial-apply-on-target-info',
 		`Some items, like ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")}, can apply effects to every <i>target</i>. These effects are then applied to the values shown in the <i>results</i>. While the results allow you to toggle between displaying values for <i>source</i> or <i>target</i>, it's important to note that`,
 	),
 	example: useSimpleDescription(
-		'guide-tutorial-apply-on-target-example',
+		'tutorial-apply-on-target-example',
 		`For example, both ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")} and ${linkedFormattedItemImage('frozenHeart', 'Frozen Heart')} allow for applying their effect to the target. If you were to:`,
 	),
 	source: useSimpleDescription(
-		'guide-tutorial-apply-on-target-source',
+		'tutorial-apply-on-target-source',
 		`Configure a <i>damage source</i> with any champion and ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")}, then check the <b>"apply Serpent's Venom on target"</b>.`,
 	),
 	target: useSimpleDescription(
-		'guide-tutorial-apply-on-target-target',
+		'tutorial-apply-on-target-target',
 		`Configure a <i>damage target</i> with ${linkedFormattedItemImage('frozenHeart', 'Frozen Heart')} and ${linkedFormattedItemImage('steraksGage', "Sterak's Gage")} (to later see the reduced shield value), then check its <b>"apply Winter's Caress on target"</b>.`,
 	),
 	columns: useSimpleDescription(
-		'guide-tutorial-apply-on-target-columns',
+		'tutorial-apply-on-target-columns',
 		`In the <i>results table</i>, make sure the <i>results table column</i> has the <i>source</i> set to the one with ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")}, and the <i>target</i> set to the one with ${linkedFormattedItemImage('frozenHeart', 'Frozen Heart')} and ${linkedFormattedItemImage('steraksGage', "Sterak's Gage")}. Additionally, add a second column and set <u>only its target</u> to the same one the first column has.`,
 	),
-	addSection: useSimpleDescription('guide-tutorial-apply-on-target-add-section', `Use the <i>new section select</i> to add ${linkedFormattedItemImage('steraksGage', "Sterak's Gage")}.`),
+	addSection: useSimpleDescription('tutorial-apply-on-target-add-section', `Use the <i>new section select</i> to add ${linkedFormattedItemImage('steraksGage', "Sterak's Gage")}.`),
 	sourceResults: useSimpleDescription(
-		'guide-tutorial-apply-on-target-source-results',
+		'tutorial-apply-on-target-source-results',
 		`While the <i>flip results</i> is <u>unchecked</u>, the <span class="code-like">ShieldSize</span> variable's value in the first column will be <span class="code-like">n/a</span>, as the results are being shown for the <i>damage source</i>, which only has ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")}. In the second column, the value will be <span class="code-like">-</span> as it has no <i>source</i> set.`,
 	),
 	flippedResults: useSimpleDescription(
-		'guide-tutorial-apply-on-target-flipped-results',
+		'tutorial-apply-on-target-flipped-results',
 		`<u>Check</u> the <i>flip results</i> in the top left corner. The value of <span class="code-like">ShieldSize</span> in the first column with ${linkedFormattedItemImage('serpentsFang', "Serpent's Fang")} will be smaller than the one in the second. The first column has a <i>source</i> actively applying <b>Serpent's Venom</b>, the second is the original, unmodified <b>Lifeline</b> shield.`,
 	),
 	stats: useSimpleDescription(
-		'guide-tutorial-apply-on-target-stats',
+		'tutorial-apply-on-target-stats',
 		`Finally, <u>uncheck</u> the <i>flip results</i> checkbox, then add the <strong>stats</strong> <i>results section</i>. Find the <b>Attack Speed</b> row. The value it shows is the same one the <i>stats panel</i> of the configured <i>damage source</i> has, even though the <i>target</i> has ${linkedFormattedItemImage('frozenHeart', "Frozen Heart's")} passive checked to apply.`,
 	),
 };
 
-const tutorialBasicAttackDoubleCounting = useSimpleDescription(
-	'guide-tutorial-basic-attack-double-counting',
-	`Adding basic attack rows to <i>custom total</i> section (with the checkbox on the left) should be done carefully. The values shown here already include some of the variables you could independently sum. For example, if you add to <i>custom total</i> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <i>basic attack total</i>, the <b>Wit's End's</b> damage would be double counted.`,
-);
+const tutorialCustomResultSections = {
+	basicAttack: useSimpleDescription(
+		'tutorial-custom-result-sections-basic-attack',
+		`Total damage of the champion's basic attack, including any passives and <onhit>%i:${STAT_ICON.OnHit}%On-Hit</onhit> effects. List of the abilities that are factored into calculations (currently working on implementing the rest of them) can be found in its tooltip, shown when you hover (or long press on touch device) the section's title.`,
+	),
+	attackTotalDoubleCounting: useSimpleDescription(
+		'tutorial-basic-attack-double-counting',
+		`Adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total</b> total.`,
+	),
+};
 
 const example = {
 	spellCrit: useSimpleDescription(
-		'guide-example-shadowflame-ie-randuin',
+		'example-shadowflame-ie-randuin',
 		`showcasing the interaction between ${linkedFormattedItemImage('shadowflame')}, ${linkedFormattedItemImage('infinityEdge')} and ${linkedFormattedItemImage('randuinsOmen')}`,
 	),
 	worldsAkali2026: useSimpleDescription(
-		'guide-example-2026-worlds-akali',
+		'example-2026-worlds-akali',
 		`during his costream, LS asked which 4th item would deal more damage on Akali - ${linkedFormattedItemImage('voidStaff')} (which Chovy chose) or ${linkedFormattedItemImage('rabadon')}. The configuration has champion builds from this moment of the game and 2 ${linkedFormattedChampionImage('Akali')} builds for comparison. <a href="https://youtu.be/TfdHzkOyQ7w?t=25001" target="_blank">VOD</a>, <a href="https://gol.gg/game/stats/83725/page-game/" target="_blank">game's gol.gg</a>. <rules>Neither runes nor dragons are set, but none of them should be impactful (no Mountain/Conditioning was in the game)</rules>`,
 	),
 };
 
 const qaItemsScalingWithLevels = useSimpleDescription(
-	'guide-qa-items-scaling-with-levels',
+	'qa-items-scaling-with-levels',
 	`Some items, like ${linkedFormattedItemImage('solariLocket')}, ${linkedFormattedItemImage('immortalShieldbow')} or ${linkedFormattedItemImage('redemption')}, in their description show their current value and the min/max it goes to depending on the champion level. As of patch 26.17, all of them have been tested to scale up to level 20 (that can be reached with the top lane role quest). If you see something like <span class="code-like">Restore <healing>374 = (<scalelevel>150 - 350</scalelevel>) (ally %i:${STAT_ICON.level}%) Health</healing></span>, while it looks weird, it's normal.`,
 );
 
@@ -311,12 +317,31 @@ const applyXOnTargetStepConfigs = {
 		</details>
 		<details id="tutorial-custom-result-sections">
 			<summary>custom result sections</summary>
-			<p>There are 4 custom <i>result section</i> options. TODO describe each section, basic attack link to next tutorial</p>
-		</details>
-		<details id="tutorial-basic-attack">
-			<summary>basic attacks</summary>
-			<p class="game-description" v-html="tutorialBasicAttackDoubleCounting" />
-			TODO
+			<p>In the <i>results table</i>, besides champion ability, item or effect <i>result sections</i>, there are 4 custom ones.</p>
+			<!-- select with some abilities and custom highlighted -->
+			<div class="tmp-image" />
+			<dl>
+				<dt>stats</dt>
+				<dd>
+					Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like
+					<b>Inventory Value</b> at the top and <b>Slow Resist</b> and various hastes (ultimate, basic abillity, etc.) at the bottom.
+					<!-- stats section, formatted to show both inventory value and slow resists/haste at the bottom -->
+					<div class="tmp-image" />
+				</dd>
+				<dt id="custom-section-basic-attack">basic attack</dt>
+				<dd>
+					<p class="game-description" v-html="tutorialCustomResultSections.basicAttack.value" />
+					<!-- basic attacks section with hover tooltip -->
+					<div class="tmp-image" />
+					<p class="game-description" v-html="tutorialCustomResultSections.attackTotalDoubleCounting.value" />
+					<!-- basic attack, wits end end custom total showing the double counting -->
+					<div class="tmp-image" />
+				</dd>
+				<dt>custom total</dt>
+				<dd></dd>
+				<dt>custom value</dt>
+				<dd></dd>
+			</dl>
 		</details>
 		<details>
 			<summary>Rell passive resists drain</summary>

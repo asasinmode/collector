@@ -155,7 +155,7 @@ export function initCalculatorState(): ICalculatorState {
 			selectLabel: 'attack type',
 			hoverTooltipData: useSimpleDescription(
 				'results-basic-attack',
-				`Basic attack damage including every on-hit effect and modifier. Make sure to read its <a href="/guide#tutorial-basic-attack" target="_blank">guide page tutorial</a>. DPS is <var>total * attack speed</var><br><br> Calculations are currently being implemented, list of things included in the calculations:<ul>${IMPLEMENTED_BASIC_ATTACK_THINGS.map((id) => `<li>${simpleFormattingGameAbilityImage(id)}</li>`).join('')}</ul><br> <rules><b>lolcalc</b> will enter beta version once auto attack damage is calculated for all champion and item passives</rules>`,
+				`Basic attack damage including every on-hit effect and modifier. Make sure to read its <a href="/guide#custom-section-basic-attack" target="_blank">guide page section</a>. <b>"DPS"</b> row is <var>total * attack speed</var>. <b>"total on-hit"</b> row is the sum of all on-hit effects present on the <i>column's source</i><br><br> Effects affecting basic attacks are currently being worked on. Currently implemented:<ul>${IMPLEMENTED_BASIC_ATTACK_THINGS.map((id) => `<li>${simpleFormattingGameAbilityImage(id)}</li>`).join('')}</ul><br> <rules><b>lolcalc</b> will enter beta version once auto attack damage is calculated for all champion and item passives</rules>`,
 			),
 		},
 		customTotal: {
