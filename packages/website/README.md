@@ -44,6 +44,7 @@ pnpm generate
 ### after submitting
 
 - [ ] auto attack modifiers (on hit, passives, etc.)
+- [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too
 - [ ] PWA
 - [ ] move to lolcalc.app

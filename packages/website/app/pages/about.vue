@@ -106,6 +106,10 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 			<NuxtLink to="https://github.com/asasinmode/lolcalc/blob/ROADMAP.md" target="_blank">ROADMAP</NuxtLink> on the project's github page
 		</p>
 		<ul>
+			<li>damage mult/modifiers <i>(alpha)</i></li>
+			<li>
+				rest of basic attack affecting effects and abilities <i>(this and damage mults ends alpha - <strong>lolcalc</strong> enters beta)</i>
+			</li>
 			<li>all champion abilities - their passives, effects, calculating their cooldowns, cleaning up their results <i>(also the target for version 1.0, end of beta)</i></li>
 			<li>keyboard navigation improvements</li>
 			<li>better screen reader experience</li>
@@ -274,12 +278,12 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 			}
 		}
 
-		> dl > dt,
+		dl > dt,
 		> details > summary {
 			--at-apply: 'text-[length:--fluid-19-22] font-600 text-white';
 		}
 
-		> dl {
+		dl {
 			> dt {
 				--at-apply: 'mbs-[1em] mbe-[0.33em]';
 			}
