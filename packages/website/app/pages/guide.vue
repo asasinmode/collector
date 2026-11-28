@@ -95,7 +95,7 @@ const tutorialCustomResultSections = {
 	),
 	attackTotalDoubleCounting: useSimpleDescription(
 		'tutorial-basic-attack-double-counting',
-		`Adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total</b> total.`,
+		`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
 	),
 };
 
@@ -207,7 +207,8 @@ const applyXOnTargetStepConfigs = {
 					<dt>results table section (results section)</dt>
 					<dd>
 						In the table you can compare variables found in any number of things like <b>items</b>, <b>champion abilities</b>, <b>effects</b> and <b>runes</b> (coming soon). These can be added by selecting a section in the
-						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table
+						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table. Additionally there are a few <i>custom result sections</i>, described in a
+						<NuxtLink to="#tutorial-custom-result-sections">tutorial section below</NuxtLink>.
 					</dd>
 					<dt>flip target vs source (flip results)</dt>
 					<dd>
@@ -338,7 +339,12 @@ const applyXOnTargetStepConfigs = {
 					<div class="tmp-image" />
 				</dd>
 				<dt>custom total</dt>
-				<dd></dd>
+				<dd>
+					<p>After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row to TODO</p>
+					<!-- custom total section with a few rows summed, like an ability hit with stormsurge -->
+					<div class="tmp-image" />
+					<p>Only the <b>stats</b> section's rows can't be summed. If you want to do that, why? Also I wanted to fit the icons next to them</p>
+				</dd>
 				<dt>custom value</dt>
 				<dd></dd>
 			</dl>
