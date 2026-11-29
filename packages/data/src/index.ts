@@ -308,7 +308,7 @@ export const ICON_GOLD = {
  * paths to the stat icons found in `plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON}.png`
  * or full external ones if starting with `http`
  */
-export const STAT_ICON: Record<IItemStat | IChampionStatName | 'adaptiveForce' | 'OnHit' | 'level' | 'attackRange' | 'cooldown', string | [url: string, size: number] | [url: string, width: number, height: number]> = {
+export const STAT_ICON: Record<IItemStat | IChampionStatName | 'adaptiveForce' | 'OnHit' | 'level' | 'attackRange' | 'cooldown', string | [url: string, size: number] | [url: string, width: number, height: number, alt?: string]> = {
 	OnHit: 'onhit',
 	attackDamage: 'scalead',
 	FlatPhysicalDamageMod: 'scalead',
@@ -364,8 +364,8 @@ export const STAT_ICON: Record<IItemStat | IChampionStatName | 'adaptiveForce' |
 	omnivamp: 'scalesv',
 	PercentTenacityMod: 'scaletenacity',
 	tenacity: 'scaletenacity',
-	slowResist: ['https://wiki.leagueoflegends.com/en-us/images/Slow_immune_icon.png', 65],
-	GP10: [ICON_GOLD.src, ICON_GOLD.width, ICON_GOLD.height],
+	slowResist: ['https://wiki.leagueoflegends.com/en-us/images/Slow_immune_icon.png', 65, 65, 'slow resist'],
+	GP10: [ICON_GOLD.src, ICON_GOLD.width, ICON_GOLD.height, 'gold'],
 };
 
 export const ICON_ON_HIT_IMG: string = `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON.OnHit}.png" width="20" height="20" aria-hidden="true">`;

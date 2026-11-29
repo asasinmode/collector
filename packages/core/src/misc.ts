@@ -146,7 +146,7 @@ export async function simpleDescriptionFormatting(text: string, addAlt?: boolean
 	return parts.join('');
 }
 
-function formatImageHtml(imageInfo: IGameImageData, addAlt = true, textureSize = 20) {
+export function formatImageHtml(imageInfo: IGameImageData, addAlt = true, textureSize = 20) {
 	return `<img ${Object.entries(formatImageAttrs(imageInfo, addAlt, textureSize))
 		.map(
 			([attr, value]) =>

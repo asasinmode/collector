@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
+import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage, formatImageHtml, type IGameImageData } from '@lolcalc/core/misc';
 import { STAT_ICON } from '@lolcalc/data/index';
 import { AbilityType } from '@lolcalc/shared/index';
 import { resetTutorialStep } from '~/utils/tutorial';
@@ -35,6 +35,20 @@ const definitions = {
 		'ui-config-el-snapshot',
 		`Other effects scale with a value that <strong>lolcalc</strong> cannot deterministically calculate. They allow you to snapshot what they scale off of and <u>must be manually refreshed</u> when its <i>source</i> changes. For example, ${linkedFormattedChampionImage('Nami', "Nami's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0))}<b>Surging Tides</b> scales with her <scaleap>ability power %i:${STAT_ICON.abilityPower}%</scaleap>. When the effect's <i>source</i> is selected, its current <scaleap>AP</scaleap> will be saved and the effect will be calculated using it. If at any point the <scaleap>AP</scaleap> changes, it must be manually refreshed using the rotating arrow button in the top right corner. Hovering (or long pressing if using a touch device) the buttons shows the underlying values currently used by the effect.`,
 	),
+	results: {
+		stats: useSimpleDescription(
+			'ui-custom-result-sections-stats',
+			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}% hastes (ultimate, basic abillity, etc.) at the bottom.`,
+		),
+		basicAttack: useSimpleDescription(
+			'ui-custom-result-sections-basic-attack',
+			`Total damage of the champion's basic attack, including any passives and <onhit>%i:${STAT_ICON.OnHit}%On-Hit</onhit> effects. List of the abilities that are factored into calculations (currently working on implementing the rest of them) can be found in its tooltip, shown when you hover (or long press on touch device) the section's title.`,
+		),
+		attackTotalDoubleCounting: useSimpleDescription(
+			'ui-basic-attack-double-counting',
+			`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
+		),
+	},
 };
 
 const tutorialExternalEffect = {
@@ -85,17 +99,6 @@ const tutorialApplyOnTarget = {
 	stats: useSimpleDescription(
 		'tutorial-apply-on-target-stats',
 		`Finally, <u>uncheck</u> the <i>flip results</i> checkbox, then add the <strong>stats</strong> <i>results section</i>. Find the <b>Attack Speed</b> row. The value it shows is the same one the <i>stats panel</i> of the configured <i>damage source</i> has, even though the <i>target</i> has ${linkedFormattedItemImage('frozenHeart', "Frozen Heart's")} passive checked to apply.`,
-	),
-};
-
-const tutorialCustomResultSections = {
-	basicAttack: useSimpleDescription(
-		'tutorial-custom-result-sections-basic-attack',
-		`Total damage of the champion's basic attack, including any passives and <onhit>%i:${STAT_ICON.OnHit}%On-Hit</onhit> effects. List of the abilities that are factored into calculations (currently working on implementing the rest of them) can be found in its tooltip, shown when you hover (or long press on touch device) the section's title.`,
-	),
-	attackTotalDoubleCounting: useSimpleDescription(
-		'tutorial-basic-attack-double-counting',
-		`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
 	),
 };
 
@@ -207,8 +210,39 @@ const applyXOnTargetStepConfigs = {
 					<dt>results table section (results section)</dt>
 					<dd>
 						In the table you can compare variables found in any number of things like <b>items</b>, <b>champion abilities</b>, <b>effects</b> and <b>runes</b> (coming soon). These can be added by selecting a section in the
-						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table. Additionally there are a few <i>custom result sections</i>, described in a
-						<NuxtLink to="#tutorial-custom-result-sections">tutorial section below</NuxtLink>.
+						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table. Additionally there are 4
+						<details id="custom-result-sections">
+							<summary>custom result sections</summary>
+							<p>Besides champion ability, item or effect <i>result sections</i>, you can view the following custom ones</p>
+							<!-- select with some abilities and custom highlighted -->
+							<div class="tmp-image" />
+							<dl>
+								<dt>stats</dt>
+								<dd>
+									<p v-html="definitions.results.stats.value" class="game-description" />
+									<!-- stats section, formatted to show both inventory value and slow resists/haste at the bottom -->
+									<div class="tmp-image" />
+								</dd>
+								<dt id="custom-section-basic-attack">basic attack</dt>
+								<dd>
+									<p class="game-description" v-html="definitions.results.basicAttack.value" />
+									<!-- basic attacks section with hover tooltip -->
+									<div class="tmp-image" />
+									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
+									<!-- basic attack, wits end end custom total showing the double counting -->
+									<div class="tmp-image" />
+								</dd>
+								<dt>custom total</dt>
+								<dd>
+									<p>After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row to TODO</p>
+									<!-- custom total section with a few rows summed, like an ability hit with stormsurge -->
+									<div class="tmp-image" />
+									<p>Only the <b>stats</b> section's rows can't be summed. If you want to do that, why? Also I wanted to fit the icons next to them</p>
+								</dd>
+								<dt>custom value</dt>
+								<dd></dd>
+							</dl>
+						</details>
 					</dd>
 					<dt>flip target vs source (flip results)</dt>
 					<dd>
@@ -315,39 +349,6 @@ const applyXOnTargetStepConfigs = {
 				For example if your <i>source</i> applies <b>Winter's Caress</b>, flip the results and check the <b>stats</b> section to see the <i>target's</i> reduced attack speed
 				<Icon class="i-ph:info" />
 			</p>
-		</details>
-		<details id="tutorial-custom-result-sections">
-			<summary>custom result sections</summary>
-			<p>In the <i>results table</i>, besides champion ability, item or effect <i>result sections</i>, there are 4 custom ones.</p>
-			<!-- select with some abilities and custom highlighted -->
-			<div class="tmp-image" />
-			<dl>
-				<dt>stats</dt>
-				<dd>
-					Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like
-					<b>Inventory Value</b> at the top and <b>Slow Resist</b> and various hastes (ultimate, basic abillity, etc.) at the bottom.
-					<!-- stats section, formatted to show both inventory value and slow resists/haste at the bottom -->
-					<div class="tmp-image" />
-				</dd>
-				<dt id="custom-section-basic-attack">basic attack</dt>
-				<dd>
-					<p class="game-description" v-html="tutorialCustomResultSections.basicAttack.value" />
-					<!-- basic attacks section with hover tooltip -->
-					<div class="tmp-image" />
-					<p class="game-description" v-html="tutorialCustomResultSections.attackTotalDoubleCounting.value" />
-					<!-- basic attack, wits end end custom total showing the double counting -->
-					<div class="tmp-image" />
-				</dd>
-				<dt>custom total</dt>
-				<dd>
-					<p>After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row to TODO</p>
-					<!-- custom total section with a few rows summed, like an ability hit with stormsurge -->
-					<div class="tmp-image" />
-					<p>Only the <b>stats</b> section's rows can't be summed. If you want to do that, why? Also I wanted to fit the icons next to them</p>
-				</dd>
-				<dt>custom value</dt>
-				<dd></dd>
-			</dl>
 		</details>
 		<details>
 			<summary>Rell passive resists drain</summary>
