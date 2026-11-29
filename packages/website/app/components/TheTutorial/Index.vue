@@ -117,12 +117,18 @@ function ackCurrentStep(fromOk?: boolean) {
 	}
 }
 
-function selectTutorialMode(isGuided: boolean) {
+function selectTutorialMode(event: MouseEvent, isGuided: boolean) {
 	tutorialState.guided = isGuided;
 	if (isGuided) {
 		for (const id of TUTORIAL_STEP_IDS) {
 			!isDone(id) && !tutorialStepKinds[id] && notDoneGuidedStepIds.add(id);
 		}
+	} else if (event.shiftKey) {
+		for (const id of TUTORIAL_STEP_IDS) {
+			tutorialState.steps[id as ITutorialStepId] = 1;
+		}
+		notDoneGuidedStepIds.clear();
+		pendingGeneralSteps.length = 0;
 	}
 	ackCurrentStep();
 }
@@ -386,8 +392,8 @@ onBeforeUnmount(() => {
 		<template v-if="isGreeting">
 			<p><strong>lolcalc</strong> can be daunting at first. want an interactive tutorial?</p>
 			<div>
-				<button class="pretend-ui-btn" @click="selectTutorialMode(true)">yes <i>(recommended)</i></button>
-				<button class="pretend-ui-btn remove" @click="selectTutorialMode(false)">no</button>
+				<button class="pretend-ui-btn" @click="selectTutorialMode($event, true)">yes <i>(recommended)</i></button>
+				<button class="pretend-ui-btn remove" @click="selectTutorialMode($event, false)">no</button>
 			</div>
 			<footer>If you feel lost or something's unclear, visit the <NuxtLink to="/guide">guide page</NuxtLink></footer>
 		</template>
