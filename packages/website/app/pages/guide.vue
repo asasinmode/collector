@@ -2,7 +2,7 @@
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage, formatImageHtml, type IGameImageData } from '@lolcalc/core/misc';
 import { STAT_ICON } from '@lolcalc/data/index';
-import { AbilityType } from '@lolcalc/shared/index';
+import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
 import { resetTutorialStep } from '~/utils/tutorial';
 
 useHashTargetHighlighting();
@@ -47,6 +47,18 @@ const definitions = {
 		attackTotalDoubleCounting: useSimpleDescription(
 			'ui-basic-attack-double-counting',
 			`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
+		),
+		customValueBriar: useSimpleDescription(
+			'ui-custom-value-briar',
+			`Lets you add arbitrary values to be calculated for the <i>column's source</i>. For example, you could check how much <healing>healing</healing> a ${linkedFormattedItemImage('redemption')} from a different champion will give ${linkedFormattedChampionImage('Briar')}, factoring in her passive.`,
+		),
+		customValueTypeForUnimplementedVar: useSimpleDescription(
+			'ui-custom-value-type-for-unimplemented-var',
+			`Since at the moment not all champions' abilities are implemented, you could also use it to check a damage value that's not properly assigned a type yet. The ability tooltips in most cases already show the proper calculated damage, but the variables may not be assigned a proper type by <strong>lolcalc</strong> yet.`,
+		),
+		customValueFizzE: useSimpleDescription(
+			'ui-custom-value-fizz-e',
+			`In the screenshot below, ${linkedFormattedChampionImage('Fizz', "Fizz's")} E - [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Fizz', 'e', 0))}Playful Trickster's](https://wiki.leagueoflegends.com/en-us/Fizz#Playful) <var>EDamage</var> is not assigned as <magicdamage>magic damage</magicdamage> (internally in <strong>lolcalc</strong>). The <b>custom value</b> section has a <magicdamage>magic damage</magicdamage> row with a value equal to the damage Fizz's E should deal. The number shown in the first column is increased by [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.shadowflame))}Cinderbloom](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Cinderbloom) and reduced by the <i>target's</i> <scalemr>magic resist</scalemr>.`,
 		),
 	},
 };
@@ -241,9 +253,22 @@ const applyXOnTargetStepConfigs = {
 										Useful for when you want to see how much total (some would call it <i>potential</i>) damage a champion's rotation deals. It's especially helpful if a champion's abilities have different scalings. One ability can benefit
 										more from penetration than it can from a raw stat. Or it finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use of it.
 									</p>
+									<p class="alert info">
+										While <strong>lolcalc</strong> does not have a "combo" support (like <span class="code-lik">Q + AA + E + R + AA</span>), you might find this <i>custom total</i> to be capable enough. The goal of this tool is to help you
+										find and compare builds. If you know that build A has more basic attack DPS, but its spells (summed) deal X less than those of build B, you should be able to make an informed decision on which one suits you better.
+										<Icon class="i-ph:info" />
+									</p>
 								</dd>
 								<dt>custom value</dt>
-								<dd></dd>
+								<dd>
+									<p v-html="definitions.results.customValueBriar.value" class="game-description" />
+									<!-- champion with redemption, section showing its value, then that same value on Briar as custom heal -->
+									<div class="tmp-image" />
+									<p v-html="definitions.results.customValueTypeForUnimplementedVar.value" class="game-description" />
+									<p v-html="definitions.results.customValueFizzE.value" class="game-description" />
+									<!-- screenshot of Fizz E damage, normal Fizz E section + custom value and a target with MR -->
+									<div class="tmp-image" />
+								</dd>
 							</dl>
 						</details>
 					</dd>
