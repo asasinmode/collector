@@ -2,7 +2,7 @@
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage, formatImageHtml, type IGameImageData } from '@lolcalc/core/misc';
 import { STAT_ICON } from '@lolcalc/data/index';
-import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
+import { AbilityType } from '@lolcalc/shared/index';
 import { resetTutorialStep } from '~/utils/tutorial';
 
 useHashTargetHighlighting();
@@ -58,7 +58,7 @@ const definitions = {
 		),
 		customValueFizzE: useSimpleDescription(
 			'ui-custom-value-fizz-e',
-			`In the screenshot below, ${linkedFormattedChampionImage('Fizz', "Fizz's")} E - [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Fizz', 'e', 0))}Playful Trickster's](https://wiki.leagueoflegends.com/en-us/Fizz#Playful) <var>EDamage</var> is not assigned as <magicdamage>magic damage</magicdamage> (internally in <strong>lolcalc</strong>). The <b>custom value</b> section has a <magicdamage>magic damage</magicdamage> row with a value equal to the damage Fizz's E should deal. The number shown in the first column is increased by [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.shadowflame))}Cinderbloom](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Cinderbloom) and reduced by the <i>target's</i> <scalemr>magic resist</scalemr>.`,
+			`In the screenshot below, ${linkedFormattedChampionImage('Fizz', "Fizz's")} E - [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Fizz', 'e', 0))}Playful Trickster's](https://wiki.leagueoflegends.com/en-us/Fizz#Playful) <var>EDamage</var> is not assigned as <magicdamage>magic damage</magicdamage> (internally in <strong>lolcalc</strong>). The <b>custom value</b> section has a <magicdamage>magic damage</magicdamage> row with a value equal to the damage Fizz's E should deal. The number shown in the first column is increased by ${linkedFormattedItemImage('shadowflame', "Shadowflame's")} [Cinderbloom](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Cinderbloom) and reduced by the <i>target's</i> <scalemr>magic resist</scalemr>.`,
 		),
 	},
 };
@@ -275,7 +275,7 @@ const applyXOnTargetStepConfigs = {
 					<dt>flip target vs source (flip results)</dt>
 					<dd>
 						In the top left corner of the table there's a checkbox saying <b>"flip target vs source"</b>. It can be very useful, but might be a bit unintuitive. Make sure to read its tooltip and the
-						<b><NuxtLink to="#apply-x-on-target">"apply X on target"</NuxtLink></b> guide that showcases using it.
+						<NuxtLink to="#apply-x-on-target">"apply X on target"</NuxtLink> guide that showcases using it.
 					</dd>
 				</dl>
 			</dd>
