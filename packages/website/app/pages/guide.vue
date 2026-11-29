@@ -274,7 +274,7 @@ const applyXOnTargetStepConfigs = {
 					</dd>
 					<dt>flip target vs source (flip results)</dt>
 					<dd>
-						In the top left corner of the table there's a checkbox saying <b>"flip target vs source"</b>. It can be very useful, but might be a bit unintuitive. Make sure to read its tooltip and the
+						In the top left corner of the table there's a checkbox saying <b>"flip target vs source"</b>. It can be very useful, but might be a bit unintuitive. Make sure to read the
 						<NuxtLink to="#apply-x-on-target">"apply X on target"</NuxtLink> guide that showcases using it.
 					</dd>
 				</dl>
