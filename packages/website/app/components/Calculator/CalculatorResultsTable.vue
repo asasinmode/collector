@@ -898,8 +898,8 @@ function calculateComputedRowComparisonMap(row: IComputedSectionRow, sectionId: 
 }
 
 const cleanableColumnsSections = computed<[[index: number, column: IDamageResultTableColumn][], [index: number, section: IDamageResultTableSection][]]>(() => {
-	const anyColumnFilled = resultColumns.some((column) => column.source || column.target);
-	const columns = (resultColumns.map((column, index) => [index, column]) as [number, IDamageResultTableColumn][]).filter(([index, column]) => (anyColumnFilled || index !== resultColumns.length - 1) && !column.source && !column.target);
+	const anyColumnFilled = resultColumns.some((column) => column.source.value || column.target.value);
+	const columns = (resultColumns.map((column, index) => [index, column]) as [number, IDamageResultTableColumn][]).filter(([index, column]) => (anyColumnFilled ? !column.source.value && !column.target.value : index));
 
 	const sections = (resultSections.map((section, index) => [index, section]) as [number, IDamageResultTableSection][]).filter(([, section]) => {
 		if (section.abilityId.type === 'all') {
