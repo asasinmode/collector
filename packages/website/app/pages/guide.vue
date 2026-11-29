@@ -234,10 +234,13 @@ const applyXOnTargetStepConfigs = {
 								</dd>
 								<dt>custom total</dt>
 								<dd>
-									<p>After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row to TODO</p>
+									<p>Lets you sum any of the other sections' rows. After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row for summing.</p>
 									<!-- custom total section with a few rows summed, like an ability hit with stormsurge -->
 									<div class="tmp-image" />
-									<p>Only the <b>stats</b> section's rows can't be summed. If you want to do that, why? Also I wanted to fit the icons next to them</p>
+									<p>
+										Useful for when you want to see how much total (some would call it <i>potential</i>) damage a champion's rotation deals. It's especially helpful if a champion's abilities have different scalings. One ability can benefit
+										more from penetration than it can from a raw stat. Or it finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use of it.
+									</p>
 								</dd>
 								<dt>custom value</dt>
 								<dd></dd>
@@ -371,7 +374,7 @@ const applyXOnTargetStepConfigs = {
 				>
 				- <span class="game-description" v-html="example.spellCrit.value" />
 			</li>
-			<li>
+			<li id="example-2026-worlds-akali">
 				<NuxtLink
 					to="/?v=1&src=84_18_3157-4645-3152-3135-3173-1082_0__000_3088_200_0000_00000___0*0*0_glory-2___2&src=84_18_3157-4645-3152-3089-3173-1082_0__000_3088_200_0000_00000___0*0*0_glory-2___2&tgt=887_20_3157-4633-2510-3111-1058_0___3532_1116_0000_00000_______0&tgt=56_17_6631-3026-3073-3155-3111_0___3254_825_0000_00000____sBShockwave-100___&tgt=4_18_3157-3100-3094-6657-2065-3173_0___2890_1796_0000_00000____eternity-10___2&tgt=804_18_3156-3033-6672-2523-3085-3008_0___2460_1040_0000_00000____slay-7___3&tgt=518_13_3152-3110-3158-1057-3067-3869_0___2499_1178_0000_00000_______4&tblCol=0-0&tblCol=1-0&tblCol=0-1&tblCol=1-1&tblCol=0-2&tblCol=1-2&tblCol=0-3&tblCol=1-3&tblCol=0-4&tblCol=1-4&tblSct=a-cTtl_1&tblSct=0-84-4-0_1&tblSct=0-84-1-0_1&tblSct=0-84-3-0_1&tblSct=0-84-0-0_1&tblCTtl=3-1*3-0*2-0*1-0*1-2*1-1*4-1"
 					target="_blank"
