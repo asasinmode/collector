@@ -104,16 +104,16 @@ export function useHoverTooltip<TData = void>({ el, beforeShow, onShow, onHide }
 	function onPopoverToggle(event: ToggleEvent) {
 		if (event.newState !== 'closed') return;
 		const popover = event.currentTarget as HTMLElement;
-		releaseClickEater(popover);
-		isTooltipPinned.value = false;
-		popover.removeAttribute('data-pinned');
 		popover.removeEventListener('toggle', onPopoverToggle);
+		popover.removeAttribute('data-pinned');
+		releaseClickEater(popover);
+		/* the close event is async. When there are 2 triggers next to each other, the other one could've already been opened and the previous ones' toggle event must not cleanup everything */
+		if (activePopover !== popover) return;
+		isTooltipPinned.value = false;
 		hoverLeaveCtl?.abort();
 		removeGlobalListeners();
-		if (activePopover === popover) {
-			activePopover = undefined;
-			activeTrigger = undefined;
-		}
+		activePopover = undefined;
+		activeTrigger = undefined;
 		if (restoreType !== null) {
 			popover.setAttribute('popover', restoreType);
 			restoreType = null;

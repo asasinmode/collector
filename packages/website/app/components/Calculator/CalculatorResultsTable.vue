@@ -1739,15 +1739,14 @@ defineExpose({
 								<input v-model="customTotalRowIds" type="checkbox" title="include in custom total" :value="`${section.id}*${row.id}`" @change="onCustomTotalRowsChange" />
 							</label>
 						</td>
-						<th scope="row" :colspan="section.isCustomTotal || section.id === ResultSectionId.Stats ? 2 : undefined" headers="results-table-header-variable" :data-type="(row as IDamageResultTableSectionCustomValueRow).type">
-							<img
-								v-if="row.image"
-								aria-hidden="true"
-								v-bind="{
-									...gameImageAttrs(row.image, 24),
-									...((row as ICustomTotalSectionRow).section && sectionHasTooltip((row as ICustomTotalSectionRow).section) ? bindSectionHoverTooltip({ section: (row as ICustomTotalSectionRow).section, fromCustom: true }) : undefined),
-								}"
-							/>
+						<th
+							scope="row"
+							:colspan="section.isCustomTotal || section.id === ResultSectionId.Stats ? 2 : undefined"
+							headers="results-table-header-variable"
+							:data-type="(row as IDamageResultTableSectionCustomValueRow).type"
+							v-bind="(row as ICustomTotalSectionRow).section && sectionHasTooltip((row as ICustomTotalSectionRow).section) ? bindSectionHoverTooltip({ section: (row as ICustomTotalSectionRow).section, fromCustom: true }) : undefined"
+						>
+							<img v-if="row.image" aria-hidden="true" v-bind="gameImageAttrs(row.image, 24)" />
 							<div v-if="section.isCustomValue">
 								<input
 									:id="`value-${row.id}`"
