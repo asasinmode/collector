@@ -296,9 +296,16 @@ function modifyValueByHSP(value: number, _meta: any, self: DamageSource): number
 	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.healMult ?? 1);
 }
 
+export function calculateResistPercentageReduction(resists: number): number {
+	if (resists >= 0) {
+		return resists / (resists + 100);
+	}
+	return 1 - 100 / (100 - resists);
+}
+
 export function modifyByResists(value: number, flatPen: number, percentPen: number, resists = 0) {
 	const effectiveResists = Math.max(Math.min(resists, 0), resists * (1 - percentPen) - flatPen);
-	return value / (1 + effectiveResists / 100);
+	return value * (1 + calculateResistPercentageReduction(effectiveResists));
 }
 
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
