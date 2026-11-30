@@ -1,9 +1,20 @@
+import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import type ICorki from '@lolcalc/data/files/champion/Corki.json';
 import { VariableType } from '@lolcalc/shared';
+import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { defineChampionVariables } from './shared.ts';
 
+function eMaxStacks(self: DamageSource<'Corki'>): number {
+	return (self.champion.value as typeof ICorki)?.abilities?.e.variants[0]!.dataValues.ShredCap[1] ?? 4;
+}
+
 export default {
+	setupData(self) {
+		return {
+			eStacksOnTarget: clamp(0, Math.round(self.internalData.value.eStacksOnTarget ?? 0), eMaxStacks(self)),
+		};
+	},
 	passive: {
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'passive'>()({
 			meta: {
@@ -38,6 +49,7 @@ export default {
 		}),
 	},
 	e: {
+		maxStacks: eMaxStacks,
 		// TODO shred effect Gatling Gun (x4) This unit's Armor and Magic Resist are reduced.
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'e'>()({
 			TotalDamage: {

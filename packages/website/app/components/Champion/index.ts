@@ -72,6 +72,9 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 	Chogath: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Chogath', 'r', 0), 'ultStacks', 'Feast stacks'),
 	},
+	Corki: {
+		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0), 'eStacksOnTarget', 'Gatling Gun stacks on target', 0, CHAMPION_SPECIFICS.Corki.e.maxStacks),
+	},
 	Darius: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Darius', 'passive', 0), 'isChampionAtMaxBleed', 'is champion at max bleed stacks', false),
 	},

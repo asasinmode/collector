@@ -481,6 +481,7 @@ export interface IChampionInternalDataMap {
 	Bard: { passiveStacks: number; chimeMoveSpeed: number };
 	Belveth: { passiveStacks: number; hasPassiveStack: number };
 	Chogath: { ultStacks: number };
+	Corki: { eStacksOnTarget: number };
 	Darius: { isChampionAtMaxBleed: number };
 	Diana: { isPassiveEmpowered: number };
 	Draven: { passiveStacks: number; wMSProgress: number; applyWAS: number };
