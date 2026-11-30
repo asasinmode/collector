@@ -202,4 +202,8 @@ export const EFFECTS_META: Record<
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0),
 		label: 'Hemoplague',
 	},
+	[EffectObjectName.corkiEGatlingGun]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0),
+		label: 'Gatling Gun',
+	},
 };

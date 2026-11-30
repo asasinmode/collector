@@ -881,6 +881,7 @@ export const EffectObjectName = {
 	oriannaWMS: 'OrianaDissonanceAlly',
 	oriannaETheBall: 'OrianaGhost',
 	vladimirRHemoplague: 'VladimirHemoplagueDebuff',
+	corkiEGatlingGun: 'Gatling_Gun',
 } as const;
 
 export type EffectObjectName = (typeof EffectObjectName)[keyof typeof EffectObjectName];

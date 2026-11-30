@@ -1454,6 +1454,49 @@ export const EFFECT_SPECIFICS = {
 			return [(damageSource.internalData.value as IInternalDataOf<'Vladimir'>).applyR];
 		},
 	}),
+	[EffectObjectName.corkiEGatlingGun]: {
+		...defineEffectSpecific<[gatlingGunStacks: number]>({
+			async setupData(data): Promise<[number]> {
+				return [clamp(0, data?.[0] ?? 0, await EFFECT_SPECIFICS[EffectObjectName.corkiEGatlingGun].maxValue())];
+			},
+			setupDataFromInternalData(damageSource) {
+				return [(damageSource.internalData.value as IInternalDataOf<'Corki'>).eStacksOnTarget];
+			},
+			imgText(data) {
+				return data[0];
+			},
+			watch(effect) {
+				return effect.source.value?.abilityLevels.value.e;
+			},
+			sourceControls: {
+				invalidMessage: (source) => {
+					if (source.listedChampion.value?.id !== ('Corki' satisfies IChampionId)) {
+						return "it's not Corki";
+					}
+				},
+			},
+			calculateHooks: {
+				postInit: {
+					handler(self, { effectStats }) {
+						const effect = self.getEffect(EffectObjectName.corkiEGatlingGun)?.[0];
+						if (!effect || effect.champion.value?.id !== 'Corki') {
+							return;
+						}
+
+						const shreddedResists = CHAMPION_SPECIFICS.Corki.e.shreddedResists(effect.data.value[0], effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.e);
+						effectStats.armor -= shreddedResists;
+						effectStats.magicResist -= shreddedResists;
+					},
+				},
+			},
+		}),
+		maxValue: async (): Promise<number> => {
+			const corki = await useChampion('Corki');
+			return CHAMPION_SPECIFICS.Corki.e.maxStacks({
+				champion: { value: corki },
+			} as DamageSource);
+		},
+	},
 } satisfies IHypotheticalEffectSpecifics;
 
 for (const [effectObjectName, effectSpecific] of Object.entries(EFFECT_SPECIFICS)) {

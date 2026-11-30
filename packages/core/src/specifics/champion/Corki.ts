@@ -1,5 +1,7 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ICorki from '@lolcalc/data/files/champion/Corki.json';
+import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
@@ -50,7 +52,14 @@ export default {
 	},
 	e: {
 		maxStacks: eMaxStacks,
-		// TODO shred effect Gatling Gun (x4) This unit's Armor and Magic Resist are reduced.
+		shreddedResists(stacks: number, champion: IChampion, abilityLevel = 1): number {
+			const shred = championAbilityVariableValue('ShredMax', { abilityKey: 'e', abilityVariant: champion.abilities.e.variants[0]!, abilityLevel });
+			if (typeof shred.value === 'number') {
+				return (shred.value * -stacks) / eMaxStacks({ champion: { value: champion } } as DamageSource);
+			} else {
+				return Number.NaN;
+			}
+		},
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'e'>()({
 			TotalDamage: {
 				type: VariableType.physical,

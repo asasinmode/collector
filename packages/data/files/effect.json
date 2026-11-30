@@ -290,6 +290,10 @@
 			"description": "This unit will take additional damage from all sources until Hemoplague detonates.",
 			"dataKey": "Characters/Vladimir/Spells/VladimirHemoplagueDebuff"
 		},
+		"Gatling_Gun": {
+			"description": "This unit's Armor and Magic Resist are reduced.",
+			"dataKey": "Characters/Corki/Spells/GGunAbility/Gatling_Gun"
+		},
 		"lolcalc6694BitterCold": {
 			"description": "This unit is slowed.",
 			"dataKey": "lolcalc6694BitterCold"
