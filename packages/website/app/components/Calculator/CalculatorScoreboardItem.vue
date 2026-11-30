@@ -154,7 +154,7 @@ function secondStepRemove() {
 		undoRemoveButton.value!.style.display = 'grid';
 		(undoRemoveButton.value!.nextElementSibling as HTMLElement).style.display = 'block';
 		const currentScroll = document.documentElement.scrollTop;
-		undoRemoveButton.value!.focus();
+		undoRemoveButton.value!.focus({ preventScroll: true });
 		document.documentElement.scrollTop = currentScroll;
 		undoRemoveButton.value!.addEventListener('focusout', removeAndFocusNext);
 		el.value!.addEventListener('mouseleave', removeAndFocusNext);
