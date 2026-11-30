@@ -1873,7 +1873,18 @@ export function computeAbilityDescription(champion: IChampion, gameAbilityId: IC
 
 	const reducedCd = abilitySpecific?.calculateCd?.(cooldown, cdr, variant, abilityLevel, damageSource) ?? (cooldown !== undefined && cooldown !== null ? cooldown * cdr : cooldown);
 
-	if (Number.isNaN(reducedCd)) {
+	let ammoRecharge: number | undefined = undefined;
+	if (abilitySpecific?.cdIsAmmo) {
+		const value = variant.ammoRechargeTime?.[abilityLevel || 1];
+		if (value !== undefined) {
+			ammoRecharge = value && roundNumber(value * cdr);
+		} else {
+			console.warn('[DamageSource computeAbilityDescription] ability wanted ammo recharge but not found on variant', gameAbilityId, variant);
+			ammoRecharge = Number.NaN;
+		}
+	}
+
+	if (Number.isNaN(reducedCd) || Number.isNaN(ammoRecharge)) {
 		anyUnknownVariables ||= true;
 	}
 
@@ -1900,6 +1911,7 @@ export function computeAbilityDescription(champion: IChampion, gameAbilityId: IC
 		tooltipExtendedBelowLine: tooltipExtendedBLReplaced,
 		anyUnknownVariables,
 		cooldown: reducedCd && roundNumber(reducedCd, 2),
+		ammoRecharge,
 		cost,
 		abilityLevel,
 		partype: champion.partype,
@@ -2434,6 +2446,8 @@ export interface IComputedAbilityDescription {
 	anyUnknownVariables: boolean | number;
 	/** if `null`, cd element won't be shown in the hover tooltip */
 	cooldown?: number | null;
+	/** will try to be resolved if ability variant specific's `cdIsAmmo` is `true`. Displayed next to the `cooldown` */
+	ammoRecharge?: number;
 	/** if `null`, cost element won't be shown in the hover tooltip */
 	cost?: number | null;
 	partype?: string;

@@ -47,6 +47,7 @@ export default {
 		}),
 	},
 	r: {
+		cdIsAmmo: true,
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'r'>()({
 			meta: {
 				RSmallMissileDamage: {

@@ -1,7 +1,7 @@
 <script setup vapor lang="ts">
 import type { IComputedAbilityDescription } from '@lolcalc/core/DamageSource';
 import { computeAbilityDescription } from '@lolcalc/core/DamageSource';
-import { CHAMPION_IMAGES, PATCH_VERSION, useChampion } from '@lolcalc/data';
+import { CHAMPION_IMAGES, imgUrl, PATCH_VERSION, useChampion } from '@lolcalc/data';
 import type { IChampion } from '@lolcalc/data/types';
 import type { IChampionAbilityHoverTooltipProps } from '~/utils/types';
 
@@ -66,6 +66,16 @@ const costText = computed((): string | undefined => {
 	}
 });
 
+const cdImg = `<img src="${imgUrl('plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/gameplay/cooldown.png')}" width="20" height="20" alt="icon representing cooldown" />`;
+
+const cdHtml = computed<string | undefined>(() => {
+	if (computedDescription.value && abilityKey.value !== 'passive') {
+		const { ammoRecharge, cooldown } = computedDescription.value;
+		const cdText = `${Number.isNaN(cooldown) ? '<span class="unknown">unknown</span>' : `${cooldown}s`} ${cdImg}`;
+		return ammoRecharge === undefined ? cdText : `${Number.isNaN(ammoRecharge) ? '<span class="unknown">unknown</span>' : `${ammoRecharge}s`} Ammo Recharge (${cdText})`;
+	}
+});
+
 defineExpose({ el });
 </script>
 
@@ -86,12 +96,7 @@ defineExpose({ el });
 					: `${abilityKey === 'passive' || (computedDescription!.gameAbilityId.id === 'Aphelios' && abilityKey !== 'q' && abilityKey !== 'r') ? '' : `[${abilityKey?.toUpperCase()}] `} ${computedDescription?.name}`
 			"
 		/>
-		<span v-if="hasCD" v-show="!computedIsLoading" :class="{ unknown: abilityKey !== 'passive' && !computedDescription?.cooldown }">
-			<template v-if="abilityKey !== 'passive'">
-				{{ computedDescription?.cooldown ? `${computedDescription.cooldown}s` : 'unknown' }}
-				<img :src="`https://raw.communitydragon.org/${vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/gameplay/cooldown.png`" width="20" height="20" aria-hidden="true" />
-			</template>
-		</span>
+		<span v-if="hasCD" v-show="!computedIsLoading" v-html="cdHtml" />
 		<span v-if="hasCost" v-show="!computedIsLoading" :class="{ passive: costText === 'Passive' }">
 			{{ costText }}
 		</span>

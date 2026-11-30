@@ -443,6 +443,8 @@ export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = u
 	 * maybe there's a way not to have to declare these manually but in the ability's data I don't see anything that would point an ability's object to what it belongs to (QWER). `updateData` script warns about potential detected but missed ability variants
 	 */
 	additionalVariantsObjectNames?: string[];
+	/** when `true`, the shown cooldown will be `variant.ammoRechargeTime Ammo Recharge (variant.cooldown)` */
+	cdIsAmmo?: boolean;
 	/** additional variants to omit from any potential detected ones. They are not skipped when found, just not warned about when detecting any missed ones */
 	omittedVariantObjectNames?: string[];
 	/** for when an ability variant has multiple images and they should dynamically change */
