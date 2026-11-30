@@ -117,13 +117,13 @@ function ackCurrentStep(fromOk?: boolean) {
 	}
 }
 
-function selectTutorialMode(event: MouseEvent, isGuided: boolean) {
+function selectTutorialMode(event: MouseEvent, isGuided: boolean, forceShift = false) {
 	tutorialState.guided = isGuided;
 	if (isGuided) {
 		for (const id of TUTORIAL_STEP_IDS) {
 			!isDone(id) && !tutorialStepKinds[id] && notDoneGuidedStepIds.add(id);
 		}
-	} else if (event.shiftKey) {
+	} else if (forceShift || event.shiftKey) {
 		for (const id of TUTORIAL_STEP_IDS) {
 			tutorialState.steps[id as ITutorialStepId] = 1;
 		}
@@ -132,6 +132,40 @@ function selectTutorialMode(event: MouseEvent, isGuided: boolean) {
 	}
 	ackCurrentStep();
 }
+
+let noPressTimer: ReturnType<typeof setTimeout> | undefined;
+let longPressTriggered = false;
+
+function startNoLongPress(event: PointerEvent) {
+	if (event.pointerType === 'touch') {
+		cancelNoLongPress();
+		longPressTriggered = false;
+		noPressTimer = setTimeout(() => {
+			noPressTimer = undefined;
+			longPressTriggered = true;
+			selectTutorialMode(event, false, true);
+		}, 1500);
+	}
+}
+
+function cancelNoLongPress() {
+	if (noPressTimer !== undefined) {
+		clearTimeout(noPressTimer);
+		noPressTimer = undefined;
+	}
+}
+
+function handleNoClick(event: MouseEvent) {
+	if (longPressTriggered) {
+		longPressTriggered = false;
+		event.preventDefault();
+		event.stopPropagation();
+	} else {
+		selectTutorialMode(event, false);
+	}
+}
+
+onBeforeUnmount(cancelNoLongPress);
 
 function scheduleUpdate(focus = false) {
 	focusNext ||= focus;
@@ -393,7 +427,7 @@ onBeforeUnmount(() => {
 			<p><strong>lolcalc</strong> can be daunting at first. want an interactive tutorial?</p>
 			<div>
 				<button class="pretend-ui-btn" @click="selectTutorialMode($event, true)">yes <i>(recommended)</i></button>
-				<button class="pretend-ui-btn remove" @click="selectTutorialMode($event, false)">no</button>
+				<button class="pretend-ui-btn remove" @click="handleNoClick" @pointerdown="startNoLongPress" @pointerup="cancelNoLongPress" @pointerleave="cancelNoLongPress" @pointercancel="cancelNoLongPress" @contextmenu.prevent>no</button>
 			</div>
 			<footer>If you feel lost or something's unclear, visit the <NuxtLink to="/guide">guide page</NuxtLink></footer>
 		</template>
