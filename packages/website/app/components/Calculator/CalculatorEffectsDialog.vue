@@ -4,7 +4,8 @@ import { computeAbilityDescription, computeEffectDescription, DamageSource } fro
 import type { IChampionAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { EFFECT_SPECIFICS, EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect';
-import { ITEMS, useChampion } from '@lolcalc/data';
+import { CHAMPIONS, ITEMS, useChampion } from '@lolcalc/data';
+import type { IChampionId } from '@lolcalc/data/types';
 import type { EffectObjectName, TAbilityType } from '@lolcalc/shared';
 import { AbilityType } from '@lolcalc/shared';
 import { CHAMPION_COMPONENTS } from '~/components/Champion';
@@ -70,22 +71,22 @@ const otherEffects: IEffectOptionGroup['options'] = EFFECT_SPECIFICS_OBJECT_ENTR
 );
 
 const championEffects = shallowRef<IEffectOptionGroup['options']>(
-	EFFECT_SPECIFICS_OBJECT_ENTRIES.filter(([, specific]) => specific.sourceAbility.type === AbilityType.champion).map(([effectObjectName, effectSpecific]): IEffectOptionGroup['options'][number] => {
-		const sourceAbilityId = effectSpecific.sourceAbility as IChampionAbilityId;
+	EFFECT_SPECIFICS_OBJECT_ENTRIES.filter(([, specific]) => specific.sourceAbility.type === AbilityType.champion)
+		.toSorted(([, a], [, b]) => CHAMPIONS[a.sourceAbility.id as IChampionId].name.localeCompare(CHAMPIONS[b.sourceAbility.id as IChampionId].name))
+		.map(([effectObjectName, effectSpecific]): IEffectOptionGroup['options'][number] => {
+			const sourceAbilityId = effectSpecific.sourceAbility as IChampionAbilityId;
 
-		const searchString = createSearchString(`${effectSpecific.label};${computeEffectDescription(effectObjectName).description};${sourceAbilityId.id}`);
-		effectSearchStrings.set(effectObjectName, searchString);
+			const searchString = createSearchString(`${effectSpecific.label};${computeEffectDescription(effectObjectName).description};${sourceAbilityId.id}`);
+			effectSearchStrings.set(effectObjectName, searchString);
 
-		return {
-			abilityId: GameAbilityId.build(AbilityType.effect, effectObjectName),
-			sourceAbilityId,
-			name: 'loading...',
-			searchString,
-		};
-	}),
+			return {
+				abilityId: GameAbilityId.build(AbilityType.effect, effectObjectName),
+				sourceAbilityId,
+				name: 'loading...',
+				searchString,
+			};
+		}),
 );
-
-const isLoading = ref(false);
 
 const effectOptionGroups = computed((): IEffectOptionGroup[] => {
 	const groups: IEffectOptionGroup[] = [
@@ -97,7 +98,7 @@ const effectOptionGroups = computed((): IEffectOptionGroup[] => {
 		{
 			type: AbilityType.champion,
 			label: 'champions',
-			options: championEffects.value ?? [],
+			options: championEffects.value,
 		},
 		{
 			type: AbilityType.effect,
@@ -108,35 +109,6 @@ const effectOptionGroups = computed((): IEffectOptionGroup[] => {
 
 	return groups.filter((group) => group.options.length);
 });
-
-const htmlTagRegex = /<(\/)?[a-z ="0-9]+>/gi;
-
-async function loadChampionEffects() {
-	if (championEffects.value || isLoading.value) {
-		return;
-	}
-	isLoading.value = true;
-
-	championEffects.value = await Promise.all(
-		EFFECT_SPECIFICS_OBJECT_ENTRIES.filter(([, specific]) => specific.sourceAbility.type === AbilityType.champion).map(async ([effectObjectName, effectSpecific]): Promise<IEffectOptionGroup['options'][number]> => {
-			const sourceAbilityId = effectSpecific.sourceAbility as IChampionAbilityId;
-			const champion = await useChampion(sourceAbilityId.id);
-			const precomputedSourceAbilityDesc = computeAbilityDescription(champion, sourceAbilityId);
-
-			const searchString = createSearchString(`${effectSpecific.label};${champion.name};${precomputedSourceAbilityDesc.tooltip.replaceAll(htmlTagRegex, '')}`);
-			effectSearchStrings.set(effectObjectName, searchString);
-
-			return {
-				abilityId: GameAbilityId.build(AbilityType.effect, effectObjectName),
-				sourceAbilityId,
-				name: `${champion.name} ${sourceAbilityId.abilityKey === 'passive' ? 'P' : sourceAbilityId.abilityKey.toUpperCase()} - ${precomputedSourceAbilityDesc.name}`,
-				searchString,
-			};
-		}),
-	);
-
-	isLoading.value = false;
-}
 
 const UnknownComponent = defineComponent(
 	(props, _ctx) => {
@@ -271,7 +243,7 @@ defineExpose({
 </script>
 
 <template>
-	<VDialog id="dialog-effects" ref="vDialog" :aria-busy="isLoading" :data-is-searched="search ? '' : undefined" @open="loadChampionEffects" @close="search = ''">
+	<VDialog id="dialog-effects" ref="vDialog" :data-is-searched="search ? '' : undefined" @close="search = ''">
 		<header>
 			<h1>effects</h1>
 			<form method="dialog">
@@ -293,7 +265,7 @@ defineExpose({
 			</div>
 			<h2>loading...</h2>
 		</header>
-		<ul :inert="isLoading">
+		<ul>
 			<li v-for="{ effect } in searchFilteredAppliedEffects" :key="effect.abilityId.id" :style="`anchor-name: --effect-${effect.abilityId.id}-applied`">
 				<Suspense>
 					<component
@@ -319,7 +291,7 @@ defineExpose({
 		</ul>
 		<template v-for="group in effectOptionGroups" :key="group.type">
 			<h2>{{ group.label }}</h2>
-			<ul :inert="isLoading">
+			<ul>
 				<li v-for="effect in damageSource && searchFilteredEffects[group.type]" :key="`${group.type}-${effect.abilityId.id}`" :style="`anchor-name: --effect-${effect.abilityId.id}-all`">
 					<Suspense>
 						<component
