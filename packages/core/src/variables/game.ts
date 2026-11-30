@@ -369,6 +369,8 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 		rv.actualVariableName = variableName;
 	}
 
+	/* this makes it so the name from ability level vars, which are the list shown when shift is held of variable values at different ability levels, is used for the variable name. The goal is to make it friendlier in the results. I think keeping them PascalCase is fine tbh and users are capable of parsing what they are looking at but thought it might be a good idea and it's staying for now.
+	 * This works well but could be improved, as some variables only partially use an ability with a human-readable name. Like there could be base damage [80, 100, 120, 140, 160] with a name like "Friendly Name" that's used in a variable `ComplicatedVar` which is a calculation of that base damage + a stat scaling. Results display `ComplicatedVar` when theoretically that `Friendly Name` could be used instead. If it's implemented, it should be made sure that multiple variables don't use the same underlying `Friendly Name`-d value, otherwise there could be multiple `Friendly Name`s displayed */
 	if (champion) {
 		const abilityLevelVar = abilityVariant.abilityLevelVars?.find((levelVar) => levelVar.name === (rv.actualVariableName ?? variableName));
 		if (abilityLevelVar?.nameOverride) {
@@ -691,7 +693,7 @@ export function replaceGameVariables(
 				actualVariableName ?? variableName,
 				allValues.map((value) => {
 					let parsedValue: string | number = roundNumber(value * multiplier);
-					if (multiplier !== 1) {
+					if (multiplier !== 1 && multiplier !== -1) {
 						parsedValue = `${parsedValue}%`;
 					}
 					return parsedValue;
