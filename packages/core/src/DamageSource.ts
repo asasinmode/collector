@@ -992,7 +992,8 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	await<T extends IChampionId | undefined = Id>(championId: T = this.listedChampion.value?.id): Promise<DamageSource<T>> {
 		return new Promise<DamageSource<T>>((resolve) => {
 			if (championId === this.champion.value?.id) {
-				return this;
+				resolve(this as unknown as DamageSource<T>);
+				return;
 			}
 			watch(
 				this.champion,

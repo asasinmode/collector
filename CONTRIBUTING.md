@@ -78,13 +78,16 @@ The general flow is: _update data script_ pulls game data, _core package_ contai
 
 Core, game related functionality for lolcalc. Going by the files/folders in `@lolcalc/core/src`
 
-- `calculate/` has functions used in `DamageSource`'s computed properties. Namely champion stats and various damage related things.
+- `calculate/` has functions used in `DamageSource`'s computed properties. Namely champion stats and various damage related things. The `championStats.ts` a general stat calculation function that calls hooks of specific things present on a `DamageSource` on the way. However it should be noted that the stats and variables it returns are used in _many_ places and a special attention needs to be paid to handling them. For example of this, look at the references of `IStatsCalculationVariables.rabadonMagicalOpus` - it's tracked and updated from various places
 - `specifics/` contains the implementations of champion abilities, item passives, runes, dragons, effects. If you want to see if something _specific_ is implemented, look here. The rest of the code is supposed to do general stuff that works for any arbitrary champions and items and only calls hooks/uses properties declared here.
 - `variables/` handles replacing/extracting/calculating ability variables. Replacing as in getting a raw description `deals @Variable@ magic damage` and doing its best to put a value to that `Variable`. Extracting goes with replacing. Calculating is necessary for replacing. For example, inside you can find `championAbilityVariableValue(variableName: string)` and the same for item/rune variables, as well as implementation details of turning the [Community Dragon's](https://communitydragon.org/) ability data into a value.
 - `DamageSource.ts` is a big class. Essentially a champion with all of their stuff. Has a lot of logic used by the `DamageSource` and throughout the app as well, like `formatItemDescriptionText` or `computeAbilityDescription`
 - `GameAbilityId.ts` is a small class used for identifying with a string anything from Elise's Spider Q to an exhaust effect, as well as stringifying and parsing these back.
 - `misc.ts` includes mostly utilities for string handling, some being helpers for **@lolcalc/website**.
 - `types.d.ts` self explanatory
+
+> [!TIP]
+> For implementing new or changing existing specifics (game functionality implementations), I recommend first taking a look at the following existing ones that are some of the more complicated implementations encountered so far: Rammus W, Rengar R, Ryze's passive, Jayce R, Overlord's Bloodmail passive, Rell passive effect.
 
 There are tests too, described later on in this document.
 
@@ -96,7 +99,9 @@ Making breaking changes to order parsing is not necessarily forbidden, but defin
 
 ### tests
 
-There are tests. One small one in **@lolcalc/shared** and a lot more robust ones in **@lolcalc/core**. The core tests pertain mostly to the game calculations and usually have a fixture with the data they use. The fixtures should contain all of the data a test needs, so that any changes to the variables introduced in later patches don't break it.
+There are tests. One small one in **@lolcalc/shared** and a lot more robust ones in **@lolcalc/core**. They are made with node's [builtin test runner](https://nodejs.org/api/test.html) and should keep using it, unless a good reason to use something like [vitest](https://vitest.dev/) arises. The only annoying issue I've ran into with them so far is that [`test.only` doesn't work in subtests](https://github.com/nodejs/node/issues/50665).
+
+The core tests pertain mostly to the game calculations and usually have a fixture with the data they use. The fixtures should contain all of the data a test needs, so that any changes to the variables introduced in later patches don't break it.
 
 > [!IMPORTANT]
 > The tests must expect **concrete**, **non-variable** values observed in the game, no calculations are to be made there. If a test is added, it has to be based on the data seen in game.
@@ -116,3 +121,5 @@ pnpm test:core
 # run tests with names including specific string
 pnpm test:core -- --test-name-pattern "Vladimir"
 ```
+
+**@lolcalc/core** test also try to output a localhost url for the failing damage source `failing source: http://localhost:3000/?v=1&src=233...`
