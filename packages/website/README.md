@@ -51,4 +51,4 @@ pnpm generate
 - [ ] build github actions CI/CD
 - [ ] example images
 - [ ] vladimir hemoplague effect
-- [ ] gragas, katarina, sion, volibear, vel'koz, pantheon ability vars
+- [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars

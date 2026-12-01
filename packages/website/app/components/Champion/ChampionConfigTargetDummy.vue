@@ -1,5 +1,6 @@
 <script setup vapor lang="ts">
 import { formatChampionStatValue } from '@lolcalc/core/DamageSource';
+import { linkedFormattedItemImage } from '@lolcalc/core/misc.js';
 import { PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { ALL_CHAMPION_STATS, IChampionStatName } from '@lolcalc/shared';
 import { ALL_CHAMPION_STATS_ENTRIES, CHAMPION_STAT_META } from '@lolcalc/shared';
@@ -112,7 +113,7 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 	<article ref="el" class="config-el-target-dummy-stats">
 		<header>
 			<form @submit.prevent="copyFrom">
-				<label :for="`copy-from-${idSuffix}`"> copy from </label>
+				<label :for="`copy-from-${idSuffix}`">copy from</label>
 				<select :id="`copy-from-${idSuffix}`" v-model="copyStatsFrom" name="fromId" :disabled="!(sourceOptions.length || targetOptions.length)">
 					<option v-if="!(sourceOptions.length || targetOptions.length)" value="">no valid targets</option>
 					<optgroup v-if="sourceOptions.length" label="sources">
@@ -125,6 +126,11 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 				<button :disabled="!copyStatsFrom" class="pretend-ui-btn" type="submit" data-value="baseOnLevel" title="set to base stats">base</button>
 				<button :disabled="!copyStatsFrom" class="pretend-ui-btn" type="submit" data-value="total" title="set to total stats">total</button>
 			</form>
+			<InfoTooltip
+				id-prefix="dummy-extra"
+				:id-suffix
+				:tooltip="`The stats set here are set as <b>base stats of the target dummy</b>. It's different from the practice tool's dummy, specifically its resists. In game, when you give the dummy bonus <scalearmor>armor</scalearmor> and <scalemr>MR</scalemr>, they count as bonus stats and, for example, ${linkedFormattedItemImage('jakSho', 'Jak Sho\'s')} passive will boost them while in <strong>lolcalc</strong> it won't.<br><br> In that specific example, to test the same dummy the game has, just set its stats (in <strong>lolcalc</strong>) to what the game shows it having with ${linkedFormattedItemImage('jakSho', 'Jak Sho')} active`"
+			/>
 			<button class="pretend-ui-btn remove" @click="resetAll">reset all</button>
 		</header>
 		<div v-for="([statName, statMeta], statIndex) in MODIFIABLE_CHAMPION_STAT_ENTRIES" :key="statName">
@@ -148,6 +154,10 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 
 		> header {
 			--at-apply: 'col-span-full flex';
+
+			.info-tooltip-trigger {
+				--at-apply: 'ms-0 my-auto mbs-1 me-2';
+			}
 
 			button {
 				--at-apply: 'px-1.5';
