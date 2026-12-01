@@ -1197,7 +1197,8 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 						return [abilityKey, []];
 					}
 
-					const variants = this.champion.value.abilities[abilityKey].variants;
+					/* optional access since when it runs in tests the fixtures might not have it fully present */
+					const variants = this.champion.value.abilities?.[abilityKey]?.variants ?? [];
 					return [
 						abilityKey,
 						variants.map((variant) => {

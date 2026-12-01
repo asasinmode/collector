@@ -671,6 +671,10 @@
 	"items": {
 		"2501": {
 			"name": "Overlord's Bloodmail",
+			"stats": {
+				"FlatHPPoolMod": 550,
+				"FlatPhysicalDamageMod": 30
+			},
 			"dataValues": {
 				"HPToADPercentage": 0.025,
 				"MissingHealthAD": 0.12,
