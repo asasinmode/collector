@@ -6,13 +6,13 @@ import type { IEffectDataOf } from '@lolcalc/core/specifics';
 import { EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect.ts';
 import type { IEffectData, IMiscData } from '@lolcalc/data';
 import { CHAMPIONS, EFFECTS, ITEMS, MISC, RUNES } from '@lolcalc/data';
-import type { IChampion, IChampionId, IDragonName, IItem, IRunePath, IRunePathName, IRuneShard, IRuneShardSlotName, IRuneShardSlotValue } from '@lolcalc/data/types';
+import type { IChampionId, IDragonName, IItem, IRunePath, IRunePathName, IRuneShard, IRuneShardSlotName, IRuneShardSlotValue } from '@lolcalc/data/types';
 import { AbilityType } from '@lolcalc/shared';
 import { ref, shallowRef } from 'vue';
 
 interface IPatchOverridesFixture {
 	version: string;
-	champions: Partial<Record<IChampionId, Partial<Omit<IChampion, 'abilities'>> & { abilities?: Partial<IChampion['abilities']> }>>;
+	champions: Partial<Record<IChampionId, IOverrides['_testChampion']>>;
 	items: Record<string, Partial<IItem>>;
 	effects?: Partial<IEffectData>;
 	/** dragon fixture's type allows partial but the test will crash if it's trying to use a dragon that's not fixtured. It's intended */
@@ -28,8 +28,7 @@ interface IPatchOverridesFixture {
 }
 
 export async function setupDamageSource<T extends IChampionId>(fixture: IPatchOverridesFixture, championId: T, overrides: IOverrides<T> = {}): Promise<DamageSource<T>> {
-	const rv = await new DamageSource({ champion: CHAMPIONS[championId], _testChampion: fixture.champions[championId] as IChampion, ...overrides }).await();
-	Object.assign(rv.champion.value!, fixture.champions[championId]);
+	const rv = await new DamageSource({ champion: CHAMPIONS[championId], _testChampion: fixture.champions[championId], ...overrides }).await();
 
 	if (!(championId in fixture.champions)) {
 		console.warn('[setupDamageSource] using champion not present in the fixture', fixture.version, championId);

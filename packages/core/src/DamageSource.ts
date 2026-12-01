@@ -64,6 +64,8 @@ export interface IOverrides<Id extends IChampionId | undefined = undefined> {
 	internalItemData?: UnwrapRef<IDamageSource<Id>['internalItemData']>;
 	internalDragonData?: UnwrapRef<IDamageSource<Id>['internalDragonData']>;
 	appliedEffects?: IDamageSourceEffect<IEffectAbilityId<any>>[];
+	/** used in **tests only** to override `this.champion.value` with fixtured data. Is kept for the lifetime of the damage source (in overrides), so if a test were to change a source's champion, this would have to be handled too */
+	_testChampion?: Partial<Omit<IChampion, 'abilities'>> & { abilities?: Partial<IChampion['abilities']> };
 }
 
 let damageSourcesCount = 0;
@@ -217,8 +219,6 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	constructor(
 		overrides: Omit<IOverrides<Id>, 'champion'> & {
 			champion?: { id: Id } & IListedChampion;
-			/** used in **tests only** to override `this.champion.value` with fixtured data. Is kept for all of the damage source, so if a test were to change a source's champion, this would have to be handled too */
-			_testChampion?: Partial<IChampion>;
 		} = {},
 		cloned = false,
 		/**
@@ -315,8 +315,17 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 								unwatch();
 							}
 
+							/* for test fixtures, assign the fixtured properties (keeping the current ones, assuming they are unnecessary for the test) */
 							if (c && overrides._testChampion) {
-								Object.assign(c, overrides._testChampion);
+								for (const property in overrides._testChampion) {
+									if (property === 'abilities') {
+										for (const abilityKey in overrides._testChampion.abilities!) {
+											c.abilities[abilityKey as IChampionAbilityKey] = overrides._testChampion.abilities[abilityKey as IChampionAbilityKey]!;
+										}
+									} else {
+										c[property as keyof IChampion] = overrides._testChampion[property as keyof IChampion] as any;
+									}
+								}
 							}
 
 							if (this.fromStringifiedInternalData) {
@@ -1197,8 +1206,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 						return [abilityKey, []];
 					}
 
-					/* optional access since when it runs in tests the fixtures might not have it fully present */
-					const variants = this.champion.value.abilities?.[abilityKey]?.variants ?? [];
+					const variants = this.champion.value.abilities[abilityKey].variants;
 					return [
 						abilityKey,
 						variants.map((variant) => {
