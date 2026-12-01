@@ -204,10 +204,12 @@ export default {
 		},
 		onChampionPassive: {
 			handler(self, _stats, { calculatedVariables }) {
-				const bonusMS = eCalculateMS(self.internalData.value.eMSProgress, self.champion.value!, self.abilityLevels.value.e);
-				if (!Number.isNaN(bonusMS)) {
-					calculatedVariables.jayceEBonusMS = bonusMS;
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.jayceEBonusMS * 0.01;
+				if (self.internalData.value.eMSProgress) {
+					const bonusMS = eCalculateMS(self.internalData.value.eMSProgress, self.champion.value!, self.abilityLevels.value.e);
+					if (!Number.isNaN(bonusMS)) {
+						calculatedVariables.jayceEBonusMS = bonusMS;
+						calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.jayceEBonusMS * 0.01;
+					}
 				}
 			},
 		},
