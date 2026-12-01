@@ -129,11 +129,11 @@ export const ITEM_SHOP_STAT_FILTERS = {
 	},
 	movement: {
 		name: 'Movement',
-		filter: (item) => !!(item.stats.FlatMovementSpeedMod || item.stats.PercentMovementSpeedMod || item.stats.PercentTenacityMod),
+		filter: (item) => !!(item.stats.FlatMovementSpeedMod || item.stats.PercentMovementSpeedMod || item.searchString.includes('movement')),
 	},
 	vamp: {
 		name: 'Life Steal & omnivamp',
-		filter: (item) => !!(item.stats.PercentLifeStealMod || item.stats.PercentOmnivampMod),
+		filter: (item) => !!(item.stats.PercentLifeStealMod || item.stats.PercentOmnivampMod || item.searchString.includes('spellvamp')),
 	},
 } as const satisfies Record<string, { name: string; filter: (item: IItem) => boolean }>;
 
