@@ -107,7 +107,7 @@ When a test has to be updated, recreate and observe its cases in game, then move
 # runs all tests
 pnpm test
 
-# runes the shared tests, you probably won't need it since it's rarely modified
+# runs the shared tests, you probably won't need it since it's rarely modified
 pnpm test:shared
 
 # the main game logic tests, should be ran often, especially when changing anything that touches calculations/game variables that go into tooltips

@@ -4,6 +4,44 @@ This file is basically a to-do list of everything I thought might be cool to add
 
 Most of the features listed here aren't set in stone and may be discarded. If you'd like to suggest a feature, feel free to contact me/open a [discussion on github](https://github.com/asasinmode/lolcalc/discussions). Make sure it's not already listed here/mentioned on the [lolcalc about page](https://lolcalc.app/about#roadmap).
 
+## finish alpha
+
+### before submitting to riot
+
+- [ ] damage multipliers
+  - [ ] warwick heal mult calculates off of multed/non multed dmg?
+  - [ ] actualizer
+    - [ ] separate in/out going heal & shield
+    - [ ] item damage? says only ability
+- [ ] guide/about page
+  - [ ] guide/about add subheadings to toc
+  - [ ] finish ui guide
+  - [ ] more examples (corki crit/bruiser)
+  - [ ] add screenshots
+  - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
+  - [ ] tutorials
+- [ ] readme.md
+- [ ] contributing.md
+- [ ] submit feedback on page / report issues
+  - [ ] rust wasm cloudflare worker server
+  - [ ] github issue template
+  - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
+- [ ] cleanup git history
+- [ ] check if .md links work
+- [ ] start doing releases
+
+### after submitting
+
+- [ ] auto attack modifiers (on hit, passives, etc.)
+- [ ] update about page roadmap removing the alpha things
+- [ ] service worker cache lolcalc files too
+- [ ] PWA
+- [ ] move to lolcalc.app
+- [ ] build github actions CI/CD
+- [ ] example images
+- [ ] vladimir hemoplague effect
+- [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
+
 ## finish beta (first release)
 
 With these done, `v1.0.0` will release and the beta will end.
