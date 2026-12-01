@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import test from 'node:test';
 import type { IOverrides } from '@lolcalc/core/DamageSource';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
-import fixture from '../fixtures/16.10.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.23.1.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {
@@ -25,12 +25,12 @@ test('Briar, shards 211', async (t) => {
 			...sourceCommon,
 			items: [ITEMS_BY_NAME.overlordsBloodmail],
 		});
-		damageSource.currentHealth.value = 423;
+		damageSource.currentHealth.value = 499;
 
 		typedPartialDeepStrictEqual(
 			damageSource.computed.formattedStatTotals.value,
 			{
-				attackDamage: 115,
+				attackDamage: 123,
 				abilityHaste: 8,
 				moveSpeed: 349,
 				hpRegen: 0,
@@ -61,9 +61,13 @@ test('Briar ad related passive items', async (t) => {
 		});
 		damageSource.currentHealth.value = 564;
 
-		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-			attackDamage: 127,
-		});
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 136,
+			},
+			damageSource,
+		);
 	});
 
 	await t.test('bloodmail, endless hunger | full hp', async () => {
@@ -72,10 +76,14 @@ test('Briar ad related passive items', async (t) => {
 			items: [ITEMS_BY_NAME.overlordsBloodmail, ITEMS_BY_NAME.endlessHunger],
 		});
 
-		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-			attackDamage: 181,
-			abilityHaste: 21,
-		});
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 191,
+				abilityHaste: 22,
+			},
+			damageSource,
+		);
 	});
 
 	await t.test('bloodmail, endless hunger | partial hp', async () => {
@@ -85,10 +93,14 @@ test('Briar ad related passive items', async (t) => {
 		});
 		damageSource.currentHealth.value = 564;
 
-		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-			attackDamage: 198,
-			abilityHaste: 23,
-		});
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 206,
+				abilityHaste: 24,
+			},
+			damageSource,
+		);
 	});
 
 	await t.test("bloodmail, endless hunger, sterak's gage | full hp", async () => {
@@ -97,11 +109,15 @@ test('Briar ad related passive items', async (t) => {
 			items: [ITEMS_BY_NAME.overlordsBloodmail, ITEMS_BY_NAME.endlessHunger, ITEMS_BY_NAME.steraksGage],
 		});
 
-		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-			attackDamage: 218,
-			abilityHaste: 26,
-			tenacity: 36,
-		});
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 231,
+				abilityHaste: 27,
+				tenacity: 36,
+			},
+			damageSource,
+		);
 	});
 
 	await t.test("bloodmail, endless hunger, sterak's gage | partial hp", async () => {
@@ -111,9 +127,13 @@ test('Briar ad related passive items', async (t) => {
 		});
 		damageSource.currentHealth.value = 518;
 
-		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-			attackDamage: 244,
-			abilityHaste: 29,
-		});
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 254,
+				abilityHaste: 30,
+			},
+			damageSource,
+		);
 	});
 });

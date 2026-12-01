@@ -1,7 +1,8 @@
 {
-	"version": "16.10.1",
+	"version": "26.23.1",
 	"champions": {
 		"Briar": {
+			"partype": "Fury",
 			"stats": {
 				"hp": 625,
 				"hpperlevel": 95,
@@ -24,15 +25,118 @@
 				"attackspeedperlevel": 2,
 				"attackspeed": 0.644,
 				"attackspeedratio": 0.669
+			},
+			"abilities": {
+				"passive": {
+					"maxLevel": 0,
+					"variants": [
+						{
+							"name": "Crimson Curse",
+							"objectName": "BriarP",
+							"dataKey": "Characters/Briar/Spells/BriarPAbility/BriarP",
+							"image": "assets/characters/briar/hud/icons2d/briarp.png",
+							"tooltip": "{{Spell_BriarP_Tooltip}}",
+							"tooltipExtended": "{{ Spell_BriarP_Tooltip }}<br><rules>Briar <healing>heals</healing> for @PercentOfBleedHealedOnKill*100@% of the remaining bleed damage when a bleeding enemy dies.</rules>",
+							"dataValues": {
+								"BleedDuration": [5, 5, 5, 5, 5, 5, 5],
+								"BleedTickRate": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"HealPercent": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+								"HealShieldPerMissingHPPercent": [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4],
+								"CurrentHealthPercentCost": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05],
+								"BleedPercentAdd": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+								"MaxBleedStacks": [5, 5, 5, 5, 5, 5, 5],
+								"PercentOfBleedHealedOnKill": [1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25]
+							},
+							"spellCalculations": {
+								"{15da76ad}": {
+									"mFormulaParts": [
+										{
+											"mStartValue": 2,
+											"mEndValue": 10,
+											"__type": "ByCharLevelInterpolationCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mStatFormula": 2,
+											"mCoefficient": 0.1,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"{f06e5a79}": {
+									"mMultiplier": {
+										"mNumber": 3,
+										"__type": "NumberCalculationPart"
+									},
+									"tooltipOnly": true,
+									"mModifiedGameCalculation": "{15da76ad}",
+									"__type": "GameCalculationModified"
+								},
+								"BleedDamageOverDurationTooltip": {
+									"mMultiplier": {
+										"mDataValue": "BleedDuration",
+										"__type": "NamedDataValueCalculationPart"
+									},
+									"tooltipOnly": true,
+									"mModifiedGameCalculation": "{15da76ad}",
+									"__type": "GameCalculationModified"
+								},
+								"BleedMaxDamageOverDurationTooltip": {
+									"mMultiplier": {
+										"mPart1": {
+											"mDataValue": "BleedDuration",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										"mPart2": {
+											"mNumber": 2,
+											"__type": "NumberCalculationPart"
+										},
+										"__type": "ProductOfSubPartsCalculationPart"
+									},
+									"tooltipOnly": true,
+									"mModifiedGameCalculation": "{15da76ad}",
+									"__type": "GameCalculationModified"
+								},
+								"{b38f3487}": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "HealShieldPerMissingHPPercent",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 12,
+											"mStatFormula": 2,
+											"mCoefficient": 0.00025,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"TotalHealPerMissingHPPercentTooltip": {
+									"mMultiplier": {
+										"mNumber": 100,
+										"__type": "NumberCalculationPart"
+									},
+									"tooltipOnly": true,
+									"mModifiedGameCalculation": "{b38f3487}",
+									"__type": "GameCalculationModified"
+								}
+							}
+						}
+					]
+				}
 			}
 		}
 	},
 	"items": {
 		"2501": {
-			"name": "Overlord's Bloodmail",
+			"searchString": "overlordsbloodmail;health;damage;attackdamage",
+			"stats": {
+				"FlatHPPoolMod": 550,
+				"FlatPhysicalDamageMod": 40
+			},
 			"dataValues": {
 				"HPToADPercentage": 0.025,
-				"MissingHealthAD": 0.12,
+				"MissingHealthAD": 0.1,
 				"MissingHealthThreshold": 0.7
 			},
 			"itemCalculations": {
@@ -57,7 +161,7 @@
 			}
 		},
 		"2517": {
-			"name": "Endless Hunger",
+			"searchString": "endlesshunger;bloodsphere;damage;lifesteal;spellvamp;tenacity;abilityhaste;attackdamage",
 			"stats": {
 				"FlatPhysicalDamageMod": 65,
 				"PercentOmnivampMod": 0.05,
@@ -67,6 +171,13 @@
 				"OmnivampOnTakedown": 0.15,
 				"OmnivampDuration": 8,
 				"TakedownWindow": 3
+			},
+			"stringCalculations": {
+				"HasteFromAD": {
+					"MeleeResult": "@HasteFromADMelee@",
+					"RangedResult": "@HasteFromADRanged@",
+					"DefaultResult": "@HasteFromADMelee@"
+				}
 			},
 			"itemCalculations": {
 				"HasteFromADRanged": {
@@ -83,10 +194,6 @@
 						}
 					]
 				},
-				"__renamedVariables": {
-					"{87892572}": "HasteFromADRanged",
-					"{e4d9f16b}": "HasteFromADMelee"
-				},
 				"HasteFromADMelee": {
 					"mFormulaParts": [
 						{
@@ -101,17 +208,10 @@
 						}
 					]
 				}
-			},
-			"stringCalculations": {
-				"HasteFromAD": {
-					"MeleeResult": "@HasteFromADMelee@",
-					"RangedResult": "@HasteFromADRanged@",
-					"DefaultResult": "@HasteFromADMelee@"
-				}
 			}
 		},
 		"3053": {
-			"name": "Sterak's Gage",
+			"searchString": "steraksgage;shield;sterakscage;health;damage;tenacity",
 			"stats": {
 				"FlatHPPoolMod": 400,
 				"PercentTenacityMod": 0.2
@@ -125,7 +225,7 @@
 				"ReductionAmount": 0.5,
 				"BaseShieldRatio": 0.6,
 				"HealDuration": 5,
-				"ADtoAD": 0.45,
+				"ADtoAD": 0.5,
 				"TimeBeforeDecay": 0.75,
 				"TenacityDuration": 8,
 				"SizeIncrease": 0.1,
@@ -224,54 +324,26 @@
 					]
 				}
 			}
-		},
-		"3170": {
-			"name": "Swiftmarch",
-			"stats": {
-				"FlatMovementSpeedMod": 65
-			},
-			"dataValues": {
-				"MoveSpeedMultiplier": 0.04,
-				"SlowResistTooltip": 0.4,
-				"MSAdaptiveRatio": 0.05
-			},
-			"itemCalculations": {
-				"{5e4a31e2}": {
-					"mFormulaParts": [
-						{
-							"mBuffName": "{35c412b6}",
-							"mCoefficient": 1,
-							"__type": "BuffCounterByCoefficientCalculationPart"
-						}
-					]
-				},
-				"MSToAdaptiveCalc": {
-					"mFormulaParts": [
-						{
-							"mStat": 7,
-							"mDataValue": "MSAdaptiveRatio",
-							"__type": "StatByNamedDataValueCalculationPart"
-						}
-					]
-				}
-			}
 		}
 	},
 	"runes": {
 		"shards": {
 			"offensive": {
 				"adaptive": {
+					"id": 5008,
 					"effectAmount": {
-						"StatGain2": 12,
+						"StatGain2": 9,
 						"StatGain1": 5.4
 					}
 				},
 				"attackspeed": {
+					"id": 5005,
 					"effectAmount": {
 						"StatGain": 10
 					}
 				},
 				"cdrscaling": {
+					"id": 5007,
 					"effectAmount": {
 						"HasteGain": 8
 					}
@@ -279,17 +351,20 @@
 			},
 			"flex": {
 				"adaptive": {
+					"id": 5008,
 					"effectAmount": {
 						"StatGain2": 9,
 						"StatGain1": 5.4
 					}
 				},
 				"movementspeed": {
+					"id": 5010,
 					"effectAmount": {
 						"StatGain1": 2.5
 					}
 				},
 				"healthscaling": {
+					"id": 5001,
 					"effectAmount": {
 						"StatGainMin": 10,
 						"StatGainMax": 180
@@ -298,16 +373,19 @@
 			},
 			"defensive": {
 				"health": {
+					"id": 5011,
 					"effectAmount": {
 						"StatGain": 65
 					}
 				},
 				"tenacity": {
+					"id": 5013,
 					"effectAmount": {
 						"StatGain": 15
 					}
 				},
 				"healthscaling": {
+					"id": 5001,
 					"effectAmount": {
 						"StatGainMin": 10,
 						"StatGainMax": 180
