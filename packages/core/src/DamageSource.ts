@@ -217,6 +217,8 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	constructor(
 		overrides: Omit<IOverrides<Id>, 'champion'> & {
 			champion?: { id: Id } & IListedChampion;
+			/** used in **tests only** to override `this.champion.value` with fixtured data. Is kept for all of the damage source, so if a test were to change a source's champion, this would have to be handled too */
+			_testChampion?: Partial<IChampion>;
 		} = {},
 		cloned = false,
 		/**
@@ -311,6 +313,10 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 						(c) => {
 							for (const unwatch of this.internalData.value?._watchHandles ?? []) {
 								unwatch();
+							}
+
+							if (c && overrides._testChampion) {
+								Object.assign(c, overrides._testChampion);
 							}
 
 							if (this.fromStringifiedInternalData) {
