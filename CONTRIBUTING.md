@@ -40,9 +40,21 @@ The overall structure is: _update data script_ pulls game data, _core package_ c
 
 The root `scripts` directory contains the following
 
+### updateData
+
+Used for updating lolcalc's game data. Pulls stuff from [data dragon](https://developer.riotgames.com/docs/lol) and [community dragon](https://communitydragon.org/), parses and modifies it, then updates `.json` files in the `packages/data`. Additionally tries to report any broken things it recognizes
+
+```sh
+# check the latest version, then pull if different from lolcalc's
+node .\scripts\updateData.ts
+
+# or a specific patch
+node .\scripts\updateData.ts 16.20.1
+```
+
 ### updateTestFixture
 
-Used for updating game data test fixtures with specific properties
+Used for updating test fixtures with specific game data
 
 ```sh
 node .\scripts\updateTestFixture.ts [patch] -i [item id or search query] -c [champion id]:[ability keys separated by commas] -d [dragon name]:[stack|soul] -e [effect object name]
@@ -59,7 +71,3 @@ node .\scripts\updateTestFixture.ts 16.16 -d infernal:stack -d mountain:stack
 # add ghost and botrk slow effects
 node .\scripts\updateTestFixture.ts 16.16 -e SummonerHaste -e 3153
 ```
-
-### updateData
-
-TODO

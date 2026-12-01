@@ -141,10 +141,7 @@ export type IItemShopStatFilter = keyof typeof ITEM_SHOP_STAT_FILTERS;
 
 export const ABILITY_VARIANT_IMMOBILIZING_SPELL_TAGS: string[] = ['Trait_ImmobilizingCCSpell'];
 
-/*
- * taken from llm, might need adjusting. Don't know where it's from
- * other cc abilities are detected based on `mSpellTags`
- */
+/* taken from llm, might need adjusting. Don't know where it's from. Other cc abilities are detected based on `mSpellTags` */
 export const ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS: number =
 	(2 ** 16) | // pull (Diana R, Orianna R)
 	(2 ** 22) | // knockback (Milio Q, Briar E)
