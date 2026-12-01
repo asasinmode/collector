@@ -129,7 +129,7 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 			<InfoTooltip
 				id-prefix="dummy-extra"
 				:id-suffix
-				:tooltip="`The stats set here are set as <b>base stats of the target dummy</b>. It's different from the practice tool's dummy, specifically its resists. In game, when you give the dummy bonus <scalearmor>armor</scalearmor> and <scalemr>MR</scalemr>, they count as bonus stats and, for example, ${linkedFormattedItemImage('jakSho', 'Jak Sho\'s')} passive will boost them while in <strong>lolcalc</strong> it won't.<br><br> In that specific example, to test the same dummy the game has, just set its stats (in <strong>lolcalc</strong>) to what the game shows it having with ${linkedFormattedItemImage('jakSho', 'Jak Sho')} active`"
+				:tooltip="`The stats set here are set as <b>base stats of the target dummy</b>. It's different from the practice tool's dummy, specifically its resists. In game, when you give the dummy <scalearmor>armor</scalearmor> and <scalemr>MR</scalemr>, they count as bonus stats and, for example, ${linkedFormattedItemImage('jakSho', 'Jak Sho\'s')} passive will boost them while in <strong>lolcalc</strong> it won't.<br><br> In that specific example, to test the same dummy the game has, just set its stats (in <strong>lolcalc</strong>) to what the game shows it having with ${linkedFormattedItemImage('jakSho', 'Jak Sho')} active`"
 			/>
 			<button class="pretend-ui-btn remove" @click="resetAll">reset all</button>
 		</header>

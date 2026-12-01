@@ -1472,7 +1472,8 @@ defineExpose({
 									<Icon class="i-ph:info-fill" />
 								</span>
 								<p id="flip-results-info" popover="hint" class="hover-tooltip" v-bind="bindInfoPopoverAttrs()" @click.prevent="">
-									this is not equivalent to swapping <i>scoreboard's</i> <i>sources</i> with the <i>targets</i>. See the <NuxtLink to="/guide#apply-x-on-target" target="_blank">guide page</NuxtLink> for a more detailed explanation
+									this is not equivalent to swapping <i>scoreboard's</i> <i>sources</i> with the <i>targets</i>. See the <NuxtLink to="/guide#apply-x-on-target" target="_blank" @click.stop.capture="">guide page</NuxtLink> for a more
+									detailed explanation
 								</p>
 							</label>
 							<button
