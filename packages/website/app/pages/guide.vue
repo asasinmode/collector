@@ -168,7 +168,14 @@ const applyXOnTargetStepConfigs = {
 						<li><NuxtLink to="#effects-dialog">effects dialog</NuxtLink></li>
 					</ul>
 				</li>
-				<li><NuxtLink to="#tutorials">tutorials</NuxtLink></li>
+				<li>
+					<NuxtLink to="#tutorials">tutorials</NuxtLink>
+					<ul>
+						<li><NuxtLink to="#apply-external-effect">apply external effects</NuxtLink></li>
+						<li><NuxtLink to="#apply-x-on-target">apply X on target, flip results</NuxtLink></li>
+						<li><NuxtLink to="#rell-passive">Rell passive</NuxtLink></li>
+					</ul>
+				</li>
 				<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
 				<li><NuxtLink to="#q-a">q&a</NuxtLink></li>
 			</ul>
@@ -326,7 +333,10 @@ const applyXOnTargetStepConfigs = {
 			<span>reset done <Icon class="i-ph:check-bold" /></span>
 		</button>
 		<details>
-			<summary id="apply-external-effect">applying external effects</summary>
+			<summary id="apply-external-effect">
+				applying external effects
+				<TextPageSectionLink target="apply-external-effect" text="apply external effects" />
+			</summary>
 			<ol>
 				<li>Select a champion, then press the <b>"effects"</b> button to open the <i>effects dialog</i>.</li>
 				<li>
@@ -358,7 +368,10 @@ const applyXOnTargetStepConfigs = {
 			<div class="tmp-image" />
 		</details>
 		<details>
-			<summary id="apply-x-on-target">"apply X on target" items or abilities and "flip results"</summary>
+			<summary id="apply-x-on-target">
+				"apply X on target" items or abilities and "flip results"
+				<TextPageSectionLink target="apply-x-on-target" text="apply x on target" />
+			</summary>
 			<p class="game-description" v-html="tutorialApplyOnTarget.info.value" />
 			<p class="alert info">
 				<strong>applying an effect works only in one direction</strong>. Checking "apply to target" on a <i>scoreboard damage target</i> won't apply that effect onto the source, regardless of if the results are flipped
@@ -401,7 +414,10 @@ const applyXOnTargetStepConfigs = {
 			</p>
 		</details>
 		<details>
-			<summary>Rell passive resists drain</summary>
+			<summary id="rell-passive">
+				Rell passive resists drain
+				<TextPageSectionLink target="rell-passive" text="Rell passive resists drain" />
+			</summary>
 			<p>TODO it's complicated</p>
 		</details>
 
