@@ -157,7 +157,17 @@ const applyXOnTargetStepConfigs = {
 			<h2>contents</h2>
 			<ul>
 				<li><NuxtLink to="#qol-tips">qol tips</NuxtLink></li>
-				<li><NuxtLink to="#ui-guide">UI guide</NuxtLink></li>
+				<li>
+					<NuxtLink to="#ui-guide">UI guide</NuxtLink>
+					<ul>
+						<li><NuxtLink to="#configuration-scoreboard">configuration scoreboard</NuxtLink></li>
+						<li><NuxtLink to="#scoreboard-item">scoreboard item</NuxtLink></li>
+						<li><NuxtLink to="#config-element">config element</NuxtLink></li>
+						<li><NuxtLink to="#guide-results">results table</NuxtLink></li>
+						<li><NuxtLink to="#game-dialogs">champ select, item shop, runes</NuxtLink></li>
+						<li><NuxtLink to="#effects-dialog">effects dialog</NuxtLink></li>
+					</ul>
+				</li>
 				<li><NuxtLink to="#tutorials">tutorials</NuxtLink></li>
 				<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
 				<li><NuxtLink to="#q-a">q&a</NuxtLink></li>
@@ -183,19 +193,22 @@ const applyXOnTargetStepConfigs = {
 			List of the <strong>lolcalc</strong> UI elements with short descriptions. Throughout the website, they will be referred to by the names used here. The next section, <b>tutorials</b>, has more hands-on guides that showcase their usage.
 		</p>
 		<dl>
-			<dt>configuration scoreboard</dt>
+			<dt id="configuration-scoreboard">configuration scoreboard <TextPageSectionLink target="configuration-scoreboard" text="configuration scoreboard" /></dt>
 			<dd>
 				The first section of the calculator where you can configure <i>damage sources</i> and <i>damage targets</i>. If you want to change something, do it here. The <i>results</i> (described below) should be thought of as
 				<b>"view only"</b> - no changes to champions can be made in them.
 				<div class="tmp-image" />
 			</dd>
-			<dt>scoreboard item (damage source/target)</dt>
+			<dt id="scoreboard-item">scoreboard item (damage source/target) <TextPageSectionLink target="scoreboard-item" text="scoreboard item" /></dt>
 			<dd>
 				The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and role quest. A whole of champion and everything they can have configured
 				might be referred to as a <i>source</i>. <i>Note that the layout shifts considerably on small screens to fit everything</i>
 				<div class="tmp-image" />
 			</dd>
-			<dt id="config-element">config element</dt>
+			<dt id="config-element">
+				config element
+				<TextPageSectionLink target="config-element" text="config element" />
+			</dt>
 			<dd>
 				<p>
 					These appear both in <i>scoreboard items</i> and the <i>effects dialog</i>. If an ability, item or an effect can be configured (and is implemented, beware that most champion abilities are not as of now), a dedicated
@@ -209,7 +222,10 @@ const applyXOnTargetStepConfigs = {
 				<!-- image showcasing source config el + one with snapshot and the snapshot value tooltip -->
 				<div class="tmp-image" />
 			</dd>
-			<dt>results table (results)</dt>
+			<dt id="guide-results">
+				results table (results)
+				<TextPageSectionLink target="guide-results" text="results table" />
+			</dt>
 			<dd>
 				The table found below the <i>configuration scoreboard</i> where you can see and compare most of the calculated values
 				<div class="tmp-image" />
@@ -279,7 +295,10 @@ const applyXOnTargetStepConfigs = {
 					</dd>
 				</dl>
 			</dd>
-			<dt>champ select, item shop, runes dialog</dt>
+			<dt id="game-dialogs">
+				champ select, item shop, runes dialog
+				<TextPageSectionLink target="game-dialogs" text="game dialogs" />
+			</dt>
 			<dd>
 				All of these function roughly the same way their in-game counterparts do. One difference is that the item tooltips have an additional functionality. Some of them, when hovered, in the footer at the bottom have text saying
 				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory vs when you look at
@@ -287,7 +306,10 @@ const applyXOnTargetStepConfigs = {
 				<!-- image of the same item shop vs inventory view -->
 				<div class="tmp-image" />
 			</dd>
-			<dt id="effects-dialog">effects dialog</dt>
+			<dt id="effects-dialog">
+				effects dialog
+				<TextPageSectionLink target="effects-dialog" text="effects dialog" />
+			</dt>
 			<dd>
 				All effects currently implemented in <strong>lolcalc</strong> can be applied in the <i>effects dialog</i>, opened with the <b>"effects"</b> button found next to the <i>stats panel</i>. Inside, you will find
 				<i><NuxtLink to="#config-element">config elements</NuxtLink></i> of every effect. Effects that have been configured will be duplicated at the top of the dialog for quicker access

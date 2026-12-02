@@ -205,29 +205,38 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		> h2 {
 			--at-apply: 'text-[length:--fluid-22-28] font-700 mbs-[--fluid-22-48] mbe-[0.5em] text-white relative scroll-m-bs-5 inline-fit';
+		}
 
-			> a {
-				--at-apply: 'op-0 inline-block ps-1 pe-2';
+		> dl > dt {
+			--at-apply: 'relative';
+		}
 
-				> span:last-child {
-					--at-apply: 'sr-only';
-				}
+		> h2 > a,
+		> dl > dt > a {
+			--at-apply: 'op-0 inline-block ps-1 pe-2';
+
+			> span:last-child {
+				--at-apply: 'sr-only';
+			}
+		}
+
+		@media (width >= 920px) {
+			> h2::before,
+			> dl > dt::before {
+				--at-apply: 'absolute -inset-y-0.25 -inset-s-0 translate-y-0.5 -translate-x-full op-0 z-0 px-1 block';
+				content: '#';
 			}
 
-			@media (width >= 920px) {
-				&::before {
-					--at-apply: 'absolute -inset-y-0.25 -inset-s-0 translate-y-0.5 -translate-x-full op-0 z-0 px-1 block';
-					content: '#';
-				}
-
-				> a {
-					--at-apply: 'absolute -inset-s-0 inset-bs-0.5 -translate-x-full z-1';
-				}
+			> h2 > a,
+			> dl > dt > a {
+				--at-apply: 'absolute -inset-s-0 inset-bs-0.5 -translate-x-full z-1';
 			}
 		}
 
 		> h2 > a:focus-visible,
-		> h2:hover > a {
+		> dl > dt > a:focus-visible,
+		> h2:hover > a,
+		> dl > dt:hover > a {
 			--at-apply: 'op-100';
 		}
 
@@ -273,7 +282,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		.link-like {
 			--at-apply: 'text-blue-400';
 
-			&:not(h2 > a):hover {
+			&:hover {
 				--at-apply: 'underline';
 			}
 		}

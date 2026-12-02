@@ -14,8 +14,6 @@ withDefaults(
 <template>
 	<component :is="tag" :id>
 		{{ text }}
-		<NuxtLink :to="`#${id}`">
-			<span aria-hidden="true">#</span><span>link to the "{{ text }}" section</span>
-		</NuxtLink>
+		<TextPageSectionLink :target="id" :text />
 	</component>
 </template>
