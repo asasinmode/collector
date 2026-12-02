@@ -301,8 +301,8 @@ export function calculateResistPercentageReduction(resists: number): number {
 }
 
 export function modifyByResists(value: number, flatPen: number, percentPen: number, resists = 0) {
-	const effectiveResists = Math.max(Math.min(resists, 0), resists * (1 - percentPen) - flatPen);
-	return value * (1 + calculateResistPercentageReduction(effectiveResists));
+	const effectiveResists = resists < 0 ? resists - flatPen : resists * (1 - percentPen) - flatPen;
+	return value * (1 - calculateResistPercentageReduction(effectiveResists));
 }
 
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
