@@ -174,7 +174,7 @@ function undoRemove() {
 
 function removeAndFocusNext(event?: FocusEvent) {
 	/* on ios firefox 161.0 for some reason when the restore btn is clicked, the relatedTarget is null and this fires before `undoRemove` so the restore button did nothing and deleted the item anyway */
-	if (!el.value || !event?.relatedTarget || event.relatedTarget === undoRemoveButton.value) {
+	if (!el.value || (event && (!event?.relatedTarget || event.relatedTarget === undoRemoveButton.value))) {
 		return;
 	}
 	const nextElement = el.value!.nextElementSibling;
