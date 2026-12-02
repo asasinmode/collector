@@ -74,6 +74,12 @@ The general flow is: _update data script_ pulls game data, _core package_ contai
 
 ### @lolcalc/data
 
+Most of the game data, updated with the `scripts/updateData.ts`, lives here. Mainly json files extracted and parsed from [community dragon](https://communitydragon.org/), but also some consts or helpers that made sense to be put here.
+
+### @lolcalc/shared
+
+Utils, helpers and variables shared between all of the packages. Fairly minimal and static.
+
 ### @lolcalc/core
 
 Core, game related functionality for lolcalc. Going by the files/folders in `@lolcalc/core/src`
@@ -123,3 +129,18 @@ pnpm test:core -- --test-name-pattern "Vladimir"
 ```
 
 **@lolcalc/core** test also try to output a localhost url for the failing damage source `failing source: http://localhost:3000/?v=1&src=233...`
+
+### @lolcalc/website
+
+The [lolcalc.app](https://lolcalc.app) website's source code. Made with [vue](https://vuejs.org/) and [nuxt](https://nuxt.com/). Is the UI for the calculator and has about and guide pages that describe a lot about the website and shine light on some internals. Must read if you want to know how **lolcalc** works.
+
+#### index.vue
+
+Is the calculator page. A lot of the UI is already described on the guide page's ["UI guide"](https://lolcalc.app/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
+
+- State is restored both in `app.vue` and `CalculatorResultsTable.vue`. App as it has the access to route query on load, table for between-page navigation. State logic lives in `composables/useCalculatorState`.
+- Configuration element for game effects, like champion/item passives or effects are declared in `components/{Champion,Dragon,Effect,Item}/index.ts` with a few select dedicated ones that require a non-generic UI. Additionally, effect components specifically are generated at the end of those files from the data in `@lolcalc/core/src/specifics/effect.ts`.
+- Those configuration elements are in `components/Calculator/ConfigEl/*` and `utils/component.ts`.
+- Game UI, like item shop, hover tooltips or champ select live in `components/Lol`. The effects dialog, which is kind of in same vein of damage source configuration, can be found in `components/Calculator/CalculatorEffectsDialog.vue`.
+- Calculator UI, like the scoreboard, scoreboard item or the results table is in `components/Calculator`.
+- There's custom logic for generating css variables on the fly from their names in `modules/fluid-variables.ts`. The short of it is files are scanned for `--fluid-X-Y` or `--vfluid-X-Y` and a `clamp` expression will be assigned to them that transitions smoothly between the X/Y sizes based on viewport size.
