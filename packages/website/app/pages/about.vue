@@ -199,8 +199,9 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		@media (width >= 1504px) {
 			> nav {
-				--at-apply: 'col-start-3 sticky inset-bs-[--fluid-12-32] row-start-1 -mbe-[calc(100%+var(--fluid-12-32))]';
-				translate: calc(2 * var(--size-page-px)) 0px;
+				/* inset block start is hard coded page header (nav) size + #about/#guide padding block start */
+				--at-apply: 'col-start-3 sticky inset-bs-23.25 row-start-1 -mbe-full';
+				translate: var(--fluid-f1504-10-92-t1920) 0px;
 			}
 		}
 
