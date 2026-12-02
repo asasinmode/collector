@@ -187,7 +187,8 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 				--at-apply: 'font-600 text-neutral-100 tracking-wide text-xl mbe-1';
 			}
 
-			> ul {
+			> ul,
+			> ul > li > ul {
 				--at-apply: 'ps-3 ms-2 b-s b-neutral-700 list-none';
 			}
 		}
@@ -404,6 +405,12 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 			.code-like img:is([title], [aria-hidden]) {
 				--at-apply: 'me-0';
+			}
+		}
+
+		> nav {
+			> ul > li > ul > li {
+				--at-apply: 'ms-0 mbs-0';
 			}
 		}
 	}

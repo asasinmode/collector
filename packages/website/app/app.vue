@@ -24,8 +24,10 @@ useHead({
 		{ rel: 'icon', href: 'favicon_dark.png', media: 'prefers-color-scheme: dark' },
 	],
 	style: [
+		/* putting layers declaration order here because it seems like, especially on dev server, the first declaration sticks and makes it hard to debug if they are out of order */
 		{
-			textContent: `:root {
+			textContent: `@layer base, page, utilities, components, overrides;
+:root {
 	--masterwork-border-url: url(${imgUrl('game/assets/items/itemmodifiers/bordertreatmentornn.png')});
 	--empty-champion-url: url(${imgUrl('plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/-1.png')})
 }`,
@@ -426,7 +428,7 @@ onMounted(() => {
 
 					@media (width >= 680px) {
 						& {
-							--at-apply: 'flex static py-0 pe-0 bg-transparent flex-row justify-end items-center order-4 inline-max min-inline-0';
+							--at-apply: 'flex static py-0 pe-0 bg-transparent flex-row justify-end items-center order-4 inline-max min-inline-0 of-visible';
 						}
 					}
 
