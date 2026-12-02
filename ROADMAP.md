@@ -21,11 +21,11 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
   - [ ] tutorials
 - [ ] readme.md
-- [ ] contributing.md
 - [ ] submit feedback on page / report issues
   - [ ] rust wasm cloudflare worker server
   - [ ] github issue template
   - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
+  - [ ] update contributing.md with rust package
 - [ ] cleanup git history
 - [ ] check if .md links work
 - [ ] start doing releases
