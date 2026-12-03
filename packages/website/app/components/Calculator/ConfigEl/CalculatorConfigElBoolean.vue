@@ -18,10 +18,10 @@ const value = defineModel<number>();
 <template>
 	<article class="config-el-boolean" :data-inactive="inactive || undefined">
 		<img v-bind="{ ...gameImageAttrs(imgSrc, 56), ...tooltipTriggerAttrs }" aria-hidden="true" />
-		<input :id="`xtrbln-${idSuffix}`" v-model="value" type="checkbox" :true-value="1" :false-value="0" :disabled />
-		<label :for="`xtrbln-${idSuffix}`">
+		<input :id="`cnfbln-${idSuffix}`" v-model="value" type="checkbox" :true-value="1" :false-value="0" :disabled />
+		<label :for="`cnfbln-${idSuffix}`">
 			{{ label }}
-			<InfoTooltip id-prefix="xtrbln" :id-suffix :tooltip :tabindex="disabled ? -1 : undefined" />
+			<InfoTooltip id-prefix="cfnbln" :id-suffix :tooltip :tabindex="disabled ? -1 : undefined" />
 		</label>
 		<slot />
 	</article>

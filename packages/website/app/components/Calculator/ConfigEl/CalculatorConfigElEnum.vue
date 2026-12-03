@@ -9,6 +9,7 @@ defineProps<{
 	options: [value: number, label: string | number][];
 	disabled?: boolean;
 	tooltipTriggerAttrs?: any;
+	tooltip?: string;
 }>();
 
 const value = defineModel<number>();
@@ -21,11 +22,12 @@ function updateValue(event: Event) {
 <template>
 	<article class="config-el-enum">
 		<img v-bind="{ ...gameImageAttrs(imgSrc, 56), ...tooltipTriggerAttrs }" aria-hidden="true" />
-		<label :for="`xtrenum-${idSuffix}`">
+		<label :for="`cnfenum-${idSuffix}`">
 			{{ label }}
+			<InfoTooltip id-prefix="cnfenum" :id-suffix :tooltip :tabindex="disabled ? -1 : undefined" />
 		</label>
 		<slot />
-		<select :id="`xtrenum-${idSuffix}`" :value="value ?? 0" :disabled @change="updateValue">
+		<select :id="`cnfenum-${idSuffix}`" :value="value ?? 0" :disabled @change="updateValue">
 			<option v-for="[optionValue, optionLabel] in options" :selected="optionValue === value" :key="optionValue" :value="optionValue">
 				{{ optionLabel }}
 			</option>

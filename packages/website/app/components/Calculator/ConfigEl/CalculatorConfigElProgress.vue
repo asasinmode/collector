@@ -49,12 +49,12 @@ const derivedValue = computed(() => {
 <template>
 	<article class="config-el-progress" :data-inactive="inactive || undefined">
 		<img v-bind="{ ...gameImageAttrs(imgSrc, 56), ...tooltipTriggerAttrs }" aria-hidden="true" />
-		<label :for="`xtrprgr-${idSuffix}`">
+		<label :for="`cnfprgr-${idSuffix}`">
 			{{ label }}
 		</label>
 		<slot />
-		<input :id="`xtrprgr-${idSuffix}`" :value="value ?? localValue ?? 0" type="range" min="0" :max @mousedown="updateMousedown(true)" @mouseup="updateMousedown(false)" @input="updateModelValue" />
-		<output :for="`xtrprgr-${idSuffix}`" aria-live="off"> {{ derivedValue !== undefined ? roundNumber(derivedValue, 1) : 0 }}{{ derivedSymbolSuffix }} </output>
+		<input :id="`cnfprgr-${idSuffix}`" :value="value ?? localValue ?? 0" type="range" min="0" :max @mousedown="updateMousedown(true)" @mouseup="updateMousedown(false)" @input="updateModelValue" />
+		<output :for="`cnfprgr-${idSuffix}`" aria-live="off"> {{ derivedValue !== undefined ? roundNumber(derivedValue, 1) : 0 }}{{ derivedSymbolSuffix }} </output>
 	</article>
 </template>
 

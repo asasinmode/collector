@@ -28,12 +28,12 @@ const value = defineModel<number>();
 <template>
 	<article class="config-el-number" :data-inactive="inactive || undefined">
 		<img v-bind="{ ...gameImageAttrs(imgSrc, 56), ...tooltipTriggerAttrs }" aria-hidden="true" />
-		<label :for="`xtrnmbr-${idSuffix}`">
+		<label :for="`cnfnmbr-${idSuffix}`">
 			{{ label }}
-			<InfoTooltip id-prefix="xtrnmbr" :id-suffix :tooltip :tabindex="disabled ? -1 : undefined" />
+			<InfoTooltip id-prefix="cnfnmbr" :id-suffix :tooltip :tabindex="disabled ? -1 : undefined" />
 		</label>
 		<slot />
-		<input :id="`xtrnmbr-${idSuffix}`" :value="value ?? 0" type="number" :min :max :step :disabled @input="usedNumberInput" />
+		<input :id="`cnfnmbr-${idSuffix}`" :value="value ?? 0" type="number" :min :max :step :disabled @input="usedNumberInput" />
 		<button class="pretend-ui-btn" :disabled="disabled || value === min" @click="value = min">min</button>
 		<button class="pretend-ui-btn" :disabled="disabled || max === undefined || value === max || max === Number.POSITIVE_INFINITY" @click="value = max!">max</button>
 	</article>

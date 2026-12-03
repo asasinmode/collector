@@ -319,11 +319,13 @@ export function enumConfigEl<T extends IGameAbilityId>(
 		selectEffectSourceProps,
 		variantImgIndex,
 		onUpdate,
+		tooltip,
 	}: {
 		selectEffectSourceProps?: ISelectEffectSourceProps;
 		/** will be computed and watched, then passed to `gameAbilityImage` */
 		variantImgIndex?: IAbilityImgIndexGetter<any, any>;
 		onUpdate?: IExtraOnValueUpdate;
+		tooltip?: string;
 	} = {},
 ) {
 	return defineComponent<IExtraComponentProps>(
@@ -355,6 +357,7 @@ export function enumConfigEl<T extends IGameAbilityId>(
 						label: computedLabel,
 						options: toValue(options),
 						tooltipTriggerAttrs,
+						tooltip,
 						'onUpdate:modelValue': updateValue,
 						'data-effect-on-target': dataEffectOnTarget,
 					},
