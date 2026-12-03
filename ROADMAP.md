@@ -38,9 +38,11 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] PWA
 - [ ] move to lolcalc.app
 - [ ] build github actions CI/CD
+- [ ] crit modifying passives (senna jhin) damage mults doc
 - [ ] example images
 - [ ] vladimir hemoplague effect
 - [ ] kayn passive
+- [ ] update wiki dmg modifiers article
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
 
 ## finish beta (first release)

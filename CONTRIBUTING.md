@@ -97,6 +97,12 @@ Core, game related functionality for lolcalc. Going by the files/folders in `@lo
 
 There are tests too, described later on in this document.
 
+#### docs
+
+All docs that have been made about in-game mechanics can be found in **@lolcalc/core/docs**. They should contain human readable explanations and inner workings, helpful for when you can't quite understand what the code is doing. Most of the in-game test results are saved here and in the tests. Currently there are the following docs:
+
+- `damage_mults.md` - the inner workings of damage multipliers in game, as well as the data used for testing it
+
 #### stringifying/parsing DamageSource data
 
 A thing that needs to be especially paid attention to is that all of a `DamageSource`'s configuration needs to be stringifiable/parseable. **lolcalc** lets users save and share configurations and many, possibly fragile, tricks have been used to make the strings small (to avoid hitting url query length limit). Some of these tricks involve relying the data's order. For example properties of `AbilityType` or `EffectObjectName` - if you were to move them around, it could break saved user configurations. Core of the implementation is at `DamageSource`'s `stringifiedData` and `fromStringifiedData`.
