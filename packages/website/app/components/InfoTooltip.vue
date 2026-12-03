@@ -29,6 +29,6 @@ const { bind, bindPopover } = useInfoTooltip();
 			</slot>
 			<Icon class="i-ph:info-fill" />
 		</span>
-		<p :id="`${idPrefix}-tooltip-${idSuffix}`" popover="hint" class="hover-tooltip game-description" v-bind="bindPopover" v-html="computedTooltip ?? 'loading...'" @click.stop="" />
+		<p :id="`${idPrefix}-tooltip-${idSuffix}`" popover="hint" class="hover-tooltip game-description" v-bind="bindPopover()" v-html="computedTooltip ?? 'loading...'" @click.stop="" />
 	</template>
 </template>
