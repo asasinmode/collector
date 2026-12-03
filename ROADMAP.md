@@ -40,6 +40,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] build github actions CI/CD
 - [ ] example images
 - [ ] vladimir hemoplague effect
+- [ ] kayn passive
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
 
 ## finish beta (first release)
