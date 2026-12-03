@@ -301,7 +301,7 @@ export function calculateResistPercentageReduction(resists: number): number {
 }
 
 export function modifyByResists(value: number, flatPen: number, percentPen: number, resists = 0) {
-	const effectiveResists = resists < 0 ? resists - flatPen : resists * (1 - percentPen) - flatPen;
+	const effectiveResists = resists < 0 ? resists : Math.max(0, resists * (1 - percentPen) - flatPen);
 	return value * (1 - calculateResistPercentageReduction(effectiveResists));
 }
 
