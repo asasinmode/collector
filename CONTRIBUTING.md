@@ -40,9 +40,11 @@ node .\scripts\updateData.ts
 node .\scripts\updateData.ts 16.20.1
 ```
 
+This script also caches all files it downloads from both dragons in `scripts/.cache/[patch]`. If you need to look at any source files, they should be here after the script has been ran (note that it won't download anything if the **@lolcalc/data**'s json files `version` field is already the current one).
+
 ### updateTestFixture
 
-Used for updating test fixtures with specific game data
+Used for updating test fixtures with specific game data. To know how the fixtures are used, check **@lolcalc/core\test\utils.ts**' `setupPatchFixture` and `setupDamageSource` functions.
 
 ```sh
 node .\scripts\updateTestFixture.ts [patch] -i [item id or a string to be looked for in item.searchstring] -c [champion id]:[ability keys separated by commas] -d [dragon name]:[stack|soul] -e [effect object name]
