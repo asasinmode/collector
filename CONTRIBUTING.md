@@ -87,7 +87,7 @@ Utils, helpers and variables shared between all of the packages. Fairly minimal 
 Core, game related functionality for lolcalc. Going by the files/folders in `@lolcalc/core/src`
 
 - `calculate/` has functions used in `DamageSource`'s computed properties. Namely champion stats and various damage related things. The `championStats.ts` a general stat calculation function that calls hooks of specific things present on a `DamageSource` on the way. However it should be noted that the stats and variables it returns are used in _many_ places and a special attention needs to be paid to handling them. For example of this, look at the references of `IStatsCalculationVariables.rabadonMagicalOpus` - it's tracked and updated from various places
-- `specifics/` contains the implementations of champion abilities, item passives, runes, dragons, effects. If you want to see if something _specific_ is implemented, look here. The rest of the code is supposed to do general stuff that works for any arbitrary champions and items and only calls hooks/uses properties declared here.
+- `specifics/` contains the implementations of champion abilities, item passives, runes, dragons, effects. If you want to see if something _specific_ is implemented, look here. The rest of the code is supposed to do general stuff that works for any arbitrary champions and items and only calls hooks/uses properties declared here. There are some exceptions of specific code in a general place, like `maxAbilityVariantsIndexes` for `Aphelios`. I also recommend looking at the specifics' type declarations, like `IChampionSpecific`, `IItemSpecific` or `IEffectSpecific`.
 - `variables/` handles replacing/extracting/calculating ability variables. Replacing as in getting a raw description `deals @Variable@ magic damage` and doing its best to put a value to that `Variable`. Extracting goes with replacing. Calculating is necessary for replacing. For example, inside you can find `championAbilityVariableValue(variableName: string)` and the same for item/rune variables, as well as implementation details of turning the [Community Dragon's](https://communitydragon.org/) ability data into a value.
 - `DamageSource.ts` is a big class. Essentially a champion with all of their stuff. Has a lot of logic used by the `DamageSource` and throughout the app as well, like `formatItemDescriptionText` or `computeAbilityDescription`
 - `GameAbilityId.ts` is a small class used for identifying with a string anything from Elise's Spider Q to an exhaust effect, as well as stringifying and parsing these back.
@@ -105,7 +105,18 @@ All docs that have been made about in-game mechanics can be found in **@lolcalc/
 
 - `damage_mults.md` - the inner workings of damage multipliers in game, as well as the data used for testing it
 
-#### stringifying/parsing DamageSource data
+#### `DamageSource`
+
+The class that's meant to represent a champion, with all of their configuration. It's large and does a lot, so here's an overview of some its functionality.
+
+- main configurable things: champion level, their ability levels, ability variants (for when a champion is a shapeshifter for example), items, runes, dragons, role quest and effects.
+- the class makes heavy use of Vue's reactivity: refs, computed refs and watchers. This was driven mostly by the fact that the `DamageSource` is used on a Nuxt (Vue) website. Additionally it gets rid of manual calls to things like `afterItemUpdateRecomputeThings`. Besides the obvious overhead of the reactivity, another cost of it is having to be careful not to create circular dependencies for the refs. Like making `stats` dependant on `damageIOVars` which itself depends on `stats` already. It's possible that such a circular oopsie has already been made, but so far I haven't found anything that would indicate it.
+- some of those configurable things have data they use, like Ezreal's passive stacks or Black Cleaver's Carve effect stack. These are stored in `internalData` (champion's abilities), `internalItemData`, `internalDragonData` and `appliedEffects`. Unlike champion, items and dragons, which are stored separately from their data (like `champion`, `items`, `runes`, `dragonStacks`, `dragonSoul`), `appliedEffects` have everything related to the damage source's effects; it's a list of them and their data. If something sets up data, its _specific_ (like `IDragonSpecific`) will have a `setupData` function, called in the `DamageSource`'s constructor or its watchers.
+- watchers are added in the constructor. Mainly for stuff like cleanup/setup on champion change, internal data cleanup when things that have it change or current health/ability resource management on max change.
+- `internalData` also supports `_watchHandles` that can be returned by `IChampionSpecific`'s `setupData`.
+- computed fields can range from simple ones, like `maxHealth`, `isLoading` or `dragonStacksInvalid`; to more robust ones, like `computed.abilites` (everything needed to display a hover tooltip) or `computed.variables.items` (calculated with custom **lolcalc** code variables of the `DamageSource`'s items)
+
+##### stringifying/parsing DamageSource data
 
 A thing that needs to be especially paid attention to is that all of a `DamageSource`'s configuration needs to be stringifiable/parseable. **lolcalc** lets users save and share configurations and many, possibly fragile, tricks have been used to make the strings small (to avoid hitting url query length limit). Some of these tricks involve relying the data's order. For example properties of `AbilityType` or `EffectObjectName` - if you were to move them around, it could break saved user configurations. Core of the implementation is at `DamageSource`'s `stringifiedData` and `fromStringifiedData`.
 
@@ -138,7 +149,7 @@ pnpm test:core
 pnpm test:core -- --test-name-pattern "Vladimir"
 ```
 
-**@lolcalc/core** test also try to output a localhost url for the failing damage source `failing source: http://localhost:3000/?v=1&src=233...`
+To help debug, **@lolcalc/core** tests try to output a localhost url for failing damage sources `failing source: http://localhost:3000/?v=1&src=233...`.
 
 ### @lolcalc/website
 
@@ -148,7 +159,7 @@ The [lolcalc.app](https://lolcalc.app) website's source code. Made with [vue](ht
 
 Is the calculator page. A lot of the UI is already described on the guide page's ["UI guide"](https://lolcalc.app/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
 
-- State is restored both in `app.vue` and `CalculatorResultsTable.vue`. App as it has the access to route query on load, table for between-page navigation. State logic lives in `composables/useCalculatorState`.
+- State is restored both in `app.vue` and `CalculatorResultsTable.vue`. App because it has access to the route query when the page is opened. Table for between-page navigation. State logic lives in `composables/useCalculatorState`.
 - Configuration element for game effects, like champion/item passives or effects are declared in `components/{Champion,Dragon,Effect,Item}/index.ts` with a few select dedicated ones that require a non-generic UI. Additionally, effect components specifically are generated at the end of those files from the data in `@lolcalc/core/src/specifics/effect.ts`.
 - Those configuration elements are in `components/Calculator/ConfigEl/*` and `utils/component.ts`. While they are very similar and basically just update the data in different ways, they've been updated with functionality on-demand and might not have all of the same extra features (like tooltips) between them. Make sure to check the props/util component helper to see if it already supports what you're trying to do, or if you might need to migrate it from a different, existing component.
 - Game UI, like item shop, hover tooltips or champ select live in `components/Lol`. The effects dialog, which is kind of in same vein of damage source configuration, can be found in `components/Calculator/CalculatorEffectsDialog.vue`.
