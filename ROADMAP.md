@@ -20,6 +20,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] add screenshots
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
   - [ ] tutorials
+  - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
 - [ ] readme.md
 - [ ] submit feedback on page / report issues
   - [ ] rust wasm cloudflare worker server
@@ -42,8 +43,8 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] example images
 - [ ] vladimir hemoplague effect
 - [ ] kayn passive
-- [ ] update wiki dmg modifiers article
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
+- [ ] update wiki dmg modifiers article
 
 ## finish beta (first release)
 

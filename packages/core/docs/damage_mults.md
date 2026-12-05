@@ -15,15 +15,19 @@ When you hit a target, damage is calculated in this order:
    Items and buffs that make _you_ deal more damage (Riftmaker, Liandry, Haunting Guise, Shojin, LDR, Horizon Focus, Actualizer, Immortal Path, and Chemtech Soul's damage bonus) do not multiply each other. They add into one percentage boost first. For example, `+15%` from LDR and `+10%` from Horizon Focus give `+25%` (`x 1.25`), not `1.15 x 1.10`.
    - **Exceptions:** Hexoptics (`x 1.10`, physical basic attack part only) and Shadowflame (`x 1.20` on magic and true damage below 40% HP, or `x 1.26` with IE) both multiply separately on top of this total rather than adding into it.
 
-3. **Everything else multiplies separately.**
-   Target amplifiers (Abyssal Mask, Mandate, Bloodsong), Exhaust, armor and magic resist (`100 / (100 + resist)`), Plated Steelcaps (`x 0.90` on physical basic attacks), and Celestial Opposition (`x 0.65`) all multiply with your boost total and with each other.
+3. **Pre-resist percentage multipliers apply.**
+   Target amplifiers (Abyssal Mask, Mandate, Bloodsong), Exhaust, Celestial Opposition (`x 0.65`), and Chemtech Soul's damage reduction (`x 0.87`) all multiply separately with your boost total and with each other.
 
-4. **Warden's Mail flat reduction applies next.**
-   Warden's Mail subtracts `15` flat damage from physical basic attacks, capped at `20%` of the hit's damage at that point (`min(15, 20% of hit)`). It applies _after_ resists, attacker boosts, target amplifiers (Mandate, Bloodsong), Steelcaps, and Celestial. It ignores abilities and magic on-hit damage, and its `20%` cap only counts the physical part of the attack.
+4. **Champion flat reductions apply (before armor and MR).**
+   Fizz's passive (`-4` from all sources, including each Liandry burn tick) and Amumu's E passive (`-13` from physical damage only) subtract flat damage _after_ the percentage amps and reductions above (like Abyssal and Celestial), and _before_ armor and magic resist.
 
-5. **Randuin's Omen crit reduction applies last (and differs for Shadowflame).**
-   - **Normal basic attack crits and native ability crits (with or without IE):** Randuin's cuts the **entire hit** by `30%` (`x 0.70`), applied _after_ Warden's Mail on basic attacks. Non-crit attacks are unaffected beyond Randuin's armor.
-   - **Shadowflame crits (magic abilities, magic on-hit, DoTs, and true damage below 40% HP):** Randuin's only cuts the **Shadowflame bonus** by `30%`, not the whole hit: `+14%` without IE (`1 + 0.20 x 0.70`), or `+18.2%` with IE (`1 + 0.26 x 0.70`). This applies even when Shadowflame crits true damage.
+5. **Armor, magic resist, and Plated Steelcaps apply.**
+   Armor and magic resist reduce damage by `100 / (100 + resist)`. Plated Steelcaps multiplies physical basic attacks by `0.90` (ignoring abilities and magic on-hit).
+
+6. **Post-resist attack reductions apply last.**
+   - **Warden's Mail:** Subtracts `15` flat damage from physical basic attacks, capped at `20%` of the hit's damage at this point (`min(15, 20% of hit)`). It applies _after_ resists, Steelcaps, Chemtech Soul, Celestial, and all amplifiers. It ignores abilities and magic on-hit damage, and its `20%` cap only counts the physical part of the attack.
+   - **Randuin's Omen (normal AA crits and native ability crits, with or without IE):** Cuts the **entire hit** by `30%` (`x 0.70`), applied _after_ Warden's Mail on basic attacks. Non-crit attacks are unaffected beyond Randuin's armor.
+   - **Randuin's Omen (Shadowflame crits on magic abilities, magic on-hit, DoTs, and true damage below 40% HP):** Cuts only the **Shadowflame bonus** by `30%`, not the whole hit: `+14%` without IE (`1 + 0.20 x 0.70`), or `+18.2%` with IE (`1 + 0.26 x 0.70`). This applies even when Shadowflame crits true damage.
 
 ### Special Mechanics
 
@@ -37,7 +41,7 @@ When you hit a target, damage is calculated in this order:
 - **Crit hits:** Floating numbers for normal crits, native ability crits, and Shadowflame crits (including Shadowflame-critted burn ticks and true damage) round to the **nearest** whole number instead of rounding down.
 - **HP lost is slightly unreliable:** On dummies, `HP lost` was off by 1 in several tests (`2-2 AA`, `M1-0 Ab`, `M2-1 Ab`) while `Screen` and `Last hit` matched the true value.
 - **Dummy "last hit" with Randuin's:** On normal attack crits and native ability crits, the dummy's "last hit" readout ignores Randuin's `30%` cut and shows the pre-Randuin damage. On Shadowflame crits, "last hit" includes Randuin's cut normally.
-- **White and yellow popups:** Negative white numbers show damage blocked by Exhaust, Celestial, or Warden's Mail. Warden's Mail and Exhaust round to nearest; Celestial rounds up (`3-3` was 1 higher still). With two reductions, the larger white absorbs the rounding so that screen + both whites equals the rounded pre-reduction damage. Bloodsong's yellow number shows its own damage share (already included in the main number).
+- **White and yellow popups:** Negative white numbers show damage blocked by Exhaust, Celestial, or Warden's Mail. Warden's Mail and Exhaust round to nearest; Celestial rounds up (`3-3` was 1 higher still) and calculates its popup before Chemtech Soul, Fizz's passive, and Amumu's E. With two reductions, the larger white absorbs the rounding so that screen + both whites equals the rounded pre-reduction damage. Bloodsong's yellow number shows its own damage share (already included in the main number).
 - **Tiny rounding quirks and merged popups:** League's math can leave an exact-looking number a hair below the next whole number (for example `50 x 1.06` showing `52` on screen while rounding to `53` in last hit). Two damage instances landing at the exact same moment can also combine into one floating number on screen (seen with Neeko E and the first tick of Liandry's burn).
 
 ---
@@ -78,9 +82,12 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 | -------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | Exhaust                          | `-35%` damage dealt                                                | White negative popup                                                                                     |
 | Celestial Opposition (Celestial) | `200 HP`, `-35%` incoming champion damage                          | Support quest; white negative popup; does not apply directly to true damage                              |
+| Chemtech Soul (reduction)        | `-13%` damage taken below 50% HP                                   | Multiplies with Celestial, Steelcaps, and Randuin; applies before Warden's Mail                          |
 | Knight's Vow                     | `40 armor`; redirects `14%` of partner's final damage to holder    | `86% / 14%` split; holder's resists & amps apply to the `14%`                                            |
 | Plated Steelcaps (Steelcaps)     | `25 armor`, `-10%` basic attack damage                             | Physical AA part only; ignores abilities and magic on-hit                                                |
-| Warden's Mail (Warden)           | `40 armor`, `-15` flat damage from attacks, capped at `20%` of hit | Physical AA part only; applied after resists, amps, Steelcaps, Celestial; white popup                    |
+| Fizz Passive                     | `-4` flat damage (`4 + 1% AP`) from all sources                    | Applied after amps/Celestial and before armor/MR; reduces each Liandry burn tick                         |
+| Amumu E Passive                  | `-13` flat damage (`13 + 3% bonus armor + 3% bonus MR`)            | Physical damage only (ignores magic abilities and magic on-hit); applied after Celestial, before armor   |
+| Warden's Mail (Warden)           | `40 armor`, `-15` flat damage from attacks, capped at `20%` of hit | Physical AA part only; applied after resists, amps, Steelcaps, Chemtech, Celestial; white popup          |
 | Randuin's Omen (Randuin)         | `75 armor`, `350 HP`, `-30%` damage taken from crits               | Whole hit (after Warden) on AA & native ability crits; bonus part only on Shadowflame crits (incl. true) |
 
 ### Other Items Used in Tests
@@ -91,7 +98,7 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 
 ### Still To Be Tested
 
-Tracked in [remaining_dmg_mult.md](remaining_dmg_mult.md): Chemtech Soul's damage reduction (`-13%` below 50% HP), Fizz's passive flat reduction, and Amumu's E flat physical reduction.
+Tracked in [remaining_dmg_mult.md](remaining_dmg_mult.md) (next batch of interactions to be added).
 
 ---
 
@@ -399,3 +406,68 @@ Same attacker setup as M1 (`x 1.04` AA, `x 1.16` Ab). Enemy Riven (lvl 1: `33` a
 | M2-4 | Knight's Vow + Abyssal + Exhaust | Ab  | 220   | 159          | -86         | 160            | unknown*      | 22 magic (-12 white) |
 
 _\*Dummy was already at 0 HP in `M2-4`._
+
+---
+
+### Block M3: Chemtech Soul Damage Reduction (Multiplayer)
+
+Level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E), no damage boosts (`+135 AD` = `225.5` AD in `M3-8` and `M3-9`, crit raw `451`). Target: enemy level 18 Briar (`2240` HP, `106.5` base armor, `66.85` base MR) whose team has Chemtech Soul.
+
+| Step  | Briar state / items             | Hit     | Raw  | Screen | White |
+| ----- | ------------------------------- | ------- | ---- | ------ | ----- |
+| M3-0  | Above 50% HP (baseline)         | AA      | 90.5 | 43     |       |
+| M3-0  | Above 50% HP (baseline)         | Ab      | 220  | 131    |       |
+| M3-1  | Below 50% HP                    | AA      | 90.5 | 38     |       |
+| M3-1  | Below 50% HP                    | Ab      | 220  | 114    |       |
+| M3-2  | Below 50% HP + Celestial        | Ab      | 220  | 74     | -47   |
+| M3-3  | Below 50% HP + Celestial        | AA      | 90.5 | 24     | -16   |
+| M3-4  | Below 50% HP + Steelcaps        | AA      | 90.5 | 30     |       |
+| M3-5  | Above 50% HP                    | AA crit | 181  | 88     |       |
+| M3-6  | Below 50% HP                    | AA crit | 181  | 76     |       |
+| M3-7  | Below 50% HP + Randuin          | AA crit | 181  | 39     |       |
+| M3-8  | Below 50% HP + Randuin + Warden | AA crit | 451  | 75     | -15   |
+| M3-9  | Below 50% HP + Warden           | AA crit | 451  | 144    | -15   |
+| M3-10 | Below 50% HP + Warden           | AA      | 90.5 | 25     | -6    |
+| M3-11 | Below 50% HP + Warden           | AA crit | 181  | 51     | -13   |
+
+---
+
+### Block M4: Fizz Passive Flat Reduction (Multiplayer)
+
+Level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E). Target: enemy level 18 Fizz (`104.2` base armor, `66.85` base MR, `0` AP -> passive `-4` flat damage).
+
+| Step  | Setup                                               | Hit     | Raw   | Screen | White |
+| ----- | --------------------------------------------------- | ------- | ----- | ------ | ----- |
+| M4-0  | Fizz baseline                                       | AA      | 90.5  | 42     |       |
+| M4-0  | Fizz baseline                                       | Ab      | 220   | 129    |       |
+| M4-1  | Fizz + Celestial                                    | Ab      | 220   | 83     | -47   |
+| M4-2  | Fizz + Celestial                                    | AA      | 90.5  | 26     | -16   |
+| M4-3  | Fizz + armor/MR items (`144.2` armor, `111.85` MR)  | AA      | 90.5  | 35     |       |
+| M4-4  | Fizz + armor/MR items (`144.2` armor, `111.85` MR)  | Ab      | 220   | 101    |       |
+| M4-5  | Fizz + Warden (`144.2` armor)                       | AA      | 90.5  | 28     | -7    |
+| M4-6  | Fizz + Abyssal (on attacker)                        | Ab      | 220   | 145    |       |
+| M4-8  | Fizz + Warden + armor items (`409.2` total armor)   | AA      | 90.5  | 13     | -3    |
+| M4-9  | Fizz + Warden + armor items (`500.7` total armor)   | AA      | 90.5  | 11     | -3    |
+| M4-10 | Fizz + armor items (`409.2` total armor, no Warden) | AA      | 90.5  | 16     |       |
+| M4-11 | Fizz + armor items (`500.7` total armor, no Warden) | AA      | 90.5  | 14     |       |
+| M4-13 | Fizz + Randuin                                      | AA crit | 181   | 44     |       |
+| M4-14 | Fizz + Randuin, Shadowflame on attacker (<40% HP)*  | Ab      | 291.5 | 216    |       |
+
+_\*Shadowflame's `15` flat magic pen lowers Fizz's effective MR from `66.85` to `51.85` in `M4-14`._
+
+#### M4-12: Liandry's Burn on Fizz
+
+Neeko with pre-stacked Liandry (`+6%`), Fizz at `7051` max HP (`70.51` raw/tick) and `66.85` MR: `6x 42` on screen.
+
+---
+
+### Block M5: Amumu E Flat Reduction (Multiplayer)
+
+Level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E). Target: enemy level 18 Amumu (`101` base armor, `66.85` base MR, E passive `-13` flat physical damage).
+
+| Step | Setup             | Hit | Raw                  | Screen             | White |
+| ---- | ----------------- | --- | -------------------- | ------------------ | ----- |
+| M5-0 | Amumu baseline    | AA  | 90.5                 | 38                 |       |
+| M5-1 | Amumu baseline    | Ab  | 220                  | 131                |       |
+| M5-2 | Amumu + Celestial | AA  | 90.5                 | 22                 | -16   |
+| M5-3 | Amumu + Wit's End | AA  | 90.5 phys + 45 magic | 38 phys + 26 magic |       |
