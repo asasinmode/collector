@@ -2,7 +2,7 @@ import type { IGameImageData } from '@lolcalc/core/misc';
 import { textureBgImageAttrs } from '@lolcalc/data';
 
 /** textures don't support fluid vars but after doing responsive styles all texture images ended up constant size so maybe it's fine */
-export function gameImageAttrs(data: IGameImageData, textureSize?: number) {
+export function gameImageAttrs(data: IGameImageData, textureSize = 20) {
 	return Array.isArray(data)
 		? {
 				src: data[0],
