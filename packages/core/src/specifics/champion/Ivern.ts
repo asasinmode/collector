@@ -1,4 +1,3 @@
-import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import { STAT_ICON } from '@lolcalc/data';
 import type IIvern from '@lolcalc/data/files/champion/Ivern.json';

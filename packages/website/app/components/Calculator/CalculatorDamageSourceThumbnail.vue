@@ -1,7 +1,6 @@
 <script setup vapor lang="ts">
-defineExpose({
-	el: useTemplateRef('el'),
-});
+const el = useTemplateRef('el');
+defineExpose({ el });
 </script>
 
 <template>

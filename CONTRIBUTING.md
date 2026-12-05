@@ -95,7 +95,7 @@ Core, game related functionality for lolcalc. Going by the files/folders in `@lo
 - `types.d.ts` self explanatory
 
 > [!TIP]
-> For implementing new or changing existing specifics (game functionality implementations), I recommend first taking a look at the following existing ones that are some of the more complicated implementations encountered so far: Rammus W, Rengar R, Ryze's passive, Jayce R, Overlord's Bloodmail passive, Rell passive effect.
+> For implementing new or changing existing specifics (game functionality implementations), I recommend first taking a look at the following existing ones that are some of the more complicated implementations encountered so far: Rammus W, Rengar passive, Ryze's passive, Jayce R, Overlord's Bloodmail passive, Rell passive effect.
 
 There are tests too, described later on in this document.
 
