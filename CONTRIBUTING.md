@@ -47,7 +47,7 @@ This script also caches all files it downloads from both dragons in `scripts/.ca
 Used for updating test fixtures with specific game data. To know how the fixtures are used, check **@lolcalc/core\test\utils.ts**' `setupPatchFixture` and `setupDamageSource` functions.
 
 ```sh
-node .\scripts\updateTestFixture.ts [patch] -i [item id or a string to be looked for in item.searchstring] -c [champion id]:[ability keys separated by commas] -d [dragon name]:[stack|soul] -e [effect object name]
+node .\scripts\updateTestFixture.ts [patch] -i [item id or a substring of item.searchstring] -c [champion id]:[ability keys separated by commas] -d [dragon name]:{stack,soul} -e [effect object name]
 
 # add vladimir and his Q and passive
 node .\scripts\updateTestFixture.ts 16.16 -c Vladimir:passive,q
@@ -101,9 +101,9 @@ There are tests too, described later on in this document.
 
 #### docs
 
-All docs that have been made about in-game mechanics can be found in **@lolcalc/core/docs**. They should contain human readable explanations and inner workings, helpful for when you can't quite understand what the code is doing. Most of the in-game test results are saved here and in the tests. Currently there are the following docs:
+All docs that have been made about in-game mechanics can be found in **@lolcalc/core/docs**. They should contain human readable explanations and descriptions. No code or implementation details - only listing the systems, their elements and interactions. Most of the in-game test results are saved here and in the tests. Currently there are the following docs:
 
-- `damage_mults.md` - the inner workings of damage multipliers in game, as well as the data used for testing it
+- `damage_mults.md` - the inner workings of damage multipliers in game, as well as the data from testing them.
 
 #### `DamageSource`
 
@@ -155,9 +155,10 @@ To help debug, **@lolcalc/core** tests try to output a localhost url for failing
 
 The [lolcalc.app](https://lolcalc.app) website's source code. Made with [vue](https://vuejs.org/) and [nuxt](https://nuxt.com/). Is the UI for the calculator and has about and guide pages that describe a lot about the website and shine light on some internals. Must read if you want to know how **lolcalc** works.
 
-#### index.vue
+> [!WARNING]
+> While the website uses [UnoCSS](https://unocss.dev/), the utility classes must not be put in the `<template>` (markup). _Regular_ css is to be used for styling, with `--at-apply` on selectors to generate the styles with UnoCSS.
 
-Is the calculator page. A lot of the UI is already described on the guide page's ["UI guide"](https://lolcalc.app/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
+A lot of the UI is already described in the guide page's ["UI guide"](https://lolcalc.app/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
 
 - State is restored both in `app.vue` and `CalculatorResultsTable.vue`. App because it has access to the route query when the page is opened. Table for between-page navigation. State logic lives in `composables/useCalculatorState`.
 - Configuration element for game effects, like champion/item passives or effects are declared in `components/{Champion,Dragon,Effect,Item}/index.ts` with a few select dedicated ones that require a non-generic UI. Additionally, effect components specifically are generated at the end of those files from the data in `@lolcalc/core/src/specifics/effect.ts`.
