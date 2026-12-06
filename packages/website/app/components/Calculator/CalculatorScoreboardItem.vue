@@ -800,7 +800,7 @@ function resetAbilityLevel(event: MouseEvent, ability: INonPassiveAbilityKey) {
 const hoveredAbilityKey = ref<IChampionAbilityKey>();
 const hoveredAbilityVariantIndex = ref<number>();
 const hoveredAbilityDamageSource = shallowRef<DamageSource>();
-const abilityHoverTooltipEl = useTemplateRef('championAbilityHoverTooltip');
+const abilityHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('championAbilityHoverTooltip');
 const abilityTooltipFromConfig = ref(false);
 
 const { bind: bindChampionAbilityTooltipAttrs, show: showChampionAbilityTooltip } = useHoverTooltip<IScoreboardItemChampionAbilityTooltipShowData>({
@@ -883,7 +883,7 @@ const dragonOptions = ALL_DRAGON_NAMES.map((name) => [name, name.toLowerCase()])
 
 type IHoveredDragonThing = [IDragonName, IDragonAbilityId['subtype']];
 const hoveredDragonThing = shallowRef<IHoveredDragonThing>();
-const dragonHoverTooltipEl = useTemplateRef('dragonHoverTooltip');
+const dragonHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('dragonHoverTooltip');
 const dragonTooltipFromConfig = shallowRef(false);
 
 const { bind: bindDragonTooltipAttrs, hide: hideDragonTooltip } = useHoverTooltip<{
@@ -919,7 +919,7 @@ function updateDragonThing(value: IDragonName | undefined, target: 'stack' | 'so
 const activeEffects = computed<[IComputedAppliedEffect, number][]>(() => props.value.computed.effects.value.map((effect, index) => [effect, index] as unknown as [IComputedAppliedEffect, number]).filter(([effect]) => effect.isActive));
 
 const hoveredEffect = shallowRef<IComputedAppliedEffect>();
-const effectHoverTooltipEl = useTemplateRef('effectHoverTooltip');
+const effectHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('effectHoverTooltip');
 
 const { bind: bindEffectTooltipAttrs, hide: hideEffectTooltip } = useHoverTooltip<IComputedAppliedEffect>({
 	el: () => effectHoverTooltipEl.value?.el,
@@ -981,7 +981,13 @@ function duplicate() {
 	emit('duplicate', globalKeyModifiers.value.shift);
 }
 
-const manipulateOptions = {
+interface IManipulateOption {
+	text: MaybeRef<string>;
+	isDisabled: MaybeRef<boolean>;
+	action: () => void;
+}
+
+const manipulateOptions: Record<'moveUp' | 'moveDown' | 'changeGroup' | 'duplicate' | 'remove', IManipulateOption> = {
 	moveUp: {
 		text: 'move up',
 		isDisabled: moveUpDisabled,
@@ -1274,7 +1280,7 @@ defineExpose({ el });
 					<p v-if="hoveredStat?.bottomText" class="has-bonus" v-html="hoveredStat?.bottomText" />
 				</article>
 			</section>
-			<section ref="effects" class="effects" :inert="value.isLoading.value" :style="`--effects-number: ${value.computed.effects.value.filter((effect) => effect.isActive).length}`">
+			<section ref="effects" class="effects" :inert="value.isLoading.value" :style="`--effects-number: ${activeEffects.length}`">
 				<h4>effects</h4>
 				<button class="other-ui-btn" @click="openEffectsDialog">
 					effects
@@ -1355,7 +1361,7 @@ defineExpose({ el });
 							"
 							value-key="level"
 							:clear-value="0"
-							@option-right-click="(event) => resetAbilityLevel(event, abilityKey)"
+							@option-right-click="(event: MouseEvent) => resetAbilityLevel(event, abilityKey)"
 							@focusin="tutorialEvent('abilityLevelFocused', { damageSource: value.id })"
 						>
 							<template #default="{ option }">

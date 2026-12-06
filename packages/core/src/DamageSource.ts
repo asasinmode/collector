@@ -879,8 +879,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					if (!Number.isNaN(parsedIndex)) {
 						const shardSlotOptionKeys = Object.keys(shardSlot);
 						if (shardSlotOptionKeys[parsedIndex]) {
-							// @ts-expect-error both key and value should match
-							rv.runes.value.shards[shardSlotKey] = shardSlotOptionKeys[parsedIndex] as any;
+							rv.runes.value.shards[shardSlotKey as IRuneShardSlotName] = shardSlotOptionKeys[parsedIndex] as any;
 						}
 					}
 				}

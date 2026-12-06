@@ -928,7 +928,7 @@ defineExpose({
 									masterwork: damageSource && isMasterworkSlot(damageSource, i - 1),
 								}"
 								:draggable="targetShopItems[i - 1] ? 'true' : undefined"
-								v-bind="bindTooltipAttrs(() => ({ item: targetShopItems[i - 1]!, showMasterwork: isMasterworkSlot(damageSource, i - 1) }))"
+								v-bind="bindTooltipAttrs(() => ({ item: targetShopItems[i - 1]!, showMasterwork: damageSource && isMasterworkSlot(damageSource, i - 1) }))"
 								@click="targetShopItems[i - 1] && selectItem(targetShopItems[i - 1]!, true, i - 1)"
 								@click.right="targetShopItems[i - 1] && sellItem($event, i - 1)"
 								@dragstart="onItemDragstart($event, i - 1)"

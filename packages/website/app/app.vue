@@ -212,7 +212,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<button id="menu-btn" ref="menuBtn" title="menu" popovertarget="page-nav" @click="pageNav && acquireClickEater(pageNav, true)">
+	<button id="menu-btn" ref="menuBtn" title="menu" popovertarget="page-nav" @click="pageNav && acquireClickEater(pageNav!, true)">
 		<span>menu</span>
 		<Icon class="i-ph:list-bold" />
 	</button>

@@ -136,7 +136,7 @@ const hoveredEffectId = shallowRef<IEffectAbilityId>();
 const hoveredAppliedEffect = shallowRef<IDamageSourceEffect>();
 const hoveringApplied = ref(false);
 const hoveredEffectTooltipOverrideDamageSource = shallowRef<DamageSource>();
-const effectHoverTooltipEl = useTemplateRef('effectHoverTooltip');
+const effectHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('effectHoverTooltip');
 
 const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 	effectId: IEffectAbilityId;
