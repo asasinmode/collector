@@ -1473,12 +1473,14 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				const specific = item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics];
 				if (specific?.modifyVariable?.length) {
 					for (const modifyVariable of specific.modifyVariable) {
-						for (const type of modifyVariable.type) {
-							const target = rv.find((group) => group[0] === type);
-							if (target) {
-								target[1].push([(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]);
-							} else {
-								rv.push([type, [[(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]]]);
+						if (modifyVariable.isTargetItem) {
+							for (const type of modifyVariable.type) {
+								const target = rv.find((group) => group[0] === type);
+								if (target) {
+									target[1].push([(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]);
+								} else {
+									rv.push([type, [[(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]]]);
+								}
 							}
 						}
 					}

@@ -774,14 +774,19 @@ export const EFFECT_SPECIFICS = {
 		},
 	}),
 	[EffectObjectName.bloodsongSpellbladed]: defineEffectSpecific<[bloodsonged: number]>({
-		setupData(data) {
-			return [clamp(0, data?.[0] ?? 0, 1)];
+		setupData(data): [bloodsonged: number] {
+			return [clamp(0, data?.[0] ?? 0, MeleeRangedEnumOptions.ranged)];
 		},
-		setupDataFromSourceItem(damageSource) {
+		imgText(data) {
+			return data[0] === MeleeRangedEnumOptions.melee ? 'm' : data[0] === MeleeRangedEnumOptions.ranged ? 'r' : '';
+		},
+		setupDataFromSourceItem(damageSource): [bloodsonged: number] | undefined {
 			if ((damageSource.internalItemData.value as IInternalItemDataOf<'bloodsong'>).bloodsonged) {
-				return [1];
+				return [damageSource.stats.value.isRanged ? MeleeRangedEnumOptions.ranged : MeleeRangedEnumOptions.melee];
 			}
 		},
+		enumOptions: MeleeRangedEnumOptions,
+		maxValue: MeleeRangedEnumOptions.ranged,
 	}),
 	[EffectObjectName.seryldaBitterCold]: defineEffectSpecific<[bitterCold: number]>({
 		setupData(data) {

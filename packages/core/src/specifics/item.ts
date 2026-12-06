@@ -1107,8 +1107,8 @@ export const ITEM_SPECIFICS = {
 			self.internalItemData.value.mbSlow = clamp(0, self.internalItemData.value.mbSlow ?? 0, 1);
 			return { mbReduction: 0, mbSlow: 0 };
 		},
-		imgActive(internalData: { mBlessing: number }) {
-			return internalData.mBlessing;
+		imgActive(internalData: { mbReduction: number; mbSlow: number }) {
+			return [internalData.mbReduction, internalData.mbSlow];
 		},
 		variables: defineVariables({
 			known: {
@@ -1455,7 +1455,6 @@ export const ITEM_SPECIFICS = {
 					console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
 				}
 			}
-			vars.tracking.riftmakerBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption ?? 0) * ITEMS_BY_NAME.riftmaker?.dataValues.EternityDamageIncreasePerSecond;
 		},
 	},
 	[ITEM_NAME_TO_ID.hexoptics]: {
@@ -2089,7 +2088,7 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		damageIOVars(self, vars) {
-			if (self.currentHealth.value < Math.ceil(self.stats.value.total.hp / 2)) {
+			if (self.stats.value.total.hp > 0 && self.currentHealth.value >= Math.ceil(self.stats.value.total.hp / 2)) {
 				vars.tracking.immortalPathBonusDamagePercent = ITEMS_BY_NAME.immortalPath?.dataValues.DamageMod;
 			}
 		},
