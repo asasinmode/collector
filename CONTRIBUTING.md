@@ -4,11 +4,11 @@ If you're considering contributing to the project or want to run it locally, rea
 
 ## contribution guidelines
 
-If you are unsure about something, [open a discussion](discussions) on the project's github page. For things not necessarily code/project related, my DMs are open. You can find my contact info in the footer of [lolcalc.app](https://asasinmode.github.io/lolcalc).
+If you are unsure about something, [open a discussion](https://github.com/asasinmode/lolcalc/discussions) on the project's github page. For things not necessarily code/project related, my DMs are open. You can find my contact info in the footer of [lolcalc.app](https://asasinmode.github.io/lolcalc).
 
 ### features
 
-Currently the project has a [list of planned features](ROADMAP.md). If there's a feature not listed there that you'd like to see implemented, open a [discussion](discussions) for it first. Alternatively, feel free to fork the project and run it with any changes you want.
+Currently the project has a [list of planned features](ROADMAP.md). If there's a feature not listed there that you'd like to see implemented, open a [discussion](https://github.com/asasinmode/lolcalc/discussions) for it first. Alternatively, feel free to fork the project and run it with any changes you want.
 
 ### bug fixes
 
@@ -56,7 +56,7 @@ node .\scripts\updateTestFixture.ts 16.16 -c Vladimir:passive,q
 node .\scripts\updateTestFixture.ts 16.16 -i shadowflame -i 3143
 
 # add infernal stack & mountain soul
-node .\scripts\updateTestFixture.ts 16.16 -d infernal:stack -d mountain:stack
+node .\scripts\updateTestFixture.ts 16.16 -d infernal:stack -d mountain:soul
 
 # add ghost and botrk slow effects
 node .\scripts\updateTestFixture.ts 16.16 -e SummonerHaste -e 3153
@@ -114,7 +114,7 @@ The class that's meant to represent a champion, with all of their configuration.
 - some of those configurable things have data they use, like Ezreal's passive stacks or Black Cleaver's Carve effect stack. These are stored in `internalData` (champion's abilities), `internalItemData`, `internalDragonData` and `appliedEffects`. Unlike champion, items and dragons, which are stored separately from their data (like `champion`, `items`, `runes`, `dragonStacks`, `dragonSoul`), `appliedEffects` have everything related to the damage source's effects; it's a list of them and their data. If something sets up data, its _specific_ (like `IDragonSpecific`) will have a `setupData` function, called in the `DamageSource`'s constructor or its watchers.
 - watchers are added in the constructor. Mainly for stuff like cleanup/setup on champion change, internal data cleanup when things that have it change or current health/ability resource management on max change.
 - `internalData` also supports `_watchHandles` that can be returned by `IChampionSpecific`'s `setupData`.
-- computed fields can range from simple ones, like `maxHealth`, `isLoading` or `dragonStacksInvalid`; to more robust ones, like `computed.abilites` (everything needed to display a hover tooltip) or `computed.variables.items` (calculated with custom **lolcalc** code variables of the `DamageSource`'s items)
+- computed fields can range from simple ones, like `maxHealth`, `isLoading` or `dragonStacksInvalid`; to more robust ones, like `computed.abilities` (everything needed to display a hover tooltip) or `computed.variables.items` (calculated with custom **lolcalc** code variables of the `DamageSource`'s items)
 
 ##### stringifying/parsing DamageSource data
 
@@ -126,14 +126,16 @@ Making breaking changes to order parsing is not necessarily forbidden, but defin
 
 ### tests
 
-There are tests. One small one in **@lolcalc/shared** and a lot more robust ones in **@lolcalc/core**. They are made with node's [builtin test runner](https://nodejs.org/api/test.html) and should keep using it, unless a good reason to use something like [vitest](https://vitest.dev/) arises. The only annoying issue I've ran into with them so far is that [`test.only` doesn't work in subtests](https://github.com/nodejs/node/issues/50665).
+There are tests. One small one in **@lolcalc/shared** and a lot more robust ones in **@lolcalc/core**. They are made with node's [builtin test runner](https://nodejs.org/api/test.html) and should keep using it, unless a good reason to use something like [vitest](https://vitest.dev/) arises.
+
+The only annoying issue I've ran into with them so far is that [`test.only` doesn't work in subtests](https://github.com/nodejs/node/issues/50665). To do `--test-only` for subtests, you must add `test.only` to the root, then with root's context call `t.runOnly(true)`, then for subtests pass `only: true` like `t.test('test name', { only: true }, async () => { ... })`.
 
 The core tests pertain mostly to the game calculations and usually have a fixture with the data they use. The fixtures should contain all of the data a test needs, so that any changes to the variables introduced in later patches don't break it.
 
 > [!IMPORTANT]
 > The tests must expect **concrete**, **non-variable** values observed in the game, no calculations are to be made there. If a test is added, it has to be based on the data seen in game.
 
-When a test has to be updated, recreate and observe its cases in game, then move it and its fixtured data to the current patch. There's a `updateTestFixture` script to help with the fixture data management. Link to the [section describing it](CONTRIBUTING.md#updateTestFixture) in `contributing.md`
+When a test has to be updated, recreate and observe its cases in game, then move it and its fixtured data to the current patch. There's a `updateTestFixture` script to help with the fixture data management. Link to the [section describing it](#updatetestfixture) in `contributing.md`
 
 ```sh
 # runs all tests

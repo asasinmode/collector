@@ -88,7 +88,7 @@ No clear timeline on any of these and order is random, more of a to-do list.
 - [ ] per patch versions = see stats/features from older patches
 - [ ] item shop champion specific consumables like gp ult
 - [ ] item shop consumables panel
-- [ ] elixir effects (bring back in updateGameData)
+- [ ] elixir effects (bring back in updateData)
 - [ ] detect invalid ability levels
 
 ### code upgrades/refactors

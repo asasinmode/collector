@@ -1223,7 +1223,7 @@ if (!effectData || effectData?.version !== latestVersion || EFFECT_SPECIFICS_OBJ
 							const description = getStringtableValue(customEffect, `custom effect ${effectObjectName} description`);
 
 							if (!description) {
-								throw new Error(`[updateGameData effectData] custom effect "${effectObjectName}" stringtable value "${CUSTOM_EFFECTS[effectObjectName]}" not found`);
+								throw new Error(`[updateData effectData] custom effect "${effectObjectName}" stringtable value "${CUSTOM_EFFECTS[effectObjectName]}" not found`);
 							}
 
 							return [
@@ -1237,7 +1237,7 @@ if (!effectData || effectData?.version !== latestVersion || EFFECT_SPECIFICS_OBJ
 							const description = getStringtableValue(customEffect.stringtable as string, `custom effect ${effectObjectName} description`);
 
 							if (!description) {
-								throw new Error(`[updateGameData effectData] custom effect "${effectObjectName}" stringtable value "${CUSTOM_EFFECTS[effectObjectName]}" not found`);
+								throw new Error(`[updateData effectData] custom effect "${effectObjectName}" stringtable value "${CUSTOM_EFFECTS[effectObjectName]}" not found`);
 							}
 
 							effectDataStringtable.stringtable[customEffect.stringtable as string] = extractEffectDescription(description);
@@ -1263,7 +1263,7 @@ if (!effectData || effectData?.version !== latestVersion || EFFECT_SPECIFICS_OBJ
 							}
 
 							if (!sourceSpell) {
-								throw new Error(`[updateGameData effectData] custom effect "${effectObjectName}" spell "${(customEffect as any).sharedSpellObjectKey ?? (customEffect as any).championSpellObjectName}" not found in target data`);
+								throw new Error(`[updateData effectData] custom effect "${effectObjectName}" spell "${(customEffect as any).sharedSpellObjectKey ?? (customEffect as any).championSpellObjectName}" not found in target data`);
 							}
 
 							const effectData: Extract<IEffectData[keyof IEffectData], { objectName: string }> = {
@@ -1361,13 +1361,13 @@ if (!effectData || effectData?.version !== latestVersion || EFFECT_SPECIFICS_OBJ
 										});
 
 									if (!(effectData as any).name) {
-										throw new Error(`[updateGameData effectData] custom effect "${effectObjectName}" failed to resolve name`);
+										throw new Error(`[updateData effectData] custom effect "${effectObjectName}" failed to resolve name`);
 									}
 								}
 							}
 
 							if (!effectData.description) {
-								throw new Error(`[updateGameData effectData] custom effect "${effectObjectName}" failed to resolve description`);
+								throw new Error(`[updateData effectData] custom effect "${effectObjectName}" failed to resolve description`);
 							}
 
 							return [effectObjectName, effectData];
@@ -1378,7 +1378,7 @@ if (!effectData || effectData?.version !== latestVersion || EFFECT_SPECIFICS_OBJ
 
 					/* effects without sourceAbility, for now only grievous wounds, should be handled with `CUSTOM_EFFECTS` above */
 					if (!effectSpecific.sourceAbility) {
-						throw new Error('[updateGameData effectData] unexpected unhandled effect without source ability');
+						throw new Error('[updateData effectData] unexpected unhandled effect without source ability');
 					}
 
 					const { id, type } = effectSpecific.sourceAbility;

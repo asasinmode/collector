@@ -814,7 +814,7 @@ export const GRIEVOUS_WOUND_ITEMS = [
 
 /**
  * `ObjectName` in cdragon of the corresponding effect. Mainly used for hover tooltip text
- * `lolcalc` prefixed ones are custom, handled in `updateGameData.ts`
+ * `lolcalc` prefixed ones are custom, handled in `updateData.ts`
  * @note the order of the keys here is used for stringifying effects. If it changes, the lolcalc string state version must be updated
  *
  * for finding either

@@ -4,7 +4,7 @@
 
 ## dev
 
-Standard [Nuxt](https://nuxt.com/) project. For more about the codebase see [contributing.md](CONTRIBUTING.md)
+Standard [Nuxt](https://nuxt.com/) project. For more about the codebase see [contributing.md](../../CONTRIBUTING.md)
 
 ```bash
 # start dev server

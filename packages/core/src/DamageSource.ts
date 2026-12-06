@@ -1684,7 +1684,7 @@ function additionalItemText(
 		anyExtendedVariables,
 	} = value
 		? replaceGameVariables(
-				/* technically unknown here should be noted and an alert should be shown but for now all of them were resolved and if any unknown occur, `updateGameData` script should report them */
+				/* technically unknown here should be noted and an alert should be shown but for now all of them were resolved and if any unknown occur, `updateData` script should report them */
 				replaceStringtableVariables(value, TEXT.stringtable).replaced,
 				'item',
 				{
@@ -2105,7 +2105,7 @@ function formatItemDescriptionText(
 	let anyExtendedVariables = false;
 	return {
 		text: value?.map(([heading, ...paragraphs]) => {
-			/* technically unknown here and for paragraphs should be noted and an alert should be shown but for now all of them were resolved and if any unknown occur, `updateGameData` script should report them */
+			/* technically unknown here and for paragraphs should be noted and an alert should be shown but for now all of them were resolved and if any unknown occur, `updateData` script should report them */
 			const { replaced: headingStringtableReplaced } = replaceStringtableVariables(
 				heading!
 					.replace(/\{\{ ?Item_Cooldown ?\}\}/g, () => {
