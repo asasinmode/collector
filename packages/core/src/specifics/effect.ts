@@ -831,6 +831,9 @@ export const EFFECT_SPECIFICS = {
 		setupData(data) {
 			return [clamp(0, data?.[0] ?? 0, 1)];
 		},
+		setupDataFromInternalData(damageSource) {
+			return [(damageSource.internalData.value as IInternalDataOf<'Amumu'>).applyPassive];
+		},
 	}),
 	[EffectObjectName.jannaPTailwind]: defineEffectSpecific<[isTailwinded: number]>({
 		setupData(data) {
