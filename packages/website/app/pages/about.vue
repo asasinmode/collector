@@ -11,7 +11,7 @@ const { reportAnIssue } = useReportIssueDialog();
 
 const discrepancyMaxHealthMana = useSimpleDescription(
 	'about-discrepancy-1',
-	`Max <scalehealth>%i:${STAT_ICON.hp}%health</scalehealth> and <scalemanNuxtLink>%i:${STAT_ICON.mana}%mana</scalemanNuxtLink>/<scaleenergy>ability resource</scaleenergy> have a <span class="error-margin">margin of error of <strong>1</strong></span>. Most of the differences should be coming from floating point arithmetic and the in game ui rounding the displayed <scalehealth>hp</scalehealth> up and <scalemanNuxtLink>mana</scalemanNuxtLink> down. This means that the game displays something like <span class="code-like">2773.0000001</span> as <span class="code-like">2774</span>, even though it's effectively <span class="code-like">2773</span> ([example config](#TODO)).`,
+	`Max <scalehealth>%i:${STAT_ICON.hp}%health</scalehealth> and <scalemana>%i:${STAT_ICON.mana}%mana</scalemana>/<scaleenergy>ability resource</scaleenergy> have a <span class="error-margin">margin of error of <strong>1</strong></span>. Most of the differences should be coming from floating point arithmetic and the in game ui rounding the displayed <scalehealth>hp</scalehealth> up and <scalemana>mana</scalemana> down. This means that the game displays something like <span class="code-like">2773.0000001</span> as <span class="code-like">2774</span>, even though it's effectively <span class="code-like">2773</span> ([example config](#TODO)).`,
 );
 const discrepancyAttackRangeRfc = useSimpleDescription(
 	'about-discrepancy-2',
@@ -24,7 +24,7 @@ const discrepancyBloodmailRetribution = useSimpleDescription(
 
 const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 	'about-non-passive-abilities-disclaimer',
-	`Non-passive abilities (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. See the [champion/item/rune setup](/guide#test-setup) recommended for verifying the calculations yourself.`,
+	`Non-passive abilities (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness)) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. See the [champion/item/rune setup](/guide#test-setup) recommended for verifying the calculations yourself.`,
 );
 </script>
 
@@ -103,7 +103,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		<TextPageHeading id="roadmap" text="roadmap" />
 		<p>
 			Below is the list of <i>a few</i> things that are currently being worked on/will be worked on the soonest. For full list of planned features and ideas, see the
-			<NuxtLink to="https://github.com/asasinmode/lolcalc/blob/ROADMAP.md" target="_blank">ROADMAP</NuxtLink> on the project's github page
+			<NuxtLink to="https://github.com/asasinmode/lolcalc/blob/main/ROADMAP.md" target="_blank">ROADMAP</NuxtLink> on the project's github page
 		</p>
 		<ul>
 			<li>damage mult/modifiers <i>(alpha)</i></li>
@@ -400,7 +400,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		}
 
 		.game-description {
-			img:is([title], [aria-hidden]) {
+			img:is([title], [aria-hidden], [alt]) {
 				--at-apply: 'inline-block size-5 me-[0.5ch] -translate-y-px';
 			}
 
