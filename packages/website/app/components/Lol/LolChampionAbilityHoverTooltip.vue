@@ -80,7 +80,14 @@ defineExpose({ el });
 </script>
 
 <template>
-	<article ref="el" popover="hint" class="hover-tooltip champion-ability" :class="{ disabled: computedDescription?.isDisabled }" :data-expanded="isTooltipExpanded || undefined">
+	<article
+		ref="el"
+		popover="hint"
+		class="hover-tooltip champion-ability"
+		:class="{ disabled: computedDescription?.isDisabled }"
+		:data-expanded="isTooltipExpanded || undefined"
+		:data-tooltip-ability="computedDescription?.gameAbilityId ? `${computedDescription.gameAbilityId.id}-${computedDescription.gameAbilityId.abilityKey}` : undefined"
+	>
 		<img
 			v-show="!computedIsLoading"
 			:src="!computedIsLoading && computedDescription ? abilityImage(computedDescription.image, computedDescription.gameAbilityId.id, group) : undefined"
@@ -260,6 +267,16 @@ defineExpose({ el });
 						--at-apply: 'text-white font-500';
 					}
 				}
+			}
+		}
+	}
+}
+
+@layer overrides {
+	.hover-tooltip.champion-ability {
+		&[data-tooltip-ability='Jhin-passive'] {
+			> rules > br {
+				--at-apply: 'block';
 			}
 		}
 	}

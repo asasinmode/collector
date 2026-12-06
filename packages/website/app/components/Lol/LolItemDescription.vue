@@ -366,7 +366,7 @@ defineExpose({ header });
 			--at-apply: 'mbs-3';
 		}
 
-		/* trouble makers to check when changing this: kayle/kassadin/jhin/nidalee/irelia/viktor passive */
+		/* trouble makers to check when changing this: kayle/kassadin/jhin/nidalee/irelia/viktor passive. Also per champion ability overrides are possible and added at the end of `LolcalcChampionAbilityHoverTooltip` in `@layer overrides` */
 		> li + br {
 			--at-apply: 'hidden';
 		}
