@@ -870,7 +870,7 @@ export const EffectObjectName = {
 	ashePFrostShot: 'AshePassiveSlow',
 	amumuPCursedTouch: 'AmumuPDebuff',
 	jannaPTailwind: 'Tailwind',
-	nunuPCallOfFreljord: 'localcNunuPassive',
+	nunuPCallOfFreljord: 'lolcalcNunuPassive',
 	ornnPLivingForge: 'lolcalcOrnnPassive',
 	rellPBreakMold: 'RellP_Debuff',
 	viWDentingBlows: 'ViWMarker',

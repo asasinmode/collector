@@ -99,7 +99,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	}
 
 	raw.total = raw.physical + raw.magic + raw.true;
-	raw.dps = raw.total / totalStats.attackSpeed;
+	raw.dps = raw.total * totalStats.attackSpeed;
 
 	/** not used for anything currently, maybe also shouldn't be shared between different aa type calls */
 	const meta: IBasicAttackVars['meta'] = {

@@ -60,7 +60,7 @@ const tearItem = {
 		},
 		priority: -1,
 	} satisfies ICalculateChampionStatsHookSource['preItemTotal'],
-	uninterestingVariables: ['ManaPerCharge', 'ManaChargeAmmoCD', 'ManaChargeMaxAmmo', 'ManaPerCharge', 'MaxMana', 'BonusMinionDamage'] satisfies DetectItemVariables<TItems[(typeof ITEM_NAME_TO_ID)['tear']]>[] as any[],
+	uninterestingVariables: ['ManaPerCharge', 'ManaChargeAmmoCD', 'ManaChargeMaxAmmo', 'MaxMana', 'BonusMinionDamage'] satisfies DetectItemVariables<TItems[(typeof ITEM_NAME_TO_ID)['tear']]>[] as any[],
 };
 
 const gluttonousGreavesSpecific = {

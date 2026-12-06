@@ -5,7 +5,7 @@ import type { IChampionId, IItem, IItemStat } from './types';
 
 export const SHAPESHIFTING_CHAMPION_IDS: IChampionId[] = ['Elise', 'Jayce', 'Nidalee', 'Gnar', 'RekSai', 'Sion'];
 /** for champions that look like (data-wise) but aren't shapeshifters */
-export const NOT_SHAPESHIFTING_CHAPION_IDS: IChampionId[] = ['Hwei'];
+export const NOT_SHAPESHIFTING_CHAMPION_IDS: IChampionId[] = ['Hwei'];
 
 export const ITEM_STAT_META: Record<
 	IItemStat,
@@ -120,7 +120,7 @@ export const ITEM_SHOP_STAT_FILTERS = {
 		filter: (item) => !!item.stats.FlatArmorMod,
 	},
 	magicResist: {
-		name: 'Magic reistance',
+		name: 'Magic resistance',
 		filter: (item) => !!item.stats.FlatSpellBlockMod,
 	},
 	abilityHaste: {

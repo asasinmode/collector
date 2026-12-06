@@ -25,7 +25,7 @@ import {
 	ABILITY_VARIANT_IMMOBILIZING_SPELL_TAGS,
 	ITEM_STAT_META,
 	SHAPESHIFTING_CHAMPION_IDS,
-	NOT_SHAPESHIFTING_CHAPION_IDS,
+	NOT_SHAPESHIFTING_CHAMPION_IDS,
 	formatImagePath,
 } from '@lolcalc/data/meta.ts';
 import type { IChampion, IChampionAbility, IChampionAbilityVariant, IChampionId, IDragonName, IItem, IListedChampion, IRuneShardSlotValue } from '@lolcalc/data/types';
@@ -303,7 +303,7 @@ if (!championData || championData?.version !== latestVersion) {
 									dedicatedChampionFileData.abilities.q.variants.length > 1 &&
 									dedicatedChampionFileData.abilities.w.variants.length > 1 &&
 									dedicatedChampionFileData.abilities.e.variants.length > 1 &&
-									!NOT_SHAPESHIFTING_CHAPION_IDS.includes(championId)
+									!NOT_SHAPESHIFTING_CHAMPION_IDS.includes(championId)
 								) {
 									potentialShapeshifters.add(championId);
 								}

@@ -246,8 +246,8 @@
 			"dataKey": "lolcalcLissandraPassive",
 			"stringtable": "game_buff_tooltip_slow"
 		},
-		"localcNunuPassive": {
-			"dataKey": "localcNunuPassive",
+		"lolcalcNunuPassive": {
+			"dataKey": "lolcalcNunuPassive",
 			"description": "This unit has increased Attack Speed and Move Speed."
 		},
 		"lolcalcOrnnPassive": {
