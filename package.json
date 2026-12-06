@@ -34,7 +34,7 @@
 		"vue-tsc": "catalog:"
 	},
 	"simple-git-hooks": {
-		"pre-commit": "pnpx lint-staged"
+		"pre-commit": "pnpm exec lint-staged"
 	},
 	"lint-staged": {
 		"*.{js,jsx,ts,tsx,mjs,cjs,vue}": "pnpm run lint:fix"
