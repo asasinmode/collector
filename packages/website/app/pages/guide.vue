@@ -38,7 +38,7 @@ const definitions = {
 	results: {
 		stats: useSimpleDescription(
 			'ui-custom-result-sections-stats',
-			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}% hastes (ultimate, basic abillity, etc.) at the bottom.`,
+			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}% hastes (ultimate, basic ability, etc.) at the bottom.`,
 		),
 		basicAttack: useSimpleDescription(
 			'ui-custom-result-sections-basic-attack',
@@ -149,8 +149,8 @@ const applyXOnTargetStepConfigs = {
 	<main id="guide">
 		<h1>guide</h1>
 		<p>
-			Instructions on how to use it, for info about what it is, check the <a href="/about">about page</a>. Also I recommend using <strong>lolcalc</strong> on PC. I tried to make it usable on small screens but it's really hard to fit
-			everything
+			Instructions on how to use it, for info about what it is, check the <NuxtLink to="/about">about page</NuxtLink>. Also I recommend using <strong>lolcalc</strong> on PC. I tried to make it usable on small screens but it's really hard to
+			fit everything
 		</p>
 
 		<nav>
@@ -277,7 +277,7 @@ const applyXOnTargetStepConfigs = {
 										more from penetration than it can from a raw stat. Or it finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use of it.
 									</p>
 									<p class="alert info">
-										While <strong>lolcalc</strong> does not have a "combo" support (like <span class="code-lik">Q + AA + E + R + AA</span>), you might find this <i>custom total</i> to be capable enough. The goal of this tool is to help you
+										While <strong>lolcalc</strong> does not have a "combo" support (like <span class="code-like">Q + AA + E + R + AA</span>), you might find this <i>custom total</i> to be capable enough. The goal of this tool is to help you
 										find and compare builds. If you know that build A has more basic attack DPS, but its spells (summed) deal X less than those of build B, you should be able to make an informed decision on which one suits you better.
 										<Icon class="i-ph:info" />
 									</p>
