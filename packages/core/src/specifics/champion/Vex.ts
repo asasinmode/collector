@@ -1,4 +1,5 @@
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IVex from '@lolcalc/data/files/champion/Vex.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';

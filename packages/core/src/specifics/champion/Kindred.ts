@@ -1,4 +1,5 @@
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IKindred from '@lolcalc/data/files/champion/Kindred.json';
 import type { IChampionSpecific } from '../champion.ts';
 import { defineChampionVariables } from './shared.ts';

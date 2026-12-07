@@ -22,7 +22,7 @@ const _component = defineComponent(
 		h(LolChampSelect, {
 			ref: dialogRef,
 			modelValue: valueRef.value?.value,
-			'onUpdate:modelValue' (value) {
+			'onUpdate:modelValue'(value) {
 				valueRef.value!.value = value;
 			},
 			onClose() {

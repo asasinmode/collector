@@ -1,4 +1,5 @@
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 // todo do variables
 import type IShen from '@lolcalc/data/files/champion/Shen.json';
 import { VariableType } from '@lolcalc/shared';

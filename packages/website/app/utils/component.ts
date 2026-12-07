@@ -1,7 +1,8 @@
 import type { DamageSource, IDamageSource, IDamageSourceEffect } from '@lolcalc/core/DamageSource';
 import type { IEffectAbilityId, IGameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { gameAbilityImage, replaceGameIcons, type IGameImageData } from '@lolcalc/core/misc';
+import { gameAbilityImage, replaceGameIcons } from '@lolcalc/core/misc';
+import type { IGameImageData } from '@lolcalc/core/misc';
 import type { IEffectControlsProps, IExtraInactiveFn, IAbilityImgIndexGetter, IExtraOnValueUpdate, IGameAbilityData, ISelectEffectSourceProps } from '@lolcalc/core/specifics';
 import { AbilityType } from '@lolcalc/shared';
 import type { ComputedRef, SlotsType } from 'vue';

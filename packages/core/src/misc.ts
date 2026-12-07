@@ -4,7 +4,8 @@
 import { CHAMPION_IMAGES, CHAMPIONS, EFFECTS, ICON_ON_HIT_IMG, imgUrl, ITEMS, PATCH_VERSION, STAT_ICON, textureBgImageAttrs, UI, useChampion } from '@lolcalc/data';
 import { ITEM_STAT_META } from '@lolcalc/data/meta.ts';
 import type { IChampionId } from '@lolcalc/data/types.js';
-import { AbilityType, CHAMPION_STAT_META, CUSTOM_EFFECT_IMAGES, ITEM_NAME_TO_ID, type TItemNameToId } from '@lolcalc/shared';
+import { AbilityType, CHAMPION_STAT_META, CUSTOM_EFFECT_IMAGES, ITEM_NAME_TO_ID } from '@lolcalc/shared';
+import type { TItemNameToId } from '@lolcalc/shared';
 import type { ITexture } from '@lolcalc/shared/types.d.ts';
 import type { ImgHTMLAttributes } from 'vue';
 import type { IGameAbilityId } from './GameAbilityId';

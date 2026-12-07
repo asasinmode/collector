@@ -1,4 +1,5 @@
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IJinx from '@lolcalc/data/files/champion/Jinx.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
 import type { IChampion } from '@lolcalc/data/types.js';

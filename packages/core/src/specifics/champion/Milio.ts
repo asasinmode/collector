@@ -1,4 +1,5 @@
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IMilio from '@lolcalc/data/files/champion/Milio.json';
 import { VariableType } from '@lolcalc/shared';
 import { toValue, computed } from 'vue';

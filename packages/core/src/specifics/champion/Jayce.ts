@@ -1,5 +1,6 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IJayce from '@lolcalc/data/files/champion/Jayce.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';

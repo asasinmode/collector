@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage, formatImageHtml, type IGameImageData } from '@lolcalc/core/misc';
+import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage, formatImageHtml } from '@lolcalc/core/misc';
+import type { IGameImageData } from '@lolcalc/core/misc';
 import { STAT_ICON } from '@lolcalc/data/index';
 import { AbilityType } from '@lolcalc/shared/index';
 import { resetTutorialStep } from '~/utils/tutorial';

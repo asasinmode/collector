@@ -1,5 +1,6 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue, type IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IOrianna from '@lolcalc/data/files/champion/Orianna.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';

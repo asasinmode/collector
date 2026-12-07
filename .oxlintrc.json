@@ -13,6 +13,7 @@
 		"no-console": ["warn", { "allow": ["warn", "error"] }],
 		"object-shorthand": ["warn", "always"],
 		"typescript/consistent-type-imports": "error",
+		"import/consistent-type-specifier-style": ["error", "prefer-top-level"],
 		"typescript/consistent-type-exports": "warn",
 		"typescript/consistent-type-definitions": ["warn", "interface"],
 		// most of the disabled typescript rules are because typescript already errors/warns in cases they cover
