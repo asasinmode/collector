@@ -31,7 +31,7 @@
 	},
 	"overrides": [
 		{
-			"files": ["scripts/*"],
+			"files": ["scripts/**"],
 			"rules": {
 				"no-console": "off",
 				"typescript/consistent-type-imports": ["warn", { "disallowTypeAnnotations": false }]

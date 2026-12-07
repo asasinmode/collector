@@ -17,9 +17,9 @@ Data flows one way: `scripts/updateData.ts` pulls from Data Dragon and Community
 
 Key domain rules from [guide.vue](packages/website/app/pages/guide.vue):
 
-- **Scoreboard mutates, results view.** All champion edits happen on scoreboard items (*damage sources* and *damage targets*). The results table is view-only and evaluates each `(source, target)` column against cloned targets (`isResultsCopy = true` + `applyEffectsFromTo`).
-- **"Apply X on target" is strictly one-way.** Target-affecting toggles on a *source* apply to every *target* it is calculated against. Target-side "apply on target" toggles are ignored, even when **flip target vs source** is checked (flipping inspects the target while hit by the source).
-- **External effects vs config elements.** An effect set via a non-empty dedicated *config element* overrides the same effect applied through the *effects dialog*. Effects that scale with non-deterministic stats (e.g., Nami passive AP) snapshot values and require manual refresh.
+- **Scoreboard mutates, results view.** All champion edits happen on scoreboard items (_damage sources_ and _damage targets_). The results table is view-only and evaluates each `(source, target)` column against cloned targets (`isResultsCopy = true` + `applyEffectsFromTo`).
+- **"Apply X on target" is strictly one-way.** Target-affecting toggles on a _source_ apply to every _target_ it is calculated against. Target-side "apply on target" toggles are ignored, even when **flip target vs source** is checked (flipping inspects the target while hit by the source).
+- **External effects vs config elements.** An effect set via a non-empty dedicated _config element_ overrides the same effect applied through the _effects dialog_. Effects that scale with non-deterministic stats (e.g., Nami passive AP) snapshot values and require manual refresh.
 
 ## Ways to hurt yourself
 
@@ -37,11 +37,11 @@ Key domain rules from [guide.vue](packages/website/app/pages/guide.vue):
 - `packages/core` - Standalone game calculation engine:
   - `src/DamageSource.ts` - Main reactive champion model, internal data lifecycle, watchers, tooltip formatting, and URL stringification/parsing (`sourcesTargetsRef` resolves cross-source effects).
   - `src/calculate/` - Staged stat pipeline (`championStats.ts`), damage/basic-attack pipeline (`damage.ts`), stacking and move-speed soft-cap helpers (`util.ts`).
-  - `src/specifics/` - Entity-specific game logic: `champion/<ChampionId>.ts` (registered in `champion.ts` + `IChampionInternalDataMap` + `IMPLEMENTED_CHAMPION_IDS`), `item.ts`, `effect.ts` + `effectsMeta.ts`, `dragon.ts`, `rune.ts`, `misc.ts`. Hook ordering (`HOOK_PRIORITIES`, `MODIFY_VARIABLE_PRIORITIES`) and `defineVariables` live in `src/specifics/index.ts`.
+  - `src/specifics/` - Entity-specific game logic: `champion/<ChampionId>.ts` (registered in `champion.ts` + `IChampionInternalDataMap` + `IMPLEMENTED_CHAMPION_IDS`), `item.ts`, `effect.ts` + `effectsMeta.ts`, `dragon.ts`, `rune.ts`, `misc.ts`. Hook ordering (`HOOK_PRIORITIES`) and `defineVariables` live in `src/specifics/index.ts`.
   - `src/variables/` - Resolves `@Variable@` tokens (`game.ts`) and stringtable references (`stringtable.ts`) from Community Dragon data.
   - `src/GameAbilityId.ts` & `src/misc.ts` - Compact ability identifiers and HTML/icon formatting helpers.
   - `docs/` - Human-readable in-game mechanics and test records (no code or implementation details). Read [damage_mults.md](packages/core/docs/damage_mults.md) before changing damage multipliers or reductions.
-  - `test/` - Node built-in test runner suites (`championStats/`, `variables/`, `DamageSource/`) and patch-pinned `fixtures/`. Helpers live in [test/utils.ts](packages/core/test/utils.ts).
+  - `test/` - Node built-in test runner suites (`championStats/`, `damage/`, `variables/`, `DamageSource/`) and patch-pinned `fixtures/`. Helpers live in [test/utils.ts](packages/core/test/utils.ts) and [test/damage/utils.ts](packages/core/test/damage/utils.ts).
 - `packages/website` - Nuxt 4 (`compatibilityVersion: 5`) + Vue 3.6 Vapor + UnoCSS + LightningCSS app:
   - `app/composables/useCalculatorState.ts` - Calculator state, URL/session persistence (`STATE_VERSION`), and custom result sections (`stats`, `basicAttack`, `customTotal`, `customValue`). State restores in both `app.vue` (initial query) and `CalculatorResultsTable.vue` (between-page navigation).
   - `app/components/{Champion,Item,Dragon,Effect}/index.ts` & `app/utils/component.ts` - Declarative config UI factories (`booleanConfigEl`, `numberConfigEl`, `progressConfigEl`, `enumConfigEl`) plus custom Vue components for complex cases. Effect config elements auto-generate from `EFFECT_SPECIFICS`.
@@ -49,17 +49,18 @@ Key domain rules from [guide.vue](packages/website/app/pages/guide.vue):
   - `app/pages/{index,guide,about}.vue` - Calculator, UI guide/tutorials, and about/discrepancies pages.
   - `modules/fluid-variables.ts` - Scans `.vue`/`.css` for `--fluid-[fX-]A-B[-tY]` and `--vfluid-...` and generates responsive `clamp()` custom properties.
   - `external.ts` - `KNOWN_GAME_DESCRIPTION_TAGS` consumed by `scripts/updateData.ts`.
-- `scripts/` - `updateData.ts` (syncs Data Dragon / Community Dragon data, caches downloads in `scripts/.cache/[patch]`, reports unresolved variables/tags) and `updateTestFixture.ts` (populates patch fixtures).
+- `scripts/` - `updateData.ts` (syncs Data Dragon / Community Dragon data, caches downloads in `scripts/.cache/[patch]`, reports unresolved variables/tags), `updateTestFixture.ts` (populates patch fixtures), and `agent/` (agent-only helpers for inspecting `@lolcalc/data` and evaluating lolcalc URLs; see [scripts/agent/README.md](scripts/agent/README.md)).
 
 ## Working in specifics
 
 Before implementing a non-trivial champion, item, or effect specific, read the existing complex references: [Rammus.ts](packages/core/src/specifics/champion/Rammus.ts), [Ryze.ts](packages/core/src/specifics/champion/Ryze.ts), [Jayce.ts](packages/core/src/specifics/champion/Jayce.ts), [Rengar.ts](packages/core/src/specifics/champion/Rengar.ts), Overlord's Bloodmail in [item.ts](packages/core/src/specifics/item.ts), and Rell's passive in [effect.ts](packages/core/src/specifics/effect.ts).
 
-- Keep `calculate/` and `DamageSource.ts` generic; isolate champion/item/effect quirks inside `specifics/`.
+- Keep `calculate/` and `DamageSource.ts` generic; isolate champion/item/effect quirks inside `specifics/`. Never runtime-import `specifics/` from `calculate/` (native ESM `.ts` execution hits TDZ circular-init errors on `HOOK_PRIORITIES` - collect hooks on `DamageSource` instead).
 - **Preserve concrete types on specifics.** Keep `CHAMPION_SPECIFICS`, `ITEM_SPECIFICS`, `EFFECT_SPECIFICS`, and `DRAGON_SPECIFICS` typed via `satisfies` rather than widening them to `: Record<...>`. Concrete inferred types ensure custom entity properties (e.g. `CHAMPION_SPECIFICS.Akali.passive.extraControls`, `CHAMPION_SPECIFICS.MonkeyKing.passive.maxStacks`) stay statically checked.
 - Declare champion state fields in `IChampionInternalDataMap` ([champion.ts](packages/core/src/specifics/champion.ts)), initialize and clamp them in `setupData`, and preserve key order.
-- Register hook ordering explicitly in `HOOK_PRIORITIES` or `MODIFY_VARIABLE_PRIORITIES` ([specifics/index.ts](packages/core/src/specifics/index.ts)) when a hook depends on another hook's result (higher priority runs later).
-- Guard `ITEMS_BY_NAME.<item>?.` accesses with optional chaining so partial/singular item resolution during development does not crash.
+- Register hook ordering explicitly in `HOOK_PRIORITIES` ([specifics/index.ts](packages/core/src/specifics/index.ts)) when a hook depends on another hook's result (higher priority runs later).
+- Use plain optional chaining on `ITEMS_BY_NAME.<item>?.` (only so top-level `ITEM_SPECIFICS` evaluation doesn't throw during partial single-item dev runs). At runtime every item and its `dataValues` are assumed to exist - do **not** add `?? 0` / `?? {}` fallbacks, `if (val)` truthy wrappers, or `if (!ITEMS_BY_NAME.<item>) return` guards, and do not flag missing fallbacks in code review.
+- In `damageIOVars`, assign directly to `vars.tracking.*` and reuse it on `vars.dealt.*` instead of introducing redundant intermediate `const`s.
 - In item `variables.calculate`, always provide a fallback calculation when reading cached `self.stats.value.variables.*` fields - item shop tooltips compute variables before the item is equipped.
 - When adding configurable state, wire its UI control in `packages/website/app/components/{Champion,Item,Dragon}/index.ts` (check `utils/component.ts` and `ConfigEl/*` first, since config helpers differ slightly in supported props like tooltips/snapshots). Effects registered in `EFFECT_SPECIFICS` + `EFFECTS_META` auto-generate their UI.
 
@@ -69,7 +70,8 @@ All checks are fast (usually under a few seconds):
 
 ```sh
 # Tests (Node built-in test runner; keep using it)
-pnpm test
+node packages/core/test/damage/26.23.1.test.ts  # fast, untruncated single-file iteration
+pnpm test                                       # full suite (~1s; run before finishing)
 pnpm test:core
 pnpm test:shared
 pnpm test:core -- --test-name-pattern "Vladimir"
@@ -95,18 +97,20 @@ node scripts/updateTestFixture.ts <patch> -c Vladimir:passive,q -i shadowflame -
 
 Typechecking notes:
 
-- `pnpm typecheck:packages` currently has 1 known pre-existing error: `TS7056` on `CHAMPION_SPECIFICS` in [champion.ts](packages/core/src/specifics/champion.ts) (inferred type exceeds serialization length; do **not** silence it by widening to `Record<...>`). Any other error here is real.
 - `pnpm typecheck:website` (`nuxt typecheck` via `vue-tsc` + `tsgo` bridge) currently emits many false-positive template errors (`Cannot find name`, implicit `any`) on large `<script setup vapor>` components (notably `LolItemShop.vue`, `CalculatorScoreboardItem.vue`, `LolItemDescription.vue`, `ChampionApheliosAbilities.vue`, `CalculatorScoreboard.vue`). Filter diagnostics to the files you touched and judge whether each error is real; if an LSP MCP (e.g. Serena) is available, per-file LSP diagnostics give a much cleaner signal on `.vue` files.
 
 Testing notes:
 
 - Prefer `--test-name-pattern` for targeted test runs. (`test.only` works in subtests only if the parent uses `test.only` + `t.runOnly(true)` and the subtest passes `{ only: true }`.)
+- In tests, always reference items via `ITEMS_BY_NAME.<name>` (never raw IDs like `ITEMS['1083']`; append missing items to `ITEM_NAME_TO_ID` in `packages/shared/src/index.ts`), and type every `internalItemData` object with `satisfies IInternalItemDataOf<'item1' | 'item2'>`.
 - Failing `typedPartialDeepStrictEqual` assertions print a `http://localhost:3000/?v=1&src=...` link so you can open the exact failing `DamageSource` in the local dev server.
+- Damage tests in `packages/core/test/damage/` assert in-game rounded integers (`{ floor, round }`) via `setupDamagePair`, `assertBasicAttackDamage`, `assertAbilityDamage`, `assertItemDamage`, and `assertDragonSoulDamage` in [test/damage/utils.ts](packages/core/test/damage/utils.ts) - never unrounded floats.
 
 ## Taste and conventions
 
 - **Minimal dependencies:** Keep external packages to a bare minimum. No UI libraries and no general-purpose utility suites (like VueUse) - write small, focused code tailored to `lolcalc`'s exact needs.
 - **Large files and classes are fine:** Self-contained large files (e.g. `DamageSource.ts`, `item.ts`, `effect.ts`) are intentional. Do not preemptively split files just for size unless asked or required for a concrete technical reason (such as fixing typechecking).
 - **Formatting:** Tabs, single quotes, semicolons, trailing commas, `printWidth: 240`, sorted imports (`.oxfmtrc.json`, `.editorconfig`). Run `pnpm fmt` and `pnpm lint` on modified files; `lint-staged` runs `pnpm run lint:fix` on commit.
+- **No em dashes:** Do not use em dashes (`—`) or en dashes (`–`) in comments, docs or UI text. Use standard ASCII punctuation (commas, colons, parentheses, periods, or hyphens `-`) instead.
 - **Types and lint:** Prefix new types and interfaces with `I` (e.g. `IChampionSpecific`, `IOverrides`; `T` is used for `typeof`-derived concrete types like `TItems`). Prefer `interface` over `type` for object definitions (`typescript/consistent-type-definitions`), `import type` for type-only imports (`typescript/consistent-type-imports`), and `console.warn`/`console.error` only (`no-console` is disabled only in `scripts/`). Respect `noUncheckedIndexedAccess: true`.
 - **Docs:** Keep [packages/core/docs/](packages/core/docs) human-readable and strictly about game mechanics and test observations (no code or implementation details). See [CONTRIBUTING.md](CONTRIBUTING.md) for deeper architecture walkthroughs and contributor guidelines.
