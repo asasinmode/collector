@@ -36,15 +36,16 @@ export default {
 				};
 				const baseDamage = championAbilityVariableValue('OnHitDamage', passiveParams);
 				const healRatio = championAbilityVariableValue('HealingRatio', passiveParams);
+				const mitigatedDamage = typeof baseDamage.value === 'number' ? applyModifyVarFns(baseDamage.value, self, VariableType.magic, { source: 'passive' }) : Number.NaN;
 				if (typeof baseDamage.value === 'number' && typeof healRatio.value === 'number') {
-					Healing = applyModifyVarFns(baseDamage.value * healRatio.value, self, VariableType.magic);
+					Healing = mitigatedDamage * healRatio.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive damage & healing ratio', baseDamage, healRatio);
 				}
 
 				const empoweredHealRatio = championAbilityVariableValue('EmpoweredHealingRatio', passiveParams);
 				if (typeof baseDamage.value === 'number' && typeof empoweredHealRatio.value === 'number') {
-					EmpoweredHealing = baseDamage.value * empoweredHealRatio.value;
+					EmpoweredHealing = mitigatedDamage * empoweredHealRatio.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive empowered healing ratio', empoweredHealRatio);
 				}
@@ -99,7 +100,7 @@ export default {
 
 				const healPercent = championAbilityVariableValue('LifestealPercent', qParams);
 				if (typeof healPercent.value === 'number') {
-					DamageHeal = applyModifyVarFns(TotalDamage, self, VariableType.magic) * healPercent.value * 0.01;
+					DamageHeal = applyModifyVarFns(TotalDamage, self, VariableType.magic, { source: 'ability' }) * healPercent.value * 0.01;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate q damage heal percent', healPercent);
 				}
@@ -150,7 +151,7 @@ export default {
 					damageSource: self,
 				});
 				if (typeof DamageHeal.value === 'number') {
-					DamageHeal.value = applyModifyVarFns(DamageHeal.value ?? 0, self, VariableType.magic);
+					DamageHeal.value = applyModifyVarFns(DamageHeal.value ?? 0, self, VariableType.magic, { source: 'ability' });
 				}
 
 				return {

@@ -4,10 +4,13 @@ import type { IChampionAbilityVariant, IDragonName } from '@lolcalc/data/types';
 import { VariableType } from '@lolcalc/shared';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import { addMultiplicative } from '../calculate/util.ts';
-import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IProviderGroupInternalDragonData } from '../DamageSource';
+import type { DamageSource, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupInternalDragonData } from '../DamageSource';
+import { linkedFormattedItemImage } from '../misc.ts';
 import { addCalculatesFrom, championAbilityVariableValue } from '../variables/game.ts';
 import type { IDeriveProgressFn, IInternalDragonDataOf, ISpecificVariables } from './index.ts';
 import { defineVariables } from './index.ts';
+
+const dragonDamageAdditionalInfo = `Increased by the ${linkedFormattedItemImage('shojin', "Spear of Shojin's")} damage multiplier if the trigger was an ability (normal damage for basic attacks). Not increased by ${linkedFormattedItemImage('actualizer')}.<br> <rules><strong>lolcalc</strong> assumes ability and applies the <i>Shojin</i> multiplier</rules>`;
 
 /**
  * dragon ability specifics
@@ -23,6 +26,16 @@ export const DRAGON_SPECIFICS = {
 						dragonStats.tenacity = addMultiplicative(dragonStats.tenacity, (MISC as TMiscData).dragons.Chemtech.stack.dataValues.TenacityPerStack[1]!);
 					},
 				},
+			},
+		},
+		soul: {
+			damageIOVars(self, vars) {
+				const maxHp = self.stats.value.total.hp;
+				const { TriggerThreshold, DamageAmp, DR } = (MISC as TMiscData).dragons.Chemtech.soul.dataValues;
+				if (maxHp > 0 && Math.min(self.currentHealth.value, maxHp) / maxHp < TriggerThreshold[1]!) {
+					vars.dealt.additiveAmp.all += DamageAmp[1]!;
+					vars.taken.reductionMult.all *= 1 - DR[1]!;
+				}
 			},
 		},
 	},
@@ -116,6 +129,7 @@ export const DRAGON_SPECIFICS = {
 				meta: {
 					TotalDamage: {
 						type: VariableType.true,
+						additionalInfo: dragonDamageAdditionalInfo,
 					},
 					lolcalcChampRange: {
 						type: VariableType.affectedBySlowResist,
@@ -195,6 +209,7 @@ export const DRAGON_SPECIFICS = {
 				meta: {
 					TotalDamage: {
 						type: VariableType.adaptive,
+						additionalInfo: dragonDamageAdditionalInfo,
 					},
 				},
 			}),
@@ -252,6 +267,7 @@ type DetectDragonVariables<T> = (T extends { dataValues: any } ? keyof T['dataVa
 export type IDragonAbilitySpecific<Name extends IDragonName = IDragonName, Type extends 'stack' | 'soul' = 'stack' | 'soul'> = IProviderGroupInternalDragonData & {
 	calculateHooks?: ICalculateChampionStatsHookSource;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook;
+	damageIOVars?: IDamageIOVarsHook;
 	variables?: ISpecificVariables<DetectDragonVariables<TMiscData['dragons'][Name][Type]>, any>;
 	[key: string]: any;
 };

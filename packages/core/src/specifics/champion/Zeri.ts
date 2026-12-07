@@ -102,10 +102,16 @@ export default {
 				},
 				WallDamage: {
 					type: VariableType.physical,
+					modifyMeta: {
+						isNativeCrit: true,
+					},
 				},
 				WallCritDamage: {
 					type: VariableType.physical,
 					isCustom: true,
+					modifyMeta: {
+						isNativeCrit: true,
+					},
 				},
 			},
 			uninteresting: ['CriticalEffectiveness'],

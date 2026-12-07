@@ -1,7 +1,7 @@
 import type { IEffectData, TEffects } from '@lolcalc/data';
 import { CONSTS, EFFECTS, ITEMS_BY_NAME, STAT_ICON, useChampion } from '@lolcalc/data';
 import type { IChampion, IChampionId } from '@lolcalc/data/types.js';
-import type { IStatsCalculationEffectVars } from '@lolcalc/shared';
+import type { IDamageIOVars, IStatsCalculationEffectVars, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, EffectObjectName, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { addMultiplicative, combineCompounding } from '../calculate/util.ts';
@@ -9,7 +9,6 @@ import type { DamageSource, ICalculateChampionStatsHookSource, IDamageSourceEffe
 import type { IEffectAbilityId, IGameAbilityId } from '../GameAbilityId.ts';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { DetectItemVariables } from '../types';
-import type { IVariableModifyMeta } from '../variables/game.ts';
 import { championAbilityVariableValue, itemVariableValue } from '../variables/game.ts';
 import { CHAMPION_SPECIFICS } from './champion.ts';
 import { DRAGON_SPECIFICS } from './dragon.ts';
@@ -112,6 +111,10 @@ export const EFFECT_SPECIFICS = {
 					debuffs.percentageMSSlow.push(slow);
 				},
 			},
+		},
+		damageIOVars(_self, vars) {
+			const reduction = (EFFECTS as TEffects).summonerExhaust.dataValues.DamageReduction[1]! / 100;
+			vars.dealt.reductionMult *= 1 - reduction;
 		},
 	}),
 	[EffectObjectName.hextechSoulSlow]: defineEffectSpecific<[taggedByLightning: number, isRanged?: number, bonusAD?: number, totalAP?: number, bonusHP?: number]>({
@@ -373,6 +376,9 @@ export const EFFECT_SPECIFICS = {
 		setupData(data) {
 			return [clamp(0, data?.[0] ?? 0, 1)];
 		},
+		damageIOVars(_self, vars) {
+			vars.taken.postMitigationMult *= 1 - ITEMS_BY_NAME.knightsVow?.dataValues.DamageRedirection;
+		},
 	}),
 	[EffectObjectName.frozenHeartWintersCaress]: defineEffectSpecific<[wCaressed: number]>({
 		setupData(data) {
@@ -474,6 +480,9 @@ export const EFFECT_SPECIFICS = {
 				return [1];
 			}
 		},
+		damageIOVars(_self, vars) {
+			vars.taken.ampMult.magic *= 1 + ITEMS_BY_NAME.abyssalMask?.dataValues.DamageAmp;
+		},
 	}),
 	[EffectObjectName.horizonFocusHypershot]: defineEffectSpecific<[isHypershot: number]>({
 		setupData(data) {
@@ -483,6 +492,9 @@ export const EFFECT_SPECIFICS = {
 			if ((damageSource.internalItemData.value as IInternalItemDataOf<'horizonFocus'>).hypershot) {
 				return [1];
 			}
+		},
+		damageIOVars(_self, vars) {
+			vars.taken.attackerAdditiveAmp += ITEMS_BY_NAME.horizonFocus?.dataValues.DamageAmp;
 		},
 	}),
 	[EffectObjectName.bloodletterVileDecay]: {
@@ -720,6 +732,9 @@ export const EFFECT_SPECIFICS = {
 				return [1];
 			}
 		},
+		damageIOVars(_self, vars) {
+			vars.taken.ampMult.all *= 1 + ITEMS_BY_NAME.imperialMandate?.dataValues.DamageAmp;
+		},
 	}),
 	[EffectObjectName.stridebreakerBShockwaveSlow]: defineEffectSpecific<[bShockwaved: number]>({
 		setupData(data) {
@@ -785,6 +800,9 @@ export const EFFECT_SPECIFICS = {
 				return [damageSource.stats.value.isRanged ? MeleeRangedEnumOptions.ranged : MeleeRangedEnumOptions.melee];
 			}
 		},
+		damageIOVars(_self, vars, effectData) {
+			vars.taken.ampMult.all *= 1 + (effectData[0] === MeleeRangedEnumOptions.ranged ? ITEMS_BY_NAME.bloodsong?.dataValues.RangedDamageAmp : ITEMS_BY_NAME.bloodsong?.dataValues.MeleeDamageAmp);
+		},
 		enumOptions: MeleeRangedEnumOptions,
 		maxValue: MeleeRangedEnumOptions.ranged,
 	}),
@@ -833,6 +851,19 @@ export const EFFECT_SPECIFICS = {
 		},
 		setupDataFromInternalData(damageSource) {
 			return [(damageSource.internalData.value as IInternalDataOf<'Amumu'>).applyPassive];
+		},
+		damageIOVars(_self, vars, _effectData, effect) {
+			if (effect.champion.value?.id === 'Amumu') {
+				const damageAmp = championAbilityVariableValue('DamageAmp', {
+					abilityKey: 'passive',
+					abilityVariant: (effect.champion.value as IChampion).abilities.passive.variants[0]!,
+				});
+				if (typeof damageAmp.value === 'number') {
+					vars.taken.amumuCurseTrueDamageRatio = damageAmp.value;
+				} else {
+					console.warn(`[EFFECT_SPECIFICS ${EffectObjectName.amumuPCursedTouch}] failed to calculate passive damage amp`, damageAmp);
+				}
+			}
 		},
 	}),
 	[EffectObjectName.jannaPTailwind]: defineEffectSpecific<[isTailwinded: number]>({
@@ -1461,6 +1492,7 @@ export const EFFECT_SPECIFICS = {
 		setupDataFromInternalData(damageSource) {
 			return [(damageSource.internalData.value as IInternalDataOf<'Vladimir'>).applyR];
 		},
+		componentTooltip: 'TODO - calculation not implemented yet',
 	}),
 	[EffectObjectName.corkiEGatlingGun]: {
 		...defineEffectSpecific<[gatlingGunStacks: number]>({
@@ -1565,6 +1597,7 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 	sourceControls?: ISelectEffectSourceProps;
 	effectControls?: IEffectControlsProps<T>;
 	calculateHooks?: ICalculateChampionStatsHookSource;
+	damageIOVars?: IEffectDamageIOVarsHook<T>;
 	/** function that will be called on a resolved `gameVariable` with a matching type, for example Serpent's Fang passive shield reave effect will reduce all `VARIABLE_TYPE.shield` */
 	modifyVariable?: {
 		type: VariableType[];
@@ -1575,6 +1608,8 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 	/** for component extra `overrideDamageSource`, check its jsdoc for more info */
 	damageSourceOverrides?: IOverrides;
 }
+
+type IEffectDamageIOVarsHook<T extends (number | undefined)[] = [number]> = (self: DamageSource, vars: IDamageIOVars, effectData: T, effect: IDamageSourceEffect) => void;
 
 type IEffectModifyVariableFunction<T extends (number | undefined)[] = [number]> = (value: number, meta: IVariableModifyMeta, effectData: T) => number;
 

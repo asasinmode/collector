@@ -16,7 +16,7 @@ When you hit a target, damage is calculated in this order:
    - **Exceptions:** Hexoptics (`x 1.10`, physical basic attack part only) and Shadowflame (`x 1.20` on magic and true damage below 40% HP, or `x 1.26` with IE) both multiply separately on top of this total rather than adding into it.
 
 3. **Pre-resist percentage multipliers apply.**
-   Target amplifiers (Abyssal Mask, Mandate, Bloodsong), Exhaust, Celestial Opposition (`x 0.65`), and Chemtech Soul's damage reduction (`x 0.87`) all multiply separately with your boost total and with each other.
+   Target amplifiers (Abyssal Mask, Mandate, Bloodsong), Exhaust, Celestial Opposition (`x 0.65`), and Chemtech Soul's damage reduction (`x 0.87`) all multiply separately with your boost total and with each other. Universal target amplifiers (Mandate, Bloodsong) also apply to direct true damage (tested on Hextech Soul and Cho'Gath R), while damage reductions do not.
 
 4. **Champion flat reductions apply (before armor and MR).**
    Fizz's passive (`-4` from all sources, including each Liandry burn tick) and Amumu's E passive (`-13` from physical damage only) subtract flat damage _after_ the percentage amps and reductions above (like Abyssal and Celestial), and _before_ armor and magic resist.
@@ -34,6 +34,7 @@ When you hit a target, damage is calculated in this order:
 - **Knight's Vow:** Splits the final damage `86%` to the partnered ally and `14%` to the Vow holder. That `14%` arrives as a fresh hit on the holder, so the holder's own armor/MR and nearby amplifiers (like Abyssal Mask) apply to it. Exhaust does not apply a second time.
 - **Damage over time (Liandry's burn):** Nothing is locked in when the burn starts. Every tick recalculates live using whatever boosts, debuffs, or damage reductions are active at that moment. General damage boosts (tested with Liandry, Horizon Focus, and LDR) add together on the burn just like on normal hits, and Shadowflame crits burn ticks using the exact same `+20%` formula (scaled identically by IE and Randuin's).
 - **Amumu's Curse (and true damage):** Deals bonus true damage equal to `10%` of the triggering magic damage **before MR**, but **after** attacker boosts, target amplifiers (Abyssal, Mandate), Celestial Opposition, and Shadowflame (including Randuin's cut on Shadowflame). Works on magic on-hit (Wit's End) as well as abilities. On that true damage hit itself, attacker-side boosts (Horizon Focus) and Shadowflame apply a second time (double-dipping, with Randuin's cutting Shadowflame's bonus again), while target-side modifiers (MR, Mandate, Celestial) do not apply a second time.
+- **Dragon soul damage procs (Infernal and Hextech):** Both are boosted by Spear of Shojin when triggered by an ability (not when triggered by a basic attack), and neither is boosted by Actualizer.
 
 ### Display and Rounding Quirks
 
@@ -58,11 +59,11 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 | Liandry's Torment (Liandry)  | `60 AP`, up to `+6%` damage; burn deals `2%` max HP magic/sec for `3s` (`6` ticks of `1%` every `0.5s`) | Buffs its own burn                                                                                   |
 | Haunting Guise               | Up to `+6%` damage                                                                                      |                                                                                                      |
 | Immortal Path                | `+4%` damage above 50% HP, `+8%` bonus AD                                                               | Mid quest; exclusive with support quest; never applies with Chemtech Soul (opposite HP conditions)   |
-| Spear of Shojin (Shojin)     | Up to `+12%` ability and passive damage                                                                 | Abilities and passives only                                                                          |
+| Spear of Shojin (Shojin)     | Up to `+12%` ability and passive damage                                                                 | Abilities and passives (plus Infernal/Hextech Soul procs when triggered by an ability)               |
 | Chemtech Soul (damage)       | `+13%` damage below 50% HP                                                                              | Never applies with Immortal Path                                                                     |
 | Lord Dominik's Regards (LDR) | Up to `+15%` damage based on target bonus HP                                                            | Gives crit chance                                                                                    |
 | Horizon Focus (Horizon)      | `75 AP`, `+10%` damage when triggered                                                                   |                                                                                                      |
-| Actualizer                   | `+16.5%` ability damage (scales with bonus mana)                                                        | Abilities only                                                                                       |
+| Actualizer                   | `+16.5%` ability damage (scales with bonus mana)                                                        | Abilities only (does not buff Infernal/Hextech Soul procs)                                           |
 | Hexoptics                    | `55 AD`, up to `+10%` attack damage (needs `500+` range for full strength)                              | Multiplies separately; physical AA part only; gives crit chance                                      |
 | Infinity Edge (IE)           | `75 AD`, `+30%` crit damage                                                                             | Scales crit bonus by `x 1.30` (`200% -> 230%` AA; `145% -> 158.5%` MF R; `+20% -> +26%` Shadowflame) |
 | Shadowflame                  | `110 AP`, `15` flat magic pen; magic & true damage crit below 40% HP for `+20%`                         | Multiplies separately; works identically on abilities, magic on-hit, Liandry's burn, and true damage |
@@ -72,7 +73,7 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 | Effect                     | Stats & Effect                                                         | Notes                                                                                      |
 | -------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Abyssal Mask (Abyssal)     | `+12%` magic damage taken by nearby enemies                            | Always-on aura; magic only                                                                 |
-| Imperial Mandate (Mandate) | `60 AP`, `+7%` damage taken from all sources                           | Applied by hard CC; does not apply directly to true damage                                 |
+| Imperial Mandate (Mandate) | `60 AP`, `+7%` damage taken from all sources                           | Applied by hard CC; applies to direct true damage, does not double-dip on Amumu's Curse    |
 | Bloodsong                  | Measured `+5%` damage taken on Neeko (ranged; tooltip says `8%` melee) | Support quest; shows its share as a yellow number                                          |
 | Amumu's Curse (passive)    | `+10%` bonus true damage from pre-MR magic damage                      | Calculated after amps/reductions; attacker boosts & Shadowflame double-dip on the true hit |
 

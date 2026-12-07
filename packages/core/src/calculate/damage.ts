@@ -1,63 +1,185 @@
-import type { IEffectOntoTargetVars, IDamageIOVars, IBasicAttackVars } from '@lolcalc/shared';
+import type { IBasicAttackVars, IDamageIOVars, IEffectOntoTargetVars, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import type { DamageSource } from '../DamageSource';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { IGameAbilityId } from '../GameAbilityId.ts';
-import type { IHypotheticalDragonSpecifics } from '../specifics/dragon.ts';
-import { DRAGON_SPECIFICS } from '../specifics/dragon.ts';
-import { GLOBAL_MODIFY_VARIABLE_FNS } from '../specifics/index.ts';
-import type { IItemSpecific } from '../specifics/item.ts';
-import { ITEM_SPECIFICS } from '../specifics/item.ts';
 
 export function calculateEffectsOntoTargetVars(self: DamageSource): IEffectOntoTargetVars {
 	const rv: IEffectOntoTargetVars = {};
 
-	self.championSpecific.value?.effectOntoTargetVars?.(self, rv);
-	if (self.dragonSoul.value) {
-		(DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[self.dragonSoul.value]?.soul?.effectOntoTargetVars?.(self, rv);
-	}
-	for (const item of self.items.value) {
-		item && (ITEM_SPECIFICS as Record<string, IItemSpecific>)[item.id]?.effectOntoTargetVars?.(self, rv);
+	for (const hook of self.effectOntoTargetVarsHooks.all.value) {
+		hook(self, rv);
 	}
 
 	return rv;
 }
 
-// damage multipliers
-//  passive
-//   riftmaker 8%, liandry 6%, haunting guise 6% - "deal % bonus damage up to X"
-//   immortal path 4% - "while above half health, deal % increased damage" - EXCLUSIVE WITH CHEMTECH SOUL DUE TO CONDITION
-//   shojin 12% - "increases your champion's ability and passive damage by %"
-//   chemtech soul 13% - "while below 50% health, deal % increased damage" - EXCLUSIVE WITH IMMORTAL PATH DUE TO CONDITION
-//  conditional
-//   LDR 15% - "deal up to % bonus damage against champions"
-//   hexoptics 10% - "deal up to % increased damage with attacks" (assuming bacis attacks)
-//  active
-//   horizon focus 10% - "deal % increased damage to enemies"
-//   actualizer 16.5% but depends on mana. If it's different a specific test, I add a note about it - "you gain % increased ability damage"
-// damage taken multipliers
-//   abyssal mask 12% - "nearby enemy champions take % more magic damage"
-//   mandate 7% - "mark as % vulnerable" vulnerable desc: "take % increased damage from all sources"
-//   bloodsong 8% - "they take % increased damage"
-//   amumu passive 10% - "curse his enemies [...] causing them to take an additional 10% true damage from all magic damage they take"
-// damage taken reductions
-//   knight's vow 14% - "paraphrased[while near an ally marked by this item], take 14% of the damage they receive"
-//   celestial opposition 35% - "reduce incoming champion damage by %"
-//   chemtech soul 13% - "gain % damage resist"
-// flat dmg reduction
-//   fizz passive - "takes [flat number] reduced damage from all sources"
-//   amumu E - "takes [flat number] reduced physical damage"
-// damage dealt reductions
-//   exhaust 35% - "reduces their damage dealt by 35%"
-// aa specific
-//   randuin - "receive 30% less damage from Critical Strikes" (works both for basic attack and ability crits)
-//   steelcaps - "reduces incoming damage from attacks by 10%" (assuming basic attacks)
+export function calculateResistPercentageReduction(resists: number): number {
+	return resists >= 0 ? resists / (resists + 100) : resists / (100 - resists);
+}
 
-/** everything related to source damage output */
+export function modifyByResists(value: number, flatPen: number, percentPen: number, resists = 0): number {
+	const effectiveResists = resists < 0 ? resists : Math.max(0, resists * (1 - percentPen) - flatPen);
+	return value * (1 - calculateResistPercentageReduction(effectiveResists));
+}
+
+export interface IModifiedDamageOptions {
+	/** populated with damage after Stage 2 & Stage 3 (pre-flat-reduction, pre-resists); used for Amumu's Curse */
+	out?: { preResistDamage?: number };
+	/** skip Stage 3 target damage amplifiers (`taken.ampMult`); used for Amumu's Curse true damage which already inherited them from its triggering magic hit */
+	skipTargetAmps?: boolean;
+}
+
+/**
+ * 6-stage damage calculation pipeline matching in-game observations (see `packages/core/docs/damage_mults.md`).
+ * used by both ability/item/dragon variables (`GLOBAL_MODIFY_VARIABLE_FNS`) and basic attacks (`sourceDamageBasicAttackVars`).
+ */
+export function calculateModifiedDamage(
+	rawValue: number,
+	damageType: typeof VariableType.physical | typeof VariableType.magic | typeof VariableType.true | typeof VariableType.adaptive,
+	source: DamageSource,
+	target: DamageSource | undefined,
+	modifyMeta: IVariableModifyMeta = {},
+	options?: IModifiedDamageOptions,
+): number {
+	const out = options?.out;
+	if (rawValue <= 0 || !Number.isFinite(rawValue)) {
+		if (out) {
+			out.preResistDamage = rawValue;
+		}
+		return rawValue;
+	}
+
+	if (modifyMeta.ticks && modifyMeta.ticks > 1) {
+		const tickOut: { preResistDamage?: number } | undefined = out ? {} : undefined;
+		const singleTick = calculateModifiedDamage(rawValue / modifyMeta.ticks, damageType, source, target, { ...modifyMeta, ticks: 1 }, { ...options, out: tickOut });
+		if (out && tickOut?.preResistDamage !== undefined) {
+			out.preResistDamage = tickOut.preResistDamage * modifyMeta.ticks;
+		}
+		return singleTick * modifyMeta.ticks;
+	}
+
+	const resolvedType = damageType === VariableType.adaptive ? (source.stats.value.meta.adaptiveDamageType as typeof VariableType.physical | typeof VariableType.magic) : damageType;
+
+	const dealt = source.damageIOVars.value.dealt;
+	const taken = target?.damageIOVars.value.taken;
+	const sourceAdditiveAmp =
+		modifyMeta.source === 'ability' || modifyMeta.source === 'passive'
+			? dealt.additiveAmp.abilityAndPassive
+			: modifyMeta.source === 'dragon'
+				? dealt.additiveAmp.dragon
+				: modifyMeta.source === 'itemActive'
+					? dealt.additiveAmp.itemActive
+					: 0;
+
+	// Stage 2: Attacker boosts (applies to physical, magic, and true)
+	let damage = rawValue * (1 + dealt.additiveAmp.all + (taken?.attackerAdditiveAmp ?? 0) + sourceAdditiveAmp);
+
+	if (modifyMeta.source === 'basicAttack' && resolvedType === VariableType.physical) {
+		damage *= dealt.physicalBasicAttackMult;
+	}
+
+	if ((resolvedType === VariableType.magic || resolvedType === VariableType.true) && dealt.shadowflameCrit) {
+		damage *= 1 + dealt.shadowflameCritBonus * (1 - (taken?.critDamageReduction ?? 0));
+	}
+
+	// Stage 3: Pre-resist percentage multipliers (target amps apply to direct true damage too; reductions are non-true only)
+	if (resolvedType === VariableType.true) {
+		if (taken && !options?.skipTargetAmps) {
+			damage *= taken.ampMult.all;
+		}
+		if (out) {
+			out.preResistDamage = damage;
+		}
+		return damage;
+	}
+
+	damage *= dealt.reductionMult;
+	if (taken) {
+		damage *= (options?.skipTargetAmps ? 1 : taken.ampMult.all * taken.ampMult[resolvedType]) * taken.reductionMult.all * taken.reductionMult[resolvedType];
+	}
+
+	if (out) {
+		out.preResistDamage = damage;
+	}
+
+	// Stage 4: Pre-resist flat reductions (Fizz passive, Amumu E passive; non-true only)
+	if (taken) {
+		for (const entry of taken.preResistFlatReduction.all) {
+			damage -= Math.min(entry.amount, damage * entry.maxPercent);
+		}
+		for (const entry of taken.preResistFlatReduction[resolvedType]) {
+			damage -= Math.min(entry.amount, damage * entry.maxPercent);
+		}
+	}
+
+	// Stage 5: Resists & Plated Steelcaps (non-true only)
+	const { percentArmorPen, lethality, percentMagicPen, flatMagicPen } = source.stats.value.total;
+	if (resolvedType === VariableType.physical) {
+		damage = modifyByResists(damage, lethality, percentArmorPen, target?.stats.value.total.armor);
+		if (modifyMeta.source === 'basicAttack' && taken) {
+			damage *= taken.basicAttackPhysicalMult;
+		}
+	} else {
+		damage = modifyByResists(damage, flatMagicPen, percentMagicPen, target?.stats.value.total.magicResist);
+	}
+
+	// Stage 6: Post-resist attack/crit/redirection reductions (non-true only)
+	if (taken) {
+		if (modifyMeta.source === 'basicAttack' && resolvedType === VariableType.physical) {
+			for (const entry of taken.basicAttackPostResistFlatReduction) {
+				damage -= Math.min(entry.amount, damage * entry.maxPercent);
+			}
+		}
+
+		if (modifyMeta.isNativeCrit && taken.critDamageReduction) {
+			damage *= 1 - taken.critDamageReduction;
+		}
+
+		damage *= taken.postMitigationMult;
+	}
+
+	return damage;
+}
+
+/** everything related to source damage output and incoming damage modifiers */
 export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
-	// check if crit damage multiplier stat should be reduced & used for jhin/senna on shadowflame crit
 	const rv: IDamageIOVars = {
-		totalDamageMult: 1,
+		dealt: {
+			additiveAmp: {
+				all: 0,
+				abilityAndPassive: 0,
+				dragon: 0,
+				itemActive: 0,
+			},
+			physicalBasicAttackMult: 1,
+			shadowflameCrit: false,
+			shadowflameCritBonus: 0,
+			reductionMult: 1,
+		},
+		taken: {
+			attackerAdditiveAmp: 0,
+			ampMult: {
+				all: 1,
+				magic: 1,
+				physical: 1,
+			},
+			reductionMult: {
+				all: 1,
+				magic: 1,
+				physical: 1,
+			},
+			preResistFlatReduction: {
+				all: [],
+				physical: [],
+				magic: [],
+			},
+			basicAttackPhysicalMult: 1,
+			basicAttackPostResistFlatReduction: [],
+			critDamageReduction: 0,
+			postMitigationMult: 1,
+			amumuCurseTrueDamageRatio: 0,
+		},
 		tracking: {},
 	};
 
@@ -69,7 +191,6 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 }
 
 // stuff from calculateDamageIOVars
-// warden's mail
 // item on hit
 //   kraken slayer
 //   ardent censer, fiendhunter bolts, nashor's tooth, guinsoo, terminus, botrk, manamune/muramana, recurve bow, wit's end
@@ -83,44 +204,61 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	const target = self.calculationDamageTarget.value;
 	const { total: totalStats } = self.stats.value;
 
-	const raw: IBasicAttackVars['raw'] = {
-		total: 0,
+	const attack: Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'> = {
 		physical: totalStats.attackDamage,
 		magic: 0,
 		true: 0,
-		dps: 0,
 	};
-	const onHit: IBasicAttackVars['onHit'] = { total: 0, physical: 0, magic: 0, true: 0, dps: 0 };
+	const rawOnHit: Pick<IBasicAttackVars['onHit'], 'physical' | 'magic' | 'true'> = {
+		physical: 0,
+		magic: 0,
+		true: 0,
+	};
 
-	// TODO need to fit shadowflame ie here somewhere
-	// also maybe instead of using global modify var fns use `modifyByResists`. Depends on where the damage mults end up
 	for (const hook of self.basicAttackHooks.all.value) {
-		hook(self, { raw, onHit }, target);
+		hook(self, { attack, onHit: rawOnHit }, target);
 	}
 
+	const raw: IBasicAttackVars['raw'] = {
+		physical: attack.physical + rawOnHit.physical,
+		magic: attack.magic + rawOnHit.magic,
+		true: attack.true + rawOnHit.true,
+		total: 0,
+		dps: 0,
+	};
 	raw.total = raw.physical + raw.magic + raw.true;
 	raw.dps = raw.total * totalStats.attackSpeed;
 
-	/** not used for anything currently, maybe also shouldn't be shared between different aa type calls */
-	const meta: IBasicAttackVars['meta'] = {
-		physical: {},
-		magic: {},
-		true: {},
+	const onHitMagicOut: { preResistDamage?: number } = {};
+	const onHit: IBasicAttackVars['onHit'] = {
+		physical: calculateModifiedDamage(rawOnHit.physical, VariableType.physical, self, target, { source: 'onHit' }),
+		magic: calculateModifiedDamage(rawOnHit.magic, VariableType.magic, self, target, { source: 'onHit' }, { out: onHitMagicOut }),
+		true: calculateModifiedDamage(rawOnHit.true, VariableType.true, self, target, { source: 'onHit' }),
+		total: 0,
+		dps: 0,
 	};
 
-	onHit.physical = GLOBAL_MODIFY_VARIABLE_FNS[VariableType.physical]!(onHit.physical, meta.physical, self, target);
-	onHit.magic = GLOBAL_MODIFY_VARIABLE_FNS[VariableType.magic]!(onHit.magic, meta.magic, self, target);
+	const attackMagicOut: { preResistDamage?: number } = {};
+	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' });
+	const attackCritPhysical = calculateModifiedDamage(attack.physical * totalStats.critDamageMultiplier, VariableType.physical, self, target, { source: 'basicAttack', isNativeCrit: true });
+	const attackMagic = calculateModifiedDamage(attack.magic, VariableType.magic, self, target, { source: 'basicAttack' }, { out: attackMagicOut });
+	const attackTrue = calculateModifiedDamage(attack.true, VariableType.true, self, target, { source: 'basicAttack' });
+
+	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots this function */
+	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
+	const totalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + (onHitMagicOut.preResistDamage ?? 0);
+	const amumuCurseTrueDamage = amumuCurseRatio > 0 && totalPreResistMagic > 0 ? calculateModifiedDamage(totalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0;
 
 	const normal: IBasicAttackVars['normal'] = {
-		physical: GLOBAL_MODIFY_VARIABLE_FNS[VariableType.physical]!(raw.physical, meta.physical, self, target),
-		magic: GLOBAL_MODIFY_VARIABLE_FNS[VariableType.magic]!(raw.magic, meta.magic, self, target),
-		true: raw.true,
+		physical: attackNormalPhysical + onHit.physical,
+		magic: attackMagic + onHit.magic,
+		true: attackTrue + onHit.true + amumuCurseTrueDamage,
 		total: 0,
 		dps: 0,
 	};
 
 	const crit: IBasicAttackVars['crit'] = {
-		physical: GLOBAL_MODIFY_VARIABLE_FNS[VariableType.physical]!(raw.physical * totalStats.critDamageMultiplier, meta.physical, self, target),
+		physical: attackCritPhysical + onHit.physical,
 		magic: normal.magic,
 		true: normal.true,
 		total: 0,
@@ -140,7 +278,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 		obj.dps = obj.total * totalStats.attackSpeed;
 	}
 
-	return { raw, meta, normal, crit, average, onHit };
+	return { raw, normal, crit, average, onHit };
 }
 
 export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.witsEnd), GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.nashorsTooth)];

@@ -77,6 +77,9 @@ export default {
 				},
 				CriticalDamage: {
 					type: VariableType.physical,
+					modifyMeta: {
+						isNativeCrit: true,
+					},
 				},
 				NearestTickDamage: {
 					type: VariableType.physical,

@@ -15,6 +15,7 @@ export default {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'passive'>()({
 			uninteresting: ['DebuffDuration', 'DamageAmp'],
 		}),
+		/* passive damage on basic attacks implemented directly in `@core/src/calculate/damage.ts` `sourceDamageBasicAttackVars` */
 	},
 	q: {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'q'>()({
@@ -87,5 +88,29 @@ export default {
 				},
 			},
 		}),
+	},
+	damageIOVars(self, vars) {
+		if (self.abilityLevels.value.e <= 0) {
+			return;
+		}
+		const variant = self.champion.value?.abilities.e.variants[0];
+		if (!variant) {
+			return;
+		}
+		const eParams: IGameVariableValueParameters['championAbility'] = {
+			abilityKey: 'e',
+			abilityVariant: variant,
+			damageSource: self,
+		};
+		const amount = championAbilityVariableValue('DamageReduction', eParams);
+		const maxPercent = championAbilityVariableValue('FlatDamageReductionMax', eParams);
+		if (typeof amount.value === 'number' && typeof maxPercent.value === 'number') {
+			vars.taken.preResistFlatReduction.physical.push({
+				amount: amount.value,
+				maxPercent: maxPercent.value,
+			});
+		} else {
+			console.warn('[CHAMPION_SPECIFICS amumu] failed to calculate e flat reduction', amount, maxPercent);
+		}
 	},
 } satisfies IChampionSpecific<'Amumu'>;

@@ -1,11 +1,12 @@
 /*
- * `ITEMS_BY_NAME.item` or `ITEMS_BY_NAME.itemId.` access is behind `?` because when developing, sometimes I resolve only singular items/their variables and they might not be present which would result in `undefined.propertyAccess` error
+ * `ITEMS_BY_NAME.item` or `ITEMS_BY_NAME.itemId.` access is behind `?` because when developing, sometimes I resolved only singular items/their variables and others not being present caused `undefined.propertyAccess` error
+ * at runtime every item and its `dataValues` are assumed to exist. Fallback `?? 0` or `if(!ITEMS_BY_NAME.<item>)` guards are unnecessary
  */
 
 import type { TItems } from '@lolcalc/data';
 import { ITEMS, ITEMS_BY_NAME, STAT_ICON } from '@lolcalc/data';
 import type { IChampionId, IItem, IShopItem } from '@lolcalc/data/types';
-import type { IStatsCalculationResult } from '@lolcalc/shared';
+import type { IStatsCalculationResult, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed } from 'vue';
@@ -15,9 +16,9 @@ import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTarget
 import { GameAbilityId } from '../GameAbilityId.ts';
 import { simpleFormattingGameAbilityImage } from '../misc.ts';
 import type { DetectItemVariables } from '../types';
-import type { IGameVariableValueParameters, IVariableModifyMeta } from '../variables/game.ts';
+import type { IGameVariableValueParameters } from '../variables/game.ts';
 import { itemVariableValue, variableResolveFn } from '../variables/game.ts';
-import { defineVariables, HOOK_PRIORITIES, MODIFY_VARIABLE_PRIORITIES } from './index.ts';
+import { defineVariables, HOOK_PRIORITIES } from './index.ts';
 
 const actualGWoundsItems = Object.values(ITEMS).filter((item) => item.dataValues?.GrievousAmount);
 if (!actualGWoundsItems.every((item) => (GRIEVOUS_WOUND_ITEMS as string[]).includes(item.id))) {
@@ -258,7 +259,7 @@ export const ITEM_SPECIFICS = {
 		}),
 		damageIOVars(self, vars) {
 			vars.tracking.hauntingGuiseBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'hauntingGuise'>).madness ?? 0) * ITEMS_BY_NAME.hauntingGuise?.dataValues.DamageIncreasePerSecond;
-			vars.totalDamageMult += vars.tracking.hauntingGuiseBonusDamagePercent;
+			vars.dealt.additiveAmp.all += vars.tracking.hauntingGuiseBonusDamagePercent;
 		},
 	},
 	[ITEM_NAME_TO_ID.roa]: {
@@ -440,12 +441,16 @@ export const ITEM_SPECIFICS = {
 				PerSecondBurn: {
 					type: VariableType.magic,
 					isCustom: true,
+					modifyMeta: {
+						ticks: 2,
+					},
 				},
 			},
 			uninteresting: ['f2', 'BurnPercentHealthDamage', 'BurnDuration', 'DamageIncreasePerSecond', 'DamageIncreaseMax'],
 		}),
 		damageIOVars(self, vars) {
 			vars.tracking.liandryBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'liandry'>).madness ?? 0) * ITEMS_BY_NAME.liandry?.dataValues.DamageIncreasePerSecond;
+			vars.dealt.additiveAmp.all += vars.tracking.liandryBonusDamagePercent;
 		},
 	},
 	[ITEM_NAME_TO_ID.yunTal]: {
@@ -542,6 +547,8 @@ export const ITEM_SPECIFICS = {
 		},
 		damageIOVars(self, vars) {
 			vars.tracking.shojinBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill ?? 0) * ITEMS_BY_NAME.shojin?.dataValues.SpellDamageIncrease;
+			vars.dealt.additiveAmp.abilityAndPassive += vars.tracking.shojinBonusDamagePercent;
+			vars.dealt.additiveAmp.dragon += vars.tracking.shojinBonusDamagePercent;
 		},
 	},
 	[ITEM_NAME_TO_ID.riftmaker]: {
@@ -638,6 +645,7 @@ export const ITEM_SPECIFICS = {
 		},
 		damageIOVars(self, vars) {
 			vars.tracking.riftmakerBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption ?? 0) * ITEMS_BY_NAME.riftmaker?.dataValues.EternityDamageIncreasePerSecond;
+			vars.dealt.additiveAmp.all += vars.tracking.riftmakerBonusDamagePercent;
 		},
 	},
 	[ITEM_NAME_TO_ID.tear]: {
@@ -1126,6 +1134,11 @@ export const ITEM_SPECIFICS = {
 			meta: {},
 			uninteresting: ['f3', 'f5', 'f6', 'MeleeShieldDRPercentage', 'RangedShieldDRPercentage', 'ShieldLingerAfterInitiallyPopped', 'SlowAmount', 'SlowDuration', 'StealthWardCap'],
 		}),
+		damageIOVars(self, vars) {
+			if ((self.internalItemData.value as IInternalItemDataOf<'celestialOpposition'>).mbReduction) {
+				vars.taken.reductionMult.all *= 1 - (self.stats.value.isRanged ? ITEMS_BY_NAME.celestialOpposition?.dataValues.RangedShieldDRPercentage : ITEMS_BY_NAME.celestialOpposition?.dataValues.MeleeShieldDRPercentage);
+			}
+		},
 	},
 	[ITEM_NAME_TO_ID.phage]: {
 		internalDataProperties: ['rage'],
@@ -1451,6 +1464,8 @@ export const ITEM_SPECIFICS = {
 				});
 				if (typeof bonusPercent.value === 'number') {
 					vars.tracking.actualizerBuffPercent = bonusPercent.value;
+					vars.dealt.additiveAmp.abilityAndPassive += bonusPercent.value;
+					vars.dealt.additiveAmp.itemActive += bonusPercent.value;
 				} else {
 					console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
 				}
@@ -1501,11 +1516,9 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		damageIOVars(self, vars) {
-			const {
-				dataValues: { MaxRange, MaxDamageAmp },
-			} = ITEMS_BY_NAME.hexoptics ?? {};
-			const { magnification } = self.internalItemData.value as IInternalItemDataOf<'hexoptics'>;
-			vars.tracking.hexopticsBonusDamagePercent = (magnification / MaxRange) * MaxDamageAmp;
+			const { magnification = 0 } = self.internalItemData.value as IInternalItemDataOf<'hexoptics'>;
+			vars.tracking.hexopticsBonusDamagePercent = (magnification / ITEMS_BY_NAME.hexoptics?.dataValues.MaxRange) * ITEMS_BY_NAME.hexoptics?.dataValues.MaxDamageAmp;
+			vars.dealt.physicalBasicAttackMult *= 1 + vars.tracking.hexopticsBonusDamagePercent;
 		},
 	},
 	[ITEM_NAME_TO_ID.youmuu]: {
@@ -2088,8 +2101,10 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		damageIOVars(self, vars) {
-			if (self.stats.value.total.hp > 0 && self.currentHealth.value >= Math.ceil(self.stats.value.total.hp / 2)) {
+			const maxHp = self.stats.value.total.hp;
+			if (maxHp > 0 && self.currentHealth.value >= Math.ceil(maxHp / 2)) {
 				vars.tracking.immortalPathBonusDamagePercent = ITEMS_BY_NAME.immortalPath?.dataValues.DamageMod;
+				vars.dealt.additiveAmp.all += vars.tracking.immortalPathBonusDamagePercent;
 			}
 		},
 	},
@@ -2866,6 +2881,12 @@ export const ITEM_SPECIFICS = {
 				lolcalcChampRange: {
 					displayedName: 'CleaveDamage',
 				},
+				PrimaryDamage: {
+					type: VariableType.physical,
+					modifyMeta: {
+						source: 'itemActive',
+					},
+				},
 			},
 		}),
 	},
@@ -2913,6 +2934,12 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f1', 'BlockBase', 'WardenDamageMax'],
 		}),
+		damageIOVars(_self, vars) {
+			vars.taken.basicAttackPostResistFlatReduction.push({
+				amount: ITEMS_BY_NAME.wardensMail?.dataValues.BlockBase,
+				maxPercent: ITEMS_BY_NAME.wardensMail?.dataValues.WardenDamageMax,
+			});
+		},
 	},
 	[ITEM_NAME_TO_ID.warmogsArmor]: {
 		variables: defineVariables({
@@ -2994,9 +3021,16 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f4'],
 		}),
-		basicAttackVars(_self, { raw, onHit }) {
-			raw.magic += ITEMS_BY_NAME.witsEnd?.stats.FlatSpellBlockMod;
-			onHit.magic += ITEMS_BY_NAME.witsEnd?.stats.FlatSpellBlockMod;
+		basicAttackVars(self, { onHit }) {
+			const onHitDamage = itemVariableValue('OnHitDamage' satisfies DetectItemVariables<(typeof ITEMS_BY_NAME)['witsEnd']>, {
+				item: ITEMS_BY_NAME.witsEnd,
+				damageSource: self,
+			});
+			if (typeof onHitDamage.value === 'number') {
+				onHit.magic += onHitDamage.value;
+			} else {
+				console.warn("[ITEM_SPECIFICS wit's end] failed to calculate OnHitDamage", onHitDamage);
+			}
 		},
 	},
 	[ITEM_NAME_TO_ID.redemption]: {
@@ -3039,12 +3073,13 @@ export const ITEM_SPECIFICS = {
 				f1: [],
 				DamageIncrease: [],
 			},
-			calculate(_self, target) {
+			calculate(self, target) {
 				const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues ?? {};
+				const bonusPercent = self.damageIOVars.value.tracking.ldrBonusDamagePercent ?? (MaxBonusDamagePercent * Math.max(0, Math.min(target?.stats.value.bonus.hp ?? 0, MaxBonusHealth))) / MaxBonusHealth;
 				return {
 					f1: { value: 0 },
 					DamageIncrease: {
-						value: ((MaxBonusDamagePercent * Math.min(target?.stats.value.bonus.hp ?? 0, MaxBonusHealth)) / MaxBonusHealth) * 100,
+						value: bonusPercent * 100,
 					},
 				};
 			},
@@ -3056,6 +3091,11 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f1', 'MaxBonusDamagePercent', 'MaxBonusHealth'],
 		}),
+		damageIOVars(_self, vars, damageTarget) {
+			const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues ?? {};
+			vars.tracking.ldrBonusDamagePercent = (MaxBonusDamagePercent * Math.max(0, Math.min(damageTarget?.stats.value.bonus.hp ?? 0, MaxBonusHealth))) / MaxBonusHealth;
+			vars.dealt.additiveAmp.all += vars.tracking.ldrBonusDamagePercent;
+		},
 	},
 	[ITEM_NAME_TO_ID.nashorsTooth]: {
 		variables: defineVariables({
@@ -3074,15 +3114,16 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f2'],
 		}),
-		basicAttackVars(self, { raw, onHit }) {
-			const computed = self.computed.items.value.find((item) => item?.item.id === ITEM_NAME_TO_ID.nashorsTooth);
-			const value = computed?.variables.get('TotalOnHitDamage' satisfies DetectItemVariables<(typeof ITEMS_BY_NAME)['nashorsTooth']>)?.baseValue;
+		basicAttackVars(self, { onHit }) {
+			const onHitDamage = itemVariableValue('TotalOnHitDamage' satisfies DetectItemVariables<(typeof ITEMS_BY_NAME)['nashorsTooth']>, {
+				item: ITEMS_BY_NAME.nashorsTooth,
+				damageSource: self,
+			});
 
-			if (typeof value === 'number') {
-				raw.magic += value;
-				onHit.magic += value;
+			if (typeof onHitDamage.value === 'number') {
+				onHit.magic += onHitDamage.value;
 			} else {
-				console.warn("[ITEM_SPECIFICS nashor's tooth] failed to find TotalOnHitDamage", computed);
+				console.warn("[ITEM_SPECIFICS nashor's tooth] failed to calculate TotalOnHitDamage", onHitDamage);
 			}
 		},
 	},
@@ -3146,22 +3187,9 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f2', 'PercentCritDamageReduction', 'SlowAmount', 'SlowDuration'],
 		}),
-		modifyVariable: [
-			{
-				type: [VariableType.magic, VariableType.physical, VariableType.adaptive],
-				handler(value, meta) {
-					if (meta.critAdditionalDamage) {
-						const baseValue = value - meta.critAdditionalDamage;
-						meta.critMultiplier = (meta.critMultiplier ?? 0) * (1 - ITEMS_BY_NAME.randuinsOmen.dataValues?.PercentCritDamageReduction);
-						meta.critAdditionalDamage = baseValue * meta.critMultiplier;
-						return baseValue + meta.critAdditionalDamage;
-					}
-					return value;
-				},
-				priority: MODIFY_VARIABLE_PRIORITIES.items[ITEM_NAME_TO_ID.randuinsOmen],
-				isTargetItem: true,
-			},
-		],
+		damageIOVars(_self, vars) {
+			vars.taken.critDamageReduction = 1 - (1 - vars.taken.critDamageReduction) * (1 - ITEMS_BY_NAME.randuinsOmen?.dataValues.PercentCritDamageReduction);
+		},
 	},
 	[ITEM_NAME_TO_ID.rocketbelt]: {
 		variables: defineVariables({
@@ -3176,6 +3204,9 @@ export const ITEM_SPECIFICS = {
 			meta: {
 				FireboltDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'itemActive',
+					},
 				},
 			},
 			uninteresting: ['f5'],
@@ -3242,6 +3273,11 @@ export const ITEM_SPECIFICS = {
 			uninteresting: ['f4'],
 		}),
 	},
+	[ITEM_NAME_TO_ID.platedSteelcaps]: {
+		damageIOVars(_self, vars) {
+			vars.taken.basicAttackPhysicalMult *= 1 - ITEMS_BY_NAME.platedSteelcaps?.effectAmount[0]!;
+		},
+	},
 	[ITEM_NAME_TO_ID.armoredAdvance]: {
 		variables: defineVariables({
 			known: {
@@ -3264,6 +3300,9 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f5', 'ShieldDuration', 'DamageReduction'],
 		}),
+		damageIOVars(_self, vars) {
+			vars.taken.basicAttackPhysicalMult *= 1 - ITEMS_BY_NAME.armoredAdvance?.dataValues.DamageReduction;
+		},
 	},
 	[ITEM_NAME_TO_ID.umbralGlaive]: {
 		variables: defineVariables({
@@ -4215,6 +4254,9 @@ export const ITEM_SPECIFICS = {
 			meta: {
 				ActiveDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'itemActive',
+					},
 				},
 				SlowAmount: {
 					type: VariableType.affectedBySlowResist,
@@ -4320,6 +4362,9 @@ export const ITEM_SPECIFICS = {
 				},
 				SlashDamageBase: {
 					type: VariableType.physical,
+					modifyMeta: {
+						source: 'itemActive',
+					},
 				},
 			},
 		}),
@@ -4333,55 +4378,11 @@ export const ITEM_SPECIFICS = {
 		variables: defineVariables({
 			uninteresting: ['HealthThreshold', 'SpellItemDamageAmp'],
 		}),
-		damageIOVars(_self, vars, damageTarget) {
-			vars.shadowflameCrit = damageTarget && Math.min(damageTarget.currentHealth.value, damageTarget.stats.value.total.hp) / (damageTarget.stats.value.total.hp || 1) < ITEMS_BY_NAME.shadowflame?.dataValues.HealthThreshold;
+		damageIOVars(self, vars, damageTarget) {
+			const targetMaxHp = damageTarget?.stats.value.total.hp ?? 0;
+			vars.dealt.shadowflameCrit = Boolean(damageTarget && targetMaxHp > 0 && Math.min(damageTarget.currentHealth.value, targetMaxHp) / targetMaxHp < ITEMS_BY_NAME.shadowflame?.dataValues.HealthThreshold);
+			vars.dealt.shadowflameCritBonus = ITEMS_BY_NAME.shadowflame?.dataValues.SpellItemDamageAmp * (1 + self.stats.value.bonus.critDamageMultiplier);
 		},
-		modifyVariable: [
-			{
-				type: [VariableType.magic, VariableType.true],
-				handler(value, meta, self) {
-					if (self.damageIOVars.value.shadowflameCrit) {
-						meta.critMultiplier = ITEMS_BY_NAME.shadowflame?.dataValues.SpellItemDamageAmp;
-						meta.critAdditionalDamage = value * ITEMS_BY_NAME.shadowflame?.dataValues.SpellItemDamageAmp;
-						return value + meta.critAdditionalDamage;
-					} else {
-						return value;
-					}
-				},
-			},
-			{
-				/* 26.21 verified on aery to crit */
-				type: [VariableType.adaptive],
-				handler(value, meta, self) {
-					if (self.stats.value.meta.adaptiveDamageType === VariableType.magic && self.damageIOVars.value.shadowflameCrit) {
-						meta.critMultiplier = ITEMS_BY_NAME.shadowflame?.dataValues.SpellItemDamageAmp;
-						meta.critAdditionalDamage = value * ITEMS_BY_NAME.shadowflame?.dataValues.SpellItemDamageAmp;
-						return value + meta.critAdditionalDamage;
-					} else {
-						return value;
-					}
-				},
-			},
-		],
-	},
-	[ITEM_NAME_TO_ID.infinityEdge]: {
-		modifyVariable: [
-			{
-				type: [VariableType.magic, VariableType.true, VariableType.adaptive],
-				priority: MODIFY_VARIABLE_PRIORITIES.items[ITEM_NAME_TO_ID.infinityEdge],
-				handler(value, meta, self) {
-					// TODO probably should be done always, not just when IE is present but atm it's only for cinderbloom crit magic damage
-					if (meta.critAdditionalDamage) {
-						const statsCritMultiplier = self.stats.value.total.critDamageMultiplier - self.stats.value.base.critDamageMultiplier;
-						meta.critMultiplier = (meta.critMultiplier ?? 0) * (1 + statsCritMultiplier);
-						const additionalDamage = meta.critAdditionalDamage * statsCritMultiplier;
-						meta.critAdditionalDamage += additionalDamage;
-						return value + additionalDamage;
-					}
-					return value;
-				},
-			},
-		],
 	},
 	[ITEM_NAME_TO_ID.ga]: {
 		variables: defineVariables({

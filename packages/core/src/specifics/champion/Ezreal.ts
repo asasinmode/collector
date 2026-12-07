@@ -16,16 +16,6 @@ export default {
 			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), maxStacks),
 		};
 	},
-	calculateHooks: {
-		onChampionPassive: {
-			handler(self, { championPassiveStats, baseStats }) {
-				const { passiveStacks } = self.internalData.value;
-				const bonusAttackSpeedPercent = passiveStacks * (self.champion.value as typeof IEzreal).abilities.passive.variants[0]!.dataValues.AttackSpeedPerStack[1]!;
-				championPassiveStats.bonusAttackSpeedPercent = bonusAttackSpeedPercent;
-				championPassiveStats.attackSpeed = bonusAttackSpeedPercent * baseStats.attackSpeedRatio;
-			},
-		},
-	},
 	passive: {
 		maxStacks: passiveMaxStacks,
 		variables: defineChampionVariables<'Ezreal', typeof IEzreal, 'passive'>()({
@@ -35,7 +25,7 @@ export default {
 			calculate(self) {
 				return {
 					AttackSpeed: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent,
+						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 					},
 				};
 			},
@@ -89,5 +79,17 @@ export default {
 				},
 			},
 		}),
+	},
+	calculateHooks: {
+		onChampionPassive: {
+			handler(self, { championPassiveStats, baseStats }) {
+				const { passiveStacks } = self.internalData.value;
+				if (passiveStacks) {
+					const bonusAttackSpeedPercent = passiveStacks * (self.champion.value as typeof IEzreal).abilities.passive.variants[0]!.dataValues.AttackSpeedPerStack[1]!;
+					championPassiveStats.bonusAttackSpeedPercent = bonusAttackSpeedPercent;
+					championPassiveStats.attackSpeed = bonusAttackSpeedPercent * baseStats.attackSpeedRatio;
+				}
+			},
+		},
 	},
 } satisfies IChampionSpecific<'Ezreal'>;

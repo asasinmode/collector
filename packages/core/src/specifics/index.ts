@@ -1,11 +1,12 @@
 import { CONSTS } from '@lolcalc/data';
 import type { IChampionId, IDragonName } from '@lolcalc/data/types';
-import type { EffectObjectName, IChampionStatName, TItemNameToId } from '@lolcalc/shared';
+import type { EffectObjectName, IChampionStatName, IVariableModifyMeta, TItemNameToId } from '@lolcalc/shared';
 import { ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import type { WritableComputedRef } from 'vue';
+import { calculateModifiedDamage } from '../calculate/damage.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource } from '../DamageSource';
 import type { IChampionAbilityId, IDragonAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from '../GameAbilityId';
-import type { IDynamicVariables, IGameVariableType, IGameVariableValueParameters, IVariableMeta, IVariableModifyMeta } from '../variables/game.ts';
+import type { IDynamicVariables, IGameVariableType, IGameVariableValueParameters, IVariableMeta } from '../variables/game.ts';
 import type { IChampionInternalDataMap, TChampionSpecifics } from './champion';
 import type { TDragonSpecifics } from './dragon.ts';
 import type { EFFECT_SPECIFICS, IEffectSpecific, TEffectSpecifics } from './effect';
@@ -91,16 +92,6 @@ export const HOOK_PRIORITIES = {
 		recordKeeping: 999,
 	},
 } satisfies Partial<Record<keyof ICalculateChampionStatsHookSource, Partial<Record<IChampionId | (string & {}), number>>>>;
-
-/* same as hook priorities - higher = runs later */
-export const MODIFY_VARIABLE_PRIORITIES = {
-	items: {
-		[ITEM_NAME_TO_ID.randuinsOmen]: 10,
-		[ITEM_NAME_TO_ID.infinityEdge]: 5,
-	},
-} satisfies {
-	items: Record<string, number>;
-};
 
 export type IGameAbilitySpecific<T extends IGameAbilityId> = T extends IChampionAbilityId
 	? T['id'] extends keyof TChampionSpecifics
@@ -296,15 +287,6 @@ function modifyValueByHSP(value: number, _meta: any, self: DamageSource): number
 	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.healMult ?? 1);
 }
 
-export function calculateResistPercentageReduction(resists: number): number {
-	return resists >= 0 ? resists / (resists + 100) : resists / (100 - resists);
-}
-
-export function modifyByResists(value: number, flatPen: number, percentPen: number, resists = 0) {
-	const effectiveResists = resists < 0 ? resists : Math.max(0, resists * (1 - percentPen) - flatPen);
-	return value * (1 - calculateResistPercentageReduction(effectiveResists));
-}
-
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
 	[VariableType.affectedByTenacity](value, _meta, _self, damageTarget) {
 		return Math.max(CONSTS.minCCDuration, value * (1 - (damageTarget?.stats.value.total.tenacity ?? 0)));
@@ -315,16 +297,17 @@ export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalMod
 	[VariableType.heal]: modifyValueByHSP,
 	[VariableType.shield]: modifyValueByHSP,
 	[VariableType.magicShield]: modifyValueByHSP,
-	[VariableType.magic](value, _meta, self, damageTarget) {
-		const { percentMagicPen, flatMagicPen } = self.stats.value.total;
-		return modifyByResists(value, flatMagicPen, percentMagicPen, damageTarget?.stats.value.total.magicResist);
+	[VariableType.magic](value, meta, self, damageTarget) {
+		return calculateModifiedDamage(value, VariableType.magic, self, damageTarget, meta);
 	},
-	[VariableType.physical](value, _meta, self, damageTarget) {
-		const { percentArmorPen, lethality } = self.stats.value.total;
-		return modifyByResists(value, lethality, percentArmorPen, damageTarget?.stats.value.total.armor);
+	[VariableType.physical](value, meta, self, damageTarget) {
+		return calculateModifiedDamage(value, VariableType.physical, self, damageTarget, meta);
+	},
+	[VariableType.true](value, meta, self, damageTarget) {
+		return calculateModifiedDamage(value, VariableType.true, self, damageTarget, meta);
 	},
 	[VariableType.adaptive](value, meta, self, damageTarget) {
-		return GLOBAL_MODIFY_VARIABLE_FNS[self.stats.value.meta.adaptiveDamageType]!(value, meta, self, damageTarget);
+		return calculateModifiedDamage(value, VariableType.adaptive, self, damageTarget, meta);
 	},
 };
 

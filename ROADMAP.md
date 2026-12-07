@@ -13,13 +13,15 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] actualizer
     - [ ] separate in/out going heal & shield
     - [ ] item damage? says only ability
+  - [ ] tests for rests of the documented dmg mult blocks, update `implemented_basic_attack_things` list
+  - [ ] dmg mults document hextech/infernal soul tests
+  - [ ] dmg mults document item dmg actualizer and shojin. Actualizer works on gunblade, profane/ravenous hydra, rocketbelt, shojin doesn't.
 - [ ] guide/about page
   - [ ] guide/about add subheadings to toc
   - [ ] finish ui guide
   - [ ] more examples (corki crit/bruiser)
   - [ ] add screenshots
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
-  - [ ] tutorials
   - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
 - [ ] readme.md
 - [ ] submit feedback on page / report issues
@@ -45,6 +47,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] kayn passive
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
 - [ ] update wiki dmg modifiers article
+- [ ] remaining dmg mults + jinx Q, draven Q, cait headshot, warwick and malzahar (or other "tick" damages) fizz passive/amumu E interaction
 
 ## finish beta (first release)
 

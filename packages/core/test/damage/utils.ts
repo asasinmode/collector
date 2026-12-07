@@ -1,0 +1,95 @@
+import assert from 'node:assert';
+import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
+import { applyEffectsFromTo } from '@lolcalc/core/specifics/effect.ts';
+import type { IChampionId } from '@lolcalc/data/types';
+import type { IBasicAttackVars, IChampionAbilityKey } from '@lolcalc/shared';
+import { setupDamageSource } from '../utils.ts';
+
+export type IBasicAttackProperty = Exclude<keyof IBasicAttackVars, 'meta'>;
+
+export interface IDamageHitExpectation<T = number> {
+	/** normal floating screen / HP lost (`Math.floor`) */
+	floor?: T;
+	/** dummy "last hit" or crit floating screen (`Math.round`) */
+	round?: T;
+}
+
+export interface IBasicAttackRoundedParts {
+	total?: number;
+	physical?: number;
+	magic?: number;
+	true?: number;
+}
+
+function logFailingSetup(damageSource: DamageSource, message: string) {
+	console.error(`failing${message ? ` ${message}` : ''} setup: http://localhost:3000/?v=1&src=${damageSource.stringifiedData.value}&tgt=${damageSource.calculationDamageTarget.value?.stringifiedData.value ?? ''}`);
+}
+
+export async function setupDamagePair<S extends IChampionId, T extends IChampionId = 'TargetDummy'>(
+	fixture: Parameters<typeof setupDamageSource>[0],
+	sourceChampion: S,
+	sourceOverrides: IOverrides<S> = {},
+	targetChampion: T = 'TargetDummy' as T,
+	targetOverrides: IOverrides<T> = {},
+): Promise<{ damageSource: DamageSource<S>; damageTarget: DamageSource<T> }> {
+	const damageSource = await setupDamageSource(fixture, sourceChampion, sourceOverrides);
+	const damageTarget = await setupDamageSource(fixture, targetChampion, targetOverrides);
+	damageSource.isResultsCopy = true;
+	damageTarget.isResultsCopy = true;
+	applyEffectsFromTo(damageSource, damageTarget);
+	damageTarget.calculationDamageTarget.value = damageSource;
+	damageSource.calculationDamageTarget.value = damageTarget;
+	return { damageSource, damageTarget };
+}
+
+export function assertRoundedHit(actual: number, expected: IDamageHitExpectation, damageSource: DamageSource, message = '') {
+	try {
+		if (expected.floor !== undefined) {
+			assert.strictEqual(Math.floor(actual), expected.floor, `${message ? `${message} ` : ''}(floor of ${actual})`);
+		}
+		if (expected.round !== undefined) {
+			assert.strictEqual(Math.round(actual), expected.round, `${message ? `${message} ` : ''}(round of ${actual})`);
+		}
+	} catch (e) {
+		logFailingSetup(damageSource, message);
+		throw e;
+	}
+}
+
+export function assertAbilityDamage(damageSource: DamageSource, abilityKey: IChampionAbilityKey, variable: string, expected: IDamageHitExpectation, message = '', variantIndex = 0) {
+	assertRoundedHit(damageSource.computed.abilities.value[abilityKey][variantIndex]?.variables.get(variable)?.value as number, expected, damageSource, message || `${abilityKey}.${variable}`);
+}
+
+export function assertItemDamage(damageSource: DamageSource, itemId: string, variable: string, expected: IDamageHitExpectation, message = '') {
+	assertRoundedHit(damageSource.computed.items.value.find((item) => item?.item.id === itemId)?.variables.get(variable)?.value as number, expected, damageSource, message || `${itemId}.${variable}`);
+}
+
+export function assertDragonSoulDamage(damageSource: DamageSource, variable: string, expected: IDamageHitExpectation, message = '') {
+	const variables = damageSource.computed.dragonSoulAbility.value?.variables;
+	const entry = variables?.get(variable) ?? (variables && Array.from(variables.values()).find((v) => v.actualName === variable));
+	assertRoundedHit(entry?.value as number, expected, damageSource, message || `dragonSoul.${variable}`);
+}
+
+function mapBasicAttackParts(vars: IBasicAttackVars[IBasicAttackProperty], fn: (n: number) => number) {
+	return {
+		total: fn(vars.total),
+		physical: fn(vars.physical),
+		magic: fn(vars.magic),
+		true: fn(vars.true),
+	};
+}
+
+export function assertBasicAttackDamage(damageSource: DamageSource, expected: IDamageHitExpectation<IBasicAttackRoundedParts>, message = '', property: IBasicAttackProperty = 'normal') {
+	const vars = damageSource.basicAttackVars.value[property];
+	try {
+		if (expected.floor) {
+			assert.partialDeepStrictEqual(mapBasicAttackParts(vars, Math.floor), expected.floor, `${message ? `${message} ` : ''}(${property} floor)`);
+		}
+		if (expected.round) {
+			assert.partialDeepStrictEqual(mapBasicAttackParts(vars, Math.round), expected.round, `${message ? `${message} ` : ''}(${property} round)`);
+		}
+	} catch (e) {
+		logFailingSetup(damageSource, message);
+		throw e;
+	}
+}

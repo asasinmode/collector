@@ -4,10 +4,9 @@ import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import type { IGameImageData } from '@lolcalc/core/misc';
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion';
-import type { IVariableModifyMeta } from '@lolcalc/core/variables/game.js';
 import { ICON_GOLD, imgUrl, PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { IDragonName } from '@lolcalc/data/types';
-import type { EffectObjectName, IBasicAttackVars, IChampionStatName } from '@lolcalc/shared';
+import type { EffectObjectName, IBasicAttackVars, IChampionStatName, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, ALL_CHAMPION_STATS_ENTRIES, ALL_VARIABLE_TYPES, CHAMPION_STAT_META } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.js';
 import type { ShallowRef, ShallowReactive } from 'vue';
@@ -182,7 +181,7 @@ export function initCalculatorState(): ICalculatorState {
 			getCellValue(_section, row, source) {
 				const { value: baseValue = 0, type } = row as IDamageResultTableSectionCustomValueRow;
 
-				const modifyMeta: IVariableModifyMeta = {};
+				const modifyMeta: IVariableModifyMeta = { source: 'custom' };
 				const value = source?.modifyVariableFunctions.value[type]?.reduce((acc, modify) => modify(acc, modifyMeta) as number, baseValue) ?? baseValue;
 
 				return {

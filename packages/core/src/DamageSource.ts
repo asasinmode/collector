@@ -14,6 +14,7 @@ import type {
 	IStatsCalculationMiscDebug,
 	IStatsCalculationResult,
 	IStatsCalculationVariables,
+	IVariableModifyMeta,
 	VariableType,
 	IBasicAttackVars,
 } from '@lolcalc/shared';
@@ -41,7 +42,7 @@ import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from '
 import { consumeItemComponents, ITEM_SPECIFICS, itemBuyability } from './specifics/item.ts';
 import type { IHypotheticalRuneSpecifics } from './specifics/rune';
 import { RUNE_SPECIFICS, runesEmpty, runesInvalid, runeShardsInvalid } from './specifics/rune.ts';
-import type { IDynamicVariables, IModifyVariableFunction, IReplacedGameVariable, IReplaceGameVariablesOptions, IReplaceGameVariablesRV, IVariableModifyMeta } from './variables/game.ts';
+import type { IDynamicVariables, IModifyVariableFunction, IReplacedGameVariable, IReplaceGameVariablesOptions, IReplaceGameVariablesRV } from './variables/game.ts';
 import { championAbilityVariableValue, itemVariableValue, replaceGameVariables } from './variables/game.ts';
 import type { IReplaceStringtableVariablesRV } from './variables/stringtable.ts';
 import { replaceStringtableVariables } from './variables/stringtable.ts';
@@ -1132,7 +1133,9 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			}
 
 			this.appliedEffects.value[existingEffectIndex]!.source.value = source;
-			this.appliedEffects.value[existingEffectIndex]!.champion.value = champion;
+			if (champion !== undefined) {
+				this.appliedEffects.value[existingEffectIndex]!.champion.value = champion;
+			}
 
 			return this.appliedEffects.value[existingEffectIndex] as unknown as IDamageSourceEffect<T>;
 		} else {
@@ -1164,8 +1167,10 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				}
 			}
 
-			if (!this.isResultsCopy && specific.sourceAbility.type === AbilityType.champion) {
-				rv.champion.value = useChampion(specific.sourceAbility.id).then((champion) => (rv.champion.value = champion));
+			if (champion && 'then' in champion) {
+				champion.then((resolvedChampion) => (rv.champion.value = resolvedChampion));
+			} else if (!this.isResultsCopy && !champion && specific.sourceAbility.type === AbilityType.champion) {
+				rv.champion.value = useChampion(specific.sourceAbility.id).then((resolvedChampion) => (rv.champion.value = resolvedChampion));
 			}
 
 			this.appliedEffects.value.push(rv);
@@ -1412,10 +1417,47 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		),
 	};
 
+	effectOntoTargetVarsHooks = {
+		item: computed((): IEffectOntoTargetVarsHook[] => this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.effectOntoTargetVars)!).filter(Boolean)),
+		dragon: computed((): IEffectOntoTargetVarsHook | undefined => (this.dragonSoul.value ? (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[this.dragonSoul.value]?.soul?.effectOntoTargetVars : undefined)),
+		champion: computed((): IEffectOntoTargetVarsHook | undefined => this.championSpecific.value?.effectOntoTargetVars),
+		all: computed((): IEffectOntoTargetVarsHook[] => [
+			...(this.effectOntoTargetVarsHooks.champion.value ? [this.effectOntoTargetVarsHooks.champion.value] : []),
+			...(this.effectOntoTargetVarsHooks.dragon.value ? [this.effectOntoTargetVarsHooks.dragon.value] : []),
+			...this.effectOntoTargetVarsHooks.item.value,
+		]),
+	};
+
 	damageIOVarsHooks = {
 		item: computed((): IDamageIOVarsHook[] => this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.damageIOVars)!).filter(Boolean)),
-		// TODO champion & effect hooks, return concated
-		all: computed((): IDamageIOVarsHook[] => this.damageIOVarsHooks.item.value),
+		dragons: computed((): IDamageIOVarsHook[] => {
+			const rv: IDamageIOVarsHook[] = [];
+			for (const stack of this.dragonStacks.value) {
+				const hook = stack && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[stack]?.stack?.damageIOVars;
+				hook && rv.push(hook);
+			}
+			const soulHook = this.dragonSoul.value && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[this.dragonSoul.value]?.soul?.damageIOVars;
+			soulHook && rv.push(soulHook);
+			return rv;
+		}),
+		effects: computed((): IDamageIOVarsHook[] => {
+			const rv: IDamageIOVarsHook[] = [];
+			for (const effect of this.appliedEffects.value) {
+				const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
+				/* deliberately not using `computed.effects` because `modifyVariableFunctions` is used in game descriptions so we don't want `damageIOVars` to depend on it */
+				if (specific?.damageIOVars && (specific.isActive ?? defaultEffectIsActive)(effect.data.value)) {
+					rv.push((self, vars) => specific.damageIOVars!(self, vars, effect.data.value, effect));
+				}
+			}
+			return rv;
+		}),
+		champion: computed((): IDamageIOVarsHook | undefined => this.championSpecific.value?.damageIOVars),
+		all: computed((): IDamageIOVarsHook[] => [
+			...this.damageIOVarsHooks.item.value,
+			...this.damageIOVarsHooks.dragons.value,
+			...this.damageIOVarsHooks.effects.value,
+			...(this.damageIOVarsHooks.champion.value ? [this.damageIOVarsHooks.champion.value] : []),
+		]),
 	};
 
 	basicAttackHooks = {
@@ -2228,7 +2270,10 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 				vars?.values
 					? (Object.entries(vars.values).map(([variableName, value]) => {
 							let baseValue: IVariableValueResult['value'];
-							const modifyMeta: IVariableModifyMeta = {};
+							const modifyMeta: IVariableModifyMeta = {
+								source: 'custom',
+								...specific.variables!.meta?.[variableName]?.modifyMeta,
+							};
 							const modifyVariableFunctions = specific.variables!.meta?.[variableName]?.type && self.effectVariablesModifyFunctions.value[specific.variables!.meta?.[variableName]?.type];
 
 							if (Array.isArray(value)) {
@@ -2274,10 +2319,9 @@ export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stac
 	const ability = MISC.dragons[dragon][type] as IChampionAbilityVariant;
 	const string = TEXT.dragons[dragon][type];
 	const isStack = type === 'stack';
-	const allAbilitiesVariants = [
-		[MISC.dragons[dragon].stack, 'passive', 0],
-		[MISC.dragons[dragon].soul, 'passive', 0],
-	] as UnwrapRef<DamageSource['allAbilityVariants']>;
+	const allAbilitiesVariants = [MISC.dragons[dragon].stack && [MISC.dragons[dragon].stack, 'passive', 0], MISC.dragons[dragon].soul && [MISC.dragons[dragon].soul, 'passive', 0]].filter(Boolean) as UnwrapRef<
+		DamageSource['allAbilityVariants']
+	>;
 
 	const { replaced: stringtableReplaced, unknownStringtableVariables } = replaceStringtableVariables(string);
 
@@ -2293,7 +2337,7 @@ export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stac
 			dynamicVariables: damageSource?.computed.variables.value.dragonSoulAbility,
 		},
 		damageSource?.modifyVariableFunctions.value,
-		replaceOptions,
+		{ ...replaceOptions, defaultDamageSourceKind: 'dragon' },
 	);
 
 	let invalidMessage: string | undefined;
@@ -2323,7 +2367,7 @@ export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stac
 				dynamicVariables: damageSource?.computed.variables.value.dragonSoulAbility,
 			},
 			damageSource?.modifyVariableFunctions.value,
-			{ ...replaceOptions, isExtended: true },
+			{ ...replaceOptions, isExtended: true, defaultDamageSourceKind: 'dragon' },
 		));
 	}
 
@@ -2769,7 +2813,14 @@ export interface IDamageIOVarsHook<Id extends IChampionId | undefined = any> {
 }
 
 export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> {
-	(self: DamageSource<Id>, vars: Pick<IBasicAttackVars, 'raw' | 'onHit'>, damageTarget?: DamageSource): void;
+	(
+		self: DamageSource<Id>,
+		vars: {
+			attack: Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;
+			onHit: Pick<IBasicAttackVars['onHit'], 'physical' | 'magic' | 'true'>;
+		},
+		damageTarget?: DamageSource,
+	): void;
 }
 
 export type IDamageSourceModifyVariableFunctions = Partial<Record<VariableType, IModifyVariableFunction[]>>;

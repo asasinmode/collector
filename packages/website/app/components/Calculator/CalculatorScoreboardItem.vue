@@ -1,5 +1,6 @@
 <script setup vapor lang="ts">
 import { isMasterworkSlot } from '@lolcalc/core/calculate/championStats';
+import { calculateResistPercentageReduction } from '@lolcalc/core/calculate/damage';
 import type { DamageSource, IComputedAppliedEffect } from '@lolcalc/core/DamageSource';
 import { formatChampionStatValue } from '@lolcalc/core/DamageSource';
 import type { IChampionAbilityId, IDragonAbilityId, IGameAbilityId } from '@lolcalc/core/GameAbilityId';
@@ -7,7 +8,6 @@ import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { replaceGameIcons } from '@lolcalc/core/misc';
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion';
 import { cooldownReductionPercentageFromHaste } from '@lolcalc/core/specifics/champion/shared';
-import { calculateResistPercentageReduction } from '@lolcalc/core/specifics/index';
 import type { IHypotheticalMiscSpecifics } from '@lolcalc/core/specifics/misc';
 import { MISC_SPECIFICS } from '@lolcalc/core/specifics/misc';
 import { replaceGameVariables } from '@lolcalc/core/variables/game';

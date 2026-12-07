@@ -1,4 +1,3 @@
-import type { IVariableModifyMeta } from '@lolcalc/core/variables/game';
 import type { IItemStat } from '@lolcalc/data/types';
 
 /** order should be preserved when new ones are added because it's used for stringifying the type - `champion` will become 0. If order changes, the lolcalc string state version must be updated */
@@ -448,11 +447,69 @@ export interface IStatsCalculationEffectVars extends Pick<
 	oriannaWBonusMS?: number;
 }
 
+export interface IFlatDamageReduction {
+	amount: number;
+	maxPercent: number;
+}
+
+export type IDamageSourceKind = 'ability' | 'passive' | 'item' | 'itemActive' | 'basicAttack' | 'onHit' | 'dragon' | 'custom';
+
+export interface IVariableModifyMeta {
+	source?: IDamageSourceKind;
+	isNativeCrit?: boolean;
+	/** for when the damage is over time or is dealt in multiple instances (like Liandry burn).
+	 * With that Liandry example, its damage variable of % health burn is shown per second, but Fizz's passive reduces every tick of it (and it ticks twice a second) so the `ticks: 2` indicates how many times Fizz's passive flat damage reduction needs to apply to the variable value displayed to the users */
+	ticks?: number;
+}
+
 export interface IDamageIOVars {
-	/** whether magic, true and adaptive (when it's magic) damage vars should be treated as crits from shadowflame */
-	shadowflameCrit?: boolean;
-	/** starts at `1`. modified by things like haunting guise, immortal path, chemtech soul */
-	totalDamageMult: number;
+	/** outgoing damage modifiers computed for this source (may read calculationDamageTarget for LDR / Shadowflame) */
+	dealt: {
+		additiveAmp: {
+			all: number;
+			abilityAndPassive: number;
+			dragon: number;
+			itemActive: number;
+		};
+		/** physical basic attack multiplier (e.g. Hexoptics) */
+		physicalBasicAttackMult: number;
+		/** whether magic, true, and adaptive (when magic) damage should crit via Shadowflame */
+		shadowflameCrit: boolean;
+		/** Shadowflame bonus crit multiplier before target Randuin's cut (e.g. 0.20, or 0.26 with IE) */
+		shadowflameCritBonus: number;
+		/** outgoing damage reduction multiplier (e.g. Exhaust 0.65), non-true only */
+		reductionMult: number;
+	};
+	/** incoming damage modifiers computed strictly from this source (never reads calculationDamageTarget to avoid circular ref dependencies) */
+	taken: {
+		/** target-held effects that add into the attacker's Stage 2 additive boost pool (e.g. Horizon Focus Hypershot +0.10) */
+		attackerAdditiveAmp: number;
+		ampMult: {
+			all: number;
+			magic: number;
+			physical: number;
+		};
+		reductionMult: {
+			all: number;
+			magic: number;
+			physical: number;
+		};
+		preResistFlatReduction: {
+			all: IFlatDamageReduction[];
+			physical: IFlatDamageReduction[];
+			magic: IFlatDamageReduction[];
+		};
+		/** multiplier on post-resist physical basic attacks (steelcaps / armored advance 0.90) */
+		basicAttackPhysicalMult: number;
+		/** post-resist flat reduction on physical basic attacks (Warden's Mail 15, cap 20%) */
+		basicAttackPostResistFlatReduction: IFlatDamageReduction[];
+		/** critical strike damage reduction (Randuin's Omen 0.30) */
+		critDamageReduction: number;
+		/** post-mitigation redirection/multiplier (Knight's Vow 0.86), non-true only */
+		postMitigationMult: number;
+		/** Amumu passive Cursed Touch bonus true damage ratio (0.10) */
+		amumuCurseTrueDamageRatio: number;
+	};
 	tracking: {
 		hauntingGuiseBonusDamagePercent?: number;
 		liandryBonusDamagePercent?: number;
@@ -461,6 +518,7 @@ export interface IDamageIOVars {
 		actualizerBuffPercent?: number;
 		shojinBonusDamagePercent?: number;
 		hexopticsBonusDamagePercent?: number;
+		ldrBonusDamagePercent?: number;
 	};
 }
 
@@ -469,7 +527,6 @@ type IBasicAttackResultVar = Record<IBasicAttackDamageType, number>;
 
 export interface IBasicAttackVars {
 	raw: IBasicAttackResultVar;
-	meta: Record<Exclude<IBasicAttackDamageType, 'total' | 'dps'>, IVariableModifyMeta>;
 	normal: IBasicAttackResultVar;
 	crit: IBasicAttackResultVar;
 	average: IBasicAttackResultVar;
@@ -768,6 +825,8 @@ export const ITEM_NAME_TO_ID = {
 	phantomDancer: '3046',
 	navoriFlickerblade: '6675',
 	voidStaff: '3135',
+	cull: '1083',
+	doransBow: '1086',
 } as const;
 
 export type TItemNameToId = typeof ITEM_NAME_TO_ID;

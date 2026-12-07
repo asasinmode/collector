@@ -2,7 +2,7 @@ import { CHAMPIONS } from '@lolcalc/data';
 import type { IChampionAbilityVariant, IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey, IChampionStats } from '@lolcalc/shared';
 import type { ComputedRef } from 'vue';
-import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IProviderGroupDataSetup, IProviderGroupImageText } from '../DamageSource';
+import type { DamageSource, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupDataSetup, IProviderGroupImageText } from '../DamageSource';
 import * as champions from './champion/index.ts';
 import type { IAbilityImgIndexGetter, IEffectControlsProps, ISpecificVariables } from './index';
 
@@ -48,6 +48,7 @@ export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = 
 	variables?: ISpecificVariables<any, any, Id, 'championAbility'>;
 	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;
+	damageIOVars?: IDamageIOVarsHook<Id>;
 	[key: string]: any;
 };
 

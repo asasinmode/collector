@@ -1,6 +1,6 @@
 import { CONSTS, STAT_ICON } from '@lolcalc/data';
 import type { IChampion, IChampionAbilityVariant, IItem, IItemStat, IRune } from '@lolcalc/data/types';
-import type { IChampionAbilityKey, IChampionStatName, INonPassiveAbilityKey, IStatsCalculationResult, VariableType } from '@lolcalc/shared';
+import type { IChampionAbilityKey, IChampionStatName, IDamageSourceKind, INonPassiveAbilityKey, IStatsCalculationResult, IVariableModifyMeta, VariableType } from '@lolcalc/shared';
 import { CHAMPION_LEVEL } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import type { DamageSource } from '../DamageSource.ts';
@@ -77,15 +77,11 @@ export interface IVariableMeta<T = any> {
 	/** if present, a tooltip will be added to results with the value shown inside it */
 	additionalInfo?: string;
 	type?: VariableType;
+	/** optional variable modify metadata overrides (e.g. `isNativeCrit: true` or `ticks: 2`) */
+	modifyMeta?: IVariableModifyMeta;
 	/** whether the variable is a custom one, not found in description but computed by lolcalc and wanted in results */
 	isCustom?: boolean;
 	affectedByTenacity?: boolean;
-}
-
-export interface IVariableModifyMeta {
-	critMultiplier?: number;
-	/** additional damage from base value from crit multiplier */
-	critAdditionalDamage?: number;
 }
 
 /**
@@ -591,6 +587,8 @@ export interface IReplaceGameVariablesOptions {
 	overrideVariables?: IDynamicVariables;
 	/** whether to show some additional info about the variable, usually expected when holding shift */
 	isExtended?: boolean;
+	/** overrides the default damage source kind derived from `variableType` (e.g. `'dragon'` for dragon soul abilities) */
+	defaultDamageSourceKind?: IDamageSourceKind;
 }
 
 export type IModifyVariableFunction = (value: number, meta: IVariableModifyMeta) => number;
@@ -630,6 +628,9 @@ export function replaceGameVariables(
 	const variablesAllValues: IReplaceGameVariablesRV['variablesAllValues'] = new Map();
 
 	variableValueFunctionParams.accessedVariables ??= new Map();
+
+	const defaultDamageSourceKind: IDamageSourceKind =
+		options.defaultDamageSourceKind ?? (variableType === 'item' ? 'item' : variableType === 'championAbility' ? ((variableValueFunctionParams as IChampionAbilityVariableParams).abilityKey === 'passive' ? 'passive' : 'ability') : 'custom');
 
 	/* capture `@VariableName@` followed by
 	 * - optional `%` which will be put back after replacing (dawncore, maybe others too)
@@ -721,7 +722,10 @@ export function replaceGameVariables(
 
 		const varValueSuffix = isPercentage ? '%' : (optionalPercent ?? '');
 		const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
-		const modifyMeta: IVariableModifyMeta = {};
+		const modifyMeta: IVariableModifyMeta = {
+			source: defaultDamageSourceKind,
+			...meta?.modifyMeta,
+		};
 
 		if (Array.isArray(variable)) {
 			if (variable[0] === undefined || variable[1] === undefined) {
@@ -837,7 +841,10 @@ export function replaceGameVariables(
 					value = variableValueFunctionParams.isRanged ? (value as number[])[1] : (value as number[])[0];
 				}
 
-				const modifyMeta: IVariableModifyMeta = {};
+				const modifyMeta: IVariableModifyMeta = {
+					source: defaultDamageSourceKind,
+					...meta?.modifyMeta,
+				};
 				const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
 				if (modifyVariableFns) {
 					if (Array.isArray(value)) {

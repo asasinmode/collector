@@ -36,14 +36,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'passive', 0), 'hasPassiveStack', 'has stack (from using an ability)', false),
 	},
 	Amumu: {
-		config: booleanConfigEl(
-			GameAbilityId.build(AbilityType.champion, 'Amumu', 'passive', 0),
-			'applyPassive',
-			'Cursed Touch',
-			true,
-			true,
-			"Used in the basic attack damage results. Abilities' values do not factor it in. (TODO - not implemented yet)",
-		),
+		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Amumu', 'passive', 0), 'applyPassive', 'Cursed Touch', true, true, "Used in the basic attack damage results. Abilities' values do not factor it in."),
 	},
 	Anivia: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Anivia', 'passive', 0), 'isEgg', 'is egg', false),
@@ -372,7 +365,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: ChampionConfigViktor,
 	},
 	Vladimir: {
-		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0), 'applyR', 'Hemoplague', true, true, 'TODO - not implemented yet'),
+		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0), 'applyR', 'Hemoplague', true, true, 'TODO - calculation not implemented yet'),
 	},
 	Volibear: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Volibear', 'passive', 0), 'passiveStacks', 'Relentless Storm stacks', 0, CHAMPION_SPECIFICS.Volibear.passive.maxStacks),

@@ -1,6 +1,32 @@
 {
 	"version": "26.23.1",
 	"champions": {
+		"TargetDummy": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 1000,
+				"hpperlevel": 0,
+				"mp": 500,
+				"mpperlevel": 0,
+				"movespeed": 370,
+				"armor": 0,
+				"armorperlevel": 0,
+				"spellblock": 0,
+				"spellblockperlevel": 0,
+				"attackrange": 0,
+				"hpregen": 0,
+				"hpregenperlevel": 0,
+				"mpregen": 0,
+				"mpregenperlevel": 0,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 0,
+				"attackdamageperlevel": 0,
+				"attackspeedperlevel": 0,
+				"attackspeed": 0.658,
+				"attackspeedratio": 0.658
+			}
+		},
 		"Briar": {
 			"partype": "Fury",
 			"stats": {
@@ -125,9 +151,313 @@
 					]
 				}
 			}
+		},
+		"Chogath": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 644,
+				"hpperlevel": 94,
+				"mp": 270,
+				"mpperlevel": 60,
+				"movespeed": 345,
+				"armor": 38,
+				"armorperlevel": 4.5,
+				"spellblock": 32,
+				"spellblockperlevel": 2.05,
+				"attackrange": 125,
+				"hpregen": 9,
+				"hpregenperlevel": 0.85,
+				"mpregen": 7.2,
+				"mpregenperlevel": 0.45,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 69,
+				"attackdamageperlevel": 4.2,
+				"attackspeedperlevel": 1.44,
+				"attackspeed": 0.658,
+				"attackspeedratio": 0.625
+			},
+			"abilities": {
+				"r": {
+					"maxLevel": 3,
+					"variants": [
+						{
+							"name": "Feast",
+							"objectName": "Feast",
+							"dataKey": "Characters/Chogath/Spells/FeastAbility/Feast",
+							"image": "assets/characters/chogath/hud/icons2d/greenterror_feast.png",
+							"mana": [100, 100, 100, 60, 60, 0],
+							"cooldownTime": [70, 80, 70, 60, 10, 10, 70],
+							"tooltip": "Cho'Gath ravenously feeds on an enemy, dealing <trueDamage>@RDamage@ true damage</trueDamage> to champions or <trueDamage>@RMonsterDamage@</trueDamage> to minions or jungle monsters. If this kills the target, Cho'Gath gains a stack, which causes him to grow in size and gain <healing>@RHealthPerStack@ max Health</healing>. Only @RMinionMaxStacks@ stacks can be gained from minions and non-epic jungle monsters. ",
+							"tooltipExtendedBelowLine": "<rules>Current minion and non-epic jungle monster stacks:</rules> <statTracking>@f3@/@RMinionMaxStacks@</statTracking><br><rules>Cho'Gath gains bonus attack and <spellName>Feast</spellName> cast range based upon his stacks:<br>@AttackRangePerStack@ Attack Range per stack (max @MaxBonusAttackRange@).<br>@CastRangePerStack@ Cast Range per stack (max @MaxBonusCastRange@).</rules>",
+							"abilityLevelVars": [
+								{
+									"name": "RBaseDamage",
+									"nameOverride": "spell_listtype_championdamage"
+								},
+								{
+									"name": "RHealthPerStack",
+									"nameOverride": "spell_listtype_chogathrhealthperstack"
+								},
+								{
+									"name": "AttackRangePerStack",
+									"nameOverride": "spell_listtype_chogathrrangeperstack"
+								}
+							],
+							"dataValues": {
+								"RBaseMonsterDamage": [1200, 1200, 1200, 1200, 1200, 1200, 1200],
+								"RBaseDamage": [125, 300, 475, 650, 825, 1000, 1175],
+								"RHealthPerStack": [40, 80, 120, 160, 200, 240, 280],
+								"RMinionMaxStacks": [6, 6, 6, 6, 6, 6, 6],
+								"RStoneplateRatio": [1, 1, 1, 1, 1, 1, 1],
+								"CastRangePerStack": [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5],
+								"MaxBonusCastRange": [25, 25, 25, 25, 25, 25, 25],
+								"AttackRangePerStack": [3.2, 4.7, 6.2, 7.7, 9.2, 10.7, 12.2],
+								"MaxBonusAttackRange": [75, 75, 75, 75, 75, 75, 75]
+							},
+							"spellCalculations": {
+								"RMonsterDamage": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "RBaseMonsterDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.5,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mStat": 12,
+											"mStatFormula": 2,
+											"mCoefficient": 0.1,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"RDamage": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "RBaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.5,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mStat": 12,
+											"mStatFormula": 2,
+											"mCoefficient": 0.1,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"BonusAttackRange": {
+									"mFormulaParts": [
+										{
+											"mBuffName": "{8682fc00}",
+											"mDataValue": "AttackRangePerStack",
+											"__type": "BuffCounterByNamedDataValueCalculationPart"
+										}
+									]
+								},
+								"{9f798bd0}": {
+									"mFormulaParts": [
+										{
+											"mBuffName": "{8682fc00}",
+											"mDataValue": "CastRangePerStack",
+											"__type": "BuffCounterByNamedDataValueCalculationPart"
+										}
+									]
+								}
+							},
+							"castRange": [175, 175, 175, 175, 175, 175, 175]
+						}
+					]
+				}
+			}
+		},
+		"Ezreal": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 600,
+				"hpperlevel": 102,
+				"mp": 375,
+				"mpperlevel": 70,
+				"movespeed": 325,
+				"armor": 24,
+				"armorperlevel": 4.2,
+				"spellblock": 33,
+				"spellblockperlevel": 1.1,
+				"attackrange": 550,
+				"hpregen": 4,
+				"hpregenperlevel": 0.65,
+				"mpregen": 8.5,
+				"mpregenperlevel": 1,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 60,
+				"attackdamageperlevel": 3.75,
+				"attackspeedperlevel": 2.5,
+				"attackspeed": 0.625,
+				"attackspeedratio": 0.625
+			},
+			"abilities": {
+				"e": {
+					"maxLevel": 5,
+					"variants": [
+						{
+							"name": "Arcane Shift",
+							"objectName": "EzrealE",
+							"dataKey": "Characters/Ezreal/Spells/EzrealEAbility/EzrealE",
+							"image": "assets/characters/ezreal/hud/icons2d/ezreal_e.png",
+							"mana": [70, 70, 70, 70, 70, 70],
+							"cooldownTime": [26, 26, 23, 20, 17, 14, 10],
+							"tooltip": "Ezreal teleports then fires a bolt at the nearest enemy, dealing <magicDamage>@Damage@ magic damage</magicDamage>. The bolt prioritizes enemies affected by <spellName>Essence Flux</spellName>.",
+							"abilityLevelVars": [
+								{
+									"name": "Effect1Amount",
+									"nameOverride": "spell_listtype_damage"
+								}
+							],
+							"dataValues": {
+								"BaseDamage": [30, 80, 130, 180, 230, 280, 330],
+								"MissileRange": [750, 750, 750, 750, 750, 750, 750],
+								"CherryBonusHaste": [15, 15, 15, 15, 15, 15, 15],
+								"EAPRatio": [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]
+							},
+							"spellCalculations": {
+								"Damage": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mStatFormula": 2,
+											"mCoefficient": 0.6,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mDataValue": "EAPRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								}
+							},
+							"effectAmount": {
+								"0": [30, 80, 130, 180, 230, 280, 330]
+							}
+						}
+					]
+				},
+				"r": {
+					"maxLevel": 3,
+					"variants": [
+						{
+							"name": "Trueshot Barrage",
+							"objectName": "EzrealR",
+							"dataKey": "Characters/Ezreal/Spells/EzrealRAbility/EzrealR",
+							"image": "assets/characters/ezreal/hud/icons2d/ezreal_r.png",
+							"mana": [100, 100, 100, 0, 0, 0],
+							"cooldownTime": [10, 120, 105, 90, 10, 10, 10],
+							"tooltip": "Ezreal fires a massive energy arc that deals <magicDamage>@Damage@ magic damage</magicDamage>. Damage to minions and non-epic jungle monsters is reduced to <magicDamage>@DamageMinionMonster@ magic damage</magicDamage>.",
+							"abilityLevelVars": [
+								{
+									"name": "BaseDamage",
+									"nameOverride": "spell_listtype_damage"
+								},
+								{
+									"name": "BaseDamageMinionMonster",
+									"nameOverride": "spell_listtype_nonchampiondamage"
+								}
+							],
+							"dataValues": {
+								"BaseDamage": [100, 350, 600, 850, 1100, 1350, 1600],
+								"DamageReductionPerHit": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+								"MinimumDamagePercent": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+								"RAPRatio": [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2],
+								"BaseDamageMinionMonster": [75, 150, 225, 300, 375, 450, 525]
+							},
+							"spellCalculations": {
+								"Damage": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mStatFormula": 2,
+											"mCoefficient": 1.1,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mDataValue": "RAPRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								},
+								"DamageMinionMonster": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamageMinionMonster",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mStatFormula": 2,
+											"mCoefficient": 1,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mCoefficient": 1.1,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			}
 		}
 	},
 	"items": {
+		"1037": {
+			"searchString": "pickaxe;damage;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 25
+			}
+		},
+		"1083": {
+			"searchString": "cull;damage;onhit;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 7
+			},
+			"dataValues": {
+				"MinionKillGold": 1,
+				"CompleteGold": 350,
+				"MinionKillThreshold": 100,
+				"OnHitHeal": 3
+			}
+		},
+		"1086": {
+			"searchString": "doransbow;damage;attackspeed;spellvamp;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 7,
+				"PercentAttackSpeedMod": 0.15,
+				"PercentOmnivampMod": 0.015
+			},
+			"dataValues": {
+				"HealthOnHit": 3
+			}
+		},
 		"2501": {
 			"searchString": "overlordsbloodmail;health;damage;attackdamage",
 			"stats": {
@@ -208,6 +538,80 @@
 						}
 					]
 				}
+			}
+		},
+		"2522": {
+			"searchString": "actualizer;spelldamage;mana;abilityhaste;abilitypower",
+			"stats": {
+				"FlatMPPoolMod": 300,
+				"FlatMagicDamageMod": 90,
+				"AbilityHasteMod": 10
+			},
+			"dataValues": {
+				"Cooldown": 60,
+				"Duration": 8,
+				"ManaCostIncrease": 1,
+				"CooldownTick": 0.3,
+				"OverflowAddition": 3,
+				"OverflowRevert": 1
+			},
+			"itemCalculations": {
+				"ManaCalc": {
+					"mMultiplier": {
+						"mNumber": 0.01,
+						"__type": "NumberCalculationPart"
+					},
+					"mFormulaParts": [
+						{
+							"mNumber": 15,
+							"__type": "NumberCalculationPart"
+						},
+						{
+							"mCoefficient": 0.005,
+							"mStatFormula": 2,
+							"__type": "AbilityResourceByCoefficientCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true,
+					"mPrecision": 1
+				}
+			}
+		},
+		"2523": {
+			"searchString": "hexopticsc;snowbow;damage;criticalstrike;criticalstrikechance;attackdamage",
+			"stats": {
+				"FlatCritChanceMod": 0.25,
+				"FlatPhysicalDamageMod": 55
+			},
+			"dataValues": {
+				"ExtraRange": 100,
+				"TakedownWindow": 3,
+				"Duration": 8,
+				"MaxRange": 500,
+				"MaxDamageAmp": 0.1
+			}
+		},
+		"3026": {
+			"searchString": "guardianangel;ga;armor;damage;attackdamage",
+			"stats": {
+				"FlatArmorMod": 45,
+				"FlatPhysicalDamageMod": 55
+			},
+			"dataValues": {
+				"Cooldown": 300
+			},
+			"effectAmount": [0.5, 4, 300, 1, 0]
+		},
+		"3036": {
+			"searchString": "lorddominiksregards;lw;ldr;doms;damage;criticalstrike;armorpenetration;criticalstrikechance;attackdamage",
+			"stats": {
+				"FlatCritChanceMod": 0.25,
+				"FlatPhysicalDamageMod": 35,
+				"PercentArmorPenetrationMod": 0.35
+			},
+			"dataValues": {
+				"MaxBonusDamagePercent": 0.15,
+				"MaxBonusHealth": 1500
 			}
 		},
 		"3053": {
@@ -324,6 +728,424 @@
 					]
 				}
 			}
+		},
+		"3084": {
+			"searchString": "heartsteel;quest;steal;boyband;health;healthregen",
+			"stats": {
+				"FlatHPPoolMod": 900,
+				"PercentBaseHPRegenMod": 1
+			},
+			"dataValues": {
+				"PerTargetCooldown": 30,
+				"BaseDamage": 70,
+				"HPRatio": 0.06,
+				"DamageToMaxHealthRatio": 0.1,
+				"DistanceToChampion": 700,
+				"NumTicksToTrigger": 6,
+				"RangeTrackingBuffDuration": 5,
+				"TrackerTickRate": 0.5,
+				"MaxHPRatio": 0.06,
+				"HealthSizeThreshold": 1000,
+				"SizeAmount": 0.03,
+				"SizeCap": 0.3,
+				"Cooldown": 30
+			},
+			"itemCalculations": {
+				"DamageProcCalc": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "BaseDamage",
+							"__type": "NamedDataValueCalculationPart"
+						},
+						{
+							"mStat": 12,
+							"mDataValue": "HPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				},
+				"ProcHealthGain": {
+					"mMultiplier": {
+						"mDataValue": "DamageToMaxHealthRatio",
+						"__type": "NamedDataValueCalculationPart"
+					},
+					"mModifiedGameCalculation": "DamageProcCalc",
+					"__type": "GameCalculationModified"
+				},
+				"TotalDemolishTime": {
+					"mMultiplier": {
+						"mDataValue": "NumTicksToTrigger",
+						"__type": "NamedDataValueCalculationPart"
+					},
+					"mSimpleTooltipCalculationDisplay": 5,
+					"mExpandedTooltipCalculationDisplay": 5,
+					"mFormulaParts": [
+						{
+							"mDataValue": "TrackerTickRate",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"DamageCalc": {
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mDataValue": "MaxHPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						},
+						{
+							"mDataValue": "BaseDamage",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				}
+			}
+		},
+		"3091": {
+			"searchString": "witsend;magicresist;attackspeed;onhit;tenacity",
+			"stats": {
+				"FlatSpellBlockMod": 45,
+				"PercentAttackSpeedMod": 0.5,
+				"PercentTenacityMod": 0.2
+			},
+			"itemCalculations": {
+				"OnHitDamage": {
+					"DamageType": 1,
+					"mFormulaParts": [
+						{
+							"mNumber": 45,
+							"__type": "NumberCalculationPart"
+						}
+					]
+				}
+			}
+		},
+		"3146": {
+			"searchString": "hextechgunblade;damage;lifesteal;spelldamage;active;spellvamp;abilitypower;attackdamage",
+			"stats": {
+				"FlatMagicDamageMod": 80,
+				"FlatPhysicalDamageMod": 40,
+				"PercentOmnivampMod": 0.1
+			},
+			"dataValues": {
+				"SlowAmount": 0.25,
+				"SlowDuration": 1.5,
+				"Cooldown": 60
+			},
+			"itemCalculations": {
+				"ActiveDamage": {
+					"mFormulaParts": [
+						{
+							"mStartValue": 175,
+							"mEndValue": 253,
+							"__type": "ByCharLevelInterpolationCalculationPart"
+						},
+						{
+							"mCoefficient": 0.3,
+							"__type": "StatByCoefficientCalculationPart"
+						}
+					]
+				}
+			}
+		},
+		"3147": {
+			"searchString": "hauntingguise;health;spelldamage;abilitypower",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"FlatMagicDamageMod": 30
+			},
+			"dataValues": {
+				"BuffCounterDuration": 3,
+				"SecondsInCombat": 3,
+				"DamageIncreasePerSecond": 0.02,
+				"DamageIncreaseMax": 0.06
+			}
+		},
+		"3161": {
+			"searchString": "spearofshojin;health;damage;abilityhaste;attackdamage",
+			"stats": {
+				"FlatHPPoolMod": 450,
+				"FlatPhysicalDamageMod": 45
+			},
+			"dataValues": {
+				"SpellDamageIncrease": 0.03,
+				"AHBase": 25,
+				"StackDuration": 6,
+				"StackCount": 4,
+				"RangedMod": 0.5,
+				"TooltipValue": 3,
+				"CastIDLockout": 1
+			},
+			"itemCalculations": {
+				"MeleeItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "TooltipValue",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"RangedItemCalcValue": {
+					"mMultiplier": {
+						"mDataValue": "RangedMod",
+						"__type": "NamedDataValueCalculationPart"
+					},
+					"mModifiedGameCalculation": "MeleeItemCalcValue",
+					"__type": "GameCalculationModified"
+				}
+			}
+		},
+		"3168": {
+			"searchString": "immortalpath;lifesteal;spellvamp;boots;movespeed",
+			"stats": {
+				"FlatMovementSpeedMod": 45,
+				"PercentOmnivampMod": 0.04
+			},
+			"dataValues": {
+				"OmnivampOnTakedown": 0.006,
+				"MaxStacks": 10,
+				"DamageMod": 0.04,
+				"HealingMod": 0.12
+			}
+		},
+		"3748": {
+			"searchString": "titanichydra;beefer;health;healthregen;damage;onhit;attackdamage",
+			"stats": {
+				"FlatHPPoolMod": 600,
+				"FlatPhysicalDamageMod": 40
+			},
+			"dataValues": {
+				"PrimaryTargetHPRatio": 0.01,
+				"SplashHPRatio": 0.03,
+				"RangedEffectiveness": 0.5,
+				"ActivePrimaryTargetHPRatio": 0.04,
+				"ActiveSplashHPRatio": 0.09,
+				"Cooldown": 10,
+				"MaxProcPerAuto": 10
+			},
+			"itemCalculations": {
+				"CalcValueB": {
+					"mSimpleTooltipCalculationDisplay": 6,
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mDataValue": "SplashHPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mDataValue": "RangedEffectiveness",
+						"__type": "NamedDataValueCalculationPart"
+					}
+				},
+				"CalcValue": {
+					"mSimpleTooltipCalculationDisplay": 6,
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mDataValue": "PrimaryTargetHPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mDataValue": "RangedEffectiveness",
+						"__type": "NamedDataValueCalculationPart"
+					}
+				},
+				"CalcValueC": {
+					"mSimpleTooltipCalculationDisplay": 6,
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mDataValue": "ActivePrimaryTargetHPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mDataValue": "RangedEffectiveness",
+						"__type": "NamedDataValueCalculationPart"
+					}
+				},
+				"CalcValueD": {
+					"mSimpleTooltipCalculationDisplay": 6,
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mDataValue": "ActiveSplashHPRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mDataValue": "RangedEffectiveness",
+						"__type": "NamedDataValueCalculationPart"
+					}
+				},
+				"OnHitDamageCalc": {
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mCoefficient": 0.01,
+							"__type": "StatByCoefficientCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mNumber": 0.5,
+						"__type": "NumberCalculationPart"
+					}
+				},
+				"ConeDamageCalc": {
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mCoefficient": 0.03,
+							"__type": "StatByCoefficientCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mNumber": 0.5,
+						"__type": "NumberCalculationPart"
+					}
+				}
+			}
+		},
+		"3877": {
+			"searchString": "bloodsong;spellblade;health;healthregen;manaregen;vision;goldper",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"PercentBaseHPRegenMod": 0.75,
+				"PercentBaseMPRegenMod": 0.75
+			},
+			"dataValues": {
+				"StealthWardCap": 4,
+				"IncreasedWardRange": 300,
+				"GP10": 9,
+				"BaseADRatio": 0.1,
+				"SheenMult": 1,
+				"SpellbladeCooldown": 1.5,
+				"DebuffDuration": 4,
+				"MeleeDamageAmp": 0.08,
+				"RangedDamageAmp": 0.05,
+				"Cooldown": 1.5
+			},
+			"itemCalculations": {
+				"{ce8aadac}": {
+					"mFormulaParts": [
+						{
+							"mStat": 2,
+							"mStatFormula": 1,
+							"mDataValue": "BaseADRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				},
+				"SpellbladeDamage": {
+					"mFormulaParts": [
+						{
+							"mStat": 2,
+							"mStatFormula": 1,
+							"mDataValue": "SheenMult",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				}
+			},
+			"effectAmount": [9]
+		},
+		"4005": {
+			"searchString": "imperialmandate;bannerofcommand;flag;spelldamage;manaregen;cooldownreduction;abilityhaste;abilitypower",
+			"stats": {
+				"FlatMagicDamageMod": 60,
+				"AbilityHasteMod": 15,
+				"PercentBaseMPRegenMod": 1.5
+			},
+			"dataValues": {
+				"DamageAmp": 0.07,
+				"DamageAmpDuration": 4,
+				"ImmobilizingAbilityAH": 20
+			}
+		},
+		"4628": {
+			"searchString": "horizonfocus;snipe;lockon;spelldamage;abilityhaste;abilitypower",
+			"stats": {
+				"FlatMagicDamageMod": 75,
+				"AbilityHasteMod": 25
+			},
+			"dataValues": {
+				"BuffDuration": 6,
+				"SnipeRange": 600,
+				"ItemCooldown": 30,
+				"VisionRadius": 1400,
+				"VisionDuration": 2,
+				"SecondaryBuffDuration": 3,
+				"Cooldown": 30,
+				"DamageAmp": 0.1
+			}
+		},
+		"4633": {
+			"searchString": "riftmaker;velkoz;health;spelldamage;cooldownreduction;spellvamp;abilitypower",
+			"stats": {
+				"FlatHPPoolMod": 350,
+				"FlatMagicDamageMod": 70,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"SecondsInCombat": 4,
+				"EternityDamageIncreasePerSecond": 0.02,
+				"EternityDamageIncreaseMax": 0.08,
+				"BuffCounterDuration": 4,
+				"HealthToAPConversionPercent": 0.02,
+				"MaxAPMultiplier": 0.05,
+				"VampAmountMelee": 0.1,
+				"VampAmountRanged": 0.06
+			},
+			"itemCalculations": {
+				"{1247259a}": {
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mStatFormula": 2,
+							"mDataValue": "HealthToAPConversionPercent",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				},
+				"MeleeItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "VampAmountMelee",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"RangedItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "VampAmountRanged",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				}
+			}
+		},
+		"6653": {
+			"searchString": "liandrystorment;lastshadow;ls;burn;health;spelldamage;abilitypower",
+			"stats": {
+				"FlatHPPoolMod": 300,
+				"FlatMagicDamageMod": 60
+			},
+			"dataValues": {
+				"BurnDuration": 3,
+				"BurnPercentHealthDamage": 0.02,
+				"DamageIncreasePerSecond": 0.02,
+				"DamageIncreaseMax": 0.06,
+				"TickFrequency": 0.5,
+				"MonsterDamageCap": 40,
+				"MaxDamageHPThreshold": 1250,
+				"BuffCounterDuration": 3,
+				"MaxStackNumber": 3
+			}
 		}
 	},
 	"runes": {
@@ -390,6 +1212,113 @@
 						"StatGainMin": 10,
 						"StatGainMax": 180
 					}
+				}
+			}
+		}
+	},
+	"misc": {
+		"dragons": {
+			"Chemtech": {
+				"soul": {
+					"objectName": "SRX_DragonSoulBuffChemTech",
+					"dataKey": "Shared/Spells/SRX_DragonSoulBuffChemTech",
+					"dataValues": {
+						"TriggerThreshold": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+						"DR": [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13],
+						"DamageAmp": [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+					}
+				}
+			},
+			"Hextech": {
+				"soul": {
+					"objectName": "SRX_DragonSoulBuffHextech",
+					"dataKey": "Shared/Spells/SRX_DragonSoulBuffHextech",
+					"dataValues": {
+						"BaseSlowAmountMelee": [45, 45, 45, 45, 45, 45, 45],
+						"BaseUnitsToHit": [4, 4, 4, 4, 4, 4, 4],
+						"BaseBounceRange": [600, 600, 600, 600, 600, 600, 600],
+						"BaseTriggerCD": [8, 8, 8, 8, 8, 8, 8],
+						"SlowDuration": [2, 2, 2, 2, 2, 2, 2],
+						"SlowDecayRanged": [0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06],
+						"SlowDecayMelee": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+						"BaseSlowAmountRanged": [35, 35, 35, 35, 35, 35, 35]
+					},
+					"spellCalculations": {
+						"TotalSlowAmountMelee": {
+							"mMultiplier": {
+								"mNumber": 0.01,
+								"__type": "NumberCalculationPart"
+							},
+							"mFormulaParts": [
+								{
+									"mDataValue": "BaseSlowAmountMelee",
+									"__type": "NamedDataValueCalculationPart"
+								},
+								{
+									"mStat": 12,
+									"mStatFormula": 2,
+									"mCoefficient": 0.005,
+									"__type": "StatByCoefficientCalculationPart"
+								},
+								{
+									"mCoefficient": 0.01,
+									"__type": "StatByCoefficientCalculationPart"
+								},
+								{
+									"mStat": 2,
+									"mStatFormula": 2,
+									"mCoefficient": 0.03,
+									"__type": "StatByCoefficientCalculationPart"
+								}
+							],
+							"mDisplayAsPercent": true
+						},
+						"TotalDamage": {
+							"mFormulaParts": [
+								{
+									"mStartValue": 25,
+									"mEndValue": 50,
+									"__type": "ByCharLevelInterpolationCalculationPart"
+								}
+							]
+						},
+						"TotalSlowAmountRanged": {
+							"mMultiplier": {
+								"mNumber": 0.01,
+								"__type": "NumberCalculationPart"
+							},
+							"mFormulaParts": [
+								{
+									"mDataValue": "BaseSlowAmountRanged",
+									"__type": "NamedDataValueCalculationPart"
+								},
+								{
+									"mStat": 12,
+									"mStatFormula": 2,
+									"mCoefficient": 0.005,
+									"__type": "StatByCoefficientCalculationPart"
+								},
+								{
+									"mCoefficient": 0.01,
+									"__type": "StatByCoefficientCalculationPart"
+								},
+								{
+									"mStat": 2,
+									"mStatFormula": 2,
+									"mCoefficient": 0.03,
+									"__type": "StatByCoefficientCalculationPart"
+								}
+							],
+							"mDisplayAsPercent": true
+						}
+					}
+				}
+			}
+		},
+		"roleQuests": {
+			"mid": {
+				"dataValues": {
+					"BonusADAP": 0.08
 				}
 			}
 		}
