@@ -23,28 +23,28 @@ Champion & level: ______. Base AD: ______.
 
 Check whether `80%` applies to total crit damage (`200% x 0.80 = 160%`) or bonus crit only (`180%`), how IE and Randuin interact, and whether `100%` crit overrides it.
 
-| Step | Attacker items | Dummy | Hit | Raw (AD) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 9-0 | Sundered Sky (`0%` crit) | plain | AA | | | | |
-| 9-1 | Sundered Sky + IE | plain | AA | | | | |
-| 9-2 | Sundered Sky (`0%` crit) | Randuin (`75` armor) | AA | | | | |
-| 9-3 | Sundered Sky + `100%` crit (cloaks, no IE) | plain | AA | | | | |
+| Step | Attacker items                             | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
+| ---- | ------------------------------------------ | -------------------- | --- | -------- | ------ | -------- | ------- |
+| 9-0  | Sundered Sky (`0%` crit)                   | plain                | AA  |          |        |          |         |
+| 9-1  | Sundered Sky + IE                          | plain                | AA  |          |        |          |         |
+| 9-2  | Sundered Sky (`0%` crit)                   | Randuin (`75` armor) | AA  |          |        |          |         |
+| 9-3  | Sundered Sky + `100%` crit (cloaks, no IE) | plain                | AA  |          |        |          |         |
 
 #### 9B: Fiendhunter Bolts (`80%` forced crit, or normal crit + `15%` bonus true damage)
 
 Cast R first, then hit with one of the 3 empowered AAs. Record physical and true floating numbers separately in `9-7` to `9-11`.
 
-| Step | Attacker items | Dummy | Hit | Raw (AD) | Screen (phys / true) | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 9-4 | Fiendhunter (`0%` crit, or non-crit AA) | plain | AA | | | | |
-| 9-5 | Fiendhunter + IE (non-crit AA; check if Fiendhunter gives crit chance) | plain | AA | | | | |
-| 9-6 | Fiendhunter (`0%` crit / non-crit AA) | Randuin (`75` armor) | AA | | | | |
-| 9-7 | Fiendhunter + `100%` crit (no IE) | plain | AA crit | | | | |
-| 9-8 | Fiendhunter + `100%` crit (no IE) | `75` armor (non-Randuin) | AA crit | | | | |
-| 9-9 | Fiendhunter + `100%` crit (no IE) | Randuin (`75` armor) | AA crit | | | | |
-| 9-10 | Fiendhunter + `100%` crit + Horizon (triggered) | plain | AA crit | | | | |
-| 9-11 | Fiendhunter + `100%` crit + Shadowflame | plain (`< 40%` HP) | AA crit | | | | |
-| 9-12 | (optional) Fiendhunter + Sundered Sky (`0%` crit / non-crit AA) | plain | AA | | | | |
+| Step | Attacker items                                                         | Dummy                    | Hit     | Raw (AD) | Screen (phys / true) | Last hit | HP lost |
+| ---- | ---------------------------------------------------------------------- | ------------------------ | ------- | -------- | -------------------- | -------- | ------- |
+| 9-4  | Fiendhunter (`0%` crit, or non-crit AA)                                | plain                    | AA      |          |                      |          |         |
+| 9-5  | Fiendhunter + IE (non-crit AA; check if Fiendhunter gives crit chance) | plain                    | AA      |          |                      |          |         |
+| 9-6  | Fiendhunter (`0%` crit / non-crit AA)                                  | Randuin (`75` armor)     | AA      |          |                      |          |         |
+| 9-7  | Fiendhunter + `100%` crit (no IE)                                      | plain                    | AA crit |          |                      |          |         |
+| 9-8  | Fiendhunter + `100%` crit (no IE)                                      | `75` armor (non-Randuin) | AA crit |          |                      |          |         |
+| 9-9  | Fiendhunter + `100%` crit (no IE)                                      | Randuin (`75` armor)     | AA crit |          |                      |          |         |
+| 9-10 | Fiendhunter + `100%` crit + Horizon (triggered)                        | plain                    | AA crit |          |                      |          |         |
+| 9-11 | Fiendhunter + `100%` crit + Shadowflame                                | plain (`< 40%` HP)       | AA crit |          |                      |          |         |
+| 9-12 | (optional) Fiendhunter + Sundered Sky (`0%` crit / non-crit AA)        | plain                    | AA      |          |                      |          |         |
 
 Notes (note if Fiendhunter Bolts gives crit chance or AD/AS):
 
@@ -56,14 +56,14 @@ Play **Fiora** with **E at rank 1** (`160%` crit damage on the 2nd hit, so it di
 
 Fiora level: ______. Base AD: ______. E rank 1 tooltip crit %: ______.
 
-| Step | Attacker items | Dummy | Hit | Raw (AD) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 10-0 | (none) | plain | E2 | | | | |
-| 10-1 | IE | plain | E2 | | | | |
-| 10-2 | (none) | Randuin (`75` armor) | E2 | | | | |
-| 10-3 | IE | Randuin (`75` armor) | E2 | | | | |
-| 10-4 | `100%` crit (cloaks, no IE) | plain | E2 | | | | |
-| 10-5 | (optional) Fiendhunter (`0%` crit, after R) | plain | E2 | | | | |
+| Step | Attacker items                              | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
+| ---- | ------------------------------------------- | -------------------- | --- | -------- | ------ | -------- | ------- |
+| 10-0 | (none)                                      | plain                | E2  |          |        |          |         |
+| 10-1 | IE                                          | plain                | E2  |          |        |          |         |
+| 10-2 | (none)                                      | Randuin (`75` armor) | E2  |          |        |          |         |
+| 10-3 | IE                                          | Randuin (`75` armor) | E2  |          |        |          |         |
+| 10-4 | `100%` crit (cloaks, no IE)                 | plain                | E2  |          |        |          |         |
+| 10-5 | (optional) Fiendhunter (`0%` crit, after R) | plain                | E2  |          |        |          |         |
 
 Notes:
 
@@ -75,17 +75,17 @@ Play **Shaco** with **Q at rank 1** (so Q backstab crit is `160%`, distinct from
 
 Shaco level: ______. Base AD: ______. Passive bonus (tooltip): ______. Q rank 1 bonus & crit % (tooltip): ______.
 
-| Step | Position & Attacker items | Dummy | Hit | Raw (AD / bonuses) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 11-0 | Front, no items (`0%` crit) | plain | AA | | | | |
-| 11-1 | Behind, no items (`0%` crit) | plain | AA | | | | |
-| 11-2 | Behind, `100%` crit (cloaks, no IE) | plain | AA crit | | | | |
-| 11-3 | Front, Q, no items (`0%` crit) | plain | Q AA | | | | |
-| 11-4 | Front, Q, `100%` crit (cloaks, no IE) | plain | Q AA crit | | | | |
-| 11-5 | Behind, Q, no items (`0%` crit) | plain | Q AA | | | | |
-| 11-6 | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain | Q AA | | | | |
-| 11-7 | Behind, Q, `100%` crit (cloaks, no IE) | plain | Q AA | | | | |
-| 11-8 | Behind, Q, no items (`0%` crit) | Randuin (`75` armor) | Q AA | | | | |
+| Step | Position & Attacker items                              | Dummy                | Hit       | Raw (AD / bonuses) | Screen | Last hit | HP lost |
+| ---- | ------------------------------------------------------ | -------------------- | --------- | ------------------ | ------ | -------- | ------- |
+| 11-0 | Front, no items (`0%` crit)                            | plain                | AA        |                    |        |          |         |
+| 11-1 | Behind, no items (`0%` crit)                           | plain                | AA        |                    |        |          |         |
+| 11-2 | Behind, `100%` crit (cloaks, no IE)                    | plain                | AA crit   |                    |        |          |         |
+| 11-3 | Front, Q, no items (`0%` crit)                         | plain                | Q AA      |                    |        |          |         |
+| 11-4 | Front, Q, `100%` crit (cloaks, no IE)                  | plain                | Q AA crit |                    |        |          |         |
+| 11-5 | Behind, Q, no items (`0%` crit)                        | plain                | Q AA      |                    |        |          |         |
+| 11-6 | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain                | Q AA      |                    |        |          |         |
+| 11-7 | Behind, Q, `100%` crit (cloaks, no IE)                 | plain                | Q AA      |                    |        |          |         |
+| 11-8 | Behind, Q, no items (`0%` crit)                        | Randuin (`75` armor) | Q AA      |                    |        |          |         |
 
 Notes:
 
@@ -97,22 +97,22 @@ Play **Yasuo** for `12-0` to `12-4` (use **Yasuo E** at `0` stacks / first dash 
 
 Yasuo level: ______. Base AD: ______. Yasuo E tooltip raw (with Shadowflame AP): ______.
 
-| Step | Setup | Dummy | Hit | Raw (AD / Ab) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 12-0 | Yasuo, crit cloaks (no IE) | plain | AA crit | | | | |
-| 12-1 | Yasuo, IE | plain | AA crit | | | | |
-| 12-2 | Yasuo, crit cloaks (no IE) | Randuin (`75` armor) | AA crit | | | | |
-| 12-3 | Yasuo, Shadowflame | plain (`< 40%` HP) | E (magic) | | | | |
-| 12-4 | Yasuo, Shadowflame + IE | plain (`< 40%` HP) | E (magic) | | | | |
+| Step | Setup                      | Dummy                | Hit       | Raw (AD / Ab) | Screen | Last hit | HP lost |
+| ---- | -------------------------- | -------------------- | --------- | ------------- | ------ | -------- | ------- |
+| 12-0 | Yasuo, crit cloaks (no IE) | plain                | AA crit   |               |        |          |         |
+| 12-1 | Yasuo, IE                  | plain                | AA crit   |               |        |          |         |
+| 12-2 | Yasuo, crit cloaks (no IE) | Randuin (`75` armor) | AA crit   |               |        |          |         |
+| 12-3 | Yasuo, Shadowflame         | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
+| 12-4 | Yasuo, Shadowflame + IE    | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
 
 #### 12B: Yone Quick Sanity Check (optional)
 
 Yone level: ______. Base AD: ______. (Use an AA with Wit's End or the point-and-click magic active item for `12-6`; record raw magic.)
 
-| Step | Setup | Dummy | Hit | Raw | Screen | Last hit |
-| --- | --- | --- | --- | --- | --- | --- |
-| 12-5 | Yone, IE | plain | AA crit (1st hit, pure phys) | | | |
-| 12-6 | Yone, Shadowflame + magic source | plain (`< 40%` HP) | magic | | | |
+| Step | Setup                            | Dummy              | Hit                          | Raw | Screen | Last hit |
+| ---- | -------------------------------- | ------------------ | ---------------------------- | --- | ------ | -------- |
+| 12-5 | Yone, IE                         | plain              | AA crit (1st hit, pure phys) |     |        |          |
+| 12-6 | Yone, Shadowflame + magic source | plain (`< 40%` HP) | magic                        |     |        |          |
 
 Notes:
 
@@ -124,14 +124,14 @@ Play **Senna** (record Mist stacks / crit chance and base AD). Because Senna has
 
 Senna level: ______. Mist stacks: ______. Base AD: ______. Magic source & raw magic used in `13-3`/`13-4`: ______.
 
-| Step | Attacker items | Dummy | Hit | Raw | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 13-0 | Crit cloaks (no IE) | plain | AA crit | | | | |
-| 13-1 | IE | plain | AA crit | | | | |
-| 13-2 | Crit cloaks (no IE) | Randuin (`75` armor) | AA crit | | | | |
-| 13-3 | Shadowflame + magic source | plain (`< 40%` HP) | magic | | | | |
-| 13-4 | Shadowflame + IE + magic source | plain (`< 40%` HP) | magic | | | | |
-| 13-5 | (optional) Sundered Sky (`0%` crit) | plain | AA | | | | |
+| Step | Attacker items                      | Dummy                | Hit     | Raw | Screen | Last hit | HP lost |
+| ---- | ----------------------------------- | -------------------- | ------- | --- | ------ | -------- | ------- |
+| 13-0 | Crit cloaks (no IE)                 | plain                | AA crit |     |        |          |         |
+| 13-1 | IE                                  | plain                | AA crit |     |        |          |         |
+| 13-2 | Crit cloaks (no IE)                 | Randuin (`75` armor) | AA crit |     |        |          |         |
+| 13-3 | Shadowflame + magic source          | plain (`< 40%` HP)   | magic   |     |        |          |         |
+| 13-4 | Shadowflame + IE + magic source     | plain (`< 40%` HP)   | magic   |     |        |          |         |
+| 13-5 | (optional) Sundered Sky (`0%` crit) | plain                | AA      |     |        |          |         |
 
 Notes:
 
@@ -145,24 +145,24 @@ Jhin level: ______. Base AD: ______. 4th shot missing HP % (tooltip): ______.
 
 #### 14A: Regular Crits (Shots 1 to 3) and Shadowflame (Jhin E)
 
-| Step | Attacker items | Dummy | Hit | Raw (AD / E tooltip) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 14-0 | Crit cloaks (no IE) | plain | AA crit (shot 1-3) | | | | |
-| 14-1 | IE | plain | AA crit (shot 1-3) | | | | |
-| 14-2 | Crit cloaks (no IE) | Randuin (`75` armor) | AA crit (shot 1-3) | | | | |
-| 14-3 | Shadowflame (re-read E tooltip) | plain (`< 40%` HP) | E (magic) | | | | |
-| 14-4 | Shadowflame + IE (re-read E tooltip) | plain (`< 40%` HP) | E (magic) | | | | |
+| Step | Attacker items                       | Dummy                | Hit                | Raw (AD / E tooltip) | Screen | Last hit | HP lost |
+| ---- | ------------------------------------ | -------------------- | ------------------ | -------------------- | ------ | -------- | ------- |
+| 14-0 | Crit cloaks (no IE)                  | plain                | AA crit (shot 1-3) |                      |        |          |         |
+| 14-1 | IE                                   | plain                | AA crit (shot 1-3) |                      |        |          |         |
+| 14-2 | Crit cloaks (no IE)                  | Randuin (`75` armor) | AA crit (shot 1-3) |                      |        |          |         |
+| 14-3 | Shadowflame (re-read E tooltip)      | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
+| 14-4 | Shadowflame + IE (re-read E tooltip) | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
 
 #### 14B: Jhin 4th Shot (Full HP and Damaged Dummy)
 
 For `14-6` to `14-8`, set the dummy to **`5000` max HP** (note if Randuin adds `+350` -> `5350` in `14-8`) and bring it down to roughly `1000` HP before shooting so the missing-HP execute damage is huge (`~1000` dmg) and easy to distinguish. Record dummy HP right before and right after the 4th shot.
 
-| Step | Attacker items | Dummy (max HP / armor) | Dummy HP before -> after | Raw (AD) | Screen | Last hit | HP lost |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 14-5 | No items (`0%` crit) | plain (`1000` HP, full HP) | 1000 -> | | | | |
-| 14-6 | No items (`0%` crit) | plain (`5000` HP, low HP) | -> | | | | |
-| 14-7 | IE | plain (`5000` HP, low HP) | -> | | | | |
-| 14-8 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | -> | | | | |
+| Step | Attacker items       | Dummy (max HP / armor)                  | Dummy HP before -> after | Raw (AD) | Screen | Last hit | HP lost |
+| ---- | -------------------- | --------------------------------------- | ------------------------ | -------- | ------ | -------- | ------- |
+| 14-5 | No items (`0%` crit) | plain (`1000` HP, full HP)              | 1000 ->                  |          |        |          |         |
+| 14-6 | No items (`0%` crit) | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
+| 14-7 | IE                   | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
+| 14-8 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | ->                       |          |        |          |         |
 
 Notes:
 
@@ -176,13 +176,13 @@ One friend playing **Kassadin** (keep level fixed; friend takes support quest fo
 
 Kassadin level / armor / MR: ___ / ___ / ___.
 
-| Step | Setup | Hit | Raw | Screen |
-| --- | --- | --- | --- | --- |
-| M6-0 | Kassadin baseline | AA | 90.5 | |
-| M6-0 | Kassadin baseline | Ab | 220 | |
-| M6-1 | Kassadin + Celestial | Ab | 220 | |
-| M6-2 | Kassadin + Abyssal (on you) | Ab | 220 | |
-| M6-3 | Kassadin (`< 40%` HP) + Shadowflame (on you) | Ab | 291.5 | |
-| M6-4 | (optional) Kassadin + Wit's End (on you) | AA | 90.5 phys + 45 magic | |
+| Step | Setup                                        | Hit | Raw                  | Screen |
+| ---- | -------------------------------------------- | --- | -------------------- | ------ |
+| M6-0 | Kassadin baseline                            | AA  | 90.5                 |        |
+| M6-0 | Kassadin baseline                            | Ab  | 220                  |        |
+| M6-1 | Kassadin + Celestial                         | Ab  | 220                  |        |
+| M6-2 | Kassadin + Abyssal (on you)                  | Ab  | 220                  |        |
+| M6-3 | Kassadin (`< 40%` HP) + Shadowflame (on you) | Ab  | 291.5                |        |
+| M6-4 | (optional) Kassadin + Wit's End (on you)     | AA  | 90.5 phys + 45 magic |        |
 
 Notes:
