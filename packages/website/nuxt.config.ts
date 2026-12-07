@@ -18,6 +18,40 @@ export default defineNuxtConfig({
 	vite: {
 		build: {
 			target: 'esnext',
+			rolldownOptions: {
+				checks: {
+					/* Rolldown warns whenever JS plugin hooks dominate builds > 3s; here that is expected from Vue/UnoCSS/LightningCSS transforms and Nuxt's ssr-styles plugin awaiting the concurrent client build */
+					bundlerTimings: false,
+				},
+			},
+		},
+		$client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						codeSplitting: {
+							groups: [
+								{
+									name: 'vue',
+									test: /[\\/]node_modules[\\/].*(?:@vue|vue-router)[\\/]/,
+									priority: 30,
+								},
+								{
+									name: 'data',
+									/* keep lazy per-champion JSON chunks under files/champion/ split individually */
+									test: /[\\/]packages[\\/]data[\\/](?:src[\\/]|files[\\/][^\\/]+\.json)/,
+									priority: 20,
+								},
+								{
+									name: 'core',
+									test: /[\\/]packages[\\/](?:core|shared)[\\/]/,
+									priority: 10,
+								},
+							],
+						},
+					},
+				},
+			},
 		},
 		css: {
 			transformer: 'lightningcss',
