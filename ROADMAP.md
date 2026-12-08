@@ -69,6 +69,17 @@ With these done, `v1.0.0` will release and the beta will end.
 - combos, like full damage of a `Q + W + aa + aa + R`. Most likely will not be implemented, they are out of the scope for this project
 - [nemesis quests](https://wiki.leagueoflegends.com/en-us/Nemesis_Quest). Might be implemented but not before anything below
 
+## on hold until League of Legends: New Dawn
+
+With Riot's announcement and teasers of the changes in the update coming in 2027, these features won't be worked on until
+they are fully released
+
+- [ ] [rune paths](https://raw.communitydragon.org/15.24/plugins/rcp-be-lol-game-data/global/default/v1/perks.json) [or](https://raw.communitydragon.org/15.24/game/perks.cdtb.bin.json)
+  - [ ] choose shield source to get shield bash value for
+  - [ ] comet & electrocute [adaptive damage](https://wiki.leagueoflegends.com/en-us/Adaptive_force#Adaptive_damage)
+  - [ ] components for stuff like manaflow band or precision legends for setting values
+  - [ ] results section, hover tooltip, extract variables
+
 ## future features
 
 No clear timeline on any of these and order is random, more of a to-do list.
@@ -80,11 +91,6 @@ No clear timeline on any of these and order is random, more of a to-do list.
 - [ ] aps (ability damage per second) - champions scaling with AH/AP/AD
 - [ ] more custom/other effects - root, silence, any needed
 - [ ] [item haste](https://wiki.leagueoflegends.com/en-us/Haste#Item_haste) & affect displayed item cooldowns
-- [ ] [rune paths](https://raw.communitydragon.org/15.24/plugins/rcp-be-lol-game-data/global/default/v1/perks.json) [or](https://raw.communitydragon.org/15.24/game/perks.cdtb.bin.json)
-  - [ ] choose shield source to get shield bash value for
-  - [ ] comet & electrocute [adaptive damage](https://wiki.leagueoflegends.com/en-us/Adaptive_force#Adaptive_damage)
-  - [ ] components for stuff like manaflow band or precision legends for setting values
-  - [ ] results section, hover tooltip, extract variables
 - [ ] extracting champions and items from screenshots
 - [ ] translations, kr/cn first
 - [ ] baron buff (red/blue?)
@@ -98,7 +104,6 @@ No clear timeline on any of these and order is random, more of a to-do list.
 
 - [ ] explicit calculation formulas you can look at
 - [ ] color blind mode
-- [ ] alternative mode of configuration, step by step choose champion -> runes -> items -> level...
 - [ ] kind of data driven champion/item components? Parse specifics in util, based on that create components like effects are
 
 ## more future features
@@ -110,6 +115,7 @@ Stuff I vaguely thought about but is definitely not being prioritized before the
   - item overrides - `DataValuesModeOverride`
   - partial map code removed shortly after `986acda`;
 - [ ] creating a screenshot? [getDisplayMedia](https://github.com/webrtc/samples/tree/gh-pages/src/content/getusermedia/getdisplaymedia)
+- [ ] alternative mode of configuration, step by step choose champion -> runes -> items -> level...
 
 ## misc pages
 

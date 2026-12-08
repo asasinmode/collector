@@ -16,7 +16,7 @@ export default {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'passive'>()({
 			uninteresting: ['DebuffDuration', 'DamageAmp'],
 		}),
-		/* passive damage on basic attacks implemented directly in `@core/src/calculate/damage.ts` `sourceDamageBasicAttackVars` */
+		/* passive damage on basic attacks (abilities are ignored, as per the component's tooltip) implemented directly in `@core/src/calculate/damage.ts` `sourceDamageBasicAttackVars` */
 	},
 	q: {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'q'>()({
