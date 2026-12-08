@@ -1,4 +1,7 @@
 import type { IItemStat } from '@lolcalc/data/types';
+import type { IStatsCalculationEffectVars } from './effect.ts';
+
+export * from './effect.ts';
 
 /** order should be preserved when new ones are added because it's used for stringifying the type - `champion` will become 0. If order changes, the lolcalc string state version must be updated */
 export const AbilityType = {
@@ -386,65 +389,6 @@ export interface IStatsCalculationMiscDebug {
 	bloodlettersCurseCarveShred?: number;
 	viWArmorReductionPercent?: number;
 	jayceRResistsReductionPercent?: number;
-}
-
-/** variables of effects applied onto the damage target */
-export interface IEffectOntoTargetVars {
-	/** mr shred % from bloodletter's vile decay */
-	bloodlettersVDecayShred?: number;
-	/** armor shred % from black cleaver's carve */
-	blackCleaverCarveShred?: number;
-	/** slow % from the source's hextech soul */
-	hextechSoulSlow?: number;
-	/** ms slow % from Nasus' w */
-	nasusWSlow?: number;
-	/** as slow % from Nasus' w */
-	nasusWCripple?: number;
-	/** ms slow % from Ashe passive */
-	ashePSlow?: number;
-	/** ms slow % from Aphelios gravitum */
-	apheliosGravitumSlow?: number;
-	/** percent of armor/mr stolen by Rell passive */
-	rellPResistsStealPercent?: number;
-	/** armor stolen from rell passive effect */
-	rellPArmorStolen?: number;
-	/** magic resist stolen from rell passive effect */
-	rellPMRStolen?: number;
-}
-
-/** all of the variables from currently applied effects */
-export interface IStatsCalculationEffectVars extends Pick<
-	IEffectOntoTargetVars,
-	'hextechSoulSlow' | 'nasusWSlow' | 'nasusWCripple' | 'ashePSlow' | 'rellPResistsStealPercent' | 'rellPArmorStolen' | 'rellPMRStolen' | 'apheliosGravitumSlow'
-> {
-	lolcalcPercentSlow?: number;
-	botrkSlow?: number;
-	rylaiSlow?: number;
-	zekesConvergenceSlow?: number;
-	celestialOppositionSlow?: number;
-	randuinSlow?: number;
-	stridebreakerSlow?: number;
-	icebornGauntletSlow?: number;
-	seryldaSlow?: number;
-	hextechGunbladeSlow?: number;
-	/** bonus flat MS from nami passive */
-	namiPassiveBonusMS?: number;
-	/** attack speed value reduced by nasus' passive */
-	nasusWASReduced?: number;
-	/** ms slow % from Lissandra passive */
-	lissandraPSlow?: number;
-	/** armor reduced by Black Cleaver's carve */
-	blackCleaverArmorReduced?: number;
-	/** mr reduced by Bloodletter's vile decay */
-	bloodlettersMRReduced?: number;
-	/** armor reduced by Vi's W effect */
-	viWArmorReduced?: number;
-	/** armor reduced by Jayce's R effect */
-	jayceRShreddedArmor?: number;
-	/** mr reduced by Jayce's R effect */
-	jayceRShreddedMR?: number;
-	/** bonus ms % from Orianna' w */
-	oriannaWBonusMS?: number;
 }
 
 export interface IFlatDamageReduction {
@@ -871,92 +815,6 @@ export const GRIEVOUS_WOUND_ITEMS = [
 	ITEM_NAME_TO_ID.chempunkChainsword,
 	ITEM_NAME_TO_ID.morellonomicon,
 ];
-
-/**
- * `ObjectName` in cdragon of the corresponding effect. Mainly used for hover tooltip text
- * `lolcalc` prefixed ones are custom, handled in `updateData.ts`
- * @note the order of the keys here is used for stringifying effects. If it changes, the lolcalc string state version must be updated
- *
- * for finding either
- *		1. in game, when the effect is applied check the its text
- *		2. find that text in stringtable
- *		3. in champion's bin file or `items.cdtb.bin.json` search for that stringtable key, then use the `ObjectName` of the object it's under
- *
- *	or try to do the mix of the above, usually item effects can be found next to the item key itself
- *	i.e on patch `16.4`
- *		1. the black cleaver shred would be somewhere close below the `Items/3071` key
- *		2. there's `Items/3071/Spells/3071BlackCleaverShred` that has `mBuff.mDescription` with `game_buff_tooltip_Black_Cleaver`
- *		3. that seems like the likely candidate, check the stringtable - it resolves to `This unit`s Armor is reduced...'
- *		4. this is the description we are looking for, use the `Items/3071/Spells/3071BlackCleaverShred.ObjectName` of `3071BlackCleaverShred`
- */
-export const EffectObjectName = {
-	/* other */
-	ghost: 'summonerHaste',
-	cleanse: 'summonerCleanse',
-	heal: 'summonerHeal',
-	exhaust: 'summonerExhaust',
-	grievousWounds: 'lolcalcGrievousWounds',
-	grievousWoundsPercent: 'lolcalcGrievousWoundsPercent',
-	stun: 'lolcalcStun',
-	slowFlat: 'lolcalcSlowFlat',
-	slowPercent: 'lolcalcSlowPercent',
-	hextechSoulSlow: 'SRX_DragonSoulBuffHextech_Slow',
-	/* items */
-	blackCleaverCarve: '3071BlackCleaverShred',
-	shurelyaInspiringSpeech: '2065ActiveMoveSpeed',
-	ardentSanctify: '3504Buff',
-	flowingWaterRapids: '6616Buff',
-	bandlepipesFanfare: '2524_SecondaryBuff',
-	knightsVowSacrifice: 'lolcalc3109Sacrifice',
-	frozenHeartWintersCaress: 'Item3110Aura',
-	serpentsFangVenom: 'SerpentVenom',
-	rylaisRimefrost: '3116Slow',
-	abyssalMaskUnmake: '8020VisualDebuff',
-	horizonFocusHypershot: '4628Marker',
-	bloodletterVileDecay: '8010VisualDebuff',
-	botrkClawingShadows: '3153Slow',
-	zekesConvergenceFrostfireTempest: '3050_EnemyBuff',
-	celestialOppositionBlessingShattered: 'lolcalc3869BlessingShattered',
-	randuinsHumility: 'lolcalc3143HumilitySlow',
-	malignanceHatefog: '3118VisualDebuff',
-	imperialMandateCommand: '4005Debuff',
-	stridebreakerBShockwaveSlow: 'lolcalc6631BShockwaveSlow',
-	icebornGauntletFrostField: 'lolcalc6662FrostField',
-	bloodsongSpellbladed: 'lolcalc3877Spellbladed',
-	seryldaBitterCold: 'lolcalc6694BitterCold',
-	gunbladeLightningBolt: 'lolcalc3146LightningBolt',
-	/* champion passives */
-	apheliosGravitumSlow: 'ApheliosGravitumDebuff' /* effects dialog targets its element to round the img borders based on this value, update if it changes */,
-	ashePFrostShot: 'AshePassiveSlow',
-	amumuPCursedTouch: 'AmumuPDebuff',
-	jannaPTailwind: 'Tailwind',
-	nunuPCallOfFreljord: 'lolcalcNunuPassive',
-	ornnPLivingForge: 'lolcalcOrnnPassive',
-	rellPBreakMold: 'RellP_Debuff',
-	viWDentingBlows: 'ViWMarker',
-	jayceRResistShred: 'JaycePassiveShred',
-	namiPSurgingTides: 'NamiPassiveTT',
-	nasusWWither: 'NasusW',
-	lissandraPIcebornSubjugation: 'lolcalcLissandraPassive',
-	oriannaWMS: 'OrianaDissonanceAlly',
-	oriannaETheBall: 'OrianaGhost',
-	vladimirRHemoplague: 'VladimirHemoplagueDebuff',
-	corkiEGatlingGun: 'Gatling_Gun',
-} as const;
-
-export type EffectObjectName = (typeof EffectObjectName)[keyof typeof EffectObjectName];
-
-export const EFFECT_OBJECT_NAME_ENTRIES = Object.entries(EffectObjectName) as [string, EffectObjectName][];
-
-export const CUSTOM_EFFECT_IMAGES: Partial<Record<EffectObjectName, [path: string, imgSize: number]>> = {
-	[EffectObjectName.cleanse]: ['game/assets/spells/icons2d/summoner_boost.png', 64],
-	[EffectObjectName.heal]: ['game/assets/spells/icons2d/summoner_heal.png', 64],
-	[EffectObjectName.grievousWounds]: ['game/assets/spells/icons2d/gw_debuff.png', 64],
-	[EffectObjectName.grievousWoundsPercent]: ['game/assets/spells/icons2d/gw_debuff.png', 64],
-	[EffectObjectName.stun]: ['https://wiki.leagueoflegends.com/en-us/images/Keyword_Stun.svg', 32],
-	[EffectObjectName.slowFlat]: ['https://wiki.leagueoflegends.com/en-us/images/Slow_icon.png', 65],
-	[EffectObjectName.slowPercent]: ['https://wiki.leagueoflegends.com/en-us/images/Slow_icon.png', 65],
-};
 
 /** order is used for saving/restoring result table custom values. If it changes, `useCalculatorState` STATE_VERSION should probably be bumped */
 export const VariableType = {

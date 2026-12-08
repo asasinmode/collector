@@ -132,8 +132,8 @@ const qaItemsScalingWithLevels = useSimpleDescription(
 );
 
 const applyExternalEffectsStepConfigs = {
-	sourceWithEffects: '/?v=1&src=31_1__0___644_270_0000_00000___0___15*1l21*2_',
-	targetForComparison: '/?v=1&src=31_1__0___644_270_0000_00000___0___15*1l21*2_&tgt=31_1__0___644_270_0000_00000___0____',
+	sourceWithEffects: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_',
+	targetForComparison: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tgt=31_1__0___644_270_0000_00000___0____',
 };
 
 const applyXOnTargetStepConfigs = {

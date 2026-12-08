@@ -18,7 +18,7 @@ import type {
 	VariableType,
 	IBasicAttackVars,
 } from '@lolcalc/shared';
-import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, ALL_CHAMPION_STATS, CHAMPION_STAT_META, EffectObjectName, RANGED_ONLY_ITEMS, UPGRADED_SUPPORT_ITEMS } from '@lolcalc/shared';
+import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, ALL_CHAMPION_STATS, CHAMPION_STAT_META, EFFECT_STRINGIFY_ID_TO_OBJECT_NAME, EFFECT_STRINGIFY_IDS, EffectObjectName, RANGED_ONLY_ITEMS, UPGRADED_SUPPORT_ITEMS } from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import type { ComputedRef, MaybeRefOrGetter, Ref, ShallowRef, UnwrapRef, WatchHandle } from 'vue';
@@ -35,7 +35,7 @@ import { cooldownReductionPercentageFromHaste } from './specifics/champion/share
 import type { IHypotheticalDragonSpecifics } from './specifics/dragon';
 import { DRAGON_SPECIFICS } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
-import { defaultEffectIsActive, EFFECT_SPECIFICS, EFFECT_SPECIFICS_OBJECT_ENTRIES, effectsAppliedBy } from './specifics/effect.ts';
+import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsAppliedBy } from './specifics/effect.ts';
 import type { IGameAbilityData, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
 import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES } from './specifics/index.ts';
 import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from './specifics/item';
@@ -678,7 +678,14 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					return '';
 				})
 			: [];
-		const shards = Object.entries(this.runes.value.shards).map(([key, shard]) => objectKeyIndex(shard as any, RUNES.shards[key as IRuneShardSlotName]));
+		const shards = Object.entries(this.runes.value.shards)
+			.map(([key, shard]) => {
+				const index = shard ? objectKeyIndex(shard, RUNES.shards[key as IRuneShardSlotName]) : '';
+				return index === '' ? '-' : index;
+			})
+			.join('')
+			/* get rid of trailing `-` from empty rune shards */
+			.replace(/-+$/, '');
 
 		const ROUNDING_PRECISION = 7;
 
@@ -697,7 +704,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			if (!computedEffect?.isActive && !effect.data.value.slice(1).some(Boolean)) {
 				continue;
 			}
-			const index = EFFECT_SPECIFICS_OBJECT_ENTRIES.findIndex(([objectName]) => objectName === effect.abilityId.id);
+			const stringifyId = EFFECT_STRINGIFY_IDS[effect.abilityId.id];
 			const data = effect.data.value.map((v) => (v === undefined ? '' : roundNumber(v, ROUNDING_PRECISION))).join('*');
 			let sourceData: string | undefined;
 			if (this.sourcesTargetsRef && effect.source.value) {
@@ -713,7 +720,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					}
 				}
 			}
-			effectsData.push(`${index}*${data}${sourceData ? `o${sourceData}` : ''}`);
+			effectsData.push(`${stringifyId}*${data}${sourceData ? `o${sourceData}` : ''}`);
 		}
 
 		const runePathKeys = Object.keys(RUNES.paths);
@@ -729,7 +736,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				.join('-'),
 			`${runePathKeys.indexOf(this.runes.value.paths.primary)}${primarySlots.join('')}`,
 			`${this.runes.value.paths.secondary ? runePathKeys.indexOf(this.runes.value.paths.secondary) : ''}${secondarySlots.join('')}`,
-			shards.join(''),
+			shards,
 			roundNumber(this.currentHealth.value, 3),
 			roundNumber(this.currentAbilityResource.value, 3),
 			Object.values(this.abilityLevels.value)
@@ -961,9 +968,9 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		if (rawEffectsData?.length) {
 			rv.fromStringifiedEffectSources = [];
 			for (const rawEffect of rawEffectsData.split('l')) {
-				const [effectObjectNameIndex, ...rawData] = rawEffect.split('*');
-				const effectSpecificEntry = effectObjectNameIndex && EFFECT_SPECIFICS_OBJECT_ENTRIES[Number.parseInt(effectObjectNameIndex)];
-				if (effectSpecificEntry) {
+				const [effectStringifyId, ...rawData] = rawEffect.split('*');
+				const effectObjectName = effectStringifyId ? EFFECT_STRINGIFY_ID_TO_OBJECT_NAME[effectStringifyId] : undefined;
+				if (effectObjectName) {
 					const data = rawData
 						.map((rawValue, index) => {
 							if (index === rawData.length - 1) {
@@ -978,7 +985,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 							return undefined;
 						})
 						.filter((v) => v !== undefined) as number[];
-					rv.addEffect(GameAbilityId.build(AbilityType.effect, effectSpecificEntry[0]), data as any);
+					rv.addEffect(GameAbilityId.build(AbilityType.effect, effectObjectName), data as any);
 				}
 			}
 		}

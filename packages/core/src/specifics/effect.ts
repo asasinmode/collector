@@ -23,10 +23,7 @@ const MeleeRangedEnumOptions = {
 	ranged: 2,
 };
 
-/**
- * specific effects' helpers, utils and calculations
- * order of the keys matters for stringifying game ability id, if it changes it could warrant updating stringified state version
- */
+/** specific effects' helpers, utils and calculations */
 export const EFFECT_SPECIFICS = {
 	[EffectObjectName.ghost]: defineEffectSpecific<[ghost: number]>({
 		setupData(data) {

@@ -1,7 +1,7 @@
 import { ALL_DRAGON_NAMES, CHAMPION_ID_TO_KEY, CHAMPION_KEY_TO_ID, CHAMPIONS, ITEMS } from '@lolcalc/data';
 import type { IChampionId, IDragonName } from '@lolcalc/data/types';
 import type { EffectObjectName, IChampionAbilityKey, TAbilityType } from '@lolcalc/shared';
-import { AbilityType, ALL_ABILITY_TYPES, ALL_CHAMPION_ABILITY_KEYS, EFFECT_OBJECT_NAME_ENTRIES } from '@lolcalc/shared';
+import { AbilityType, ALL_ABILITY_TYPES, ALL_CHAMPION_ABILITY_KEYS, EFFECT_STRINGIFY_ID_TO_OBJECT_NAME, EFFECT_STRINGIFY_IDS } from '@lolcalc/shared';
 import { markRaw } from 'vue';
 
 export interface IChampionAbilityId<Id extends IChampionId = IChampionId, AbilityKey extends IChampionAbilityKey = IChampionAbilityKey, AbilityVariantIndex extends number = number> {
@@ -64,11 +64,11 @@ export class GameAbilityId {
 	/**
 	 * for champion: `${typeIndex}-${championId}-${abilityKeyIndex}-${abilityVariantIndex}`
 	 * for item: `${typeIndex}-${itemId}`
-	 * for effect: `${effect}-${effectObjectIndex}`
+	 * for effect: `${typeIndex}-${effectStringifyId}`
 	 *
 	 * `typeIndex` is `ALL_ABILITY_TYPES.indexOf(type)`
 	 * `abilityKeyIndex` is `ALL_CHAMPION_ABILITY_KEYS.indexOf(abilityKey)`
-	 * `effectObjectIndex` is `Object.keys(EFFECT_OBJECT_NAMES).indexOf(id)`
+	 * `effectStringifyId` is `EFFECT_STRINGIFY_IDS[id]`
 	 */
 	static stringify(id: IGameAbilityId): string {
 		const typeIndex = ALL_ABILITY_TYPES.indexOf(id.type);
@@ -77,7 +77,7 @@ export class GameAbilityId {
 		}
 
 		if (id.type === AbilityType.effect) {
-			return [typeIndex, EFFECT_OBJECT_NAME_ENTRIES.findIndex((entry) => entry[1] === id.id)].join('-');
+			return [typeIndex, EFFECT_STRINGIFY_IDS[id.id]].join('-');
 		}
 
 		if (id.type === AbilityType.dragon) {
@@ -126,12 +126,12 @@ export class GameAbilityId {
 		}
 
 		if (type === AbilityType.effect) {
-			const specificEntry = EFFECT_OBJECT_NAME_ENTRIES[Number.parseInt(id)];
-			if (!specificEntry) {
+			const effectObjectName = EFFECT_STRINGIFY_ID_TO_OBJECT_NAME[id];
+			if (!effectObjectName) {
 				return;
 			}
 
-			return GameAbilityId.build(type, specificEntry[1]);
+			return GameAbilityId.build(type, effectObjectName);
 		}
 
 		if (type === AbilityType.dragon) {
