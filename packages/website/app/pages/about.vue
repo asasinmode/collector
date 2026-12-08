@@ -200,7 +200,9 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		@media (width >= 1504px) {
 			> nav {
 				/* inset block start is hard coded page header (nav) size + #about/#guide padding block start */
-				--at-apply: 'col-start-3 sticky inset-bs-23.25 row-start-1 -mbe-full';
+				--at-apply: 'col-start-3 sticky inset-bs-23.25 self-start';
+				/* span all implicit content rows so the nav doesn't inflate first row's (h1) height; relies on #about/#guide having no row-gap */
+				grid-row: 1 / span 100;
 				translate: var(--fluid-f1504-10-92-t1920) 0px;
 			}
 		}
