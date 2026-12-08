@@ -172,6 +172,10 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 			> form {
 				--at-apply: 'me-auto text-neutral-200';
 
+				> label {
+					--at-apply: 'me-[0.5ch]';
+				}
+
 				> select {
 					--at-apply: 'bg-white text-black inline-40 py-[--venmbr-input-py] px-[--venmbr-input-px] me-[--venmbr-gap-x]';
 					color-scheme: light;
@@ -190,6 +194,10 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 				@media (width < 512px) {
 					& {
 						--at-apply: 'grid grid-cols-[auto_max-content] grid-rows-2 grid-flow-col';
+					}
+
+					> label {
+						--at-apply: 'me-0';
 					}
 
 					> button {
@@ -219,6 +227,12 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 						&:nth-of-type(2) {
 							--at-apply: 'inline-max';
 						}
+					}
+				}
+
+				@media (width < 512px) and (width > 360px) {
+					> button:nth-of-type(1) {
+						--at-apply: 'b-be-0 block-[calc(1.5em+2px)]';
 					}
 				}
 			}
