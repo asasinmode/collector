@@ -177,7 +177,11 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		}
 
 		> h1 {
-			--at-apply: 'text-[length:--fluid-24-32] font-700 mbe-[0.75em] text-center text-white';
+			--at-apply: 'text-[length:--fluid-24-32] font-700 mbe-[0.5em] text-center text-white';
+		}
+
+		> h1 + p {
+			--at-apply: 'mbe-[1em]';
 		}
 
 		> nav {
@@ -191,24 +195,24 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 			> ul > li > ul {
 				--at-apply: 'ps-3 ms-2 b-s b-neutral-700 list-none';
 			}
+
+			@media (width >= 1504px) {
+				& {
+					/* inset block start is hard coded page header (nav) size + #about/#guide padding block start */
+					--at-apply: 'col-start-3 sticky inset-bs-23.25 self-start';
+					/* span all implicit content rows so the nav doesn't inflate first row's (h1) height; relies on #about/#guide having no row-gap */
+					grid-row: 1 / span 100;
+					translate: var(--fluid-f1504-10-92-t1920) 0px;
+				}
+			}
 		}
 
 		i {
 			--at-apply: 'text-neutral-400';
 		}
 
-		@media (width >= 1504px) {
-			> nav {
-				/* inset block start is hard coded page header (nav) size + #about/#guide padding block start */
-				--at-apply: 'col-start-3 sticky inset-bs-23.25 self-start';
-				/* span all implicit content rows so the nav doesn't inflate first row's (h1) height; relies on #about/#guide having no row-gap */
-				grid-row: 1 / span 100;
-				translate: var(--fluid-f1504-10-92-t1920) 0px;
-			}
-		}
-
 		> h2 {
-			--at-apply: 'text-[length:--fluid-22-28] font-700 mbs-[--fluid-22-48] mbe-[0.5em] text-white relative scroll-m-bs-5 inline-fit';
+			--at-apply: 'text-[length:--fluid-26-28] font-700 mbs-[1.75em] mbe-[0.5em] text-white relative scroll-m-bs-5 inline-fit';
 		}
 
 		> dl > dt,
@@ -280,7 +284,16 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		p + p,
 		ul + p,
-		ol + p {
+		ol + p,
+		.tmp-image + p {
+			--at-apply: 'mbs-[1em]';
+		}
+
+		.tmp-image {
+			--at-apply: 'mbs-[0.75em]';
+		}
+
+		p + .tmp-image {
 			--at-apply: 'mbs-[1em]';
 		}
 
@@ -299,18 +312,30 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		dl > dt,
 		> details > summary {
-			--at-apply: 'text-[length:--fluid-19-22] font-600 text-white';
+			--at-apply: 'text-[length:--fluid-22-26] font-600 text-white';
 		}
 
 		dl {
 			> dt {
-				--at-apply: 'mbs-[1em] mbe-[0.33em]';
+				--at-apply: 'mbs-[1em] mbe-[0.4em]';
+			}
+
+			> dd + dt {
+				--at-apply: 'mbs-[1.5em]';
 			}
 
 			dl {
 				> dt,
 				details > summary {
-					--at-apply: 'text-[length:--fluid-15-18] font-600 text-white mbs-[1em] mbe-[0.25em]';
+					--at-apply: 'text-[length:--fluid-20-24]/tight font-600 text-white';
+				}
+
+				> dt {
+					--at-apply: 'mbs-[1.25em] mbe-[0.33em]';
+				}
+
+				details > summary {
+					--at-apply: 'mbs-[0.5em] mbe-[0.33em]';
 				}
 			}
 		}
@@ -321,11 +346,15 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		> details {
 			> summary {
-				--at-apply: 'mbs-[--fluid-10-22]';
+				--at-apply: 'mbs-[0.5em]';
 			}
 
-			&[open] > summary {
-				--at-apply: 'mbe-[0.33em]';
+			&[open] {
+				--at-apply: 'mbe-[1em]';
+
+				> summary {
+					--at-apply: 'mbe-[0.33em]';
+				}
 			}
 		}
 
@@ -342,7 +371,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 		}
 
 		.tmp-image {
-			--at-apply: 'bg-rose-900 rounded-lg block-12 mx-auto mbs-3 grid place-items-center';
+			--at-apply: 'bg-rose-900 rounded-lg block-12 mx-auto grid place-items-center';
 
 			&::before {
 				--at-apply: 'font-600 text-neutral-950 uppercase text-sm';

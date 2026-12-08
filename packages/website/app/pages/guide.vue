@@ -491,7 +491,7 @@ const applyXOnTargetStepConfigs = {
 		}
 
 		#tutorial-apply-x-takeaway {
-			--at-apply: 'text-center block mbe-[0.33em] text-blue-100';
+			--at-apply: 'text-center block mbe-[0.5em] leading-normal text-blue-100';
 		}
 
 		#tutorials + p i {
