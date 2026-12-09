@@ -206,4 +206,8 @@ export const EFFECTS_META: Record<
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0),
 		label: 'Gatling Gun',
 	},
+	[EffectObjectName.ivernWBrushmaker]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
+		label: 'Brushmaker',
+	},
 };

@@ -127,6 +127,7 @@ export const EffectObjectName = {
 	oriannaETheBall: 'OrianaGhost',
 	vladimirRHemoplague: 'VladimirHemoplagueDebuff',
 	corkiEGatlingGun: 'Gatling_Gun',
+	ivernWBrushmaker: 'IvernW',
 } as const;
 
 export type EffectObjectName = (typeof EffectObjectName)[keyof typeof EffectObjectName];
@@ -144,7 +145,7 @@ export const RETIRED_EFFECT_STRINGIFY_IDS: readonly string[] = [
 ];
 
 /**
- * manually assigned permanent stringification IDs for every effect in `EffectObjectName` (next free: `0P`)
+ * manually assigned permanent stringification IDs for every effect in `EffectObjectName` (next free: `0Q`)
  * when removing an effect, move its ID into `RETIRED_EFFECT_STRINGIFY_IDS` instead of reusing it
  */
 export const EFFECT_STRINGIFY_IDS = {
@@ -197,6 +198,7 @@ export const EFFECT_STRINGIFY_IDS = {
 	[EffectObjectName.oriannaETheBall]: '0M',
 	[EffectObjectName.vladimirRHemoplague]: '0N',
 	[EffectObjectName.corkiEGatlingGun]: '0O',
+	[EffectObjectName.ivernWBrushmaker]: '0P',
 } satisfies Record<EffectObjectName, string>;
 
 export const EFFECT_STRINGIFY_ID_TO_OBJECT_NAME: Record<string, EffectObjectName> = {};

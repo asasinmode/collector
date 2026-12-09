@@ -1534,6 +1534,18 @@ export const EFFECT_SPECIFICS = {
 			} as DamageSource);
 		},
 	},
+	[EffectObjectName.ivernWBrushmaker]: defineEffectSpecific<[brushmaker: number]>({
+		setupData(data) {
+			return [clamp(0, data?.[0] ?? 0, 1)];
+		},
+		sourceControls: {
+			invalidMessage: (source) => {
+				if (source.listedChampion.value?.id !== ('Ivern' satisfies IChampionId)) {
+					return "it's not Ivern";
+				}
+			},
+		},
+	}),
 } satisfies IHypotheticalEffectSpecifics;
 
 for (const [effectObjectName, effectSpecific] of Object.entries(EFFECT_SPECIFICS)) {

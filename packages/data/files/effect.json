@@ -294,6 +294,10 @@
 			"description": "This unit's Armor and Magic Resist are reduced.",
 			"dataKey": "Characters/Corki/Spells/GGunAbility/Gatling_Gun"
 		},
+		"IvernW": {
+			"description": "This unit has bonus damage on their attacks.",
+			"dataKey": "Characters/Ivern/Spells/IvernWAbility/IvernW"
+		},
 		"lolcalc6694BitterCold": {
 			"description": "This unit is slowed.",
 			"dataKey": "lolcalc6694BitterCold"
