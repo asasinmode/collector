@@ -60,6 +60,9 @@ node .\scripts\updateTestFixture.ts 16.16 -d infernal:stack -d mountain:soul
 
 # add ghost and botrk slow effects
 node .\scripts\updateTestFixture.ts 16.16 -e SummonerHaste -e 3153
+
+# add mid quest variables (ad/ap mults)
+node .\scripts\updateTestFixture.ts 16.16 -q mid
 ```
 
 ## project guide

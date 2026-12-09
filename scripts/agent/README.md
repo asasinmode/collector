@@ -60,3 +60,24 @@ const { source, target } = await getPair(0, 0);
 console.log(source.stats.value.variables, target.appliedEffects.value.map((e) => [e.abilityId.id, e.data.value]));
 "
 ```
+
+## `evalBuild.ts`
+
+Constructs a `DamageSource` directly from readable CLI flags (optionally pinned to a patch fixture in `packages/core/test/fixtures/`) and prints stats, calculated variables, or arbitrary dot-paths across one or more HP values. Useful for checking Practice Tool numbers or testing hypothetical builds without crafting a serialized URL or `node -e` boilerplate.
+
+```sh
+# Evaluate a build across multiple HP values
+node scripts/agent/evalBuild.ts --champ Belveth --level 18 --r 3 --resource 1 --items overlordsBloodmail,bloodthirster --shards adaptive,adaptive,tenacity --hp full,294
+
+# With role quest, dragon stacks (supports *N), and dragon data
+node scripts/agent/evalBuild.ts --champ Belveth --level 18 --r 3 --resource 1 --items riftmaker,rabadon,overlordsBloodmail,swiftmarch --shards adaptive,adaptive,health --role mid --dragons Cloud*2 --dragon-data isOOC=1 --hp full,870
+
+# Against a pinned older patch fixture, picking specific fields
+node scripts/agent/evalBuild.ts --fixture 26.18.1 --champ Belveth --level 18 --r 3 --resource 1 --items overlordsBloodmail --hp full,1115 --pick maxHealth.value,computed.formattedStatTotals.value,stats.value.variables
+
+# Print specific sections (default: summary,formattedStats,meta)
+# Available: summary, formattedStats, stats, statsAll, variables, debug, meta, abilities, items, url
+node scripts/agent/evalBuild.ts --champ Belveth --level 18 --r 3 --resource 1 --items swiftmarch --role mid --only formattedStats,variables,url
+```
+
+`evalBuild.ts` also exports `buildDamageSource(options)` for programmatic one-off checks, syncing `currentHealth` to `maxHealth` after initialization so fractional max HP values don't trigger missing-health passives by accident.

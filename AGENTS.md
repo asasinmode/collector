@@ -49,7 +49,7 @@ Key domain rules from [guide.vue](packages/website/app/pages/guide.vue):
   - `app/pages/{index,guide,about}.vue` - Calculator, UI guide/tutorials, and about/discrepancies pages.
   - `modules/fluid-variables.ts` - Scans `.vue`/`.css` for `--fluid-[fX-]A-B[-tY]` and `--vfluid-...` and generates responsive `clamp()` custom properties.
   - `external.ts` - `KNOWN_GAME_DESCRIPTION_TAGS` consumed by `scripts/updateData.ts`.
-- `scripts/` - `updateData.ts` (syncs Data Dragon / Community Dragon data, caches downloads in `scripts/.cache/[patch]`, reports unresolved variables/tags), `updateTestFixture.ts` (populates patch fixtures), and `agent/` (agent-only helpers for inspecting `@lolcalc/data` and evaluating lolcalc URLs; see [scripts/agent/README.md](scripts/agent/README.md)).
+- `scripts/` - `updateData.ts` (syncs Data Dragon / Community Dragon data, caches downloads in `scripts/.cache/[patch]`, reports unresolved variables/tags), `updateTestFixture.ts` (populates patch fixtures), and `agent/` (agent-only helpers for inspecting `@lolcalc/data` and evaluating builds or lolcalc URLs; see [scripts/agent/README.md](scripts/agent/README.md)).
 
 ## Working in specifics
 
@@ -92,7 +92,7 @@ pnpm --filter @lolcalc/website generate
 
 # Game data and test fixture scripts
 node scripts/updateData.ts [patch]
-node scripts/updateTestFixture.ts <patch> -c Vladimir:passive,q -i shadowflame -d infernal:stack -e SummonerHaste
+node scripts/updateTestFixture.ts <patch> -c Vladimir:passive,q -i shadowflame,rabadon -d infernal:stack -e SummonerHaste -q mid
 ```
 
 Typechecking notes:

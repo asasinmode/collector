@@ -1,10 +1,27 @@
+/**
+ * populate or update a patch-pinned test fixture in `packages/core/test/fixtures/<patch>.fixture.json` from the currently generated `@lolcalc/data` files.
+ *
+ * usage:
+ *   node scripts/updateTestFixture.ts <patch> [flags]
+ *
+ * flags (all repeatable):
+ *   -c <Champion[:a1,a2,...]>  champion stats (+ optional comma-separated ability keys or top-level champion fields)
+ *   -i <item[,item,...]>       item by ITEMS_BY_NAME key, numeric ID, or searchString words
+ *   -e <effect[,effect,...]>   effect key / objectName substring
+ *   -d <Dragon:stack|soul[,...]> dragon stack or soul entry (e.g. `Infernal:stack`, `Cloud:soul`)
+ *   -q <role[,role,...]>       role quest entry (e.g. `mid`, `top,mid`)
+ *
+ * example:
+ *   node scripts/updateTestFixture.ts 26.23.1 -c Belveth:passive,r -i overlordsBloodmail,riftmaker,rabadon -d Cloud:stack -q mid
+ */
+
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 import process from 'node:process';
 import { CHAMPIONS, EFFECTS, ITEMS, MISC, RUNES, useChampion } from '@lolcalc/data';
 import type { IChampion, IRuneShardSlotName } from '@lolcalc/data/types.js';
 import type { EffectObjectName, IChampionAbilityKey } from '@lolcalc/shared';
-import { ALL_CHAMPION_ABILITY_KEYS } from '@lolcalc/shared';
+import { ALL_CHAMPION_ABILITY_KEYS, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import { stringifyObject } from './index.ts';
 
 const TEST_ROOT = nodePath.join(import.meta.dirname, '../packages/core/test');
@@ -38,6 +55,7 @@ interface IParsedArgs {
 	items: string[];
 	effects: string[];
 	dragons: string[];
+	roleQuests: string[];
 }
 
 const FLAG_MAP: Record<string, keyof Omit<IParsedArgs, 'version'>> = {
@@ -45,10 +63,13 @@ const FLAG_MAP: Record<string, keyof Omit<IParsedArgs, 'version'>> = {
 	'-i': 'items',
 	'-e': 'effects',
 	'-d': 'dragons',
+	'-q': 'roleQuests',
 };
 
+const COMMA_SPLIT_FLAGS = new Set<keyof Omit<IParsedArgs, 'version'>>(['items', 'effects', 'dragons', 'roleQuests']);
+
 function parseArgs(argv: string[]): IParsedArgs {
-	const result: IParsedArgs = { version: '', champions: [], items: [], effects: [], dragons: [] };
+	const result: IParsedArgs = { version: '', champions: [], items: [], effects: [], dragons: [], roleQuests: [] };
 
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i]!;
@@ -59,7 +80,17 @@ function parseArgs(argv: string[]): IParsedArgs {
 				console.warn(`[parseArgs] flag ${arg} given without a value, skipping`);
 				continue;
 			}
-			result[FLAG_MAP[arg]!].push(value);
+			const key = FLAG_MAP[arg]!;
+			if (COMMA_SPLIT_FLAGS.has(key)) {
+				result[key].push(
+					...value
+						.split(',')
+						.map((v) => v.trim())
+						.filter(Boolean),
+				);
+			} else {
+				result[key].push(value);
+			}
 		} else if (!result.version) {
 			result.version = arg;
 		} else {
@@ -106,9 +137,15 @@ async function applyChampion(fixture: IFixtureShape, raw: string): Promise<void>
 	fixture.champions[name] = reorderKeys(existing, Object.keys(champion));
 }
 
+const ITEM_NAME_TO_ID_LOWER = new Map(Object.entries(ITEM_NAME_TO_ID).map(([key, id]) => [key.toLowerCase(), id]));
+
 function findItem(search: string) {
 	if (ITEMS[search]) {
 		return ITEMS[search];
+	}
+	const byNameId = ITEM_NAME_TO_ID_LOWER.get(search.toLowerCase());
+	if (byNameId && ITEMS[byNameId]) {
+		return ITEMS[byNameId];
 	}
 	const words = search
 		.toLocaleLowerCase()
@@ -175,6 +212,18 @@ function applyDragon(fixture: IFixtureShape, raw: string): void {
 	});
 }
 
+function applyRoleQuest(fixture: IFixtureShape, raw: string): void {
+	const [roleName, roleQuest] = Object.entries(MISC.roleQuests).find(([key]) => key.toLowerCase() === raw.toLowerCase()) ?? [];
+	if (!roleQuest) {
+		console.warn(`[applyRoleQuest] invalid role quest name "${raw}" (available: ${Object.keys(MISC.roleQuests).join(', ')})`);
+		return;
+	}
+
+	fixture.misc ??= {};
+	fixture.misc.roleQuests ??= {};
+	fixture.misc.roleQuests[roleName!] = roleQuest;
+}
+
 function reorderKeys<T extends Record<string, unknown>>(target: T, referenceOrder: string[] | readonly string[]): T {
 	const ordered: Record<string, unknown> = {};
 
@@ -223,6 +272,9 @@ for (const raw of args.effects) {
 for (const raw of args.dragons) {
 	applyDragon(fixture, raw);
 }
+for (const raw of args.roleQuests) {
+	applyRoleQuest(fixture, raw);
+}
 
 fixture.champions = reorderKeys(fixture.champions, Object.keys(CHAMPIONS));
 fixture.items = reorderKeys(fixture.items, Object.keys(ITEMS));
@@ -233,6 +285,9 @@ if (fixture.misc) {
 	fixture.misc = reorderKeys(fixture.misc, Object.keys(MISC));
 	if (fixture.misc.dragons) {
 		fixture.misc.dragons = reorderKeys(fixture.misc.dragons as any, Object.keys(MISC.dragons));
+	}
+	if (fixture.misc.roleQuests) {
+		fixture.misc.roleQuests = reorderKeys(fixture.misc.roleQuests as any, Object.keys(MISC.roleQuests));
 	}
 }
 fixture.runes ??= { shards: {} };
