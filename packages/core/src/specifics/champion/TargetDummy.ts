@@ -4,7 +4,7 @@ import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 
 /** check `imitateInGame` internal data's property jsdoc */
-const bonusImitatingStats: IChampionStatName[] = ['hp', 'armor', 'magicResist'];
+export const bonusImitatingStats: IChampionStatName[] = ['hp', 'armor', 'magicResist'];
 
 export default {
 	setupData(self) {

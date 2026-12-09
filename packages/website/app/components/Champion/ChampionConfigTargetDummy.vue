@@ -1,6 +1,7 @@
 <script setup vapor lang="ts">
 import { DamageSource, formatChampionStatValue } from '@lolcalc/core/DamageSource';
 import { linkedFormattedItemImage } from '@lolcalc/core/misc.js';
+import { bonusImitatingStats } from '@lolcalc/core/specifics/champion/TargetDummy';
 import { PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { ALL_CHAMPION_STATS, IChampionStatName } from '@lolcalc/shared';
 import { ALL_CHAMPION_STATS_ENTRIES, CHAMPION_STAT_META } from '@lolcalc/shared';
@@ -118,7 +119,7 @@ function updateStatsImitateInGame(event: Event) {
 </script>
 
 <template>
-	<article ref="el" class="config-el-target-dummy-stats">
+	<article ref="el" class="config-el-target-dummy-stats" :data-imitate="statsImitateInGame ? '' : undefined">
 		<header>
 			<form @submit.prevent="copyFrom">
 				<label :for="`copy-from-${idSuffix}`">copy from</label>
@@ -141,7 +142,7 @@ function updateStatsImitateInGame(event: Event) {
 			</label>
 			<button class="pretend-ui-btn remove" @click="resetAll">reset all</button>
 		</header>
-		<div v-for="([statName, statMeta], statIndex) in MODIFIABLE_CHAMPION_STAT_ENTRIES" :key="statName">
+		<div v-for="([statName, statMeta], statIndex) in MODIFIABLE_CHAMPION_STAT_ENTRIES" :key="statName" :data-imitate-bonus="bonusImitatingStats.includes(statName) ? '' : undefined">
 			<label :for="`${statName}-${idSuffix}`" :title="`${statInputs[statIndex]!.name}${statInputs[statIndex]!.label}`">
 				<img v-bind="statImage(statName)" loading="lazy" />
 				<span>{{ statInputs[statIndex]!.name }}</span>
@@ -307,6 +308,13 @@ function updateStatsImitateInGame(event: Event) {
 
 			> button {
 				--at-apply: 'px-1.5';
+			}
+		}
+
+		&[data-imitate] > div[data-imitate-bonus] > label {
+			&::after {
+				--at-apply: 'text-[--ui-btn-border-clr] font-500';
+				content: '+';
 			}
 		}
 	}
