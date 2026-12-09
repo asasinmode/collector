@@ -1548,11 +1548,22 @@ export const EFFECT_SPECIFICS = {
 		watch(effect) {
 			return `${effect.source.value?.abilityLevels.value.w ?? ''}-${effect.source.value?.stats.value.total.abilityPower ?? ''}`;
 		},
+		isAppliedBySelf(self) {
+			return self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW;
+		},
 		variables: defineVariables({
 			known: {
 				OnHitDamage: [],
 			},
 			calculate(self) {
+				if (self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW) {
+					return {
+						OnHitDamage: {
+							value: CHAMPION_SPECIFICS.Ivern.w.calculateOnHitDamage(self.champion.value, true, self),
+						},
+					};
+				}
+
 				const effect = self.getEffect(EffectObjectName.ivernWBrushmaker)?.[0];
 				const onHitDamage = effect?.champion.value?.id === 'Ivern' ? CHAMPION_SPECIFICS.Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value) : 0;
 				return {
@@ -1620,6 +1631,8 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 	setupDataFromDragonData?: (damageSource: DamageSource, self: DamageSource) => NoInfer<T> | undefined;
 	/** same as setupDataFromSourceItem but for champion effects */
 	setupDataFromInternalData?: (damageSource: DamageSource, self: DamageSource) => NoInfer<T> | undefined;
+	/** checks if `self` already applies this effect directly via its own internal data (e.g. Ivern `applyW`), without an entry in `appliedEffects` */
+	isAppliedBySelf?: (self: DamageSource) => boolean | number | undefined;
 	watch?: IDamageSourceEffect['watch'];
 	/**
 	 * based on this and `maxValue` ConfigEl components are created.
@@ -1799,7 +1812,31 @@ const EFFECTS_APPLIED_BY_CHAMPIONS_TO_TARGET = EFFECT_SPECIFICS_OBJECT_ENTRIES.f
 	{} as Partial<Record<IChampionId, IApplicableEffect[]>>,
 );
 
-/** get all effects a damage source applies to its target */
+const EFFECTS_APPLICABLE_TO_SELF_BY_CHAMPION = EFFECT_SPECIFICS_OBJECT_ENTRIES.filter(([, effectSpecific]) => effectSpecific.isAppliedBySelf).reduce(
+	(acc, [effectObjectName, effectSpecific]) => {
+		if (effectSpecific.sourceAbility.type !== AbilityType.champion) {
+			console.error('[specifics/effect] isAppliedBySelf found on non-champion effect', effectObjectName, effectSpecific);
+			return acc;
+		}
+
+		const value: IApplicableEffect = [GameAbilityId.build(AbilityType.effect, effectObjectName), effectSpecific];
+		if (acc[effectSpecific.sourceAbility.id]) {
+			acc[effectSpecific.sourceAbility.id]!.push(value);
+		} else {
+			acc[effectSpecific.sourceAbility.id] = [value];
+		}
+		return acc;
+	},
+	{} as Partial<Record<IChampionId, IApplicableEffect[]>>,
+);
+
+/** get all effects a damage source can apply directly to itself (e.g. Ivern W via `applyW`) */
+export function effectsApplicableToSelf(source: DamageSource): IApplicableEffect[] {
+	const championId = source.listedChampion.value?.id as IChampionId | undefined;
+	return (championId && EFFECTS_APPLICABLE_TO_SELF_BY_CHAMPION[championId]) || [];
+}
+
+/** get all effects a damage source applies to its target (e.g. Amumu passive via `applyPassive`) */
 export function effectsAppliedBy(source: DamageSource): IApplicableEffect[] {
 	const rv: IApplicableEffect[] = [];
 

@@ -1,6 +1,6 @@
 <script setup vapor lang="ts">
 import type { DamageSource, IComputedAppliedEffect } from '@lolcalc/core/DamageSource';
-import { computeAbilityDescription, computeDragonAbilityDescription, computeItemDescription } from '@lolcalc/core/DamageSource';
+import { computeAbilityDescription, computeDragonAbilityDescription, computeEffectResultVariables, computeItemDescription } from '@lolcalc/core/DamageSource';
 import type { IDragonAbilityId, IGameAbilityId, IItemAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import type { IGameImageData } from '@lolcalc/core/misc';
@@ -19,7 +19,7 @@ import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable
 import { CHAMPION_IMAGES, imgUrl, INTERESTING_SOULS_DRAGONS, ITEMS, PATCH_VERSION, useChampion } from '@lolcalc/data';
 import type { IChampion, IDragonName } from '@lolcalc/data/types';
 import { VariableType } from '@lolcalc/shared';
-import type { IChampionAbilityKey, IChampionStatName, TAbilityType } from '@lolcalc/shared';
+import type { EffectObjectName, IChampionAbilityKey, IChampionStatName, TAbilityType } from '@lolcalc/shared';
 import { AbilityType, CHAMPION_STAT_META } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils';
 /* `toValue` and `ResultSectionId` imported manually, despite Nuxt autoimporting them, because when app is built they seem to not be available in the template. Started happening on vue@3.6-rc.13 and nuxt@4.6.0 */
@@ -171,9 +171,16 @@ const damageSectionEffectAbilities = computed<IDamageSectionOption<IGameAbilityI
 			.flatMap((damageSource) =>
 				damageSource.computed.effects.value
 					.map((effect) => effect.resultVariables && effect.abilityId.id)
-					.concat(damageSource.effectsAppliedToTarget.value.map(([effectAbilityId, effectSpecific]) => effectSpecific.variables && effectAbilityId.id)),
+					.concat(damageSource.effectsAppliedToTarget.value.map(([effectAbilityId, effectSpecific]) => effectSpecific.variables && effectAbilityId.id))
+					.concat(damageSource.effectsApplicableToSelf.value.map(([effectAbilityId, effectSpecific]) => effectSpecific.variables && effectAbilityId.id)),
 			)
-			.concat(damageTargets.flatMap((damageSource) => damageSource.computed.effects.value.map((effect) => effect.resultVariables && effect.abilityId.id)))
+			.concat(
+				damageTargets.flatMap((damageSource) =>
+					damageSource.computed.effects.value
+						.map((effect) => effect.resultVariables && effect.abilityId.id)
+						.concat(damageSource.effectsApplicableToSelf.value.map(([effectAbilityId, effectSpecific]) => effectSpecific.variables && effectAbilityId.id)),
+				),
+			)
 			.filter(Boolean),
 	);
 
@@ -456,12 +463,16 @@ const abilityVariableCellValue: IDamageResultTableSection['getCellValue'] = (sec
 };
 
 const effectVariableCellValue: IDamageResultTableSection['getCellValue'] = (section, row, source, _target) => {
+	const effectObjectName = section.abilityId.id as EffectObjectName;
+	const effectSpecific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effectObjectName];
+	const isAppliedBySelf = Boolean(source && effectSpecific?.isAppliedBySelf?.(source));
 	/* accessing refs here directly because they have already been `toValue`d somewhere, not sure when */
-	const computedEffect = source?.computed.effects.value.find((effect) => effect.abilityId.id === section.abilityId.id);
-	if (computedEffect && !computedEffect.isActive) {
+	const computedEffect = source?.computed.effects.value.find((effect) => effect.abilityId.id === effectObjectName);
+	if (!isAppliedBySelf && (!computedEffect || !computedEffect.isActive)) {
 		return;
 	}
-	const rv = gameVariablesCellValue(row.id, computedEffect?.resultVariables as UnwrapRef<IComputedAppliedEffect['resultVariables']>);
+	const resultVariables = (computedEffect?.resultVariables as UnwrapRef<IComputedAppliedEffect['resultVariables']>) ?? (source && computeEffectResultVariables(source, effectObjectName));
+	const rv = gameVariablesCellValue(row.id, resultVariables);
 	/* other variable's values are rounded by `replaceGameVariables` but these are gotten raw from IEffectSpecifics.variables.calulate() so round them here */
 	if (typeof rv?.numberValue === 'number') {
 		rv.value = `${roundNumber(rv.numberValue)}${rv.meta?.resultsIsPercentage ? '%' : ''}`;
@@ -915,12 +926,14 @@ const cleanableColumnsSections = computed<[[index: number, column: IDamageResult
 				(column) =>
 					column.source.value?.appliedEffects.value.some((effect) => effect.abilityId.id === section.abilityId.id) ||
 					column.source.value?.effectsAppliedToTarget.value.some((effectEntry) => effectEntry[0].id === section.abilityId.id) ||
-					column._computedTarget?.appliedEffects.value.some((effect) => effect.abilityId.id === section.abilityId.id),
+					column.source.value?.effectsApplicableToSelf.value.some((effectEntry) => effectEntry[0].id === section.abilityId.id) ||
+					column.target.value?.appliedEffects.value.some((effect) => effect.abilityId.id === section.abilityId.id) ||
+					column.target.value?.effectsApplicableToSelf.value.some((effectEntry) => effectEntry[0].id === section.abilityId.id),
 			);
 		}
 
 		/* this could consider dragon stacks too but atm only souls have abilities that can be added to results */
-		return !resultColumns.some((column) => column.source.value?.dragonSoul.value === section.abilityId.id || column._computedTarget?.dragonSoul.value === section.abilityId.id);
+		return !resultColumns.some((column) => column.source.value?.dragonSoul.value === section.abilityId.id || column.target.value?.dragonSoul.value === section.abilityId.id);
 	});
 
 	return [columns, sections];

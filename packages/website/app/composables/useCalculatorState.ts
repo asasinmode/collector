@@ -352,6 +352,9 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 					for (const effectEntry of column.source.value.effectsAppliedToTarget.value) {
 						savedEffectObjectNames.add(effectEntry[0].id);
 					}
+					for (const effectEntry of column.source.value.effectsApplicableToSelf.value) {
+						savedEffectObjectNames.add(effectEntry[0].id);
+					}
 					column.source.value.dragonSoul.value && savedDragonsSoulAbilities.add(column.source.value.dragonSoul.value);
 				}
 				if (column.target.value) {
@@ -360,6 +363,9 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 					}
 					for (const effect of column.target.value.appliedEffects.value) {
 						savedEffectObjectNames.add(effect.abilityId.id);
+					}
+					for (const effectEntry of column.target.value.effectsApplicableToSelf.value) {
+						savedEffectObjectNames.add(effectEntry[0].id);
 					}
 					column.target.value.dragonSoul.value && savedDragonsSoulAbilities.add(column.target.value.dragonSoul.value);
 				}

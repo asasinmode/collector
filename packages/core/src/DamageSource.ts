@@ -45,7 +45,7 @@ import { cooldownReductionPercentageFromHaste } from './specifics/champion/share
 import type { IHypotheticalDragonSpecifics } from './specifics/dragon';
 import { DRAGON_SPECIFICS } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
-import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsAppliedBy } from './specifics/effect.ts';
+import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
 import type { IGameAbilityData, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
 import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES } from './specifics/index.ts';
 import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from './specifics/item';
@@ -1357,6 +1357,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	};
 
 	effectsAppliedToTarget = computed(() => effectsAppliedBy(this));
+	effectsApplicableToSelf = computed(() => effectsApplicableToSelf(this));
 
 	/** the specifics' hooks grouped by type */
 	calculateStatsHooks = {
@@ -2293,47 +2294,7 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 	}
 
 	if (specific.variables) {
-		rv.resultVariables = computed(() => {
-			const vars = calculateDynamicVariables(self, self.calculationDamageTarget.value, specific.variables);
-			return new Map(
-				vars?.values
-					? (Object.entries(vars.values).map(([variableName, value]) => {
-							let baseValue: IVariableValueResult['value'];
-							const modifyMeta: IVariableModifyMeta = {
-								source: 'custom',
-								...specific.variables!.meta?.[variableName]?.modifyMeta,
-							};
-							const modifyVariableFunctions = specific.variables!.meta?.[variableName]?.type && self.effectVariablesModifyFunctions.value[specific.variables!.meta?.[variableName]?.type];
-
-							if (Array.isArray(value)) {
-								console.error('[DamageSource computeAppliedEffect] unexpected computed variable array value', effect.abilityId.id, variableName, value);
-							} else if (modifyVariableFunctions) {
-								if (Array.isArray(value.value)) {
-									baseValue = [value.value?.[0], value.value?.[1]];
-									if (typeof value.value?.[0] === 'number') {
-										value.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[0]!);
-									}
-									if (typeof value.value?.[1] === 'number') {
-										value.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[1]!);
-									}
-								} else {
-									baseValue = value.value;
-									value.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value);
-								}
-							}
-
-							return [
-								variableName,
-								Object.assign(value, {
-									meta: specific.variables!.meta?.[variableName],
-									modifyMeta,
-									baseValue,
-								} satisfies Partial<IReplacedGameVariable>),
-							];
-						}) as [string, IReplacedGameVariable][])
-					: undefined,
-			);
-		});
+		rv.resultVariables = computed(() => computeEffectResultVariables(self, effect.abilityId.id)!);
 	}
 
 	gameAbilityImage(specific.sourceAbility).then((value) => {
@@ -2342,6 +2303,53 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 	});
 
 	return rv;
+}
+
+export function computeEffectResultVariables(self: DamageSource, effectObjectName: EffectObjectName): IReplaceGameVariablesRV['variables'] | undefined {
+	const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effectObjectName];
+	if (!specific?.variables) {
+		return;
+	}
+
+	const vars = calculateDynamicVariables(self, self.calculationDamageTarget.value, specific.variables);
+	return new Map(
+		vars?.values
+			? (Object.entries(vars.values).map(([variableName, value]) => {
+					let baseValue: IVariableValueResult['value'];
+					const modifyMeta: IVariableModifyMeta = {
+						source: 'custom',
+						...specific.variables!.meta?.[variableName]?.modifyMeta,
+					};
+					const modifyVariableFunctions = specific.variables!.meta?.[variableName]?.type && self.effectVariablesModifyFunctions.value[specific.variables!.meta?.[variableName]?.type];
+
+					if (Array.isArray(value)) {
+						console.error('[DamageSource computeEffectResultVariables] unexpected computed variable array value', effectObjectName, variableName, value);
+					} else if (modifyVariableFunctions) {
+						if (Array.isArray(value.value)) {
+							baseValue = [value.value?.[0], value.value?.[1]];
+							if (typeof value.value?.[0] === 'number') {
+								value.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[0]!);
+							}
+							if (typeof value.value?.[1] === 'number') {
+								value.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[1]!);
+							}
+						} else {
+							baseValue = value.value;
+							value.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value);
+						}
+					}
+
+					return [
+						variableName,
+						Object.assign(value, {
+							meta: specific.variables!.meta?.[variableName],
+							modifyMeta,
+							baseValue,
+						} satisfies Partial<IReplacedGameVariable>),
+					];
+				}) as [string, IReplacedGameVariable][])
+			: undefined,
+	);
 }
 
 export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stack' | 'soul', damageSource?: DamageSource, checkIfValid = false, replaceOptions?: IReplaceGameVariablesOptions): IComputedDragonAbilityDescription {
