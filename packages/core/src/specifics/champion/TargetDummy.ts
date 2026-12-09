@@ -19,14 +19,14 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { baseStats, bonusStats, championPassiveStats }) {
+			handler(self, { baseStats, championPassiveStats }) {
 				for (const [statName, statMeta] of ALL_CHAMPION_STATS_ENTRIES) {
 					if (statName === 'bonusAttackSpeedPercent') {
 						championPassiveStats.bonusAttackSpeedPercent = self.internalData.value[statName] * (statMeta.isPercentage ? 0.01 : 1);
 					} else if (self.internalData.value[statName] !== undefined) {
 						const value = self.internalData.value[statName] * (statMeta.isPercentage ? 0.01 : 1);
 						if (self.internalData.value.imitateInGame && bonusImitatingStats.includes(statName)) {
-							bonusStats[statName] += value;
+							championPassiveStats[statName] = value;
 						} else {
 							baseStats[statName] = value;
 						}
