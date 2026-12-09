@@ -258,8 +258,8 @@ let appVersion = '1.0';
 			@media (width >= 1504px) {
 				& {
 					--at-apply: 'col-start-3 sticky inset-bs-8 self-start max-block-[85vh] of-y-auto';
-					/* span all implicit content rows so the nav doesn't inflate first row's (h1) height; relies on #about/#guide having no row-gap */
-					grid-row: 1 / span 100;
+					/* span enough content rows to cover nav's height so that the first row's (h1) height isn't inflated; relies on #about/#guide having no row-gap */
+					grid-row: 1 / span 8;
 					translate: var(--fluid-f1504-10-92-t1920) 0px;
 				}
 			}
