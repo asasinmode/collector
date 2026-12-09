@@ -105,6 +105,9 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 	Irelia: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Irelia', 'passive', 0), 'passiveStacks', 'Ionian Fervor stacks', 0, CHAMPION_SPECIFICS.Irelia.passive.maxStacks),
 	},
+	Ivern: {
+		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0), 'applyW', 'Brushmaker', undefined, undefined, undefined, { onUpdate: CHAMPION_SPECIFICS.Ivern.w.onComponentUpdateValue }),
+	},
 	Jax: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jax', 'passive', 0), 'passiveStacks', 'Relentless Assault stacks', 0, CHAMPION_SPECIFICS.Jax.passive.maxStacks),
 	},

@@ -15,10 +15,20 @@ import type {
 	IStatsCalculationResult,
 	IStatsCalculationVariables,
 	IVariableModifyMeta,
-	VariableType,
 	IBasicAttackVars,
 } from '@lolcalc/shared';
-import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, ALL_CHAMPION_STATS, CHAMPION_STAT_META, EFFECT_STRINGIFY_ID_TO_OBJECT_NAME, EFFECT_STRINGIFY_IDS, EffectObjectName, RANGED_ONLY_ITEMS, UPGRADED_SUPPORT_ITEMS } from '@lolcalc/shared';
+import {
+	AbilityType,
+	ALL_CHAMPION_ABILITY_KEYS,
+	ALL_CHAMPION_STATS,
+	CHAMPION_STAT_META,
+	EFFECT_STRINGIFY_ID_TO_OBJECT_NAME,
+	EFFECT_STRINGIFY_IDS,
+	EffectObjectName,
+	RANGED_ONLY_ITEMS,
+	UPGRADED_SUPPORT_ITEMS,
+	VariableType,
+} from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import type { ComputedRef, MaybeRefOrGetter, Ref, ShallowRef, UnwrapRef, WatchHandle } from 'vue';
@@ -1469,8 +1479,18 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 
 	basicAttackHooks = {
 		item: computed((): IBasicAttackVarsHook[] => this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.basicAttackVars)!).filter(Boolean)),
-		// TODO champion & effect hooks, return concated
-		all: computed((): IBasicAttackVarsHook[] => this.basicAttackHooks.item.value),
+		effects: computed((): IBasicAttackVarsHook[] => {
+			const rv: IBasicAttackVarsHook[] = [];
+			for (const effect of this.appliedEffects.value) {
+				const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
+				if (specific?.basicAttackVars && (specific.isActive ?? defaultEffectIsActive)(effect.data.value)) {
+					rv.push((self, vars, damageTarget) => specific.basicAttackVars!(self, vars, effect.data.value, effect, damageTarget));
+				}
+			}
+			return rv;
+		}),
+		champion: computed((): IBasicAttackVarsHook | undefined => this.championSpecific.value?.basicAttackVars),
+		all: computed((): IBasicAttackVarsHook[] => [...this.basicAttackHooks.item.value, ...this.basicAttackHooks.effects.value, ...(this.basicAttackHooks.champion.value ? [this.basicAttackHooks.champion.value] : [])]),
 	};
 
 	appliedEffectsModifyVariableFunctions = computed((): [VariableType, [IModifyVariableFunction, priority: number][]][] => {
@@ -1571,16 +1591,18 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		);
 	});
 
-	/** same as `DamageSource.modifyVariableFunctions` but for use for effect variables. Main difference is `GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES` being passed `this` instead of `this.calculationDamageTarget`, since effect variables are strictly only for `this`, while other variables (like item ones) should use calculateionDamageTarget's stats */
+	/** same as `DamageSource.modifyVariableFunctions` but for use for effect variables. Main difference is `GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES` being passed `this` instead of `this.calculationDamageTarget` for self-targeting types (tenacity/slow resist), while damage types still target `this.calculationDamageTarget` */
 	effectVariablesModifyFunctions = computed((): IDamageSourceModifyVariableFunctions => {
 		if (!this.isResultsCopy) {
 			return {};
 		}
 
 		const withPriority: Partial<Record<VariableType, [IModifyVariableFunction, number][]>> = {};
+		const selfTargetTypes: VariableType[] = [VariableType.affectedByTenacity, VariableType.affectedBySlowResist];
 
 		for (const [modifyVariableType, modifyVariableFn] of GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES) {
-			addModifyVariableFnWithPriority(withPriority, modifyVariableType, (value, meta) => modifyVariableFn(value, meta, this, this), 0);
+			const target = selfTargetTypes.includes(modifyVariableType) ? this : this.calculationDamageTarget.value;
+			addModifyVariableFnWithPriority(withPriority, modifyVariableType, (value, meta) => modifyVariableFn(value, meta, this, target), 0);
 		}
 		for (const entry of this.appliedEffectsModifyVariableFunctions.value) {
 			for (const [fn, priority] of entry[1]) {

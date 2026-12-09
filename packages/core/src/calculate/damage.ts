@@ -281,4 +281,8 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	return { raw, normal, crit, average, onHit };
 }
 
-export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.witsEnd), GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.nashorsTooth)];
+export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.witsEnd),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.nashorsTooth),
+	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
+];

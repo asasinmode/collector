@@ -5,7 +5,7 @@ import type { IDamageIOVars, IStatsCalculationEffectVars, IVariableModifyMeta } 
 import { AbilityType, EffectObjectName, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { addMultiplicative, combineCompounding } from '../calculate/util.ts';
-import type { DamageSource, ICalculateChampionStatsHookSource, IDamageSourceEffect, IOverrides } from '../DamageSource.ts';
+import type { DamageSource, IBasicAttackVarsHook, ICalculateChampionStatsHookSource, IDamageSourceEffect, IOverrides } from '../DamageSource.ts';
 import type { IEffectAbilityId, IGameAbilityId } from '../GameAbilityId.ts';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { DetectItemVariables } from '../types';
@@ -1545,6 +1545,44 @@ export const EFFECT_SPECIFICS = {
 				}
 			},
 		},
+		watch(effect) {
+			return `${effect.source.value?.abilityLevels.value.w ?? ''}-${effect.source.value?.stats.value.total.abilityPower ?? ''}`;
+		},
+		variables: defineVariables({
+			known: {
+				OnHitDamage: [],
+			},
+			calculate(self) {
+				const effect = self.getEffect(EffectObjectName.ivernWBrushmaker)?.[0];
+				const onHitDamage = effect?.champion.value?.id === 'Ivern' ? CHAMPION_SPECIFICS.Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value) : 0;
+				return {
+					OnHitDamage: {
+						value: onHitDamage,
+					},
+				};
+			},
+			meta: {
+				OnHitDamage: {
+					isCustom: true,
+					type: VariableType.magic,
+					modifyMeta: {
+						source: 'onHit',
+					},
+				},
+			},
+		}),
+		basicAttackVars(self, { onHit }, _effectData, effect) {
+			if (self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW) {
+				return;
+			}
+
+			if (effect.champion.value?.id === 'Ivern') {
+				const onHitDamage = CHAMPION_SPECIFICS.Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value);
+				if (!Number.isNaN(onHitDamage)) {
+					onHit.magic += onHitDamage;
+				}
+			}
+		},
 	}),
 } satisfies IHypotheticalEffectSpecifics;
 
@@ -1607,6 +1645,7 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 	effectControls?: IEffectControlsProps<T>;
 	calculateHooks?: ICalculateChampionStatsHookSource;
 	damageIOVars?: IEffectDamageIOVarsHook<T>;
+	basicAttackVars?: IEffectBasicAttackVarsHook<T>;
 	/** function that will be called on a resolved `gameVariable` with a matching type, for example Serpent's Fang passive shield reave effect will reduce all `VARIABLE_TYPE.shield` */
 	modifyVariable?: {
 		type: VariableType[];
@@ -1619,6 +1658,8 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 }
 
 type IEffectDamageIOVarsHook<T extends (number | undefined)[] = [number]> = (self: DamageSource, vars: IDamageIOVars, effectData: T, effect: IDamageSourceEffect) => void;
+
+type IEffectBasicAttackVarsHook<T extends (number | undefined)[] = [number]> = (self: DamageSource, vars: Parameters<IBasicAttackVarsHook>[1], effectData: T, effect: IDamageSourceEffect, damageTarget?: DamageSource) => void;
 
 type IEffectModifyVariableFunction<T extends (number | undefined)[] = [number]> = (value: number, meta: IVariableModifyMeta, effectData: T) => number;
 

@@ -1,11 +1,35 @@
+import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import { STAT_ICON } from '@lolcalc/data';
 import type IIvern from '@lolcalc/data/files/champion/Ivern.json';
-import { VariableType } from '@lolcalc/shared';
+import type { IChampion } from '@lolcalc/data/types.ts';
+import { EffectObjectName, VariableType } from '@lolcalc/shared';
+import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
+import type { IExtraOnValueUpdate } from '../index.ts';
 import { defineChampionVariables } from './shared.ts';
 
+function calculateWOnHitDamage(ivernChampion: IChampion, isIvern: boolean, source?: DamageSource): number {
+	const onHitDamage = championAbilityVariableValue(isIvern ? 'TotalDamage' : 'TotalAllyDamage', {
+		abilityKey: 'w',
+		abilityVariant: ivernChampion.abilities.w.variants[0]!,
+		damageSource: source,
+	});
+
+	if (typeof onHitDamage.value === 'number') {
+		return onHitDamage.value;
+	}
+
+	console.warn('[CHAMPION_SPECIFICS ivern] failed to calculate W on-hit damage', onHitDamage);
+	return Number.NaN;
+}
+
 export default {
+	setupData(self) {
+		return {
+			applyW: clamp(0, Math.round(self.internalData.value.applyW ?? 0), 1),
+		};
+	},
 	passive: {
 		variables: defineChampionVariables<'Ivern', typeof IIvern, 'passive'>()({
 			known: {
@@ -32,6 +56,15 @@ export default {
 		}),
 	},
 	w: {
+		calculateOnHitDamage: calculateWOnHitDamage,
+		onComponentUpdateValue: ((value, self) => {
+			if (value) {
+				const effect = self.getEffect(EffectObjectName.ivernWBrushmaker)?.[0];
+				if (effect) {
+					effect.data.value[0] = 0;
+				}
+			}
+		}) as IExtraOnValueUpdate,
 		calculateCd(_value, cdr, abilityVariant, abilityLevel) {
 			let rv = Number.NaN;
 
@@ -97,5 +130,13 @@ export default {
 			},
 			uninteresting: ['DaisyDuration', 'ShockwaveCCDuration', 'ShockwaveCD'],
 		}),
+	},
+	basicAttackVars(self, { onHit }) {
+		if (self.internalData.value.applyW) {
+			const onHitDamage = calculateWOnHitDamage(self.champion.value!, true, self);
+			if (!Number.isNaN(onHitDamage)) {
+				onHit.magic += onHitDamage;
+			}
+		}
 	},
 } satisfies IChampionSpecific<'Ivern'>;

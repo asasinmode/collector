@@ -2,7 +2,7 @@ import { CHAMPIONS } from '@lolcalc/data';
 import type { IChampionAbilityVariant, IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey, IChampionStats } from '@lolcalc/shared';
 import type { ComputedRef } from 'vue';
-import type { DamageSource, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupDataSetup, IProviderGroupImageText } from '../DamageSource';
+import type { DamageSource, IBasicAttackVarsHook, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupDataSetup, IProviderGroupImageText } from '../DamageSource';
 import * as champions from './champion/index.ts';
 import type { IAbilityImgIndexGetter, IEffectControlsProps, ISpecificVariables } from './index';
 
@@ -49,6 +49,7 @@ export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = 
 	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;
 	damageIOVars?: IDamageIOVarsHook<Id>;
+	basicAttackVars?: IBasicAttackVarsHook<Id>;
 	[key: string]: any;
 };
 
@@ -130,6 +131,7 @@ export interface IChampionInternalDataMap {
 	Graves: { eStacks: number };
 	Heimerdinger: { isPassiveMSActive: number };
 	Irelia: { passiveStacks: number };
+	Ivern: { applyW: number };
 	Jax: { passiveStacks: number };
 	Jayce: { isPassiveMSActive: number; eMSProgress: number; applyRShred: number };
 	Jhin: { isPassiveMSActive: number };
