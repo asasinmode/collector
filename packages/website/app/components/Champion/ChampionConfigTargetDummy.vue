@@ -1,5 +1,5 @@
 <script setup vapor lang="ts">
-import { formatChampionStatValue } from '@lolcalc/core/DamageSource';
+import { DamageSource, formatChampionStatValue } from '@lolcalc/core/DamageSource';
 import { linkedFormattedItemImage } from '@lolcalc/core/misc.js';
 import { PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { ALL_CHAMPION_STATS, IChampionStatName } from '@lolcalc/shared';
@@ -107,6 +107,14 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 		inputEl.setAttribute('value', value.toString());
 	}
 }
+
+const imitateTooltip = `The stats set here are set as <b>base stats of the target dummy</b>. It's different from the practice tool's dummy, specifically its resists. In game, when you give the dummy <scalearmor>armor</scalearmor> and <scalemr>MR</scalemr>, they count as bonus stats and, for example, ${linkedFormattedItemImage('jakSho', "Jak Sho's")} passive will boost them while in <strong>lolcalc</strong> it won't.<br><br> Check <b>"imitate game stats"</b> to make <scalehealth>%i:${STAT_ICON.hp}% HP</scalehealth>, <scalearmor>%i:${STAT_ICON.armor}% armor</scalearmor> and <scalemr>%i:${STAT_ICON.magicResist}% MR</scalemr> count toward the <b>bonus stats</b>, the same way the game does for the target dummy`;
+
+const statsImitateInGame = computed(() => (props.damageSource as DamageSource<'TargetDummy'>).internalData.value.imitateInGame);
+
+function updateStatsImitateInGame(event: Event) {
+	(props.damageSource as DamageSource<'TargetDummy'>).internalData.value.imitateInGame = (event.target as HTMLInputElement).checked ? 1 : 0;
+}
 </script>
 
 <template>
@@ -126,11 +134,11 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 				<button :disabled="!copyStatsFrom" class="pretend-ui-btn" type="submit" data-value="baseOnLevel" title="set to base stats">base</button>
 				<button :disabled="!copyStatsFrom" class="pretend-ui-btn" type="submit" data-value="total" title="set to total stats">total</button>
 			</form>
-			<InfoTooltip
-				id-prefix="dummy-extra"
-				:id-suffix
-				:tooltip="`The stats set here are set as <b>base stats of the target dummy</b>. It's different from the practice tool's dummy, specifically its resists. In game, when you give the dummy <scalearmor>armor</scalearmor> and <scalemr>MR</scalemr>, they count as bonus stats and, for example, ${linkedFormattedItemImage('jakSho', 'Jak Sho\'s')} passive will boost them while in <strong>lolcalc</strong> it won't.<br><br> In that specific example, to test the same dummy the game has, just set its stats (in <strong>lolcalc</strong>) to what the game shows it having with ${linkedFormattedItemImage('jakSho', 'Jak Sho')} active`"
-			/>
+			<label :for="`as-bonus-${idSuffix}`">
+				<input :id="`as-bonus-${idSuffix}`" type="checkbox" :checked="!!statsImitateInGame" @change="updateStatsImitateInGame" />
+				imitate game stats
+				<InfoTooltip id-prefix="dummy-extra" :id-suffix :tooltip="imitateTooltip" />
+			</label>
 			<button class="pretend-ui-btn remove" @click="resetAll">reset all</button>
 		</header>
 		<div v-for="([statName, statMeta], statIndex) in MODIFIABLE_CHAMPION_STAT_ENTRIES" :key="statName">
@@ -153,19 +161,59 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 		--at-apply: 'col-span-full max-inline-none grid grid-cols-[repeat(auto-fill,minmax(135px,1fr))] auto-rows-min gap-x-3.5 gap-y-2.5 py-[--p]';
 
 		> header {
-			--at-apply: 'col-span-full flex';
+			--at-apply: 'col-span-full grid grid-cols-[max-content_minmax(0,1fr)] auto-rows-auto';
 
-			.info-tooltip-trigger {
-				--at-apply: 'ms-0 my-auto mbs-1 me-2';
+			> label {
+				--at-apply: 'inline-max col-span-2 row-start-2 mbs-1';
+
+				> input {
+					--at-apply: 'size-[--checkbox-input-size] align-[-3.5px] me-[0.25ch]';
+				}
+			}
+
+			> button {
+				--at-apply: 'inline-max justify-self-end col-start-2 row-start-1';
 			}
 
 			button {
-				--at-apply: 'px-1.5';
+				--at-apply: 'px-1.5 block-[--manipulate-btn-size]';
+			}
 
-				@media (width < 512px) {
-					& {
-						--at-apply: 'self-start';
-					}
+			@media (width >= 460px) {
+				& {
+					--at-apply: 'grid-rows-[min-content_minmax(0,1fr)]';
+				}
+
+				> form {
+					--at-apply: 'row-span-2';
+				}
+
+				> label {
+					--at-apply: 'col-start-2 row-start-2 m-0 leading-[--manipulate-btn-size] justify-self-end';
+				}
+			}
+
+			@media (width >= 512px) {
+				> form {
+					--at-apply: 'row-span-1';
+				}
+
+				> label {
+					--at-apply: 'col-start-auto row-start-auto justify-self-start leading-normal mbs-1';
+				}
+			}
+
+			@media (width >= 800px) {
+				& {
+					--at-apply: 'grid-rows-1 grid-cols-[auto_minmax(0,1fr)_max-content]';
+				}
+
+				> label {
+					--at-apply: 'col-start-2 row-start-1 mbs-0 self-center justify-self-center -translate-x-3';
+				}
+
+				> button {
+					--at-apply: 'col-start-3';
 				}
 			}
 
@@ -173,11 +221,11 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 				--at-apply: 'me-auto text-neutral-200';
 
 				> label {
-					--at-apply: 'me-[0.5ch]';
+					--at-apply: 'me-[0.5ch] leading-normal';
 				}
 
 				> select {
-					--at-apply: 'bg-white text-black inline-40 py-[--venmbr-input-py] px-[--venmbr-input-px] me-[--venmbr-gap-x]';
+					--at-apply: 'bg-white text-black inline-40 px-[--venmbr-input-px] me-[--venmbr-gap-x] block-[--manipulate-btn-size]';
 					color-scheme: light;
 
 					&:disabled {
@@ -193,11 +241,11 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 
 				@media (width < 512px) {
 					& {
-						--at-apply: 'grid grid-cols-[auto_max-content] grid-rows-2 grid-flow-col';
+						--at-apply: 'grid grid-cols-[auto_max-content] grid-rows-[min-content_minmax(0,1fr)] grid-flow-col';
 					}
 
 					> label {
-						--at-apply: 'me-0';
+						--at-apply: 'me-0 leading-[--manipulate-btn-size]';
 					}
 
 					> button {
@@ -209,7 +257,7 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 
 				@media (width < 360px) {
 					& {
-						--at-apply: 'grid grid-cols-[auto_1fr] gap-x-1.5 auto-rows-auto grid-rows-none grid-flow-row';
+						--at-apply: 'grid-cols-[auto_1fr] gap-x-1.5 auto-rows-auto grid-rows-none grid-flow-row';
 					}
 
 					> label,
@@ -232,7 +280,7 @@ function updateStat(statName: IChampionStatName | undefined, value: number, inpu
 
 				@media (width < 512px) and (width > 360px) {
 					> button:nth-of-type(1) {
-						--at-apply: 'b-be-0 block-[calc(1.5em+2px)]';
+						--at-apply: 'b-be-0 block-[calc(var(--manipulate-btn-size)+1px)]';
 					}
 				}
 			}
