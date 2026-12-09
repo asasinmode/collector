@@ -419,7 +419,7 @@ function getRuneText(slotName: IRuneSlotName, slotNumber: number, path: IRunePat
 
 	return {
 		name,
-		description: replaced,
+		description: replaceGameIcons(replaced),
 		anyUnknownVariables: unknownSV.size || unknownV.length,
 		icon,
 		iconDimensions: slotNumber === 0 && isPrimary ? 256 : 64,
