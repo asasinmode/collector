@@ -47,28 +47,25 @@ let appVersion = '1.0';
 
 		<p>For instructions on how to use it, check the <NuxtLink to="/guide">guide page</NuxtLink></p>
 
-		<nav>
-			<h2>contents</h2>
-			<ul>
-				<li><NuxtLink to="#what-is-it">what is it?</NuxtLink></li>
-				<li><NuxtLink to="#does-it-work">does it work?</NuxtLink></li>
-				<li><NuxtLink to="#known-discrepancies">known calculation discrepancies</NuxtLink></li>
-				<li><NuxtLink to="#implemented-champions">fully implemented champions</NuxtLink></li>
-				<li><NuxtLink to="#support">support</NuxtLink></li>
-				<li><NuxtLink to="#roadmap">roadmap</NuxtLink></li>
-				<li><NuxtLink to="#acknowledgements">acknowledgements</NuxtLink></li>
-				<li>
-					<NuxtLink to="#misc">misc</NuxtLink>
-					<ul>
-						<li><NuxtLink to="#league-new-dawn">League New Dawn</NuxtLink></li>
-						<li><NuxtLink to="#versioning">alpha/beta/release versions</NuxtLink></li>
-						<li><NuxtLink to="#ads-paywalling">ads and paywalling</NuxtLink></li>
-						<li><NuxtLink to="#discord">discord</NuxtLink></li>
-					</ul>
-				</li>
-				<li><NuxtLink to="#privacy-policy">privacy policy</NuxtLink></li>
-			</ul>
-		</nav>
+		<TextPageToc>
+			<li><NuxtLink to="#what-is-it">what is it?</NuxtLink></li>
+			<li><NuxtLink to="#does-it-work">does it work?</NuxtLink></li>
+			<li><NuxtLink to="#known-discrepancies">known calculation discrepancies</NuxtLink></li>
+			<li><NuxtLink to="#implemented-champions">fully implemented champions</NuxtLink></li>
+			<li><NuxtLink to="#support">support</NuxtLink></li>
+			<li><NuxtLink to="#roadmap">roadmap</NuxtLink></li>
+			<li><NuxtLink to="#acknowledgements">acknowledgements</NuxtLink></li>
+			<li>
+				<NuxtLink to="#misc">misc</NuxtLink>
+				<ul>
+					<li><NuxtLink to="#league-new-dawn">League New Dawn</NuxtLink></li>
+					<li><NuxtLink to="#versioning">alpha/beta/release versions</NuxtLink></li>
+					<li><NuxtLink to="#ads-paywalling">ads and paywalling</NuxtLink></li>
+					<li><NuxtLink to="#discord">discord</NuxtLink></li>
+				</ul>
+			</li>
+			<li><NuxtLink to="#privacy-policy">privacy policy</NuxtLink></li>
+		</TextPageToc>
 
 		<TextPageHeading id="what-is-it" text="what is it?" />
 		<p>
@@ -223,10 +220,31 @@ let appVersion = '1.0';
 		}
 
 		> nav {
-			--at-apply: 'b b-neutral-800 max-inline-80 px-3 py-2 bg-slate-950 block-max';
+			--at-apply: 'b b-neutral-800 inline-80 max-inline-full px-[--px] py-[--py] bg-slate-950 block-max relative';
+			--py: calc(2 * var(--spacing));
+			--px: calc(3 * var(--spacing));
 
 			> h2 {
-				--at-apply: 'font-600 text-neutral-100 tracking-wide text-xl mbe-1';
+				--at-apply: 'font-600 text-neutral-100 tracking-wide text-xl';
+			}
+
+			> button {
+				--at-apply: 'absolute inset-e-[--px] inset-bs-[calc(var(--py)+0.5*var(--text-xl-lineHeight))] -translate-y-1/2 text-base text-neutral-300 px-2 -me-2 py-1.5';
+
+				> span:last-child {
+					--at-apply: 'sr-only';
+				}
+
+				&:hover,
+				&:focus-visible {
+					> span {
+						--at-apply: 'text-[--ui-btn-border-clr]';
+					}
+				}
+			}
+
+			> ul {
+				--at-apply: 'mbs-1';
 			}
 
 			ul {

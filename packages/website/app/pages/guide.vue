@@ -158,43 +158,40 @@ const applyXOnTargetStepConfigs = {
 			fit everything
 		</p>
 
-		<nav>
-			<h2>contents</h2>
-			<ul>
-				<li><NuxtLink to="#qol-tips">qol tips</NuxtLink></li>
-				<li>
-					<NuxtLink to="#ui-guide">UI guide</NuxtLink>
-					<ul>
-						<li><NuxtLink to="#configuration-scoreboard">configuration scoreboard</NuxtLink></li>
-						<li><NuxtLink to="#scoreboard-item">scoreboard item</NuxtLink></li>
-						<li><NuxtLink to="#config-element">config element</NuxtLink></li>
-						<li><NuxtLink to="#guide-results">results table</NuxtLink></li>
-						<li><NuxtLink to="#game-dialogs">champ select, item shop, runes</NuxtLink></li>
-						<li><NuxtLink to="#effects-dialog">effects dialog</NuxtLink></li>
-					</ul>
-				</li>
-				<li>
-					<NuxtLink to="#tutorials">tutorials</NuxtLink>
-					<ul>
-						<li><NuxtLink to="#apply-external-effect">apply external effects</NuxtLink></li>
-						<li><NuxtLink to="#apply-x-on-target">apply X on target, flip results</NuxtLink></li>
-						<li><NuxtLink to="#rell-passive">Rell passive</NuxtLink></li>
-					</ul>
-				</li>
-				<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
-				<li>
-					<NuxtLink to="#q-a">q&a</NuxtLink>
-					<ul>
-						<li><NuxtLink to="#saving-configurations">saving multiple configurations</NuxtLink></li>
-						<li><NuxtLink to="#missing-ability-slows">missing ability slows</NuxtLink></li>
-						<li><NuxtLink to="#ability-levels">Azir/Zeri/Xayah ability levels</NuxtLink></li>
-						<li><NuxtLink to="#delete-last-column">deleting last results column</NuxtLink></li>
-						<li><NuxtLink to="#stun-slow-in-results">stun/slow values in the results</NuxtLink></li>
-						<li><NuxtLink to="#item-level-scaling">items scaling with levels</NuxtLink></li>
-					</ul>
-				</li>
-			</ul>
-		</nav>
+		<TextPageToc>
+			<li><NuxtLink to="#qol-tips">qol tips</NuxtLink></li>
+			<li>
+				<NuxtLink to="#ui-guide">UI guide</NuxtLink>
+				<ul>
+					<li><NuxtLink to="#configuration-scoreboard">configuration scoreboard</NuxtLink></li>
+					<li><NuxtLink to="#scoreboard-item">scoreboard item</NuxtLink></li>
+					<li><NuxtLink to="#config-element">config element</NuxtLink></li>
+					<li><NuxtLink to="#guide-results">results table</NuxtLink></li>
+					<li><NuxtLink to="#game-dialogs">champ select, item shop, runes</NuxtLink></li>
+					<li><NuxtLink to="#effects-dialog">effects dialog</NuxtLink></li>
+				</ul>
+			</li>
+			<li>
+				<NuxtLink to="#tutorials">tutorials</NuxtLink>
+				<ul>
+					<li><NuxtLink to="#apply-external-effect">apply external effects</NuxtLink></li>
+					<li><NuxtLink to="#apply-x-on-target">apply X on target, flip results</NuxtLink></li>
+					<li><NuxtLink to="#rell-passive">Rell passive</NuxtLink></li>
+				</ul>
+			</li>
+			<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
+			<li>
+				<NuxtLink to="#q-a">q&a</NuxtLink>
+				<ul>
+					<li><NuxtLink to="#saving-configurations">saving multiple configurations</NuxtLink></li>
+					<li><NuxtLink to="#missing-ability-slows">missing ability slows</NuxtLink></li>
+					<li><NuxtLink to="#ability-levels">Azir/Zeri/Xayah ability levels</NuxtLink></li>
+					<li><NuxtLink to="#delete-last-column">deleting last results column</NuxtLink></li>
+					<li><NuxtLink to="#stun-slow-in-results">stun/slow values in the results</NuxtLink></li>
+					<li><NuxtLink to="#item-level-scaling">items scaling with levels</NuxtLink></li>
+				</ul>
+			</li>
+		</TextPageToc>
 
 		<TextPageHeading id="qol-tips" text="qol tips" />
 		<ul>
