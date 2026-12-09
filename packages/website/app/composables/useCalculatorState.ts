@@ -154,7 +154,12 @@ export function initCalculatorState(): ICalculatorState {
 			selectLabel: 'attack type',
 			hoverTooltipData: useSimpleDescription(
 				'results-basic-attack',
-				`Basic attack damage including every on-hit effect and modifier. Make sure to read its <a href="/guide#custom-section-basic-attack" target="_blank">guide page section</a>. <b>"DPS"</b> row is <var>total * attack speed</var>. <b>"total on-hit"</b> row is the sum of all on-hit effects present on the <i>column's source</i><br><br> Effects affecting basic attacks are currently being worked on. Currently implemented:<ul>${IMPLEMENTED_BASIC_ATTACK_THINGS.map((id) => `<li>${simpleFormattingGameAbilityImage(id)}</li>`).join('')}</ul><br> <rules><b>lolcalc</b> will enter beta version once auto attack damage is calculated for all champion and item passives</rules>`,
+				`Basic attack damage, including every on-hit effect and modifier. Make sure to read its <a href="/guide#custom-section-basic-attack" target="_blank">guide page section</a>.<ul id="basic-attack-rows-list">
+<li><b>"DPS"</b> row is <var>total * attack speed</var>.</li>
+<li><b>"total on-hit"</b> row is the sum of all on-hit effects present on the <i>column's source</i></li>
+<li><b>"average"</b> setting merges "normal" and "crit" appropriately to the crit chance <i>(not including in-game's crit pity system)</i>.</li>
+</ul>
+Effects affecting basic attacks are currently being worked on. So far implemented:<ul id="basic-attack-implemented">${IMPLEMENTED_BASIC_ATTACK_THINGS.map((id) => `<li>${simpleFormattingGameAbilityImage(id)}</li>`).join('')}</ul><br> <rules><b>lolcalc</b> will enter beta version once auto attack damage is calculated for all champion and item passives</rules>`,
 			),
 		},
 		customTotal: {

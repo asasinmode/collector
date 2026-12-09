@@ -2446,7 +2446,15 @@ defineExpose({
 
 			/* basic attack hover tooltip has a list of things included, style them */
 			#results-header-a-ba > div > .hover-tooltip {
-				ul {
+				#basic-attack-rows-list {
+					--at-apply: 'my-[1em]';
+
+					li {
+						--at-apply: 'mbe-0';
+					}
+				}
+
+				#basic-attack-implemented {
 					--at-apply: 'flex';
 
 					li {

@@ -21,6 +21,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] finish ui guide
   - [ ] more examples (corki crit/bruiser)
   - [ ] add screenshots
+  - [ ] readme screenshots
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
   - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
 - [ ] readme.md
