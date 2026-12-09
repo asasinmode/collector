@@ -4,6 +4,7 @@ import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion.js';
 import { STAT_ICON, CHAMPIONS, CHAMPION_IMAGES } from '@lolcalc/data/index';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
+import { version as rawPackageVersion } from '~~/package.json';
 
 useHashTargetHighlighting();
 const { championImageSize, championImage } = CHAMPION_IMAGES;
@@ -26,6 +27,18 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 	'about-non-passive-abilities-disclaimer',
 	`Non-passive abilities (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness)) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. See the [champion/item/rune setup](/guide#test-setup) recommended for verifying the calculations yourself.`,
 );
+
+/* duplicated on the app.vue page, keep in sync */
+let appVersion = '1.0';
+{
+	const [semver, rawPrerelase] = rawPackageVersion.split('-');
+	const [prerelease] = rawPrerelase!.split('.');
+	const [major, minor] = semver!.split('.');
+	appVersion = `${major}.${minor}`;
+	if (prerelease) {
+		appVersion += `-${prerelease}`;
+	}
+}
 </script>
 
 <template>
@@ -139,9 +152,14 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 			</dd>
 			<dt>alpha/beta/release versions</dt>
 			<dd>
-				The current <span class="code-like">alpha</span> version will end when the <strong>stats</strong> and <strong>basic attack damage</strong> of all champions and their <u>passives</u> (not QWER) are calculated properly with any
-				items/rune shards/dragons/role quests and their effects combination. For more details, check
-				<NuxtLink to="#roadmap">the roadmap</NuxtLink>
+				<p>
+					The current <span class="code-like">alpha</span> version will end when the <strong>stats</strong> and <strong>basic attack damage</strong> of all champions and their <u>passives</u> (not QWER) are calculated properly with any
+					items/rune shards/dragons/role quests and their effects combination. For more details, check <NuxtLink to="#roadmap">the roadmap</NuxtLink>
+				</p>
+				<p>
+					The <strong>lolcalc</strong> version you are using is <span class="code-like">{{ appVersion }}</span
+					>. The newest version and the changelog can be found on the <NuxtLink to="https://github.com/asasinmode/lolcalc/releases" target="_blank">github releases page</NuxtLink>
+				</p>
 			</dd>
 			<dt>ads and paywalling</dt>
 			<dd>

@@ -56,6 +56,7 @@ useSeoMeta({
 
 _setupGlobalKeyModifiers();
 
+/* duplicated on the about.vue page, keep in sync */
 let appVersion = '1.0';
 {
 	const [semver, rawPrerelase] = rawPackageVersion.split('-');
