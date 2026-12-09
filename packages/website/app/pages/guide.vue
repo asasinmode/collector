@@ -182,7 +182,17 @@ const applyXOnTargetStepConfigs = {
 					</ul>
 				</li>
 				<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
-				<li><NuxtLink to="#q-a">q&a</NuxtLink></li>
+				<li>
+					<NuxtLink to="#q-a">q&a</NuxtLink>
+					<ul>
+						<li><NuxtLink to="#saving-configurations">saving multiple configurations</NuxtLink></li>
+						<li><NuxtLink to="#missing-ability-slows">missing ability slows</NuxtLink></li>
+						<li><NuxtLink to="#ability-levels">Azir/Zeri/Xayah ability levels</NuxtLink></li>
+						<li><NuxtLink to="#delete-last-column">deleting last results column</NuxtLink></li>
+						<li><NuxtLink to="#stun-slow-in-results">stun/slow values in the results</NuxtLink></li>
+						<li><NuxtLink to="#item-level-scaling">items scaling with levels</NuxtLink></li>
+					</ul>
+				</li>
 			</ul>
 		</nav>
 
@@ -456,17 +466,17 @@ const applyXOnTargetStepConfigs = {
 
 		<TextPageHeading id="q-a" text="q&a" />
 		<dl>
-			<dt>how can I save multiple configurations?</dt>
+			<dt id="saving-configurations">how can I save multiple configurations? <TextPageSectionLink target="saving-configurations" text="saving configurations" /></dt>
 			<dd>
 				At the moment the recommended way is to, after setting one up, copy the url in the browser (or use the <b>"Share"</b> button) and save it in a notepad or something similar. Then you should be able to revisit it whenever. Adding a
 				built-in way of managing multiple configurations is planned, see the <NuxtLink to="/about#roadmap">roadmap</NuxtLink>.
 			</dd>
-			<dt>there's an ability that slows, but it doesn't have a thing I can click</dt>
+			<dt id="missing-ability-slows">there's an ability that slows, but it doesn't have a thing I can click <TextPageSectionLink target="missing-ability-slows" text="missing ability slows" /></dt>
 			<dd>
 				There are a lot of slows in the game and they vary mostly by strength and duration. A few common ones have a dedicated <i>config element</i> for applying them - mostly items and champion passives. Adding them for every slow would be
 				too much work (for now). <strong>Arbitrary slow values can be applied in the <i>effects dialog</i>.</strong>
 			</dd>
-			<dt>Azir/Zeri/Xayah ability levels</dt>
+			<dt id="ability-levels">Azir/Zeri/Xayah ability levels <TextPageSectionLink target="ability-levels" text="ability levels" /></dt>
 			<dd>
 				These and other champions start with a specific ability leveled on level 1, or cannot level an ability X until they leveled ability Y (<NuxtLink
 					to="https://wiki.leagueoflegends.com/en-us/Champion_ability#Ranking_order_&_rules"
@@ -474,11 +484,11 @@ const applyXOnTargetStepConfigs = {
 					>wiki</NuxtLink
 				>). At the moment <strong>lolcalc</strong> doesn't implement these restrictions and adding them is not a priority.
 			</dd>
-			<dt>how can I delete the last results column?</dt>
+			<dt id="delete-last-column">how can I delete the last results column? <TextPageSectionLink target="delete-last-column" text="delete last column" /></dt>
 			<dd>It's a puzzle.</dd>
-			<dt>why are the stun/slow duration and values in the results table? They don't change</dt>
+			<dt id="stun-slow-in-results">why are the stun/slow duration and values in the results table? They don't change <TextPageSectionLink target="stun-slow-in-results" text="stun/slow in results" /></dt>
 			<dd>They are affected by target's tenacity and slow resists.</dd>
-			<dt>items scaling with levels 1-18</dt>
+			<dt id="item-level-scaling">items scaling with levels 1-18 <TextPageSectionLink target="item-level-scaling" text="items scaling with levels" /></dt>
 			<dd class="game-description" v-html="qaItemsScalingWithLevels" />
 		</dl>
 	</main>

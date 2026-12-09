@@ -158,7 +158,7 @@ let appVersion = '1.0';
 				systems will be updated/reworked. As details of what exactly is being changed come out, I will update <NuxtLink to="#roadmap">the roadmap</NuxtLink> to say which, and in what ways, parts of <strong>lolcalc</strong> are affected.
 				Personally, man that's a lot of work
 			</dd>
-			<dt id="versioning">alpha/beta/release versions <TextPageSectionLink target="league-new-dawn" text="versioning" /></dt>
+			<dt id="versioning">alpha/beta/release versions <TextPageSectionLink target="versioning" text="versioning" /></dt>
 			<dd>
 				<p>
 					The current <span class="code-like">alpha</span> version will end when the <strong>stats</strong> and <strong>basic attack damage</strong> of all champions and their <u>passives</u> (not QWER) are calculated properly with any
@@ -229,9 +229,12 @@ let appVersion = '1.0';
 				--at-apply: 'font-600 text-neutral-100 tracking-wide text-xl mbe-1';
 			}
 
-			> ul,
+			ul {
+				--at-apply: 'list-none';
+			}
+
 			> ul > li > ul {
-				--at-apply: 'ps-3 ms-2 b-s b-neutral-700 list-none';
+				--at-apply: 'ps-3 ms-2 b-s b-neutral-700';
 			}
 
 			@media (width >= 1504px) {
