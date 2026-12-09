@@ -240,19 +240,27 @@ test('26.18 Belveth', async (t) => {
 		);
 		assert.strictEqual(damageSource.maxHealth.value, 5259);
 
-		// damageSource.currentHealth.value = 3392;
-		// typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-		// 	attackDamage: 194,
-		// 	abilityPower: 359,
-		// }, damageSource);
-		// assert.strictEqual(damageSource.maxHealth.value, 5271);
+		damageSource.currentHealth.value = 3392;
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 194,
+				abilityPower: 359,
+			},
+			damageSource,
+		);
+		assert.strictEqual(damageSource.maxHealth.value, 5271);
 
-		// damageSource.currentHealth.value = 1115;
-		// typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-		// 	attackDamage: 205,
-		// 	abilityPower: 359,
-		// }, damageSource);
-		// assert.strictEqual(damageSource.maxHealth.value, 5283);
+		damageSource.currentHealth.value = 1115;
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 205,
+				abilityPower: 359,
+			},
+			damageSource,
+		);
+		assert.strictEqual(damageSource.maxHealth.value, 5283);
 	});
 
 	await t.test('4 infernals', async () => {
@@ -298,12 +306,16 @@ test('26.18 Belveth', async (t) => {
 		);
 		assert.strictEqual(damageSource.maxHealth.value, 5259);
 
-		// damageSource.currentHealth.value = 650;
-		// typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-		// 	attackDamage: 227,
-		// 	abilityPower: 392,
-		// }, damageSource);
-		// assert.strictEqual(damageSource.maxHealth.value, 5283);
+		damageSource.currentHealth.value = 650;
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 227,
+				abilityPower: 392,
+			},
+			damageSource,
+		);
+		assert.strictEqual(damageSource.maxHealth.value, 5283);
 	});
 
 	await t.test('4 infernals | mid quest', async () => {
@@ -350,12 +362,16 @@ test('26.18 Belveth', async (t) => {
 		);
 		assert.strictEqual(damageSource.maxHealth.value, 5259);
 
-		// damageSource.currentHealth.value = 591;
-		// typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, {
-		// 	attackDamage: 238,
-		// 	abilityPower: 415,
-		// }, damageSource);
-		// assert.strictEqual(damageSource.maxHealth.value, 5283);
+		damageSource.currentHealth.value = 591;
+		typedPartialDeepStrictEqual(
+			damageSource.computed.formattedStatTotals.value,
+			{
+				attackDamage: 238,
+				abilityPower: 415,
+			},
+			damageSource,
+		);
+		assert.strictEqual(damageSource.maxHealth.value, 5283);
 	});
 });
 

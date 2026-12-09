@@ -30,6 +30,8 @@ export const HOOK_PRIORITIES = {
 		Ornn: 1,
 		[ITEM_NAME_TO_ID.rabadon]: 10,
 		[ITEM_NAME_TO_ID.blackfireTorch]: 10,
+		/** after rabadon & blackfire torch, for riftmaker -> rabadon adaptive force check */
+		Belveth: 15,
 	},
 	preBonus: {
 		/** before riftmaker & bloodmail */

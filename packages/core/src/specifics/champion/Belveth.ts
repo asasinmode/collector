@@ -3,7 +3,7 @@ import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc.ts';
 import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import { PATCH_VERSION } from '@lolcalc/data';
+import { imgUrl, ITEMS_BY_NAME } from '@lolcalc/data';
 import type IBelveth from '@lolcalc/data/files/champion/Belveth.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
@@ -12,8 +12,6 @@ import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
 import { cooldownReductionPercentageFromHaste, defineChampionVariables } from './shared.ts';
-
-const { vMinor } = PATCH_VERSION;
 
 export default {
 	setupData(self) {
@@ -210,7 +208,7 @@ export default {
 				ComputedMaxHealthDevour: {
 					isCustom: true,
 					displayedName: 'MaxHealthOnDevour',
-					additionalInfo: `The in game tooltip <var>TooltipMaxHealthOnDevour</var> shows an incorrect value. <scalehealth>HP</scalehealth> from Belveth's true form doesn't actually scale with <scalead>attack damage</scalead> and <scaleap>ability power</scaleap> from [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.riftmaker))} Riftmaker's](https://wiki.leagueoflegends.com/en-us/Overlord's_Bloodmail) [Void Infusion](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Void_Infusion), [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.dragon, 'Infernal', 'stack'))} Infernal Might](https://wiki.leagueoflegends.com/en-us/Dragon_Slayer) and [<img src="https://raw.communitydragon.org/${vMinor}/game/assets/ux/lol/rolequest_icon${'mid' satisfies IChampionRole}_complete.png" width="64" height="64" alt="mid quest completed icon"> mid quest's](https://wiki.leagueoflegends.com/en-us/Role_Quests#Quests) multipliers<br> <unknown>TODO bloodmail retribution scaling, currently unimplemented</unknown>`,
+					additionalInfo: `The in game tooltip <var>TooltipMaxHealthOnDevour</var> shows an incorrect value. <scalehealth>HP</scalehealth> from Belveth's true form doesn't actually scale with <scalead>attack damage</scalead> and <scaleap>ability power</scaleap> from adaptive force shards, [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.swiftmarch))} Swiftmarch](https://wiki.leagueoflegends.com/en-us/Swiftmarch), [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.riftmaker))}Riftmaker's](https://wiki.leagueoflegends.com/en-us/Riftmaker) [Void Infusion](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Void_Infusion), [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.dragon, 'Infernal', 'stack'))}Infernal Might](https://wiki.leagueoflegends.com/en-us/Dragon_Slayer), or [<img src="${imgUrl(`game/assets/ux/lol/rolequest_icon${'mid' satisfies IChampionRole}_complete.png`)}" width="64" height="64" alt="mid quest completed icon">mid quest's](https://wiki.leagueoflegends.com/en-us/Role_Quests#Quests) multipliers.`,
 				},
 			},
 			uninteresting: ['PassiveStacksOnDevour', 'MissingHealthDamage', 'SteroidDuration', 'SteroidDurationUpgrade', 'StackThresholdForUpgrade', 'StackThresholdForPermanent', 'TotalASMod', 'VoidlingHPScale', 'VoidlingADScale'],
@@ -248,6 +246,52 @@ export default {
 					}
 				}
 			},
+		},
+		postItemTotal: {
+			handler(self, { itemTotalStats }, { calculatedVariables }) {
+				if (!self.currentAbilityResource.value || !self.abilityLevels.value.r || !calculatedVariables.riftmakerBonusHPToAP) {
+					return;
+				}
+				const apMult = (calculatedVariables.rabadonApMultiplier ?? 0) + (calculatedVariables.blackfireTorchBBlazeMultiplier ?? 0);
+				if (!apMult) {
+					return;
+				}
+
+				const ultUsedBonusAD = itemTotalStats.attackDamage;
+				const ultUsedTotalAP = itemTotalStats.abilityPower - (calculatedVariables.riftmakerVoidInfusion ?? 0) * calculatedVariables.totalItemApMultipliers;
+				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
+					abilityKey: 'r',
+					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
+					allAbilitiesVariants: self.allAbilityVariants.value,
+					abilityLevel: self.abilityLevels.value.r,
+					damageSource: {
+						stats: {
+							value: {
+								total: { abilityPower: ultUsedTotalAP },
+								bonus: { attackDamage: ultUsedBonusAD },
+							},
+						},
+					} as DamageSource,
+				});
+
+				if (typeof maxHP.value !== 'number') {
+					console.warn("[CHAMPION_SPECIFICS Bel'Veth] failed to calculate R hp for adaptive force", maxHP.value);
+					return;
+				}
+
+				let devourHP = maxHP.value;
+				const hpADScaling = maxHP.calculatesFrom?.[1]?.value;
+				if (calculatedVariables.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
+					devourHP /= 1 - hpADScaling * calculatedVariables.bloodmailTyrannyBonusHpToAd;
+				}
+
+				/*
+				 * Bel'Veth R bonus HP -> Riftmaker -> Rabadon/Blackfire Torch AP counts toward adaptive force check (only the multiplied portion, not Riftmaker's base AP)
+				 * this is a slight approximation (the game does a calculation loop every tick) that misses a few things but they are so small it should be ok to not cover them
+				 */
+				calculatedVariables.additionalAdaptiveForceCheckAp += devourHP * calculatedVariables.riftmakerBonusHPToAP * apMult;
+			},
+			priority: HOOK_PRIORITIES.postItemTotal.Belveth,
 		},
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { calculatedVariables }) {
@@ -292,15 +336,17 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { itemPassivesStats, itemTotalStats, dragonStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, bonusStats, championPassiveStats }, { calculatedVariables }) {
+			handler(self, { itemPassivesStats, itemTotalStats, dragonStats, runeShardStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, bonusStats, championPassiveStats }, { calculatedVariables }) {
 				if (!self.currentAbilityResource.value || !self.abilityLevels.value.r) {
 					return;
 				}
 
 				/* the actual values used in belveth's true form hp scaling - stats from some sources are ignored */
-				const ultUsedBonusAD = bonusStats.attackDamage - totalMultipliersStats.attackDamage; /* infernal & mid quest excluded */
+				const ultUsedBonusAD = bonusStats.attackDamage - totalMultipliersStats.attackDamage /* infernal, mid quest & swiftmarch excluded */ - (runeShardStats.attackDamage ?? 0); /* adaptive force shards excluded */
 				const ultUsedTotalAP =
-					totalStats.abilityPower - totalMultipliersStats.abilityPower /* infernal & mid quest excluded */ - (calculatedVariables.riftmakerVoidInfusion ?? 0) * calculatedVariables.totalItemApMultipliers; /* all of riftmaker excluded */
+					totalStats.abilityPower -
+					totalMultipliersStats.abilityPower /* infernal, mid quest & swiftmarch excluded */ -
+					((calculatedVariables.riftmakerVoidInfusion ?? 0) + (runeShardStats.abilityPower ?? 0)) * calculatedVariables.totalItemApMultipliers; /* riftmaker & adaptive force shards excluded */
 
 				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
 					abilityKey: 'r',
@@ -322,17 +368,37 @@ export default {
 					return;
 				}
 
-				calculatedVariables.belvethDevourBonusHP = maxHP.value;
+				let devourHP = maxHP.value;
+				const hpADScaling = maxHP.calculatesFrom?.[1]?.value;
+				if (calculatedVariables.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
+					/*
+					 * Overlord's Bloodmail Tyranny loops into Bel'Veth R bonus HP, and Retribution also contributes via `(ultUsedBonusAD + tyrannyFromUlt + 25) * retributionPercent`
+					 * the +25 ad offset is a magic number that was empirically isolated across 26.18/26.23 in-game tests
+					 */
+					const { MissingHealthAD: maxRetribution, MissingHealthThreshold: missingHealthThreshold } = ITEMS_BY_NAME.overlordsBloodmail?.dataValues;
+					const preUltHP = totalStats.hp;
+					const baseDevourHP = maxHP.value;
 
-				// TODO maybe will be useful for bloodmail retribution calc
-				// check adaptive force test, possibly belveth ult form hp -> riftmaker -> rabadon, would need same treatment as bloodmail
-				// const baseHPValue = maxHP.calculatesFrom?.[0]?.value as number ?? 0;
-				// const hpADScaling = maxHP.calculatesFrom?.[1]?.value as number ?? 0;
-				// const hpAPScaling = maxHP.calculatesFrom?.[2]?.value as number ?? 0;
+					for (let i = 0; i < 10; i++) {
+						const totalHP = Math.max(preUltHP + devourHP, 1);
+						const currentHealthP = Math.min(1, self.currentHealth.value / totalHP);
+						const retributionPercent = maxRetribution * Math.min(1, (1 - currentHealthP) / missingHealthThreshold);
+						const tyrUltAD = devourHP * calculatedVariables.bloodmailTyrannyBonusHpToAd;
+						const retributionAD = (ultUsedBonusAD + tyrUltAD + 25) * retributionPercent;
+						const nextDevourHP = baseDevourHP + hpADScaling * (tyrUltAD + retributionAD);
+						if (Math.abs(nextDevourHP - devourHP) < 1e-9) {
+							devourHP = nextDevourHP;
+							break;
+						}
+						devourHP = nextDevourHP;
+					}
+				}
 
-				championPassiveStats.hp = maxHP.value;
-				totalStats.hp += maxHP.value;
-				bonusStats.hp += maxHP.value;
+				calculatedVariables.belvethDevourBonusHP = devourHP;
+
+				championPassiveStats.hp = devourHP;
+				totalStats.hp += devourHP;
+				bonusStats.hp += devourHP;
 
 				if (calculatedVariables.riftmakerBonusHPToAP) {
 					let infusion = championPassiveStats.hp * calculatedVariables.riftmakerBonusHPToAP;
