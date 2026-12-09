@@ -49,6 +49,10 @@ const definitions = {
 			'ui-basic-attack-double-counting',
 			`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
 		),
+		averageSetting: useSimpleDescription(
+			'ui-basic-attack-average-setting',
+			`The <b>"average"</b> basic attack settings is basically: if you have 25% crit chance, your <i>average</i> auto attack damage is 75% normal strike damage and 25% crit strike damage. With 100 <scalead>%i:${STAT_ICON.attackDamage}%AD</scalead> it would be <span class="code-like">100 * 0.75 + 200 * 0.25 = 125</span>. This does not factory the in-game [crit pity system](https://wiki.leagueoflegends.com/en-us/Critical_strike#Algorithm).`,
+		),
 		customValueBriar: useSimpleDescription(
 			'ui-custom-value-briar',
 			`Lets you add arbitrary values to be calculated for the <i>column's source</i>. For example, you could check how much <healing>healing</healing> a ${linkedFormattedItemImage('redemption')} from a different champion will give ${linkedFormattedChampionImage('Briar')}, factoring in her passive.`,
@@ -267,6 +271,7 @@ const applyXOnTargetStepConfigs = {
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
 									<!-- basic attack, wits end end custom total showing the double counting -->
 									<div class="tmp-image" />
+									<p class="game-description" v-html="definitions.results.averageSetting.value" />
 								</dd>
 								<dt>custom total</dt>
 								<dd>

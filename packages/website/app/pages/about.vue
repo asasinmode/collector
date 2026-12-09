@@ -317,7 +317,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 		dl > dt,
 		> details > summary {
-			--at-apply: 'text-[length:--fluid-22-26] font-600 text-white';
+			--at-apply: 'text-[length:--fluid-22-24] font-600 text-white';
 		}
 
 		dl {
