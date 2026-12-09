@@ -216,8 +216,7 @@ test('Rammus, dragons & percentage items', async (t) => {
 			armor: 179,
 			magicResist: 132,
 		});
-		/* game shows 3596, see help page for known discrepancies */
-		assert.equal(damageSource.maxHealth.value, 3595);
+		assert.equal(damageSource.maxHealth.value, 3595 /* game shows 3596, see help page for known discrepancies */);
 	});
 
 	await t.test('bloodmail, mountain/infernal & mid quest interactions', async (t) => {
