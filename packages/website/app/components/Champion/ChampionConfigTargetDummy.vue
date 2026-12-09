@@ -56,7 +56,7 @@ onMounted(() => {
 });
 
 function reset(event: MouseEvent, statName: IChampionStatName) {
-	updateStat(statName, props.damageSource.stats.value.initial[statName] * (CHAMPION_STAT_META[statName] ? 100 : 1), (event.currentTarget as HTMLElement).previousElementSibling as HTMLInputElement);
+	updateStat(statName, props.damageSource.stats.value.initial[statName] * (CHAMPION_STAT_META[statName].isPercentage ? 100 : 1), (event.currentTarget as HTMLElement).previousElementSibling as HTMLInputElement);
 }
 
 function resetAll() {
