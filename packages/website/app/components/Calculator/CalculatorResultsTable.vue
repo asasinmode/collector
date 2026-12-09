@@ -1982,7 +1982,7 @@ defineExpose({
 						--at-apply: 'self-center inline-max';
 
 						> input {
-							--at-apply: 'size-[--fluid-20-18-t640] align-[-3.5px] me-[0.25ch]';
+							--at-apply: 'size-[--checkbox-input-size] align-[-3.5px] me-[0.25ch]';
 						}
 					}
 
@@ -2365,7 +2365,7 @@ defineExpose({
 								}
 
 								> input {
-									--at-apply: 'size-[--fluid-20-18-t640]';
+									--at-apply: 'size-[--checkbox-input-size]';
 								}
 							}
 						}

@@ -23,7 +23,7 @@ const { bind, bindPopover } = useInfoTooltip();
 
 <template>
 	<template v-if="tooltip">
-		<span :aria-describedby="`${idPrefix}-tooltip-${idSuffix}`" class="info-tooltip-trigger" :tabindex v-bind="bind(undefined, true)">
+		<span :aria-describedby="`${idPrefix}-tooltip-${idSuffix}`" class="info-tooltip-trigger" :tabindex v-bind="bind(undefined, true)" @click.prevent="">
 			<slot name="trigger">
 				<span>additional info</span>
 			</slot>
