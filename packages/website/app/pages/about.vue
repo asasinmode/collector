@@ -204,7 +204,7 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 
 			@media (width >= 1504px) {
 				& {
-					--at-apply: 'col-start-3 sticky inset-bs-8 self-start';
+					--at-apply: 'col-start-3 sticky inset-bs-8 self-start max-block-[85vh] of-y-auto';
 					/* span all implicit content rows so the nav doesn't inflate first row's (h1) height; relies on #about/#guide having no row-gap */
 					grid-row: 1 / span 100;
 					translate: var(--fluid-f1504-10-92-t1920) 0px;
