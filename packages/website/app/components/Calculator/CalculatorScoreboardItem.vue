@@ -2181,6 +2181,7 @@ defineExpose({ el });
 			.runes {
 				--at-apply: 'b b-[--ui-btn-border-clr] b-e-0 relative';
 				grid-area: runes;
+				anchor-name: --scoreboard-item-runes;
 
 				@media (width < 460px) {
 					& {
@@ -2266,6 +2267,8 @@ defineExpose({ el });
 				}
 
 				.hover-tooltip.champion-rune {
+					position-anchor: --scoreboard-item-runes;
+
 					.game-description {
 						rules {
 							--at-apply: 'italic';
@@ -2304,6 +2307,12 @@ defineExpose({ el });
 				}
 
 				.hover-tooltip.champion-stat {
+					@media (width < 460px) {
+						& {
+							position-try-fallbacks: --scoreboard-stat-tooltip-flip-block, --hover-tooltip-sheet;
+						}
+					}
+
 					dl {
 						--at-apply: 'leading-5.5 b-t b-[--ui-btn-border-clr] pt-[--footer-pt] mt-[--footer-mt]';
 
