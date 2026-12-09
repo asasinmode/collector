@@ -33,7 +33,7 @@ const value = defineModel<number>();
 		--at-apply: 'grid grid-cols-[max-content_auto_minmax(0,1fr)] grid-rows-1 items-center relative';
 
 		> input {
-			--at-apply: 'mt-px';
+			--at-apply: 'size-[--checkbox-input-size] me-0.25';
 		}
 	}
 }

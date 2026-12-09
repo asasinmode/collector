@@ -138,6 +138,7 @@
 		--default-hover-tooltip-p: calc(2 * var(--spacing));
 		/* for scoreboard items and results table, the pretend buttons for moving and such */
 		--manipulate-btn-size: var(--fluid-32-28-t512);
+		--checkbox-input-size: var(--fluid-20-18-t640);
 
 		--venmbr-input-py: calc(0.5 * var(--spacing));
 		--venmbr-input-px: calc(1 * var(--spacing));
@@ -306,6 +307,12 @@
 	@position-try --scoreboard-config-el-tooltip-flip-block {
 		inset-block-end: auto;
 		inset-block-start: calc(anchor(end) - 1px);
+	}
+
+	/* for scoreboard items champion stat tooltip on < 460px. Stats has no bottom border there, so align with the top border of runes below it */
+	@position-try --scoreboard-stat-tooltip-flip-block {
+		inset-block-end: auto;
+		inset-block-start: calc(anchor(end));
 	}
 
 	/* for results sections. They have different top/bottom paddings and look off if are just flip block */
