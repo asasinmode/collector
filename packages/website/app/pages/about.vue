@@ -57,7 +57,15 @@ let appVersion = '1.0';
 				<li><NuxtLink to="#support">support</NuxtLink></li>
 				<li><NuxtLink to="#roadmap">roadmap</NuxtLink></li>
 				<li><NuxtLink to="#acknowledgements">acknowledgements</NuxtLink></li>
-				<li><NuxtLink to="#misc">misc</NuxtLink></li>
+				<li>
+					<NuxtLink to="#misc">misc</NuxtLink>
+					<ul>
+						<li><NuxtLink to="#league-new-dawn">League New Dawn</NuxtLink></li>
+						<li><NuxtLink to="#versioning">alpha/beta/release versions</NuxtLink></li>
+						<li><NuxtLink to="#ads-paywalling">ads and paywalling</NuxtLink></li>
+						<li><NuxtLink to="#discord">discord</NuxtLink></li>
+					</ul>
+				</li>
 				<li><NuxtLink to="#privacy-policy">privacy policy</NuxtLink></li>
 			</ul>
 		</nav>
@@ -144,13 +152,13 @@ let appVersion = '1.0';
 
 		<TextPageHeading id="misc" text="misc" />
 		<dl>
-			<dt>league new dawn (next)</dt>
+			<dt id="league-new-dawn">league new dawn (next) <TextPageSectionLink target="league-new-dawn" text="league new dawn" /></dt>
 			<dd>
 				As of writing this (<time datetime="2026-11-15">11.15.2026</time>), a <NuxtLink to="https://youtu.be/vs3p3mNhRXo?si=7V1_qM-P3ocWsVYF" target="_blank">teaser for League of Legends: New Dawn</NuxtLink>. From the looks of it, a lot of
 				systems will be updated/reworked. As details of what exactly is being changed come out, I will update <NuxtLink to="#roadmap">the roadmap</NuxtLink> to say which, and in what ways, parts of <strong>lolcalc</strong> are affected.
 				Personally, man that's a lot of work
 			</dd>
-			<dt>alpha/beta/release versions</dt>
+			<dt id="versioning">alpha/beta/release versions <TextPageSectionLink target="league-new-dawn" text="versioning" /></dt>
 			<dd>
 				<p>
 					The current <span class="code-like">alpha</span> version will end when the <strong>stats</strong> and <strong>basic attack damage</strong> of all champions and their <u>passives</u> (not QWER) are calculated properly with any
@@ -161,16 +169,22 @@ let appVersion = '1.0';
 					>. The newest version and the changelog can be found on the <NuxtLink to="https://github.com/asasinmode/lolcalc/releases" target="_blank">github releases page</NuxtLink>
 				</p>
 			</dd>
-			<dt>ads and paywalling</dt>
+			<dt id="ads-paywalling">ads and paywalling <TextPageSectionLink target="ads-paywalling" text="ads and paywalling" /></dt>
 			<dd>
 				I will try my best to keep the calculator and all of its features free (+ it's
 				<NuxtLink to="https://github.com/asasinmode/lolcalc" target="_blank">open source</NuxtLink>). That said, hosting costs money and maintaining it takes a lot of my time and effort. Please consider
 				<NuxtLink to="#support">supporting the project</NuxtLink>
 			</dd>
-			<dt>discord? telegram? whatsapp group chat?</dt>
+			<dt id="discord">discord? telegram? whatsapp group chat? <TextPageSectionLink target="discord" text="discord" /></dt>
 			<dd>
-				These and other chat platforms are cool but anything discussed there doesn't show up when I google it. If you think other people might find whatever you want to discuss/need help with useful, open a
-				<NuxtLink to="https://github.com/asasinmode/lolcalc/discussions" target="_blank">discussion on the project's github page</NuxtLink>. You can message me directly as well, contact info at the bottom of the page.
+				<p>
+					These and other chat platforms are cool, but anything discussed there doesn't show up when I google it. If you think other people might find whatever you want to discuss/need help with useful, open a
+					<NuxtLink to="https://github.com/asasinmode/lolcalc/discussions" target="_blank">discussion on the project's github page</NuxtLink>.
+				</p>
+				<p>
+					If you want to be in a community dedicated to League of Legends theorycrafting, I encourage you to share this tool and your findings in the communities you are already in, whether they are subreddits, discord servers or lobby
+					chats in the League client. You can message me directly as well, contact info at the bottom of the page.
+				</p>
 			</dd>
 		</dl>
 
