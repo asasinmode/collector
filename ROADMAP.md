@@ -49,6 +49,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
 - [ ] update wiki dmg modifiers article
 - [ ] remaining dmg mults + jinx Q, draven Q, cait headshot, warwick and malzahar (or other "tick" damages) fizz passive/amumu E interaction
+- [ ] update [wiki damage modifier article](https://wiki.leagueoflegends.com/en-us/Damage_modifier/)
 
 ## finish beta (first release)
 
