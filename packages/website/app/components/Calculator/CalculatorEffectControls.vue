@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import type { IExtraComponentProps } from '~/utils/types';
 
 defineProps<Pick<IExtraComponentProps, 'idSuffix'> & { noApply?: boolean; snapshotText?: string }>();
@@ -96,7 +96,7 @@ function refresh(event: MouseEvent) {
 
 		[popover] {
 			--at-apply: 'p-[--default-hover-tooltip-p]';
-			position-anchor: --extra-container;
+			position-anchor: --config-els-container;
 			justify-self: anchor-center;
 			inset-block-start: calc(anchor(end) - 1px);
 
