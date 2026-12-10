@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
-import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion.js';
+import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import { STAT_ICON, CHAMPIONS, CHAMPION_IMAGES } from '@lolcalc/data/index';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
 import { version as rawPackageVersion } from '~~/package.json';

@@ -18,6 +18,10 @@ export function replaceStringtableVariables(
 	unknownStringtableVariables: Map<string, Set<string>> = new Map(),
 	stringtableVariables: Map<string, string> = new Map(),
 ): IReplaceStringtableVariablesRV {
+	if (!text.includes('{{')) {
+		return { replaced: text, stringtableVariables, unknownStringtableVariables };
+	}
+
 	const replaced = text.replace(/\{\{ ?(.+?) ?\}\}/g, (_, name) => {
 		let variableName = name.toLowerCase();
 

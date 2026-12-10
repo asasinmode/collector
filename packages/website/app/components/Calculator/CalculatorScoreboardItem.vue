@@ -6,8 +6,8 @@ import { formatChampionStatValue } from '@lolcalc/core/DamageSource';
 import type { IChampionAbilityId, IDragonAbilityId, IGameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { replaceGameIcons } from '@lolcalc/core/misc';
-import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion';
 import { cooldownReductionPercentageFromHaste } from '@lolcalc/core/specifics/champion/shared';
+import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import type { IHypotheticalMiscSpecifics } from '@lolcalc/core/specifics/misc';
 import { MISC_SPECIFICS } from '@lolcalc/core/specifics/misc';
 import { replaceGameVariables } from '@lolcalc/core/variables/game';
@@ -22,7 +22,7 @@ import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import { toValue } from 'vue';
 import type { IScoreboardItemChampionAbilityTooltipShowData } from '@/utils/types';
-import { CHAMPION_COMPONENTS } from '~/components/Champion';
+import { getChampionConfigComponents } from '~/components/Champion';
 import { DRAGON_COMPONENTS } from '~/components/Dragon';
 import { ITEM_COMPONENTS } from '~/components/Item';
 import { LoadingConfigEl } from '~/utils/component';
@@ -292,8 +292,7 @@ function startItemDrag(event: DragEvent, index: number) {
 
 const championConfigEls = computed<Component[]>((): Component[] => {
 	if (props.value.champion.value) {
-		const component = CHAMPION_COMPONENTS[props.value.champion.value.id as IChampionId]?.config;
-		return component ? (Array.isArray(component) ? component : [component]) : [];
+		return getChampionConfigComponents(props.value.champion.value.id as IChampionId);
 	}
 	return [];
 });

@@ -6,8 +6,7 @@ import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import type { IGameImageData } from '@lolcalc/core/misc';
 import { gameAbilityImage, simpleDescriptionFormatting } from '@lolcalc/core/misc';
 import { specificKnownVariables } from '@lolcalc/core/specifics';
-import type { IHypotheticalChampionSpecifics } from '@lolcalc/core/specifics/champion';
-import { CHAMPION_SPECIFICS, IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion';
+import { IMPLEMENTED_CHAMPION_IDS, useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import type { IHypotheticalDragonSpecifics } from '@lolcalc/core/specifics/dragon';
 import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon';
 import type { IHypotheticalEffectSpecifics } from '@lolcalc/core/specifics/effect';
@@ -586,15 +585,15 @@ async function hydrateResultSection(section: IDamageResultTableSection) {
 		hoverTooltipData: any;
 
 	if (abilityId.type === AbilityType.champion) {
-		const champion = await useChampion(abilityId.id);
+		const [champion, championSpecific] = await Promise.all([useChampion(abilityId.id), useChampionSpecific(abilityId.id)]);
 		/* since abilities are added eagerly despite potentially needing to await something to fully resolve, if the champion is not resolved then remove the section. Unknown champions can be added when restoring state */
 		if (!champion?.abilities[abilityId.abilityKey].variants[abilityId.abilityVariantIndex]) {
 			removeBeingAddedSection(section);
 			return;
 		}
 
-		const championVariables = specificKnownVariables((CHAMPION_SPECIFICS as IHypotheticalChampionSpecifics)[abilityId.id]?.variables);
-		const abilityVariables = specificKnownVariables((CHAMPION_SPECIFICS as IHypotheticalChampionSpecifics)[abilityId.id]?.[abilityId.abilityKey]?.variables);
+		const championVariables = specificKnownVariables(championSpecific?.variables);
+		const abilityVariables = specificKnownVariables(championSpecific?.[abilityId.abilityKey]?.variables);
 
 		const precomputedDescription = computeAbilityDescription(champion, abilityId, undefined, {
 			replaceWithName: true,

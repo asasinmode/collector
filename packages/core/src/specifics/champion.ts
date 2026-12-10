@@ -1,41 +1,14 @@
-import { CHAMPIONS } from '@lolcalc/data';
 import type { IChampionAbilityVariant, IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey, IChampionStats } from '@lolcalc/shared';
 import type { ComputedRef } from 'vue';
 import type { DamageSource, IBasicAttackVarsHook, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupDataSetup, IProviderGroupImageText } from '../DamageSource';
 import * as champions from './champion/index.ts';
+import { registerLoadedChampionSpecifics } from './championLoader.ts';
 import type { IAbilityImgIndexGetter, IEffectControlsProps, ISpecificVariables } from './index';
-
-export const IMPLEMENTED_CHAMPION_IDS: IChampionId[] = [
-	'Chogath',
-	'Vladimir',
-	'Zeri',
-	'Amumu',
-	'Lucian',
-	'Vi',
-	'Ekko',
-	'Jinx',
-	'Caitlyn',
-	'Ambessa',
-	'Kaisa',
-	'Heimerdinger',
-	'Viktor',
-	'Singed',
-	'Warwick',
-	'Mel',
-	'Jayce',
-	'Akali',
-	'Orianna',
-	'Syndra',
-	'Ezreal',
-	'Shen',
-	'Ivern',
-	'Draven',
-];
-IMPLEMENTED_CHAMPION_IDS.sort((a, b) => CHAMPIONS[a].name.localeCompare(CHAMPIONS[b].name));
 
 /** specific champions' helpers, utils and calculations */
 export const CHAMPION_SPECIFICS: typeof champions = { ...champions } satisfies IHypotheticalChampionSpecifics;
+registerLoadedChampionSpecifics(CHAMPION_SPECIFICS);
 
 export type TChampionSpecifics = typeof CHAMPION_SPECIFICS;
 export type IHypotheticalChampionSpecifics = {

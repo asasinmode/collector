@@ -3,7 +3,7 @@ import { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { linkedFormattedItemImage, linkedFormattedChampionImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import type { IGameImageData } from '@lolcalc/core/misc';
-import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/champion';
+import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import { ICON_GOLD, imgUrl, PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { IDragonName } from '@lolcalc/data/types';
 import type { EffectObjectName, IBasicAttackVars, IChampionStatName, IVariableModifyMeta } from '@lolcalc/shared';

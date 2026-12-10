@@ -57,13 +57,22 @@ export const CHAMPION_KEY_TO_ID: Record<string, IChampionId> = Object.fromEntrie
 export const CHAMPION_ID_TO_KEY: Record<IChampionId, string> = Object.fromEntries(Object.entries(CHAMPION_KEY_TO_ID).map(([key, id]) => [id as IChampionId, key])) as Record<IChampionId, string>;
 
 const championCache = new Map<IChampionId, Promise<IChampion>>();
+const loadedChampionCache = new Map<IChampionId, IChampion>();
+
+export function getLoadedChampion(id: IChampionId | (string & {})): IChampion | undefined {
+	return loadedChampionCache.get(id as IChampionId);
+}
 
 export function useChampion(id: IChampionId | (string & {})): Promise<IChampion> {
 	const cacheHit = championCache.get(id as IChampionId);
 	if (cacheHit) {
 		return cacheHit;
 	}
-	const promise = import(`../files/champion/${id}.json`, { with: { type: 'json' } }).then((module) => module.default);
+	const promise = import(`../files/champion/${id}.json`, { with: { type: 'json' } }).then((module) => {
+		const champion: IChampion = module.default;
+		loadedChampionCache.set(id as IChampionId, champion);
+		return champion;
+	});
 	championCache.set(id as IChampionId, promise);
 	return promise;
 }

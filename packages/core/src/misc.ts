@@ -12,13 +12,14 @@ import type { IGameAbilityId } from './GameAbilityId';
 import { GameAbilityId } from './GameAbilityId.ts';
 import { EFFECTS_META } from './specifics/effectsMeta.ts';
 
-const statIconNameValues = Object.values(STAT_ICON);
+const STAT_ICON_NAME_SET = new Set(Object.values(STAT_ICON));
 
 /**
  * images found in [assets/ux/fonts/texticons/lol/champion](https://raw.communitydragon.org/16.13/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/champion) that are also encountered in some champion ability descriptions without the extension like `%i:asolstackicon%` or `%i:kindredpassiveicon%`
  * list of champion icons or, when `[string, string]` also renames. For example locke's icon string is `LockeStackIcon` but file is `lockescalingicon`
  */
 const championGameIcons: (string | [string, string])[] = ['asolstackicon', 'kindredpassiveicon', 'nasusstackicon', 'sennascalingicon', 'shyvana', 'smolder', 'threshscalingicon', ['lockestackicon', 'lockescalingicon']];
+const CHAMPION_GAME_ICON_MAP = new Map<string, string>(championGameIcons.map((entry) => (typeof entry === 'string' ? [entry, entry] : entry)));
 
 const STAT_ICON_VALUE_TO_STAT = Object.fromEntries(Object.entries(STAT_ICON).map(([key, value]) => [value, key])) as Record<string, any>;
 
@@ -27,11 +28,17 @@ const STAT_ICON_ALT_SOURCES: Partial<Record<keyof typeof STAT_ICON, string>> = {
 };
 
 export function replaceGameIcons(text: string, subpath?: string, addAlt = true): string {
-	return text
-		.replace(/%i:(\w+)%/g, (_, name: string) => {
-			name = name.toLocaleLowerCase();
-			const championIconRename = championGameIcons.findLast((el) => el[0] === name);
-			const isChampionIcon = championIconRename || championGameIcons.includes(name);
+	const hasIcon = text.includes('%i:');
+	const hasOnHit = text.includes('{{');
+	if (!hasIcon && !hasOnHit) {
+		return text;
+	}
+
+	if (hasIcon) {
+		text = text.replace(/%i:(\w+)%/g, (_, name: string) => {
+			name = name.toLowerCase();
+			const championIconName = CHAMPION_GAME_ICON_MAP.get(name);
+			const isChampionIcon = championIconName !== undefined;
 
 			let altSource: string | undefined;
 			if (addAlt) {
@@ -46,10 +53,16 @@ export function replaceGameIcons(text: string, subpath?: string, addAlt = true):
 			}
 
 			return `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/${
-				statIconNameValues.includes(name) ? 'statsicon' : (subpath ?? (isChampionIcon ? 'champion' : 'gameplay'))
-			}/${championIconRename?.[1] ?? name}.png" width="20" height="20" ${altSource ? `alt="${altSource} icon"` : 'aria-hidden="true"'}>`;
-		})
-		.replace(/\{\{ ?Item_Keyword_OnHit ?\}\}/g, `${ICON_ON_HIT_IMG} <onhit>On-Hit</onhit>`);
+				STAT_ICON_NAME_SET.has(name) ? 'statsicon' : (subpath ?? (isChampionIcon ? 'champion' : 'gameplay'))
+			}/${championIconName ?? name}.png" width="20" height="20" ${altSource ? `alt="${altSource} icon"` : 'aria-hidden="true"'}>`;
+		});
+	}
+
+	if (hasOnHit) {
+		text = text.replace(/\{\{ ?Item_Keyword_OnHit ?\}\}/g, `${ICON_ON_HIT_IMG} <onhit>On-Hit</onhit>`);
+	}
+
+	return text;
 }
 
 export type IGameImageData = [src: string, width: number, height?: number, abilityName?: string] | (ITexture & { abilityName?: string });

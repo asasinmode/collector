@@ -77,6 +77,7 @@ export const ITEM_TO_CHAMPION_STATS: Record<Exclude<IItemStat, 'PercentBaseHPReg
 };
 
 export const MULTIPLICATIVE_CHAMPION_STATS: IChampionStatName[] = ['slowResist', 'tenacity', 'percentArmorPen', 'percentMagicPen'];
+export const MULTIPLICATIVE_CHAMPION_STATS_SET = new Set<IChampionStatName>(MULTIPLICATIVE_CHAMPION_STATS);
 
 export const ITEM_SHOP_STAT_FILTERS = {
 	attackDamage: {
@@ -253,6 +254,8 @@ export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS: IChampionId[] = [
 	'Zed',
 	'Zeri',
 ];
+
+export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS_SET = new Set<IChampionId>(ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS);
 
 /** lowercases and replaces `.dds` in strings like `ASSETS/Characters/Kayn/HUD/Icons2D/Kayn_E_Primary.dds` */
 export function formatImagePath(value: string) {

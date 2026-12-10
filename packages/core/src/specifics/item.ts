@@ -9,7 +9,7 @@ import type { IChampionId, IItem, IShopItem } from '@lolcalc/data/types';
 import type { IStatsCalculationResult, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
-import { computed } from 'vue';
+import { computed, toRaw } from 'vue';
 import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariables, IVariableValueResult } from '.';
 import { addMultiplicative, combineCompounding, combineRecursive } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IDamageIOVarsHook, IProviderGroupImageText, IProviderGroupInternalItemData, IBasicAttackVarsHook } from '../DamageSource';
@@ -4445,58 +4445,132 @@ export interface IItemModifyVariableFunction {
 	(value: number, meta: IVariableModifyMeta, self: DamageSource, damageTarget?: DamageSource): number;
 }
 
-export function calculateItemDiscount(itemId: string, inventory: (IItem | undefined)[], inComponent = false, consumedInventoryIndexes: number[] = []): number {
-	if (inComponent) {
-		const inventoryIndex = inventory.findIndex((item, i) => item?.id === itemId && !consumedInventoryIndexes.includes(i));
-		if (~inventoryIndex) {
-			consumedInventoryIndexes.push(inventoryIndex);
-			return ITEMS[itemId]!.gold.total;
-		}
-	}
+const RANGED_ONLY_ITEMS_SET = new Set<string>(RANGED_ONLY_ITEMS);
+const UPGRADED_SUPPORT_ITEMS_SET = new Set<string>(UPGRADED_SUPPORT_ITEMS);
 
-	return (ITEMS[itemId]!.from || []).reduce((discount, componentId) => discount + calculateItemDiscount(componentId, inventory, true, consumedInventoryIndexes), 0);
+function unwrapInventory(inventory: (IItem | undefined)[]): (IItem | undefined)[] {
+	const raw = toRaw(inventory);
+	if (raw !== inventory) {
+		/* track array mutations via ARRAY_ITERATE_KEY once so callers inside computed() stay reactive without per-element proxy traps */
+		void inventory.includes(undefined);
+	}
+	return raw;
 }
 
-export function consumeItemComponents(itemId: string, inventory: (IItem | undefined)[], consumedInventoryIndexes: number[] = [], inComponent = false): number[] {
+function hasInventoryItem(inventory: (IItem | undefined)[]): boolean {
+	for (let i = 0; i < inventory.length; i++) {
+		if (inventory[i]) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function collectConsumedComponents(itemId: string, inventory: (IItem | undefined)[], consumedInventoryIndexes: number[] | undefined, inComponent: boolean): number[] | undefined {
 	if (inComponent) {
-		const inventoryIndex = inventory.findIndex((item, i) => item?.id === itemId && !consumedInventoryIndexes.includes(i));
-		if (~inventoryIndex) {
-			consumedInventoryIndexes.push(inventoryIndex);
-			return consumedInventoryIndexes;
+		for (let i = 0; i < inventory.length; i++) {
+			if (inventory[i]?.id === itemId && !consumedInventoryIndexes?.includes(i)) {
+				if (consumedInventoryIndexes) {
+					consumedInventoryIndexes.push(i);
+				} else {
+					consumedInventoryIndexes = [i];
+				}
+				return consumedInventoryIndexes;
+			}
 		}
 	}
 
-	for (const componentId of ITEMS[itemId]!.from || []) {
-		consumeItemComponents(componentId, inventory, consumedInventoryIndexes, true);
+	const from = ITEMS[itemId]!.from;
+	if (from) {
+		for (let i = 0; i < from.length; i++) {
+			consumedInventoryIndexes = collectConsumedComponents(from[i]!, inventory, consumedInventoryIndexes, true);
+		}
 	}
 
 	return consumedInventoryIndexes;
 }
 
+export function calculateItemDiscount(itemId: string, inventory: (IItem | undefined)[], inComponent = false, consumedInventoryIndexes?: number[]): number {
+	const rawInventory = unwrapInventory(inventory);
+	if (!inComponent && (!ITEMS[itemId]!.from?.length || !hasInventoryItem(rawInventory))) {
+		return 0;
+	}
+
+	const startLength = consumedInventoryIndexes?.length ?? 0;
+	const consumed = collectConsumedComponents(itemId, rawInventory, consumedInventoryIndexes, inComponent);
+	if (!consumed) {
+		return 0;
+	}
+
+	let discount = 0;
+	for (let i = startLength; i < consumed.length; i++) {
+		discount += ITEMS[rawInventory[consumed[i]!]!.id]!.gold.total;
+	}
+	return discount;
+}
+
+export function consumeItemComponents(itemId: string, inventory: (IItem | undefined)[], consumedInventoryIndexes?: number[], inComponent = false): number[] {
+	const rawInventory = unwrapInventory(inventory);
+	if (!inComponent && (!ITEMS[itemId]!.from?.length || !hasInventoryItem(rawInventory))) {
+		return consumedInventoryIndexes ?? [];
+	}
+
+	return collectConsumedComponents(itemId, rawInventory, consumedInventoryIndexes, inComponent) ?? [];
+}
+
 export function itemBuyability(item: IItem, target: DamageSource | undefined, consumeComponents = true, transformBoots = false, isMove = false): IShopItem['buyability'] {
-	let buyability: IShopItem['buyability'] = 1;
-
 	if (!target) {
-		return buyability;
+		return 1;
 	}
 
-	let inventoryAfterBuying = target.items.value;
-
-	if (consumeComponents) {
-		const inventoryIndexesConsumedOnBuy = consumeItemComponents(item.id, target.items.value);
-		inventoryAfterBuying = target.items.value.map((item, index) => (inventoryIndexesConsumedOnBuy.includes(index) ? undefined : item));
-	}
-
+	const roleQuest = target.roleQuest.value;
 	if (
-		(target.champion.value && target.champion.value.id !== 'Jayce' && !target.stats.value.isRanged && (RANGED_ONLY_ITEMS as string[]).includes(item.id)) ||
-		(!(transformBoots && isMove && item.isBoots) && inventoryAfterBuying.some((boughtItem) => boughtItem && boughtItem.itemGroups?.some((group) => item.itemGroups?.includes(group)))) ||
-		(!transformBoots && target && target.roleQuest.value !== 'mid' && item.isBoots && item.epicness === 7) ||
-		(target.roleQuest.value !== 'support' && UPGRADED_SUPPORT_ITEMS.includes(item.id))
+		(RANGED_ONLY_ITEMS_SET.has(item.id) && target.champion.value && target.champion.value.id !== 'Jayce' && !target.stats.value.isRanged) ||
+		(!transformBoots && roleQuest !== 'mid' && item.isBoots && item.epicness === 7) ||
+		(roleQuest !== 'support' && UPGRADED_SUPPORT_ITEMS_SET.has(item.id))
 	) {
-		buyability = -1;
-	} else if (!isMove && inventoryAfterBuying.slice(0, 6).filter(Boolean).length > 5 && (target.roleQuest.value !== 'bot' || inventoryAfterBuying[6])) {
-		buyability = 0;
+		return -1;
 	}
 
-	return buyability;
+	const rawInventory = unwrapInventory(target.items.value);
+	if (!hasInventoryItem(rawInventory)) {
+		return 1;
+	}
+
+	const consumedIndexes = consumeComponents && item.from?.length ? collectConsumedComponents(item.id, rawInventory, undefined, false) : undefined;
+
+	const itemGroups = item.itemGroups;
+	if (itemGroups?.length && !(transformBoots && isMove && item.isBoots)) {
+		for (let i = 0; i < rawInventory.length; i++) {
+			if (consumedIndexes?.includes(i)) {
+				continue;
+			}
+			const boughtGroups = rawInventory[i]?.itemGroups;
+			if (!boughtGroups?.length) {
+				continue;
+			}
+			for (let j = 0; j < boughtGroups.length; j++) {
+				if (itemGroups.includes(boughtGroups[j]!)) {
+					return -1;
+				}
+			}
+		}
+	}
+
+	if (!isMove) {
+		let hasEmptySlot = rawInventory.length < 6;
+		if (!hasEmptySlot) {
+			for (let i = 0; i < 6; i++) {
+				if (!rawInventory[i] || consumedIndexes?.includes(i)) {
+					hasEmptySlot = true;
+					break;
+				}
+			}
+		}
+		if (!hasEmptySlot && (roleQuest !== 'bot' || (rawInventory[6] && !consumedIndexes?.includes(6)))) {
+			return 0;
+		}
+	}
+
+	return 1;
 }

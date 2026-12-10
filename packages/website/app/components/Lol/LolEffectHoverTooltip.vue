@@ -4,8 +4,8 @@ import { computeAbilityDescription, computeDragonAbilityDescription, computeEffe
 import type { IGameImageData } from '@lolcalc/core/misc';
 import { gameAbilityImage } from '@lolcalc/core/misc';
 import { specificKnownVariables } from '@lolcalc/core/specifics';
-import type { IHypotheticalChampionSpecifics } from '@lolcalc/core/specifics/champion';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import type { IChampionSpecific } from '@lolcalc/core/specifics/champion';
+import { useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import type { IHypotheticalDragonSpecifics } from '@lolcalc/core/specifics/dragon';
 import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon';
 import type { IEffectSpecific } from '@lolcalc/core/specifics/effect';
@@ -25,6 +25,7 @@ const { isTooltipPinned, isTooltipExpanded, isTooltipAugmented } = useTooltipSta
 
 const abilityImage = shallowRef<IGameImageData>(['', 0]);
 const champion = shallowRef<IChampion>();
+const championSpecific = shallowRef<IChampionSpecific<any>>();
 const isLoading = ref(false);
 
 const effectSpecific = computed<IEffectSpecific | undefined>(() => props.abilityId && (EFFECT_SPECIFICS[props.abilityId.id] as IEffectSpecific));
@@ -36,14 +37,16 @@ watch(
 	async (abilityId) => {
 		if (abilityId?.type === AbilityType.champion) {
 			isLoading.value = true;
-			useChampion(abilityId.id).then((usedChampion) => {
+			Promise.all([useChampion(abilityId.id), useChampionSpecific(abilityId.id)]).then(([usedChampion, usedChampionSpecific]) => {
 				if (sourceAbilityId.value?.id === usedChampion.id) {
 					champion.value = usedChampion;
+					championSpecific.value = usedChampionSpecific;
 				}
 				isLoading.value = false;
 			});
 		} else {
 			champion.value = undefined;
+			championSpecific.value = undefined;
 		}
 		if (abilityId) {
 			gameAbilityImage(abilityId).then((data) => {
@@ -72,7 +75,7 @@ const sourceAbilityDescription = computed<IComputedAbilityDescription | ICompute
 	if (type === AbilityType.champion && champion.value && champion.value.id === id) {
 		/* might have to resolve champion & ability variant variables too, the same way DamageSource does in computed variables. For now this is enough */
 		return computeAbilityDescription(champion.value, sourceAbilityId.value, props.damageSource, {
-			overrideVariables: specificKnownVariables((CHAMPION_SPECIFICS as IHypotheticalChampionSpecifics)[id]?.[sourceAbilityId.value.abilityKey]?.variables),
+			overrideVariables: specificKnownVariables(championSpecific.value?.[sourceAbilityId.value.abilityKey]?.variables),
 		});
 	}
 

@@ -157,9 +157,22 @@ const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 		hoveredAppliedEffect.value = appliedEffect ?? damageSource.value?.getEffect(effectId.id)?.[0];
 
 		if (specific?.damageSourceOverrides) {
-			hoveredEffectTooltipOverrideDamageSource.value = hoveredAppliedEffect.value?.source.value?.clone(specific.damageSourceOverrides, true) ?? new DamageSource(specific.damageSourceOverrides, true, true);
+			const overrideSource = hoveredAppliedEffect.value?.source.value?.clone(specific.damageSourceOverrides, true) ?? new DamageSource(specific.damageSourceOverrides, true, true);
 			if (specific.sourceAbility.type === AbilityType.champion) {
-				useChampion(specific.sourceAbility.id).then((champion) => hoveredEffectTooltipOverrideDamageSource.value && (hoveredEffectTooltipOverrideDamageSource.value.champion.value = champion));
+				if (hoveredAppliedEffect.value?.source.value?.champion.value?.id === specific.sourceAbility.id) {
+					overrideSource.champion.value = hoveredAppliedEffect.value.source.value.champion.value;
+					hoveredEffectTooltipOverrideDamageSource.value = overrideSource;
+				} else {
+					hoveredEffectTooltipOverrideDamageSource.value = undefined;
+					useChampion(specific.sourceAbility.id).then((champion) => {
+						if (hoveredEffectId.value?.id === effectId.id) {
+							overrideSource.champion.value = champion;
+							hoveredEffectTooltipOverrideDamageSource.value = overrideSource;
+						}
+					});
+				}
+			} else {
+				hoveredEffectTooltipOverrideDamageSource.value = overrideSource;
 			}
 		} else {
 			hoveredEffectTooltipOverrideDamageSource.value = undefined;

@@ -1,6 +1,7 @@
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import type { TChampionSpecifics } from '@lolcalc/core/specifics/champion';
+import { getLoadedChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect';
 import { ITEMS_BY_NAME } from '@lolcalc/data/index';
 import type { IChampionId } from '@lolcalc/data/types';
@@ -8,12 +9,51 @@ import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import { ChampionConfigAphelios, ChampionConfigKhaZix, ChampionConfigOrnn, ChampionConfigTargetDummy, ChampionConfigViktor, ChampionConfigMilio, ChampionConfigKayn } from '#components';
 import type { ISpecificComponents } from '~/utils/types';
 
-export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponents>> = {
+interface IChampionConfigFactory {
+	readonly _buildLazyConfig: () => Component[];
+}
+type IChampionSpecificComponents = Omit<ISpecificComponents, 'config'> & {
+	config?: Component | Component[] | IChampionConfigFactory;
+};
+
+function isLazyChampionConfig(config: IChampionSpecificComponents['config']): config is IChampionConfigFactory {
+	return Boolean(config && typeof config === 'object' && '_buildLazyConfig' in config);
+}
+
+function lazyChampionConfig<Id extends keyof TChampionSpecifics>(id: Id, build: (specific: TChampionSpecifics[Id]) => Component | Component[]): IChampionConfigFactory {
+	let cached: Component[] | undefined;
+	return {
+		_buildLazyConfig() {
+			if (!cached) {
+				const specific = getLoadedChampionSpecific(id) as TChampionSpecifics[Id] | undefined;
+				if (!specific) {
+					return [];
+				}
+				const built = build(specific);
+				cached = Array.isArray(built) ? built.map((component) => markRaw(component)) : [markRaw(built)];
+			}
+			return cached;
+		},
+	};
+}
+
+export function getChampionConfigComponents(championId: IChampionId): Component[] {
+	const config = CHAMPION_COMPONENTS[championId]?.config;
+	if (!config) {
+		return [];
+	}
+	if (isLazyChampionConfig(config)) {
+		return config._buildLazyConfig();
+	}
+	return Array.isArray(config) ? config : [config];
+}
+
+export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificComponents>> = {
 	TargetDummy: {
 		config: ChampionConfigTargetDummy,
 	},
 	Akali: {
-		config: [
+		config: lazyChampionConfig('Akali', (Akali) => [
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Akali', 'passive', 0), 'isPassiveMSActive', 'MS active (towards/after crossing the ring)'),
 			booleanConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Akali', 'passive', 0),
@@ -23,14 +63,16 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 				undefined,
 				`Under the hood Akali's passive snapshots the attack range at the moment of crossing the ring, then grants it as bonus (which for example makes ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.rfc))} ${ITEMS_BY_NAME.rfc?.name}'s Sharpshooter apply twice)`,
 				{
-					effectControlsProps: CHAMPION_SPECIFICS.Akali.passive.extraControls,
+					effectControlsProps: Akali.passive.extraControls,
 				},
 			),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Akali', 'w', 0), 'wMSProgress', 'Twilight Shroud move speed (after cast)', CHAMPION_SPECIFICS.Akali.w.derivedMS),
-		],
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Akali', 'w', 0), 'wMSProgress', 'Twilight Shroud move speed (after cast)', Akali.w.derivedMS),
+		]),
 	},
 	Akshan: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Akshan', 'passive', 0), 'passiveMSProgress', 'additional shot cancel MS', CHAMPION_SPECIFICS.Akshan.passive.derivedMS, { derivedSymbolSuffix: '' }),
+		config: lazyChampionConfig('Akshan', (Akshan) =>
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Akshan', 'passive', 0), 'passiveMSProgress', 'additional shot cancel MS', Akshan.passive.derivedMS, { derivedSymbolSuffix: '' }),
+		),
 	},
 	Ambessa: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'passive', 0), 'hasPassiveStack', 'has stack (from using an ability)', false),
@@ -45,16 +87,16 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: ChampionConfigAphelios,
 	},
 	Ashe: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0), 'frostShot', 'apply Frost Shot on target', CHAMPION_SPECIFICS.Ashe.passive.derivedSlow),
+		config: lazyChampionConfig('Ashe', (Ashe) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0), 'frostShot', 'apply Frost Shot on target', Ashe.passive.derivedSlow)),
 	},
 	AurelionSol: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'AurelionSol', 'passive', 0), 'passiveStacks', 'Cosmic Creator stacks'),
 	},
 	Bard: {
-		config: [
+		config: lazyChampionConfig('Bard', (Bard) => [
 			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Bard', 'passive', 0), 'passiveStacks', 'Chimes collected'),
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Bard', 'passive', 0), 'chimeMoveSpeed', 'Chime move speed', 0, CHAMPION_SPECIFICS.Bard.passive.maxChimeMS),
-		],
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Bard', 'passive', 0), 'chimeMoveSpeed', 'Chime move speed', 0, Bard.passive.maxChimeMS),
+		]),
 	},
 	Belveth: {
 		config: [
@@ -66,7 +108,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Chogath', 'r', 0), 'ultStacks', 'Feast stacks'),
 	},
 	Corki: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0), 'eStacksOnTarget', 'Gatling Gun stacks on target', 0, CHAMPION_SPECIFICS.Corki.e.maxStacks),
+		config: lazyChampionConfig('Corki', (Corki) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0), 'eStacksOnTarget', 'Gatling Gun stacks on target', 0, Corki.e.maxStacks)),
 	},
 	Darius: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Darius', 'passive', 0), 'isChampionAtMaxBleed', 'is champion at max bleed stacks', false),
@@ -75,20 +117,20 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Diana', 'passive', 0), 'isPassiveEmpowered', 'empowered Moonsilver Blade', true),
 	},
 	Draven: {
-		config: [
+		config: lazyChampionConfig('Draven', (Draven) => [
 			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Draven', 'passive', 0), 'passiveStacks', 'League of Draven stacks'),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Draven', 'w', 0), 'wMSProgress', 'Blood Rush MS', CHAMPION_SPECIFICS.Draven.w.derivedMS),
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Draven', 'w', 0), 'wMSProgress', 'Blood Rush MS', Draven.w.derivedMS),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Draven', 'w', 0), 'applyWAS', 'Blood Rush attack speed', false),
-		],
+		]),
 	},
 	Ekko: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ekko', 'passive', 0), 'isPassiveMSActive', 'is MS active (3 hits)', false),
 	},
 	Ezreal: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Ezreal', 'passive', 0), 'passiveStacks', 'Spell Force stacks', 0, CHAMPION_SPECIFICS.Ezreal.passive.maxStacks),
+		config: lazyChampionConfig('Ezreal', (Ezreal) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Ezreal', 'passive', 0), 'passiveStacks', 'Spell Force stacks', 0, Ezreal.passive.maxStacks)),
 	},
 	Fiora: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'passive', 0), 'passiveMSProgress', "Duelist's Dance move speed", CHAMPION_SPECIFICS.Fiora.passive.derivedMS),
+		config: lazyChampionConfig('Fiora', (Fiora) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'passive', 0), 'passiveMSProgress', "Duelist's Dance move speed", Fiora.passive.derivedMS)),
 	},
 	Gangplank: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Gangplank', 'passive', 0), 'isPassiveMSActive', 'is MS active', false),
@@ -97,74 +139,74 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Garen', 'passive', 0), 'isPassiveActive', 'apply HP regen (not hit recently)', false),
 	},
 	Graves: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Graves', 'e', 0), 'eStacks', 'True Grit stacks', 0, CHAMPION_SPECIFICS.Graves.e.maxStacks),
+		config: lazyChampionConfig('Graves', (Graves) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Graves', 'e', 0), 'eStacks', 'True Grit stacks', 0, Graves.e.maxStacks)),
 	},
 	Heimerdinger: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Heimerdinger', 'passive', 0), 'isPassiveMSActive', 'is MS active (close to turret)', false),
 	},
 	Irelia: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Irelia', 'passive', 0), 'passiveStacks', 'Ionian Fervor stacks', 0, CHAMPION_SPECIFICS.Irelia.passive.maxStacks),
+		config: lazyChampionConfig('Irelia', (Irelia) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Irelia', 'passive', 0), 'passiveStacks', 'Ionian Fervor stacks', 0, Irelia.passive.maxStacks)),
 	},
 	Ivern: {
-		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0), 'applyW', 'Brushmaker', undefined, undefined, undefined, { onUpdate: CHAMPION_SPECIFICS.Ivern.w.onComponentUpdateValue }),
+		config: lazyChampionConfig('Ivern', (Ivern) => booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0), 'applyW', 'Brushmaker', undefined, undefined, undefined, { onUpdate: Ivern.w.onComponentUpdateValue })),
 	},
 	Jax: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jax', 'passive', 0), 'passiveStacks', 'Relentless Assault stacks', 0, CHAMPION_SPECIFICS.Jax.passive.maxStacks),
+		config: lazyChampionConfig('Jax', (Jax) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jax', 'passive', 0), 'passiveStacks', 'Relentless Assault stacks', 0, Jax.passive.maxStacks)),
 	},
 	Jayce: {
-		config: [
+		config: lazyChampionConfig('Jayce', (Jayce) => [
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Jayce', 'passive', 0), 'isPassiveMSActive', 'is passive MS active (after form swap)', false),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jayce', 'e', 1), 'eMSProgress', 'Acceleration Gate MS', CHAMPION_SPECIFICS.Jayce.e.derivedMS),
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jayce', 'e', 1), 'eMSProgress', 'Acceleration Gate MS', Jayce.e.derivedMS),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Jayce', 'r', 0), 'applyRShred', 'resists shred', true, true),
-		],
+		]),
 	},
 	Jhin: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Jhin', 'passive', 0), 'isPassiveMSActive', 'is passive MS active (after crit)', false),
 	},
 	Jinx: {
-		config: [
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveStacks', 'Get Excited stacks', 0, CHAMPION_SPECIFICS.Jinx.passive.maxStacks),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveMSProgress', 'Get Excited MS value', CHAMPION_SPECIFICS.Jinx.passive.derivedMS),
+		config: lazyChampionConfig('Jinx', (Jinx) => [
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveStacks', 'Get Excited stacks', 0, Jinx.passive.maxStacks),
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveMSProgress', 'Get Excited MS value', Jinx.passive.derivedMS),
 			enumConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Jinx', 'q', 0),
 				'qBuff',
 				'gun buff',
 				[
-					[CHAMPION_SPECIFICS.Jinx.q.buffOptions.minigun0, 'minigun no stacks'],
-					[CHAMPION_SPECIFICS.Jinx.q.buffOptions.minigun1, 'minigun 1'],
-					[CHAMPION_SPECIFICS.Jinx.q.buffOptions.minigun2, 'minigun 2'],
-					[CHAMPION_SPECIFICS.Jinx.q.buffOptions.minigun3, 'minigun 3'],
-					[CHAMPION_SPECIFICS.Jinx.q.buffOptions.fishbones, 'fishbones'],
+					[Jinx.q.buffOptions.minigun0, 'minigun no stacks'],
+					[Jinx.q.buffOptions.minigun1, 'minigun 1'],
+					[Jinx.q.buffOptions.minigun2, 'minigun 2'],
+					[Jinx.q.buffOptions.minigun3, 'minigun 3'],
+					[Jinx.q.buffOptions.fishbones, 'fishbones'],
 				],
-				{ variantImgIndex: CHAMPION_SPECIFICS.Jinx.q.abilityImgVariantIndex },
+				{ variantImgIndex: Jinx.q.abilityImgVariantIndex },
 			),
-		],
+		]),
 	},
 	Kayle: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kayle', 'passive', 0), 'passiveStacks', 'Divine Ascent stacks', 0, CHAMPION_SPECIFICS.Kayle.passive.maxStacks),
+		config: lazyChampionConfig('Kayle', (Kayle) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kayle', 'passive', 0), 'passiveStacks', 'Divine Ascent stacks', 0, Kayle.passive.maxStacks)),
 	},
 	Kaisa: {
-		config: [
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kaisa', 'passive', 0), 'passiveStacksOnTarget', 'Plasma stacks on target', 0, CHAMPION_SPECIFICS.Kaisa.passive.maxStacks),
+		config: lazyChampionConfig('Kaisa', (Kaisa) => [
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kaisa', 'passive', 0), 'passiveStacksOnTarget', 'Plasma stacks on target', 0, Kaisa.passive.maxStacks),
 			enumConfigEl(GameAbilityId.build(AbilityType.champion, 'Kaisa', 'e', 0), 'eBuff', 'Supercharge buff', [
-				[CHAMPION_SPECIFICS.Kaisa.e.buffOptions.none, 'none'],
-				[CHAMPION_SPECIFICS.Kaisa.e.buffOptions.attackSpeed, 'attack speed'],
-				[CHAMPION_SPECIFICS.Kaisa.e.buffOptions.moveSpeed, 'move speed'],
-				[CHAMPION_SPECIFICS.Kaisa.e.buffOptions.both, 'move and attack speed'],
+				[Kaisa.e.buffOptions.none, 'none'],
+				[Kaisa.e.buffOptions.attackSpeed, 'attack speed'],
+				[Kaisa.e.buffOptions.moveSpeed, 'move speed'],
+				[Kaisa.e.buffOptions.both, 'move and attack speed'],
 			]),
-		],
+		]),
 	},
 	Kayn: {
-		config: [
+		config: lazyChampionConfig('Kayn', (Kayn) => [
 			enumConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Kayn', 'passive', 0),
 				'form',
 				'Form',
-				Object.entries(CHAMPION_SPECIFICS.Kayn.passive.formOptions).map(([key, value]) => [value, key]),
-				{ variantImgIndex: CHAMPION_SPECIFICS.Kayn.passive.abilityImgVariantIndex },
+				Object.entries(Kayn.passive.formOptions).map(([key, value]) => [value, key]),
+				{ variantImgIndex: Kayn.passive.abilityImgVariantIndex },
 			),
 			ChampionConfigKayn,
-		],
+		]),
 	},
 	Kindred: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kindred', 'passive', 0), 'passiveStacks', 'Marks collected'),
@@ -173,17 +215,17 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: ChampionConfigKhaZix,
 	},
 	Kled: {
-		config: [
+		config: lazyChampionConfig('Kled', (Kled) => [
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Kled', 'passive', 0), 'runningTowardsEnemy', 'running towards enemy (dismounted)', false, undefined, undefined, {
-				inactive: CHAMPION_SPECIFICS.Kled.dismountedComponentsInactive,
+				inactive: Kled.dismountedComponentsInactive,
 			}),
 			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kled', 'passive', 0), 'enemiesNearby', 'enemies nearby (dismounted)', 0, 5, undefined, {
-				inactive: CHAMPION_SPECIFICS.Kled.dismountedComponentsInactive,
+				inactive: Kled.dismountedComponentsInactive,
 			}),
-		],
+		]),
 	},
 	KogMaw: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'KogMaw', 'passive', 0), 'passiveMSProgress', 'apply Icathian Surprise MS (dead)', CHAMPION_SPECIFICS.KogMaw.passive.derivedMS),
+		config: lazyChampionConfig('KogMaw', (KogMaw) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'KogMaw', 'passive', 0), 'passiveMSProgress', 'apply Icathian Surprise MS (dead)', KogMaw.passive.derivedMS)),
 	},
 	LeeSin: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'LeeSin', 'passive', 0), 'hasPassiveStack', 'has stack (from using an ability)', false),
@@ -201,9 +243,11 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Malphite', 'passive', 0), 'isPassiveActive', 'Granite Shield (used for W calc)'),
 	},
 	Mel: {
-		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mel', 'w', 0), 'wMSTotalAP', 'Rebuttal move speed', true, undefined, undefined, {
-			effectControlsProps: CHAMPION_SPECIFICS.Mel.w.extraControls,
-		}),
+		config: lazyChampionConfig('Mel', (Mel) =>
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mel', 'w', 0), 'wMSTotalAP', 'Rebuttal move speed', true, undefined, undefined, {
+				effectControlsProps: Mel.w.extraControls,
+			}),
+		),
 	},
 	Milio: {
 		config: ChampionConfigMilio,
@@ -212,35 +256,39 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mordekaiser', 'passive', 0), 'isPassiveMSActive', 'active (3 hits)', false),
 	},
 	Naafiri: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Naafiri', 'passive', 0), 'passiveStacks', 'Packmates', 0, CHAMPION_SPECIFICS.Naafiri.passive.maxStacks),
+		config: lazyChampionConfig('Naafiri', (Naafiri) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Naafiri', 'passive', 0), 'passiveStacks', 'Packmates', 0, Naafiri.passive.maxStacks)),
 	},
 	Nami: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0), 'passiveMSProgress', 'Surging Tides move speed', CHAMPION_SPECIFICS.Nami.passive.derivedMS, {
-			effectControlsProps: CHAMPION_SPECIFICS.Nami.passive.effectControls,
-			derivedSymbolSuffix: '',
-		}),
+		config: lazyChampionConfig('Nami', (Nami) =>
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0), 'passiveMSProgress', 'Surging Tides move speed', Nami.passive.derivedMS, {
+				effectControlsProps: Nami.passive.effectControls,
+				derivedSymbolSuffix: '',
+			}),
+		),
 	},
 	Nasus: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Nasus', 'w', 0), 'wProgress', 'apply Wither on target', CHAMPION_SPECIFICS.Nasus.w.derivedSlow),
+		config: lazyChampionConfig('Nasus', (Nasus) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Nasus', 'w', 0), 'wProgress', 'apply Wither on target', Nasus.w.derivedSlow)),
 	},
 	Nidalee: {
-		config: enumConfigEl(GameAbilityId.build(AbilityType.champion, 'Nidalee', 'passive', 0), 'passiveVariantActive', 'passive bonus MS', [
-			[CHAMPION_SPECIFICS.Nidalee.passive.shapeshiftOptions.none, 'none'],
-			[CHAMPION_SPECIFICS.Nidalee.passive.shapeshiftOptions.justBush, 'in bush'],
-			[CHAMPION_SPECIFICS.Nidalee.passive.shapeshiftOptions.towardsChampion, 'towards champions'],
-		]),
+		config: lazyChampionConfig('Nidalee', (Nidalee) =>
+			enumConfigEl(GameAbilityId.build(AbilityType.champion, 'Nidalee', 'passive', 0), 'passiveVariantActive', 'passive bonus MS', [
+				[Nidalee.passive.shapeshiftOptions.none, 'none'],
+				[Nidalee.passive.shapeshiftOptions.justBush, 'in bush'],
+				[Nidalee.passive.shapeshiftOptions.towardsChampion, 'towards champions'],
+			]),
+		),
 	},
 	Nunu: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Nunu', 'passive', 0), 'isPassiveActive', 'Call of the Freljord', true),
 	},
 	Orianna: {
-		config: [
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'passive', 0), 'passiveStacksOnTarget', 'Windup stacks on target', 0, CHAMPION_SPECIFICS.Orianna.passive.maxStacks, undefined, {
+		config: lazyChampionConfig('Orianna', (Orianna) => [
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'passive', 0), 'passiveStacksOnTarget', 'Windup stacks on target', 0, Orianna.passive.maxStacks, undefined, {
 				tooltip: "in the <i>results table's</i> <b>basic attack</b> section, the damage is calculated for the number of stacks set here",
 			}),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'w', 0), 'wMSProgress', 'Dissonance field move speed', CHAMPION_SPECIFICS.Orianna.w.derivedMS),
-			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'e', 0), 'applyEResists', 'The Ball (bonus resists)', undefined, undefined, undefined, { onUpdate: CHAMPION_SPECIFICS.Orianna.e.onComponentUpdateValue }),
-		],
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'w', 0), 'wMSProgress', 'Dissonance field move speed', Orianna.w.derivedMS),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Orianna', 'e', 0), 'applyEResists', 'The Ball (bonus resists)', undefined, undefined, undefined, { onUpdate: Orianna.e.onComponentUpdateValue }),
+		]),
 	},
 	Ornn: {
 		config: ChampionConfigOrnn,
@@ -252,25 +300,29 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Rammus', 'w', 0), 'defensiveCurl', 'Defensive Curl'),
 	},
 	Rell: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Rell', 'passive', 0), 'passiveStacksOnTarget', 'Break the Mold stacks on target', 0, CHAMPION_SPECIFICS.Rell.passive.maxStacks, undefined, {
-			tooltip: 'the stolen stats will be shown in the results table (needs target)',
-		}),
+		config: lazyChampionConfig('Rell', (Rell) =>
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Rell', 'passive', 0), 'passiveStacksOnTarget', 'Break the Mold stacks on target', 0, Rell.passive.maxStacks, undefined, {
+				tooltip: 'the stolen stats will be shown in the results table (needs target)',
+			}),
+		),
 	},
 	Rengar: {
-		config: [
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Rengar', 'passive', 0), 'passiveStacks', 'Bonetooth Necklace stacks', 0, CHAMPION_SPECIFICS.Rengar.passive.maxStacks),
+		config: lazyChampionConfig('Rengar', (Rengar) => [
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Rengar', 'passive', 0), 'passiveStacks', 'Bonetooth Necklace stacks', 0, Rengar.passive.maxStacks),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Rengar', 'passive', 0), 'isPassiveMSActive', 'MS active (after empowered ability)', false),
-		],
+		]),
 	},
 	Rumble: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Rumble', 'passive', 0), 'isOverheated', 'overheated', false),
 	},
 	Samira: {
-		config: enumConfigEl(
-			GameAbilityId.build(AbilityType.champion, 'Samira', 'passive', 0),
-			'passiveStacks',
-			'Grade',
-			Object.entries(CHAMPION_SPECIFICS.Samira.passive.styleOptions).map(([grade, value]) => [value, value ? grade.toUpperCase() : grade]),
+		config: lazyChampionConfig('Samira', (Samira) =>
+			enumConfigEl(
+				GameAbilityId.build(AbilityType.champion, 'Samira', 'passive', 0),
+				'passiveStacks',
+				'Grade',
+				Object.entries(Samira.passive.styleOptions).map(([grade, value]) => [value, value ? grade.toUpperCase() : grade]),
+			),
 		),
 	},
 	Sejuani: {
@@ -283,33 +335,33 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		],
 	},
 	Seraphine: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Seraphine', 'passive', 0), 'passiveStacks', 'Notes collected', 0, CHAMPION_SPECIFICS.Seraphine.passive.maxStacks),
+		config: lazyChampionConfig('Seraphine', (Seraphine) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Seraphine', 'passive', 0), 'passiveStacks', 'Notes collected', 0, Seraphine.passive.maxStacks)),
 	},
 	Shyvana: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Shyvana', 'passive', 0), 'passiveStacks', 'Scalemail stacks'),
 	},
 	Sion: {
-		config: [
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Sion', 'q', 1), 'passiveMSProgress', 'Death Surge MS', CHAMPION_SPECIFICS.Sion.passive.bonusMS, {
-				inactive: CHAMPION_SPECIFICS.Sion.passive.deathSurgeComponentInactive,
+		config: lazyChampionConfig('Sion', (Sion) => [
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Sion', 'q', 1), 'passiveMSProgress', 'Death Surge MS', Sion.passive.bonusMS, {
+				inactive: Sion.passive.deathSurgeComponentInactive,
 			}),
 			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Sion', 'w', 0), 'wStacks', 'Soul Furnace stacks'),
-		],
+		]),
 	},
 	Singed: {
-		config: [
-			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Singed', 'passive', 0), 'passiveStacks', 'Slipstream stacks', 0, CHAMPION_SPECIFICS.Singed.passive.maxStacks),
+		config: lazyChampionConfig('Singed', (Singed) => [
+			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Singed', 'passive', 0), 'passiveStacks', 'Slipstream stacks', 0, Singed.passive.maxStacks),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Singed', 'r', 0), 'isRActive', 'Insanity Potion'),
-		],
+		]),
 	},
 	Sivir: {
-		config: progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Sivir', 'passive', 0), 'passiveMSProgress', 'Fleet of Foot MS', CHAMPION_SPECIFICS.Sivir.passive.bonusMS, { derivedSymbolSuffix: '' }),
+		config: lazyChampionConfig('Sivir', (Sivir) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Sivir', 'passive', 0), 'passiveMSProgress', 'Fleet of Foot MS', Sivir.passive.bonusMS, { derivedSymbolSuffix: '' })),
 	},
 	Smolder: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Smolder', 'passive', 0), 'passiveStacks', 'Dragon Practice stacks'),
 	},
 	Sona: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Sona', 'passive', 0), 'passiveStacks', 'Accelerando stacks', 0, CHAMPION_SPECIFICS.Sona.passive.maxStacks),
+		config: lazyChampionConfig('Sona', (Sona) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Sona', 'passive', 0), 'passiveStacks', 'Accelerando stacks', 0, Sona.passive.maxStacks)),
 	},
 	Soraka: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Soraka', 'passive', 0), 'isPassiveMSActive', 'moving towards low health ally', false),
@@ -321,7 +373,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Sylas', 'passive', 0), 'hasPassiveStack', 'has stack (from using an ability)', false),
 	},
 	Syndra: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Syndra', 'passive', 0), 'passiveStacks', 'Splinters collected', 0, CHAMPION_SPECIFICS.Syndra.passive.maxStacks),
+		config: lazyChampionConfig('Syndra', (Syndra) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Syndra', 'passive', 0), 'passiveStacks', 'Splinters collected', 0, Syndra.passive.maxStacks)),
 	},
 	Taliyah: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Taliyah', 'passive', 0), 'isPassiveMSActive', 'MS active (next to wall OOC)', false),
@@ -345,11 +397,13 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Udyr', 'passive', 0), 'hasPassiveStack', 'has stack (from using an ability)', false),
 	},
 	Varus: {
-		config: enumConfigEl(
-			GameAbilityId.build(AbilityType.champion, 'Varus', 'passive', 0),
-			'passiveVariantActive',
-			'buff from enemy',
-			Object.entries(CHAMPION_SPECIFICS.Varus.passive.options).map(([key, value]) => [value, key]),
+		config: lazyChampionConfig('Varus', (Varus) =>
+			enumConfigEl(
+				GameAbilityId.build(AbilityType.champion, 'Varus', 'passive', 0),
+				'passiveVariantActive',
+				'buff from enemy',
+				Object.entries(Varus.passive.options).map(([key, value]) => [value, key]),
+			),
 		),
 	},
 	Vayne: {
@@ -371,30 +425,30 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, ISpecificComponent
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0), 'applyR', 'Hemoplague', true, true, 'TODO - calculation not implemented yet'),
 	},
 	Volibear: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Volibear', 'passive', 0), 'passiveStacks', 'Relentless Storm stacks', 0, CHAMPION_SPECIFICS.Volibear.passive.maxStacks),
+		config: lazyChampionConfig('Volibear', (Volibear) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Volibear', 'passive', 0), 'passiveStacks', 'Relentless Storm stacks', 0, Volibear.passive.maxStacks)),
 	},
 	XinZhao: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'XinZhao', 'e', 0), 'isEASActive', 'active', false),
 	},
 	Warwick: {
-		config: [
+		config: lazyChampionConfig('Warwick', (Warwick) => [
 			enumConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Warwick', 'w', 0),
 				'wVariantActive',
 				'apply Blood Hunt',
-				Object.entries(CHAMPION_SPECIFICS.Warwick.w.options).map(([key, value]) => [value, key]),
+				Object.entries(Warwick.w.options).map(([key, value]) => [value, key]),
 			),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Warwick', 'e', 0), 'isEActive', 'active', false, undefined, 'TODO not implemented yet'),
-		],
+		]),
 	},
 	MonkeyKing: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'MonkeyKing', 'passive', 0), 'passiveStacks', 'Stone Skin stacks', 0, CHAMPION_SPECIFICS.MonkeyKing.passive.maxStacks),
+		config: lazyChampionConfig('MonkeyKing', (MonkeyKing) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'MonkeyKing', 'passive', 0), 'passiveStacks', 'Stone Skin stacks', 0, MonkeyKing.passive.maxStacks)),
 	},
 	Zeri: {
 		config: [booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Zeri', 'r', 0), 'rActive', 'active', false), numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Zeri', 'r', 0), 'rStacks', 'Overdrive stacks')],
 	},
 	Zaahen: {
-		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Zaahen', 'passive', 0), 'passiveStacks', 'Determination stacks', 0, CHAMPION_SPECIFICS.Zaahen.passive.maxStacks),
+		config: lazyChampionConfig('Zaahen', (Zaahen) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Zaahen', 'passive', 0), 'passiveStacks', 'Determination stacks', 0, Zaahen.passive.maxStacks)),
 	},
 };
 
@@ -434,7 +488,9 @@ for (const [effectObjectName, effectSpecific] of EFFECT_SPECIFICS_OBJECT_ENTRIES
 
 for (const key in CHAMPION_COMPONENTS) {
 	const { config, effects } = CHAMPION_COMPONENTS[key as keyof typeof CHAMPION_COMPONENTS]!;
-	config && (Array.isArray(config) ? config.forEach((component) => markRaw(component)) : markRaw(config));
+	if (config && !isLazyChampionConfig(config)) {
+		Array.isArray(config) ? config.forEach((component) => markRaw(component)) : markRaw(config);
+	}
 	for (const key in effects) {
 		markRaw(effects[key]!);
 	}

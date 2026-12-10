@@ -44,7 +44,8 @@ export default defineNuxtConfig({
 								},
 								{
 									name: 'core',
-									test: /[\\/]packages[\\/](?:core|shared)[\\/]/,
+									/* keep lazy per-champion specifics under specifics/champion/ split individually */
+									test: /[\\/]packages[\\/](?:shared[\\/]|core[\\/](?!src[\\/]specifics[\\/]champion[\\/](?!shared\.ts)))/,
 									priority: 10,
 								},
 							],

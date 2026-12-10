@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import test from 'node:test';
 import type { IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion.ts';
+import Varus from '@lolcalc/core/specifics/champion/Varus.ts';
 import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import type { IDragonName, IItem } from '@lolcalc/data/types.js';
@@ -506,7 +506,7 @@ test('16.17 adaptive force', async (t) => {
 		const damageSource = await setupDamageSource(fixture, 'Varus', {
 			...sourceCommon,
 			items: [ITEMS_BY_NAME.ampTome, ITEMS_BY_NAME.phantomDancer, ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.navoriFlickerblade],
-			internalData: { passiveVariantActive: CHAMPION_SPECIFICS.Varus.passive.options.generic },
+			internalData: { passiveVariantActive: Varus.passive.options.generic },
 		});
 
 		typedPartialDeepStrictEqual(

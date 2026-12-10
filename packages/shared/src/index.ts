@@ -20,6 +20,7 @@ export const ALL_ITEM_CATEGORIES = ['fighter', 'marksman', 'assassin', 'mage', '
 export type IItemCategory = (typeof ALL_ITEM_CATEGORIES)[number];
 
 export const ALL_CHAMPION_ABILITY_KEYS = ['passive', 'q', 'w', 'e', 'r'] as const;
+export const NON_PASSIVE_ABILITY_KEYS: INonPassiveAbilityKey[] = ['q', 'w', 'e', 'r'];
 
 export type IChampionAbilityKey = (typeof ALL_CHAMPION_ABILITY_KEYS)[number];
 
