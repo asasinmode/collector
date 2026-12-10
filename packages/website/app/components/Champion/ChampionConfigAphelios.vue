@@ -1,7 +1,7 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import ApheliosSpecific from '@lolcalc/core/specifics/champion/Aphelios.ts';
 import { CHAMPION_IMAGES } from '@lolcalc/data';
 import type { IChampionAbilityKey, INonPassiveAbilityKey } from '@lolcalc/shared';
 import { AbilityType } from '@lolcalc/shared';
@@ -18,10 +18,10 @@ function resetAbilityLevel(event: MouseEvent, ability: INonPassiveAbilityKey) {
 	props.damageSource.abilityLevels.value[ability] = 0;
 }
 
-const { gravitum: gravitumVariantIndex } = CHAMPION_SPECIFICS.Aphelios.WEAPON_NAME_TO_VARIANT_INDEX;
+const { gravitum: gravitumVariantIndex } = ApheliosSpecific.WEAPON_NAME_TO_VARIANT_INDEX;
 const showGravitumComponent = computed(() => props.damageSource.abilityVariantsIndexes.value.q === gravitumVariantIndex || props.damageSource.abilityVariantsIndexes.value.w === gravitumVariantIndex);
 
-const GravitumSlowComponent = progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', gravitumVariantIndex), 'gravitumSlowProgress', 'apply Gravitum slow on target', CHAMPION_SPECIFICS.Aphelios.q.derivedGravitumSlow);
+const GravitumSlowComponent = progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', gravitumVariantIndex), 'gravitumSlowProgress', 'apply Gravitum slow on target', ApheliosSpecific.q.derivedGravitumSlow);
 
 const gravitumDamageSource = shallowRef<DamageSource>(props.damageSource);
 

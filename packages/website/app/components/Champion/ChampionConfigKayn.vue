@@ -1,7 +1,7 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import KaynSpecific from '@lolcalc/core/specifics/champion/Kayn.ts';
 import { AbilityType } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
@@ -17,7 +17,7 @@ const DmgAmpComponent = booleanConfigEl(
 	{ variantImgIndex: [() => void 0, () => 1] },
 );
 
-const disabled = computed(() => (props.damageSource as DamageSource<'Kayn'>).internalData.value.form !== CHAMPION_SPECIFICS.Kayn.passive.formOptions.assassin);
+const disabled = computed(() => (props.damageSource as DamageSource<'Kayn'>).internalData.value.form !== KaynSpecific.passive.formOptions.assassin);
 </script>
 
 <template>

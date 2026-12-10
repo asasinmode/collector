@@ -1,13 +1,13 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import OrnnSpecific from '@lolcalc/core/specifics/champion/Ornn.ts';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
 
-const maxUpgradedAllies = computed(() => CHAMPION_SPECIFICS.Ornn.passive.calculateMaxUpgradedAllies(props.damageSource));
+const maxUpgradedAllies = computed(() => OrnnSpecific.passive.calculateMaxUpgradedAllies(props.damageSource));
 
 /* the `-1` value is set when the applied effect is  */
 const SlotIndexComponent = enumConfigEl(

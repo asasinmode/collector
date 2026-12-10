@@ -1,7 +1,7 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion';
+import ApheliosSpecific from '@lolcalc/core/specifics/champion/Aphelios.ts';
 import { CHAMPION_IMAGES } from '@lolcalc/data';
 import type Aphelios from '@lolcalc/data/files/champion/Aphelios.json';
 import type { IExtraComponentProps, IScoreboardItemChampionAbilityTooltipShowData } from '~/utils/types';
@@ -25,7 +25,7 @@ const { abilityImage, abilityImageSize } = CHAMPION_IMAGES;
 
 const abilitySize = abilityImageSize('Aphelios');
 
-const { WEAPON_VARIANT_INDEX_TO_NAME, WEAPON_NAME_TO_STRINGTABLE_INDEX } = CHAMPION_SPECIFICS.Aphelios;
+const { WEAPON_VARIANT_INDEX_TO_NAME, WEAPON_NAME_TO_STRINGTABLE_INDEX } = ApheliosSpecific;
 
 const weaponNames = computed(() => {
 	if (!props.value.champion.value) {

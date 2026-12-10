@@ -1870,7 +1870,7 @@ function debugStringVariables(value: string, variableDebug: IStringtableVariable
 
 		const { variableType, variableSourceKeys } = variables;
 		/* duplicated because if original is modified then recursive calls (at the end of this if block) when any unknown variables are resolved won't work */
-		const variableValueParameters = { ...variables.variableValueParameters };
+		const variableValueParameters = { ...variables.variableValueParameters, accessedVariables: new Map<string, Set<string>>() };
 		const variableSource =
 			variableType === 'item'
 				? (variableValueParameters as IGameVariableValueParameters['item']).item
