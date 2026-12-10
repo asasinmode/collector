@@ -582,7 +582,7 @@ function createMultiplicativeOneStats(): IChampionStats {
 	};
 }
 
-/** returns a new stats object with the stats being sums of the inputs */
+/** returns a new stats object with the stats being sums of the inputs. Unrolled (no loop over keys) on purpose for performance */
 function addStats(a: IChampionStats, b: IChampionStats): IChampionStats {
 	return {
 		hp: a.hp + b.hp,
@@ -617,6 +617,7 @@ function addStats(a: IChampionStats, b: IChampionStats): IChampionStats {
 	};
 }
 
+/** unrolled (no loop over keys) on purpose for performance */
 function addStatsInPlace(target: IChampionStats, source: IChampionStats) {
 	target.hp += source.hp;
 	target.hpRegen += source.hpRegen;
@@ -649,7 +650,7 @@ function addStatsInPlace(target: IChampionStats, source: IChampionStats) {
 	target.immobilizingHaste += source.immobilizingHaste;
 }
 
-/** sums all of the stats into `bonusStats`. Done explicitly for better performance than a loop with a branch for multiplicative stat handling that was previously used */
+/** sums all of the stats into `bonusStats`. Unrolled (no loop over keys) on purpose for performance */
 function mergeBonusStats(
 	bonusStats: IChampionStats,
 	runeShardStats: IStatsCalculationResult['runeShards'],

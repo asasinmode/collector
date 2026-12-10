@@ -50,6 +50,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] update wiki dmg modifiers article
 - [ ] remaining dmg mults + jinx Q, draven Q, cait headshot, warwick and malzahar (or other "tick" damages) fizz passive/amumu E interaction
 - [ ] update [wiki damage modifier article](https://wiki.leagueoflegends.com/en-us/Damage_modifier/)
+- [ ] rework effect specifics static champion specifics imports to avoid having to list them in `championLoader`
 - [ ] do performance improvements on website and cleanup the ones done for core. "public" facing api can be changed, do not do unintuitive stuff like `_buildLazyConfig`, it's okay to move stuff around
 
 ## finish beta (first release)
