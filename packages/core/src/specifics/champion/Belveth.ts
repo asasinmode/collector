@@ -287,7 +287,7 @@ export default {
 
 				/*
 				 * Bel'Veth R bonus HP -> Riftmaker -> Rabadon/Blackfire Torch AP counts toward adaptive force check (only the multiplied portion, not Riftmaker's base AP)
-				 * this is a slight approximation (the game does a calculation loop every tick) that misses a few things but they are so small it should be ok to not cover them
+				 * this is a slight approximation that misses a few things but they are so small it should be ok to not cover them
 				 */
 				calculatedVariables.additionalAdaptiveForceCheckAp += devourHP * calculatedVariables.riftmakerBonusHPToAP * apMult;
 			},

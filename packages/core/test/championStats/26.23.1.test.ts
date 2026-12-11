@@ -366,7 +366,6 @@ test('26.23 Belveth', async (t) => {
 		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, { attackDamage: 193, abilityPower: 381 }, damageSource);
 		assert.strictEqual(damageSource.maxHealth.value, 4269);
 
-		/* 383 AP reflects OOC Cloud MS active; with isOOC = 0 AP is 381 while AD (183) and HP (4259) are unchanged */
 		damageSource.internalDragonData.value.isOOC = 1;
 		damageSource.currentHealth.value = 2880;
 		typedPartialDeepStrictEqual(damageSource.computed.formattedStatTotals.value, { attackDamage: 183, abilityPower: 383 }, damageSource);
