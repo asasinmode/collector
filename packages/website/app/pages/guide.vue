@@ -6,6 +6,8 @@ import { STAT_ICON } from '@lolcalc/data/index';
 import { AbilityType } from '@lolcalc/shared/index';
 import { resetTutorialStep } from '~/utils/tutorial';
 
+const { resultColumns } = useCalculatorState();
+const { saveState } = useManageCalculatorState();
 useHashTargetHighlighting();
 
 function resetTutorial(event: MouseEvent) {
@@ -171,6 +173,10 @@ function nextHint() {
 		itsAPuzzleEl.value?.classList.add('highlight-el');
 	} else {
 		hintIndex.value += 1;
+		if (hintIndex.value === hintTexts.length - 2 && resultColumns.length > 1) {
+			resultColumns.splice(resultColumns.length - 1, 1);
+			saveState();
+		}
 	}
 }
 </script>
