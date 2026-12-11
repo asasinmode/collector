@@ -377,8 +377,7 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 			resultColumns.slice(1).some((col) => col.source.value || col.target.value) ||
 			damageSources.length > 1 ||
 			damageTargets.length > 1 ||
-			resultColumns[0]!.source.value !== damageSources[0] ||
-			resultColumns[0]!.target.value !== damageTargets[0];
+			((resultColumns[0]!.source.value !== damageSources[0] || resultColumns[0]!.target.value !== damageTargets[0]) && (resultColumns[0]!.source.value || resultColumns[0]!.target.value));
 		for (const column of resultColumns) {
 			const [columnSourceIndex, columnTargetIndex] = savedUsedResultColumnIds(column);
 

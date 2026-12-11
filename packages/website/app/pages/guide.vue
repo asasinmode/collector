@@ -155,37 +155,47 @@ interface IHintStep {
 	hintText: string;
 	hintHtml?: string;
 	buttonText: string;
-	deleteLastColumn?: true;
 }
 
-const hintSteps: readonly [IHintStep, ...IHintStep[]] = [
+const hintStepDeletedColumn: IHintStep = {
+	hintText: 'Done.',
+	buttonText: 'thanks. I wish there was a video tutorial',
+};
+
+const hintStepSingleColumn: IHintStep = {
+	hintText: 'You only have 1 column. Come back with more.',
+	buttonText: 'alright. I wish there was a video tutorial',
+};
+
+const baseHintSteps: readonly [IHintStep, ...IHintStep[]] = [
 	{ hintText: "It's a puzzle.", buttonText: 'hint' },
 	{ hintText: 'Only the last column can be deleted.', buttonText: "that doesn't help me" },
-	{ hintText: 'Move the column you want to delete out of the last spot.', buttonText: 'what?' },
-	{ hintText: 'A different, filled, column must be in the last spot.', buttonText: 'cool, then what?' },
+	{ hintText: 'Move the column you want to delete out of the last spot.', buttonText: 'huh?' },
+	{ hintText: 'A different, filled, column must be in the last spot.', buttonText: 'then what?' },
 	{
 		hintText: 'Using the remove button, you can remove it (the column that was last).',
 		hintHtml: 'Using the <span class="pretend-ui-btn" title="remove"><span>remove</span><span class="icon i-ph:trash" aria-hidden="true"></span></span> button, you can remove it (the column that was last).',
 		buttonText: "can't you just do it for me?",
 	},
-	{ hintText: 'done.', buttonText: 'thanks, I wish there was a video tutorial', deleteLastColumn: true },
 ];
 
 const LAST_HINT_MEDIA_ALT = 'Tutorial showing how to move the last results column out of the last spot and remove it';
 const RESET_HINT_BUTTON_TEXT = "wow, sick cursor. I still don't get it though";
 
 const hintIndex = ref(0);
+const didDeleteLastColumn = ref(false);
 const hintLiveAnnouncement = ref('');
-const isOnLastHint = computed(() => hintIndex.value === hintSteps.length);
-const shownHintCount = computed(() => Math.min(hintIndex.value + 1, hintSteps.length));
-const shownHintTexts = computed(() => hintSteps.slice(0, shownHintCount.value));
+const hintSteps = computed<readonly [IHintStep, ...IHintStep[]]>(() => [...baseHintSteps, didDeleteLastColumn.value ? hintStepDeletedColumn : hintStepSingleColumn]);
+const isOnLastHint = computed(() => hintIndex.value === hintSteps.value.length);
+const shownHintCount = computed(() => Math.min(hintIndex.value + 1, hintSteps.value.length));
+const shownHintTexts = computed(() => hintSteps.value.slice(0, shownHintCount.value));
 
 const hintAnswerEl = useTemplateRef('hintAnswer');
 
 function nextHint() {
 	if (isOnLastHint.value) {
 		hintIndex.value = 0;
-		hintLiveAnnouncement.value = `Hints reset. ${hintSteps[0].hintText}`;
+		hintLiveAnnouncement.value = `Hints reset. ${baseHintSteps[0].hintText}`;
 		const firstHintEl = hintAnswerEl.value?.querySelector<HTMLElement>('p > span');
 		if (firstHintEl) {
 			firstHintEl.classList.remove('highlight-el');
@@ -197,16 +207,17 @@ function nextHint() {
 	}
 
 	hintIndex.value += 1;
-	const currentHint = hintSteps[hintIndex.value];
-	if (currentHint) {
-		hintLiveAnnouncement.value = currentHint.hintText;
-		if (currentHint.deleteLastColumn && resultColumns.length > 1) {
+	if (hintIndex.value === baseHintSteps.length) {
+		if (resultColumns.length > 1) {
 			resultColumns.splice(resultColumns.length - 1, 1);
 			saveState();
+			didDeleteLastColumn.value = true;
+		} else {
+			didDeleteLastColumn.value = false;
 		}
-	} else {
-		hintLiveAnnouncement.value = LAST_HINT_MEDIA_ALT;
 	}
+
+	hintLiveAnnouncement.value = hintSteps.value[hintIndex.value]?.hintText ?? LAST_HINT_MEDIA_ALT;
 }
 </script>
 
@@ -543,14 +554,14 @@ function nextHint() {
 			</dd>
 			<dt id="delete-last-column">how can I delete the last results column? <TextPageSectionLink target="delete-last-column" text="delete last column" /></dt>
 			<dd id="delete-last-column-answer" ref="hintAnswer" :data-on-last-hint="isOnLastHint ? '' : undefined">
-				<p v-for="(hint, index) in shownHintTexts" :key="index" v-memo="[index < hintIndex]">
+				<p v-for="(hint, index) in shownHintTexts" :key="index" v-memo="[index < hintIndex, hint]">
 					<span v-if="hint.hintHtml" v-html="hint.hintHtml" />
 					<span v-else>{{ hint.hintText }}</span>
 					<i v-if="index < hintIndex">{{ hint.buttonText }}</i>
 				</p>
-				<video v-if="isOnLastHint" controls muted playsinline :alt="LAST_HINT_MEDIA_ALT" width="1520" height="870" loop>
-					<source src="/delete_column_tutorial.webm" type="video/webm" />
+				<video v-if="isOnLastHint" controls muted playsinline :aria-label="LAST_HINT_MEDIA_ALT" width="1520" height="870" preload="metadata" loop>
 					<source src="/delete_column_tutorial.mp4" type="video/mp4" />
+					<source src="/delete_column_tutorial.webm" type="video/webm" />
 				</video>
 				<button type="button" aria-controls="delete-last-column-answer" @click="nextHint">{{ hintSteps[hintIndex]?.buttonText ?? RESET_HINT_BUTTON_TEXT }}</button>
 				<span role="status" aria-live="polite" aria-atomic="true">{{ hintLiveAnnouncement }}</span>
@@ -604,11 +615,11 @@ function nextHint() {
 			}
 
 			&[data-on-last-hint] > button {
-				--at-apply: 'block ms-0';
+				--at-apply: 'block text-center mx-auto';
 			}
 
 			> video {
-				--at-apply: 'inline-full block-auto';
+				--at-apply: 'inline-full block-auto my-2';
 			}
 
 			> [role='status'] {
