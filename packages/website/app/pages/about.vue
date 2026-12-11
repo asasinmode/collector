@@ -108,13 +108,12 @@ let appVersion = '1.0';
 
 		<TextPageHeading id="support" text="support" />
 		<p>
-			The best way to support the project is to give me money, which you can do through X, Y or Z. I'd love to be able to work on it full time and I'm thankful for any support. I'm also open to any League/programming related job offers and
-			would appreciate recommendations.
+			The best way to support the project is to give me money, which you can do through X, Y or Z. I'd love to be able to work on <strong>lolcalc</strong> full-time and I'm thankful for any support. I'm also open to any League/programming
+			related job offers and would appreciate recommendations.
 		</p>
 		<p>
-			The second best way is to contribute to the codebase, which you can start with by reading the
-			<NuxtLink to="https://github.com/asasinmode/lolcalc/tree/feat/v2?tab=contributing-ov-file" target="_blank">CONTRIBUTING</NuxtLink>
-			and <NuxtLink to="https://github.com/asasinmode/lolcalc/" target="_blank">README</NuxtLink> files.
+			The second best way is to contribute to the codebase, which you can start with by reading the <NuxtLink to="https://github.com/asasinmode/lolcalc/" target="_blank">README</NuxtLink> and
+			<NuxtLink to="https://github.com/asasinmode/lolcalc?tab=contributing-ov-file" target="_blank">CONTRIBUTING</NuxtLink> files.
 		</p>
 		<p>If you have any questions, feel free to contact me through the platforms listed at the bottom of this page.</p>
 
