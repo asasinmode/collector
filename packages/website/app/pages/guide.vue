@@ -151,32 +151,61 @@ const applyXOnTargetStepConfigs = {
 	sourceStatsAttackSpeed: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0&tblSct=a-stats_1',
 };
 
-const hintTexts: [buttonText: string, hintText: string][] = [
-	['hint', 'Only the last column can be deleted.'],
-	["that doesn't help me", 'Move the column you want to delete out of the last spot.'],
-	['what?', 'A different, filled, column must be in the last spot.'],
-	['cool, then what?', 'Using the <button class="pretend-ui-btn" title="remove"><span>remove</span><span class="icon i-ph:trash"></span></button> button, you can remove it (the column that was last)'],
-	["can't you just do it for me?", 'done'],
-	['thanks, I wish there was a video tutorial', ''],
+interface IHintStep {
+	hintText: string;
+	hintHtml?: string;
+	buttonText: string;
+	deleteLastColumn?: true;
+}
+
+const hintSteps: readonly [IHintStep, ...IHintStep[]] = [
+	{ hintText: "It's a puzzle.", buttonText: 'hint' },
+	{ hintText: 'Only the last column can be deleted.', buttonText: "that doesn't help me" },
+	{ hintText: 'Move the column you want to delete out of the last spot.', buttonText: 'what?' },
+	{ hintText: 'A different, filled, column must be in the last spot.', buttonText: 'cool, then what?' },
+	{
+		hintText: 'Using the remove button, you can remove it (the column that was last).',
+		hintHtml: 'Using the <span class="pretend-ui-btn" title="remove"><span>remove</span><span class="icon i-ph:trash" aria-hidden="true"></span></span> button, you can remove it (the column that was last).',
+		buttonText: "can't you just do it for me?",
+	},
+	{ hintText: 'done.', buttonText: 'thanks, I wish there was a video tutorial', deleteLastColumn: true },
 ];
 
-const hintIndex = ref(-1);
-const isOnLastHint = computed(() => hintIndex.value === hintTexts.length - 1);
-const shownHintTexts = computed(() => hintTexts.slice(0, hintIndex.value + (isOnLastHint.value ? 0 : 1)));
+const LAST_HINT_MEDIA_ALT = 'Tutorial showing how to move the last results column out of the last spot and remove it';
+const RESET_HINT_BUTTON_TEXT = "wow, sick cursor. I still don't get it though";
 
-const itsAPuzzleEl = useTemplateRef('itsAPuzzle');
+const hintIndex = ref(0);
+const hintLiveAnnouncement = ref('');
+const isOnLastHint = computed(() => hintIndex.value === hintSteps.length);
+const shownHintCount = computed(() => Math.min(hintIndex.value + 1, hintSteps.length));
+const shownHintTexts = computed(() => hintSteps.slice(0, shownHintCount.value));
+
+const hintAnswerEl = useTemplateRef('hintAnswer');
 
 function nextHint() {
-	if (hintIndex.value + 1 === hintTexts.length) {
-		hintIndex.value = -1;
-		itsAPuzzleEl.value?.addEventListener('animationend', () => itsAPuzzleEl.value?.classList.remove('highlight-el'));
-		itsAPuzzleEl.value?.classList.add('highlight-el');
-	} else {
-		hintIndex.value += 1;
-		if (hintIndex.value === hintTexts.length - 2 && resultColumns.length > 1) {
+	if (isOnLastHint.value) {
+		hintIndex.value = 0;
+		hintLiveAnnouncement.value = `Hints reset. ${hintSteps[0].hintText}`;
+		const firstHintEl = hintAnswerEl.value?.querySelector<HTMLElement>('p > span');
+		if (firstHintEl) {
+			firstHintEl.classList.remove('highlight-el');
+			void firstHintEl.offsetWidth;
+			firstHintEl.classList.add('highlight-el');
+			firstHintEl.addEventListener('animationend', () => firstHintEl.classList.remove('highlight-el'), { once: true });
+		}
+		return;
+	}
+
+	hintIndex.value += 1;
+	const currentHint = hintSteps[hintIndex.value];
+	if (currentHint) {
+		hintLiveAnnouncement.value = currentHint.hintText;
+		if (currentHint.deleteLastColumn && resultColumns.length > 1) {
 			resultColumns.splice(resultColumns.length - 1, 1);
 			saveState();
 		}
+	} else {
+		hintLiveAnnouncement.value = LAST_HINT_MEDIA_ALT;
 	}
 }
 </script>
@@ -513,14 +542,18 @@ function nextHint() {
 				>). At the moment <strong>lolcalc</strong> doesn't implement these restrictions and adding them is not a priority.
 			</dd>
 			<dt id="delete-last-column">how can I delete the last results column? <TextPageSectionLink target="delete-last-column" text="delete last column" /></dt>
-			<dd :data-on-last-hint="isOnLastHint ? '' : undefined">
-				<span ref="itsAPuzzle">It's a puzzle.</span>
-				<template v-for="(hintText, index) in shownHintTexts" :key="index">
-					<br />
-					<span aria-live="polite" v-html="hintText[1]" />
-				</template>
-				<img v-if="isOnLastHint" src="https://placekittens.com/800/500" width="800" height="500" />
-				<button aria-live="polite" @click="nextHint">{{ hintTexts[hintIndex + 1]?.[0] ?? "wow, sick cursor. I still don't get it though" }}</button>
+			<dd id="delete-last-column-answer" ref="hintAnswer" :data-on-last-hint="isOnLastHint ? '' : undefined">
+				<p v-for="(hint, index) in shownHintTexts" :key="index" v-memo="[index < hintIndex]">
+					<span v-if="hint.hintHtml" v-html="hint.hintHtml" />
+					<span v-else>{{ hint.hintText }}</span>
+					<i v-if="index < hintIndex">{{ hint.buttonText }}</i>
+				</p>
+				<video v-if="isOnLastHint" controls muted playsinline :alt="LAST_HINT_MEDIA_ALT" width="1520" height="870" loop>
+					<source src="/delete_column_tutorial.webm" type="video/webm" />
+					<source src="/delete_column_tutorial.mp4" type="video/mp4" />
+				</video>
+				<button type="button" aria-controls="delete-last-column-answer" @click="nextHint">{{ hintSteps[hintIndex]?.buttonText ?? RESET_HINT_BUTTON_TEXT }}</button>
+				<span role="status" aria-live="polite" aria-atomic="true">{{ hintLiveAnnouncement }}</span>
 			</dd>
 			<dt id="stun-slow-in-results">why are the stun/slow duration and values in the results table? They don't change <TextPageSectionLink target="stun-slow-in-results" text="stun/slow in results" /></dt>
 			<dd>They are affected by target's tenacity and slow resists.</dd>
@@ -549,21 +582,37 @@ function nextHint() {
 			--at-apply: 'text-inherit';
 		}
 
-		#delete-last-column + dd {
-			> button {
-				--at-apply: 'text-neutral-400 hoverable:underline';
+		#delete-last-column-answer {
+			> p + p {
+				--at-apply: 'mbs-0';
 			}
 
-			> span > button {
+			> p > i {
+				--at-apply: 'ms-[0.5ch]';
+			}
+
+			&:not([data-on-last-hint]) > p:last-of-type {
+				--at-apply: 'inline';
+			}
+
+			> button {
+				--at-apply: 'text-neutral-400 hoverable:underline ms-[0.5ch] text-start';
+			}
+
+			.pretend-ui-btn {
 				--at-apply: 'size-6 inline-flex justify-center items-center align-middle';
 			}
 
 			&[data-on-last-hint] > button {
-				--at-apply: 'block';
+				--at-apply: 'block ms-0';
 			}
 
-			> img {
-				--at-apply: 'block-40 inline-auto';
+			> video {
+				--at-apply: 'inline-full block-auto';
+			}
+
+			> [role='status'] {
+				--at-apply: 'sr-only';
 			}
 		}
 	}
