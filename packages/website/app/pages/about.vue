@@ -438,7 +438,8 @@ let appVersion = '1.0';
 		}
 	}
 
-	.hash-target {
+	.hash-target,
+	.highlight-el {
 		--hash-target-opacity: 0%;
 		outline: 0.2em solid color-mix(in srgb, var(--ui-btn-border-clr) var(--hash-target-opacity), transparent);
 		outline-offset: 0.15em;
