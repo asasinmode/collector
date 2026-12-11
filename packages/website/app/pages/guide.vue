@@ -201,6 +201,7 @@ function nextHint() {
 			firstHintEl.classList.remove('highlight-el');
 			void firstHintEl.offsetWidth;
 			firstHintEl.classList.add('highlight-el');
+			firstHintEl.scrollIntoView({ block: 'center' });
 			firstHintEl.addEventListener('animationend', () => firstHintEl.classList.remove('highlight-el'), { once: true });
 		}
 		return;
