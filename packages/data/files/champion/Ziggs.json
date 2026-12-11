@@ -6,8 +6,8 @@
 	"stats": {
 		"hp": 606,
 		"hpperlevel": 106,
-		"mp": 480,
-		"mpperlevel": 23.5,
+		"mp": 420,
+		"mpperlevel": 40,
 		"movespeed": 325,
 		"armor": 21,
 		"armorperlevel": 4.7,
@@ -113,7 +113,7 @@
 						}
 					],
 					"dataValues": {
-						"BaseDamage": [35, 70, 105, 140, 175, 210, 245],
+						"BaseDamage": [25, 70, 115, 160, 205, 250, 295],
 						"BombDuration": [4, 4, 4, 4, 4, 4, 4],
 						"TurretDestroyPercent": [0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375],
 						"KnockbackSpeed": [600, 600, 600, 600, 600, 600, 600],
@@ -138,9 +138,6 @@
 								}
 							]
 						}
-					},
-					"effectAmount": {
-						"0": [0, 70, 105, 140, 175, 210, 245]
 					},
 					"castRange": [1000, 1000, 1000, 1000, 1000, 1000, 1000],
 					"isImmobilizing": true

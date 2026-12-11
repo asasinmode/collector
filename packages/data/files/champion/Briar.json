@@ -72,7 +72,7 @@
 								{
 									"mStat": 2,
 									"mStatFormula": 2,
-									"mCoefficient": 0.8,
+									"mCoefficient": 0.6,
 									"__type": "StatByCoefficientCalculationPart"
 								}
 							]
@@ -220,7 +220,7 @@
 					],
 					"dataValues": {
 						"MaxBaseDamage": [45, 80, 115, 150, 185, 220, 255],
-						"WallHitBaseDamage": [65, 140, 215, 290, 365, 440, 515],
+						"WallHitBaseDamage": [55, 120, 185, 250, 315, 380, 445],
 						"MinMissileRange": [400, 400, 400, 400, 400, 400, 400],
 						"MaxMissileRange": [600, 600, 600, 600, 600, 600, 600],
 						"Width": [380, 380, 380, 380, 380, 380, 380],
@@ -264,7 +264,7 @@
 								{
 									"mStat": 2,
 									"mStatFormula": 2,
-									"mCoefficient": 2.4,
+									"mCoefficient": 2,
 									"__type": "StatByCoefficientCalculationPart"
 								},
 								{

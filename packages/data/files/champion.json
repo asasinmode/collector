@@ -1,5 +1,5 @@
 {
-	"version": "16.23.1",
+	"version": "16.24.1",
 	"data": {
 		"TargetDummy": {
 			"id": "TargetDummy",
@@ -228,8 +228,8 @@
 			"name": "Cho'Gath",
 			"image": "Chogath.png",
 			"roles": {
-				"top": true,
-				"jungle": true
+				"jungle": true,
+				"top": true
 			}
 		},
 		"Corki": {
@@ -256,8 +256,8 @@
 			"name": "Diana",
 			"image": "Diana.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"DrMundo": {
@@ -284,8 +284,8 @@
 			"name": "Ekko",
 			"image": "Ekko.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"Elise": {
@@ -312,6 +312,7 @@
 			"name": "Ezreal",
 			"image": "Ezreal.png",
 			"roles": {
+				"mid": true,
 				"bot": true
 			}
 		},
@@ -493,8 +494,8 @@
 			"name": "Jayce",
 			"image": "Jayce.png",
 			"roles": {
-				"top": true,
-				"jungle": true
+				"jungle": true,
+				"top": true
 			}
 		},
 		"Jhin": {
@@ -719,8 +720,8 @@
 			"name": "Lux",
 			"image": "Lux.png",
 			"roles": {
-				"mid": true,
-				"support": true
+				"support": true,
+				"mid": true
 			}
 		},
 		"Malphite": {
@@ -918,8 +919,8 @@
 			"name": "Pantheon",
 			"image": "Pantheon.png",
 			"roles": {
-				"top": true,
-				"support": true
+				"support": true,
+				"top": true
 			}
 		},
 		"Poppy": {
@@ -946,8 +947,8 @@
 			"name": "Qiyana",
 			"image": "Qiyana.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"Quinn": {
@@ -956,8 +957,8 @@
 			"name": "Quinn",
 			"image": "Quinn.png",
 			"roles": {
-				"top": true,
-				"jungle": true
+				"jungle": true,
+				"top": true
 			}
 		},
 		"Rakan": {
@@ -1200,8 +1201,8 @@
 			"name": "Sylas",
 			"image": "Sylas.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"Syndra": {
@@ -1219,8 +1220,8 @@
 			"name": "Tahm Kench",
 			"image": "TahmKench.png",
 			"roles": {
-				"top": true,
-				"support": true
+				"support": true,
+				"top": true
 			}
 		},
 		"Taliyah": {
@@ -1229,8 +1230,8 @@
 			"name": "Taliyah",
 			"image": "Taliyah.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"Talon": {
@@ -1455,8 +1456,8 @@
 			"name": "Xerath",
 			"image": "Xerath.png",
 			"roles": {
-				"mid": true,
-				"support": true
+				"support": true,
+				"mid": true
 			}
 		},
 		"XinZhao": {
@@ -1540,8 +1541,8 @@
 			"name": "Zed",
 			"image": "Zed.png",
 			"roles": {
-				"mid": true,
-				"jungle": true
+				"jungle": true,
+				"mid": true
 			}
 		},
 		"Zeri": {

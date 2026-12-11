@@ -1,5 +1,5 @@
 {
-	"version": "16.23.1",
+	"version": "16.24.1",
 	"data": {
 		"1001": {
 			"id": "1001",
@@ -8546,7 +8546,7 @@
 			"stats": {
 				"FlatHPPoolMod": 300,
 				"FlatArmorMod": 50,
-				"AbilityHasteMod": 15
+				"AbilityHasteMod": 20
 			},
 			"dataValues": {
 				"SlowAmount": 0.25,

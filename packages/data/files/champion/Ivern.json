@@ -52,7 +52,7 @@
 						"DashSpeed": [1500, 1500, 1500, 1500, 1500, 1500, 1500],
 						"BaseDamage": [35, 80, 125, 170, 215, 260, 305],
 						"RootDuration": [1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1],
-						"APRatio": [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+						"APRatio": [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8]
 					},
 					"spellCalculations": {
 						"TotalDamage": {
@@ -97,7 +97,7 @@
 					"dataValues": {
 						"BuffDuration": [3, 3, 3, 3, 3, 3, 3],
 						"AllyBuffDuration": [1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5],
-						"BaseDamage": [12.5, 20, 27.5, 35, 42.5, 50, 57.5],
+						"BaseDamage": [10, 20, 30, 40, 50, 60, 70],
 						"AllyBaseDamage": [5, 10, 15, 20, 25, 30, 35],
 						"RevealDuration": [8, 8, 8, 8, 8, 8, 8],
 						"MaxBrushDuration": [45, 45, 45, 45, 45, 45, 45],
@@ -112,7 +112,7 @@
 									"__type": "NamedDataValueCalculationPart"
 								},
 								{
-									"mCoefficient": 0.2,
+									"mCoefficient": 0.3,
 									"__type": "StatByCoefficientCalculationPart"
 								}
 							]
@@ -165,8 +165,8 @@
 						}
 					],
 					"dataValues": {
-						"BaseShield": [35, 75, 115, 155, 195, 235, 275],
-						"ShieldAPRatio": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+						"BaseShield": [40, 75, 110, 145, 180, 215, 250],
+						"ShieldAPRatio": [0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6],
 						"BaseDamage": [50, 70, 90, 110, 130, 150, 170],
 						"DamageAPRatio": [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
 						"SlowAmount": [0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65],

@@ -19,7 +19,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] guide/about page
   - [ ] guide/about add subheadings to toc
   - [ ] finish ui guide
-  - [ ] more examples (corki crit/bruiser)
+  - [ ] more examples (corki crit/bruiser, ivern on hit with mults); example screenshots of in-game + lolcalc results
   - [ ] add screenshots
   - [ ] readme screenshots
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?

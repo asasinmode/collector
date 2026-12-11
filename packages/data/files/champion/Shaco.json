@@ -125,16 +125,20 @@
 					"tooltip": "Shaco creates a trap that stealths itself after @ArmTime@ seconds and lasts for @TrapDuration@ seconds. It activates when an enemy comes near or when revealed, <status>Fearing</status> nearby enemy Champions for @FearDuration@ seconds, or @MinionFearDuration@ seconds for minions and jungle monsters.<br><br>Once activated, the trap fires at all nearby enemies for 5 seconds, dealing <magicDamage>@AoEDamage@ magic damage</magicDamage>, or <magicDamage>@STDamage@ damage</magicDamage> if focused on a single target.<br><br>Jack in the Box's attacks deal an additional <magicDamage>@MonsterBonusDamage@</magicDamage> damage to monsters.",
 					"abilityLevelVars": [
 						{
+							"name": "AoEBaseDamage",
+							"nameOverride": "spell_listtype_damage"
+						},
+						{
 							"name": "STBaseDamage",
 							"nameOverride": "spell_listtype_damage"
 						},
 						{
-							"name": "FearDuration",
-							"nameOverride": "spell_listtype_fearduration"
-						},
-						{
 							"name": "MonsterBonusDamage",
 							"nameOverride": "spell_alphastrike_bonusminionmonsterdamage"
+						},
+						{
+							"name": "FearDuration",
+							"nameOverride": "spell_listtype_fearduration"
 						},
 						{
 							"name": "Cost"
@@ -142,15 +146,15 @@
 					],
 					"dataValues": {
 						"AoEBaseDamage": [5, 10, 15, 20, 25, 30, 35],
+						"WAoEAPRatio": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
 						"STBaseDamage": [10, 25, 40, 55, 70, 85, 100],
-						"MinionFearDuration": [2, 2, 2, 2, 2, 2, 2],
+						"WSingleTargetAPRatio": [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
 						"MonsterBonusDamage": [5, 20, 35, 50, 65, 80, 95],
-						"MaxTraps": [25000, 25000, 25000, 25000, 25000, 25000, 25000],
 						"FearDuration": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75],
-						"WAoEAPRatio": [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12],
-						"WSingleTargetAPRatio": [0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18],
+						"MinionFearDuration": [2, 2, 2, 2, 2, 2, 2],
 						"BoxDuration": [40, 40, 40, 40, 40, 40, 40],
-						"ArmTime": [2, 2, 2, 2, 2, 2, 2]
+						"ArmTime": [2, 2, 2, 2, 2, 2, 2],
+						"MaxTraps": [25000, 25000, 25000, 25000, 25000, 25000, 25000]
 					},
 					"spellCalculations": {
 						"AoEDamage": {
@@ -189,13 +193,6 @@
 								}
 							]
 						}
-					},
-					"effectAmount": {
-						"0": [20, 35, 50, 65, 80, 95, 110],
-						"1": [100, 200, 300, 400, 500, 600, 700],
-						"2": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75],
-						"3": [40, 40, 40, 40, 40, 40, 40],
-						"4": [2, 2, 2, 2, 2, 2, 2]
 					},
 					"castRange": [500, 500, 500, 500, 500, 500, 500],
 					"isImmobilizing": true
@@ -414,8 +411,14 @@
 							"mFormulaParts": [
 								{
 									"mStartValue": 15,
-									"mEndValue": 50,
+									"mEndValue": 30,
 									"__type": "ByCharLevelInterpolationCalculationPart"
+								},
+								{
+									"mStat": 2,
+									"mStatFormula": 2,
+									"mCoefficient": 0.1,
+									"__type": "StatByCoefficientCalculationPart"
 								},
 								{
 									"mCoefficient": 0.1,
@@ -442,8 +445,8 @@
 		"reminder_invisibility": "<keywordStealth>Invisible</keywordStealth> units cannot be revealed except by turrets or <font color='#ee91d7'>True Sight</font color>.",
 		"spell_listtype_damage": "Damage",
 		"spell_listtype_stealthduration": "Stealth Duration",
-		"spell_listtype_fearduration": "Fear Duration",
 		"spell_alphastrike_bonusminionmonsterdamage": "Bonus Monster Damage",
+		"spell_listtype_fearduration": "Fear Duration",
 		"spell_listtype_slow": "Slow",
 		"spell_listtype_shacorondeathdamage": "On Death Damage",
 		"spell_listtype_shacorminiboxdamage": "Mini Box Damage",

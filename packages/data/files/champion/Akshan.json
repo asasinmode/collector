@@ -160,7 +160,7 @@
 					"mana": [70, 70, 70, 70, 70, 70],
 					"cooldownTime": [8, 18, 16.5, 15, 13.5, 12, 8],
 					"tooltip": "<spellActive>First Cast:</spellActive> Akshan fires a grappling hook, attaching to the first terrain hit.<br><br><spellActive>Second Cast:</spellActive> Akshan swings around the terrain, repeatedly firing at the nearest enemy for <physicalDamage>@DamageToDeal@ physical damage</physicalDamage> per shot.<br><br><spellActive>Third Cast:</spellActive> Akshan dives off the rope, firing a final shot.<br><br>Colliding with an enemy Champion or terrain ends the swing early.<br><br>Champion takedowns refresh this Ability's Cooldown.",
-					"tooltipExtendedBelowLine": "<rules>Akshan prioritizes shooting champions marked by <spellName>Dirty Fighting</spellName>.<br>On-hits while swinging are @OnHitDamageReduction*100@% effective.<br>Damage is increased by <attackSpeed>@AttackSpeedCoefficient*100@% of bonus Attack Speed</attackSpeed>.<br>Attacks can critically strike for <physicalDamage>@CriticalCalc@ physical damage</physicalDamage>.</rules>",
+					"tooltipExtendedBelowLine": "<rules>Akshan prioritizes shooting champions marked by <spellName>Dirty Fighting</spellName>.<br>Damage is increased by <attackSpeed>@AttackSpeedCoefficient*100@% of bonus Attack Speed</attackSpeed>.<br>Attacks applys %i:OnHit% <OnHit>On-Hit and On-Attack</OnHit> effects at @OnHitRatio*100@% efficacy.<br>Attacks can critically strike for <physicalDamage>@CriticalCalc@ physical damage</physicalDamage>.</rules>",
 					"abilityLevelVars": [
 						{
 							"name": "BaseDamage",
@@ -168,11 +168,11 @@
 						}
 					],
 					"dataValues": {
-						"BaseDamage": [0, 8, 16, 24, 32, 40, 48],
+						"BaseDamage": [3, 12, 21, 30, 39, 48, 57],
 						"ADRatio": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
 						"AttackSpeedCoefficient": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
 						"CritDamageMod": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-						"OnHitDamageReduction": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+						"OnHitRatio": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
 						"AttackFrequency": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
 						"TimeToCastE2": [2, 2, 2, 2, 2, 2, 2],
 						"AnchorLifetime": [3, 3, 3, 3, 3, 3, 3],
@@ -271,7 +271,7 @@
 					"mana": [100, 100, 100, 100, 100, 100],
 					"cooldownTime": [100, 100, 85, 70, 70, 70, 70],
 					"tooltip": "Akshan locks onto a champion and begins overcharging his gun for up to @ChannelDuration@ seconds, storing up to @NumberOfBullets@ bullets.<br><br><recast>Recast:</recast> Akshan unleashes the stored bullets, each dealing at least <physicalDamage>@DamagePerBulletWithCrit@ physical damage</physicalDamage> to the first enemy or structure hit, increased up to <physicalDamage>@MaxDamagePerBullet@ physical damage</physicalDamage> based on missing Health.",
-					"tooltipExtendedBelowLine": "<rules>Bullets execute minions and apply Lifesteal.<br>Bullet damage scales with Critical Strike Chance and Critical Strike Damage at @CritDamageMod*100@% effectiveness.</rules>",
+					"tooltipExtendedBelowLine": "<rules>Bullets execute minions and apply %i:OnHit% <OnHit>On-Hit and On-Attack</OnHit> effects at @OnHitRatio*100@% damage, as well as Lifesteal at full efficacy.<br>Bullet damage scales with Critical Strike Chance and Critical Strike Damage at @CritDamageMod*100@% efficacy.</rules>",
 					"abilityLevelVars": [
 						{
 							"name": "NumberOfBullets",
@@ -291,7 +291,8 @@
 						"GraceCooldown": [5, 5, 5, 5, 5, 5, 5],
 						"CastTimePerBullet": [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
 						"MinimumChannelDuration": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-						"NumberOfBullets": [4, 5, 6, 7, 8, 9, 10]
+						"NumberOfBullets": [4, 5, 6, 7, 8, 9, 10],
+						"OnHitRatio": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]
 					},
 					"spellCalculations": {
 						"MaxDamagePerBullet": {

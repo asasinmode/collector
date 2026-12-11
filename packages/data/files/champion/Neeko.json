@@ -24,7 +24,7 @@
 		"attackdamageperlevel": 2.5,
 		"attackspeedperlevel": 3.5,
 		"attackspeed": 0.625,
-		"attackspeedratio": 0.67
+		"attackspeedratio": 0.7
 	},
 	"abilities": {
 		"q": {
@@ -143,6 +143,12 @@
 								{
 									"mDataValue": "APRatio",
 									"__type": "StatByNamedDataValueCalculationPart"
+								},
+								{
+									"mStat": 2,
+									"mStatFormula": 2,
+									"mCoefficient": 0.3,
+									"__type": "StatByCoefficientCalculationPart"
 								}
 							]
 						}
@@ -182,7 +188,7 @@
 					"dataValues": {
 						"Damage": [45, 80, 115, 150, 185, 220, 255],
 						"BaseRootDuration": [0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-						"MinRootDuration": [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7],
+						"MinRootDuration": [0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9],
 						"TargetsRequiredForMaxValue": [0, 2, 2, 2, 2, 2, 2],
 						"MaxRootDuration": [1.75, 2, 2.25, 2.5, 2.75, 3, 3.25],
 						"EmpoweredWidth": [100, 100, 100, 100, 100, 100, 100],
