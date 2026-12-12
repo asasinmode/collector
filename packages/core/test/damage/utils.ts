@@ -71,7 +71,8 @@ export function assertAbilityDamage(damageSource: DamageSource, abilityKey: ICha
 }
 
 export function assertItemDamage(damageSource: DamageSource, itemId: string, variable: string, expected: IDamageHitExpectation, message = '') {
-	assertRoundedHit(damageSource.computed.items.value.find((item) => item?.item.id === itemId)?.variables.get(variable)?.value as number, expected, damageSource, message || `${itemId}.${variable}`);
+	const itemVariables = damageSource.computed.items.value.find((item) => item?.item.id === itemId)?.variables;
+	assertRoundedHit((itemVariables?.get(variable)?.value ?? itemVariables?.values().find((itemVar) => itemVar.meta?.displayedName === variable)?.value) as number, expected, damageSource, message || `${itemId}.${variable}`);
 }
 
 export function assertDragonSoulDamage(damageSource: DamageSource, variable: string, expected: IDamageHitExpectation, message = '') {

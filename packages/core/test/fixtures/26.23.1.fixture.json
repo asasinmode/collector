@@ -1372,6 +1372,55 @@
 				"MaxBonusHealth": 1500
 			}
 		},
+		"3042": {
+			"searchString": "muramana;damage;mana;cooldownreduction;onhit;armorpenetration;attackdamage",
+			"stats": {
+				"FlatMPPoolMod": 1000,
+				"FlatPhysicalDamageMod": 35,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"BonusADManaRatioTOOLTIPONLY": 0.02,
+				"OnHitManaRatioTOOLTIPONLY": 0.012,
+				"AbilityManaRatioRangedTOOLTIPONLY": 0.03,
+				"PerCastIDLockout": 6.5,
+				"AbilityManaRatioMeleeTOOLTIPONLY": 0.04
+			},
+			"itemCalculations": {
+				"BonusADFromMana": {
+					"mFormulaParts": [
+						{
+							"mCoefficient": 0.02,
+							"__type": "AbilityResourceByCoefficientCalculationPart"
+						}
+					]
+				},
+				"OnHitDamage": {
+					"mFormulaParts": [
+						{
+							"mCoefficient": 0.012,
+							"__type": "AbilityResourceByCoefficientCalculationPart"
+						}
+					]
+				},
+				"MeleeItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mCoefficient": 0.04,
+							"__type": "AbilityResourceByCoefficientCalculationPart"
+						}
+					]
+				},
+				"RangedItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mCoefficient": 0.03,
+							"__type": "AbilityResourceByCoefficientCalculationPart"
+						}
+					]
+				}
+			}
+		},
 		"3047": {
 			"searchString": "platedsteelcaps;ninjatabi;armor;boots;movespeed",
 			"stats": {
@@ -1708,6 +1757,33 @@
 				"TetherRange": 1250,
 				"AllyHealingConversion": 0.12,
 				"Cooldown": 60
+			}
+		},
+		"3115": {
+			"searchString": "nashorstooth;nashors;attackspeed;spelldamage;onhit;abilityhaste;abilitypower",
+			"stats": {
+				"FlatMagicDamageMod": 80,
+				"PercentAttackSpeedMod": 0.5,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"NashorsBaseValue": 15,
+				"NashorsAPValue": 0.15
+			},
+			"itemCalculations": {
+				"TotalOnHitDamage": {
+					"DamageType": 1,
+					"mFormulaParts": [
+						{
+							"mDataValue": "NashorsBaseValue",
+							"__type": "NamedDataValueCalculationPart"
+						},
+						{
+							"mDataValue": "NashorsAPValue",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				}
 			}
 		},
 		"3143": {

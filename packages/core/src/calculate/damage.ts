@@ -294,5 +294,6 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.witsEnd),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.nashorsTooth),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.muramana),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 ];

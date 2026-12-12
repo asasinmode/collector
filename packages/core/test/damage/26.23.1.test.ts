@@ -1784,7 +1784,7 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 	});
 
 	await t.test('shojin, horizon, mandate', async () => {
-		const { damageSource } = await setupDamagePair(
+		const { damageSource, refreshTarget } = await setupDamagePair(
 			fixture,
 			'Ivern',
 			{
@@ -1795,6 +1795,73 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 		);
 
 		assertBasicAttackDamage(damageSource, { floor: { physical: 146, magic: 105, total: 251 } }, 'base');
+
+		(damageSource.internalItemData.value as IInternalItemDataOf<'shojin' | 'horizonFocus' | 'imperialMandate'>) = {
+			fWill: 1,
+			hypershot: 1,
+			command: 1,
+		};
+		refreshTarget();
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 171, magic: 128 } }, 'shojin 1 + horizon focus + mandate');
+
+		(damageSource.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 171, magic: 138 } }, 'shojin 4 + horizon focus + mandate');
+	});
+
+	await t.test("shojin, horizon, mandate, nashor's tooth, immortal path, muramana", async () => {
+		const { damageSource, refreshTarget } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{
+				...ivernBase,
+				roleQuest: 'mid',
+				items: [ITEMS_BY_NAME.shojin, ITEMS_BY_NAME.horizonFocus, ITEMS_BY_NAME.imperialMandate, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.muramana],
+				internalItemData: { slay: 10 } satisfies IInternalItemDataOf<'immortalPath'>,
+			},
+			'TargetDummy',
+		);
+
+		assertItemDamage(damageSource, ITEM_NAME_TO_ID.nashorsTooth, 'TotalOnHitDamage', { floor: 54 }, 'nashor, base');
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 140 }, 'bushmaker, base');
+		/* in game shown `54.x nashor + 140.x bushmaker = 195 combined` */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 281, magic: 195, total: 476 }, round: { total: 477 } }, 'basic attack, base');
+
+		/* triggered by hitting the target with Q, gave shojin stack but its amp doesn't apply on activating ability hit */
+		(damageSource.internalItemData.value as IInternalItemDataOf<'imperialMandate' | 'horizonFocus' | 'shojin'>) = {
+			...damageSource.internalItemData.value,
+			command: 1,
+			hypershot: 1,
+		};
+		refreshTarget();
+
+		/* muramana has damage on abilities too, but it's currently implemented only for basic attacks with a roadmap future feature */
+		assertAbilityDamage(damageSource, 'q', 'TotalDamage', { floor: 562 }, 'Q damage, horizon + mandate');
+		assertItemDamage(damageSource, ITEM_NAME_TO_ID.muramana, 'AdditionalAbilityDamage', { floor: 90 }, 'muramana ability dmg, horizon + mandate');
+
+		(damageSource.internalItemData.value as IInternalItemDataOf<'imperialMandate' | 'horizonFocus' | 'shojin'>) = {
+			...damageSource.internalItemData.value,
+			fWill: 4,
+			command: 0,
+			hypershot: 0,
+		};
+		refreshTarget();
+
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 157 }, 'bushmaker, shojin 4');
+		/* in game shown `54.x nashor + 157.x bushmaker = 212 combined` */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 281, magic: 212, total: 493 } }, 'basic attack, shojin 4');
+
+		(damageSource.internalItemData.value as IInternalItemDataOf<'imperialMandate' | 'horizonFocus' | 'shojin'>) = {
+			...damageSource.internalItemData.value,
+			command: 1,
+			hypershot: 1,
+		};
+		refreshTarget();
+
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 182 }, 'bushmaker, shojin 4 + horizon + mandate');
+		/* in game shown `64.x nashor + 182.x bushmaker = 247 combined` */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 329, magic: 247, total: 576 } }, 'basic attack, shojin 4 + horizon + mandate');
 	});
 
 	await t.test('externally applied Bushmaker benefits from source damage amps', async () => {

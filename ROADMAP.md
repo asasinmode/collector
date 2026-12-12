@@ -92,7 +92,7 @@ No clear timeline on any of these and order is random, more of a to-do list.
 
 - [ ] graph results in style of post game ones, table data but graph?
 - [ ] configuration "profiles" in local storage (multiple saved configurations), when loading new shared config, put it in new profile? maybe future feature
-- [ ] Amumu/Kayn passives (anything that works for basic attacks only ATM) on abilities, results something like `80 (<magicdamage>+12</magicdamage>)`? Not sure about this one
+- [ ] Amumu/Kayn/Muramana passives (anything that works for basic attacks only ATM) on abilities, results something like `80 (<magicdamage>+12</magicdamage>)`? Not sure about this one, muramana can already by done by just custom totaling variable value + its variable
 - [ ] aps (ability damage per second) - champions scaling with AH/AP/AD
 - [ ] more custom/other effects - root, silence, any needed
 - [ ] [item haste](https://wiki.leagueoflegends.com/en-us/Haste#Item_haste) & affect displayed item cooldowns

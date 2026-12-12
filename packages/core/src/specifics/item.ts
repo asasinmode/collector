@@ -903,12 +903,32 @@ export const ITEM_SPECIFICS = {
 				};
 			},
 			meta: {
+				OnHitDamage: {
+					type: VariableType.physical,
+				},
 				lolcalcChampRange: {
+					type: VariableType.physical,
 					displayedName: 'AdditionalAbilityDamage',
 				},
 			},
 			uninteresting: ['f1'],
 		}),
+		basicAttackVars(self, { onHit }) {
+			if (!self.hasMana.value) {
+				return;
+			}
+
+			const onHitDamage = itemVariableValue('OnHitDamage' satisfies DetectItemVariables<(typeof ITEMS_BY_NAME)['muramana']>, {
+				item: ITEMS_BY_NAME.muramana,
+				damageSource: self,
+			});
+
+			if (typeof onHitDamage.value === 'number') {
+				onHit.push({ type: VariableType.physical, value: onHitDamage.value });
+			} else {
+				console.warn('[ITEM_SPECIFICS muramana] failed to calculate OnHitDamage', onHitDamage);
+			}
+		},
 	},
 	[ITEM_NAME_TO_ID.wintersApproach]: {
 		...tearItem.specific,
