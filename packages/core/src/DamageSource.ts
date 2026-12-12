@@ -673,7 +673,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					(computedSpecific) =>
 						computedSpecific && {
 							text: computedSpecific.specific?.imgText?.(this),
-							isActive: computedSpecific.specific?.imgActive?.(this.internalItemData.value),
+							isActive: computedSpecific.specific?.imgActive?.(this.internalItemData.value, this),
 						},
 				),
 			),

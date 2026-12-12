@@ -120,7 +120,9 @@ export const ITEM_COMPONENTS: Record<string, ISpecificComponents> = {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.horizonFocus), 'hypershot', 'Hypershot', undefined, true),
 	},
 	[ITEM_NAME_TO_ID.actualizer]: {
-		config: booleanConfigEl(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.actualizer), 'empowered', 'Mana Made Real'),
+		config: booleanConfigEl(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.actualizer), 'empowered', 'Mana Made Real', undefined, undefined, undefined, {
+			inactive: (self) => !self.hasMana.value,
+		}),
 	},
 	[ITEM_NAME_TO_ID.hexoptics]: {
 		config: [

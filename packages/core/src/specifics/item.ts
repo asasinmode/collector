@@ -1467,8 +1467,8 @@ export const ITEM_SPECIFICS = {
 			self.internalItemData.value.empowered = clamp(0, self.internalItemData.value.empowered ?? 0, 1);
 			return { empowered: 0 };
 		},
-		imgActive(internalData: { empowered: number }) {
-			return internalData.empowered;
+		imgActive(internalData: { empowered: number }, self: DamageSource) {
+			return self.hasMana.value && internalData.empowered;
 		},
 		variables: defineVariables({
 			meta: {
@@ -4452,7 +4452,7 @@ export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGrou
 		 * whether to show the green dot that the item is active in the top right corner of the image
 		 * when array, the indicator dot will be split in half and colored based on the array 1/2 being trueish, useful for youmuu
 		 */
-		imgActive?: (internalData: any) => [number | boolean, number | boolean] | number | boolean;
+		imgActive?: (internalData: any, self: DamageSource) => [number | boolean, number | boolean] | number | boolean;
 		calculateHooks?: ICalculateChampionStatsHookSource;
 		variables?: ISpecificVariables<Exclude<DetectItemVariables<TItems[T]>, 'Cooldown'>, any, IChampionId, 'item'>;
 		effectOntoTargetVars?: IEffectOntoTargetVarsHook;
