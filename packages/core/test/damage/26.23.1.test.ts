@@ -1572,40 +1572,25 @@ test('dmg mults block M5 | amumu E flat reduction', async (t) => {
 	});
 });
 
-test('actualizer item actives', async (t) => {
-	await t.test('gunblade + actualizer (inactive)', async () => {
-		const { damageSource } = await setupDamagePair(
-			fixture,
-			'Ezreal',
-			{
-				level: 1,
-				items: [ITEMS_BY_NAME.hextechGunblade, ITEMS_BY_NAME.actualizer],
-			},
-			'TargetDummy',
-		);
+test('actualizer amp on item active (gunblade)', async () => {
+	const { damageSource } = await setupDamagePair(
+		fixture,
+		'Ezreal',
+		{
+			level: 1,
+			items: [ITEMS_BY_NAME.hextechGunblade, ITEMS_BY_NAME.actualizer],
+		},
+		'TargetDummy',
+	);
 
-		assertItemDamage(damageSource, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 226, round: 226 }, 'gunblade active (actualizer inactive)');
-	});
+	assertItemDamage(damageSource, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 226, round: 226 }, 'gunblade active (actualizer inactive)');
 
-	await t.test('gunblade + actualizer (active)', async () => {
-		const { damageSource } = await setupDamagePair(
-			fixture,
-			'Ezreal',
-			{
-				level: 1,
-				items: [ITEMS_BY_NAME.hextechGunblade, ITEMS_BY_NAME.actualizer],
-				internalItemData: {
-					empowered: 1,
-				} satisfies IInternalItemDataOf<'actualizer'>,
-			},
-			'TargetDummy',
-		);
+	(damageSource.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
 
-		assertItemDamage(damageSource, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 263, round: 263 }, 'gunblade active (actualizer active)');
-	});
+	assertItemDamage(damageSource, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 263, round: 263 }, 'gunblade active (actualizer active)');
 });
 
-test('dragons | hextech soul true damage amps', async (t) => {
+test('amps on hextech soul true damage', async (t) => {
 	await t.test('mandate', async () => {
 		const { damageSource } = await setupDamagePair(
 			fixture,
@@ -1621,11 +1606,11 @@ test('dragons | hextech soul true damage amps', async (t) => {
 			'TargetDummy',
 		);
 
-		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 53 }, 'hextech soul + mandate');
+		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 53 }, 'mandate');
 	});
 
-	await t.test('horizon + stacked riftmaker, liandry, haunting guise, shojin (without mandate)', async () => {
-		const { damageSource } = await setupDamagePair(
+	await t.test('mandate, horizon, riftmaker, liandry, haunting guise, shojin', async () => {
+		const { damageSource, refreshTarget } = await setupDamagePair(
 			fixture,
 			'Ezreal',
 			{
@@ -1643,33 +1628,16 @@ test('dragons | hextech soul true damage amps', async (t) => {
 			'TargetDummy',
 		);
 
-		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 71, round: 71 }, 'hextech soul + stacked amps (no mandate)');
-	});
+		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 71, round: 71 }, 'stacked amps');
 
-	await t.test('mandate + horizon + stacked riftmaker, liandry, haunting guise, shojin', async () => {
-		const { damageSource } = await setupDamagePair(
-			fixture,
-			'Ezreal',
-			{
-				level: 18,
-				dragonSoul: 'Hextech',
-				items: [ITEMS_BY_NAME.imperialMandate, ITEMS_BY_NAME.horizonFocus, ITEMS_BY_NAME.riftmaker, ITEMS_BY_NAME.liandry, ITEMS_BY_NAME.hauntingGuise, ITEMS_BY_NAME.shojin],
-				internalItemData: {
-					command: 1,
-					hypershot: 1,
-					corruption: 4,
-					madness: 3,
-					fWill: 4,
-				} satisfies IInternalItemDataOf<'imperialMandate' | 'horizonFocus' | 'riftmaker' | 'liandry' | 'hauntingGuise' | 'shojin'>,
-			},
-			'TargetDummy',
-		);
+		(damageSource.internalItemData.value as IInternalItemDataOf<'imperialMandate'>).command = 1;
+		refreshTarget();
 
-		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 75 }, 'hextech soul + stacked amps + mandate');
+		assertDragonSoulDamage(damageSource, 'TotalDamage', { floor: 75 }, 'stacked amps + mandate');
 	});
 });
 
-test("Cho'gath R | true damage amps", async (t) => {
+test('Chogath R | true damage amps', async (t) => {
 	const chogathBase: IOverrides<'Chogath'> = {
 		level: 6,
 		roleQuest: 'support',
@@ -1692,10 +1660,10 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 374 }, "cho'gath R + mandate");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 374 });
 	});
 
-	await t.test('mandate + bloodsong', async () => {
+	await t.test('mandate, bloodsong', async () => {
 		const { damageSource } = await setupDamagePair(
 			fixture,
 			'Chogath',
@@ -1710,7 +1678,7 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 404 }, "cho'gath R + mandate + bloodsong");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 404 });
 	});
 
 	await t.test('horizon focus', async () => {
@@ -1727,10 +1695,10 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 393 }, "cho'gath R + horizon focus");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 393 });
 	});
 
-	await t.test('horizon focus + bloodsong', async () => {
+	await t.test('horizon focus, bloodsong', async () => {
 		const { damageSource } = await setupDamagePair(
 			fixture,
 			'Chogath',
@@ -1745,10 +1713,10 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 424 }, "cho'gath R + horizon focus + bloodsong");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 424 });
 	});
 
-	await t.test('horizon focus + mandate', async () => {
+	await t.test('horizon focus, mandate', async () => {
 		const { damageSource } = await setupDamagePair(
 			fixture,
 			'Chogath',
@@ -1763,10 +1731,10 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 456 }, "cho'gath R + horizon focus + mandate");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 456 });
 	});
 
-	await t.test('horizon focus + mandate + bloodsong', async () => {
+	await t.test('horizon focus, mandate, bloodsong', async () => {
 		const { damageSource } = await setupDamagePair(
 			fixture,
 			'Chogath',
@@ -1782,11 +1750,11 @@ test("Cho'gath R | true damage amps", async (t) => {
 			'TargetDummy',
 		);
 
-		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 492 }, "cho'gath R + horizon focus + mandate + bloodsong");
+		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 492 });
 	});
 });
 
-test.only('Ivern W on-hit | dmg amps', async (t) => {
+test('Ivern W on-hit | dmg amps', async (t) => {
 	const ivernBase: IOverrides<'Ivern'> = {
 		level: 18,
 		abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
@@ -1800,17 +1768,34 @@ test.only('Ivern W on-hit | dmg amps', async (t) => {
 		internalData: { applyW: 1 },
 	};
 
-	const { damageSource } = await setupDamagePair(fixture, 'Ivern', ivernBase, 'TargetDummy');
+	await t.test('shojin', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Ivern', ivernBase, 'TargetDummy');
 
-	assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 65, total: 166 } }, 'base');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 65, total: 166 } }, 'base');
 
-	damageSource.items.value = [ITEMS_BY_NAME.shojin];
+		damageSource.items.value = [ITEMS_BY_NAME.shojin];
 
-	assertBasicAttackDamage(damageSource, { floor: { physical: 156, magic: 60, total: 216 } }, 'shojin 0 stacks');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 156, magic: 60, total: 216 } }, 'shojin 0 stacks');
 
-	(damageSource.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
-	assertAbilityDamage(damageSource, 'w', 'TotalDamage', { round: 67 }, 'shojin 4 stacks ability');
-	assertBasicAttackDamage(damageSource, { floor: { magic: 67 } }, 'shojin 4 stacks basic attack');
+		(damageSource.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertAbilityDamage(damageSource, 'w', 'TotalDamage', { round: 67 }, 'shojin 4 stacks ability');
+		assertBasicAttackDamage(damageSource, { floor: { magic: 67 } }, 'shojin 4 stacks basic attack');
+	});
+
+	await t.test('shojin, horizon, mandate', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{
+				...ivernBase,
+				items: [ITEMS_BY_NAME.shojin, ITEMS_BY_NAME.horizonFocus, ITEMS_BY_NAME.imperialMandate],
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 146, magic: 105, total: 251 } }, 'base');
+	});
 
 	await t.test('externally applied Bushmaker benefits from source damage amps', async () => {
 		const { damageSource } = await setupDamagePair(

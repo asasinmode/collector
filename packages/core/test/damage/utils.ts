@@ -33,15 +33,23 @@ export async function setupDamagePair<S extends IChampionId, T extends IChampion
 	sourceOverrides: IOverrides<S> = {},
 	targetChampion: T = 'TargetDummy' as T,
 	targetOverrides: IOverrides<T> = {},
-): Promise<{ damageSource: DamageSource<S>; damageTarget: DamageSource<T> }> {
+): Promise<{ damageSource: DamageSource<S>; damageTarget: DamageSource<T>; refreshTarget: () => void }> {
 	const damageSource = await setupDamageSource(fixture, sourceChampion, sourceOverrides);
 	const damageTarget = await setupDamageSource(fixture, targetChampion, targetOverrides);
 	damageSource.isResultsCopy = true;
 	damageTarget.isResultsCopy = true;
+	function refreshTarget() {
+		for (const effect of damageTarget.appliedEffects.value.slice()) {
+			if (effect.source.value === damageSource) {
+				damageTarget.removeEffect(effect.abilityId.id);
+			}
+		}
+		applyEffectsFromTo(damageSource, damageTarget);
+	}
 	applyEffectsFromTo(damageSource, damageTarget);
 	damageTarget.calculationDamageTarget.value = damageSource;
 	damageSource.calculationDamageTarget.value = damageTarget;
-	return { damageSource, damageTarget };
+	return { damageSource, damageTarget, refreshTarget };
 }
 
 export function assertRoundedHit(actual: number, expected: IDamageHitExpectation, damageSource: DamageSource, message = '') {
