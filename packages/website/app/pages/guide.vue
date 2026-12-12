@@ -121,6 +121,55 @@ const tutorialApplyOnTarget = {
 	),
 };
 
+const rellTutorialImg = {
+	rell: linkedFormattedChampionImage('Rell'),
+	rells: linkedFormattedChampionImage('Rell', "Rell's"),
+	rammus: linkedFormattedChampionImage('Rammus'),
+	rammuss: linkedFormattedChampionImage('Rammus', "Rammus'"),
+	rellP: simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Rell', 'passive', 0)),
+	rammusW: simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Rammus', 'w', 0)),
+};
+
+const tutorialRellPassive = {
+	intro: useSimpleDescription(
+		'tutorial-rell-passive-intro',
+		`${rellTutorialImg.rell} Rell's passive, ${rellTutorialImg.rellP}<b>Break the Mold</b>, <u>snapshots the target's resists at the moment of first application</u>. From this point, the snapshot values are used to calculate how much <scalearmor>%i:${STAT_ICON.armor}%armor</scalearmor> and <scalemr>%i:${STAT_ICON.magicResist}%magic resist</scalemr> ${rellTutorialImg.rell} Rell steals from her target and gains herself.`,
+	),
+	tutorialDescription: useSimpleDescription(
+		'tutorial-rell-passive-simple-description',
+		`Step-by-step instructions on how to check how much resists ${rellTutorialImg.rell} steals from ${linkedFormattedChampionImage('Rammus')} if she hits him <u>before</u> he uses his ${rellTutorialImg.rammusW}<b>W</b>, <b>Defensive Ball Curl</b>, vs <u>after</u>:`,
+	),
+	configureRellRammus: useSimpleDescription(
+		'tutorial-rell-passive-configure-rell-rammus',
+		`Add to your configuration a ${rellTutorialImg.rell} <i>damage source</i> and a ${rellTutorialImg.rammus} <i>target</i>. For ${rellTutorialImg.rell}, keep her level 1 and set her passive's, ${rellTutorialImg.rellP}<b>Break the Mold</b>, <i>stacks on target</i> to 5. For ${rellTutorialImg.rammus}, set his level to 18, his ${rellTutorialImg.rammusW}<b>W</b> rank to 5, then buy some resist items so that the differences in resists will be more noticeable.`,
+	),
+	addResultSections: useSimpleDescription(
+		'tutorial-rell-passive-add-result-sections',
+		`In the <i>results table</i> add: the custom <i>stats section</i>, ${rellTutorialImg.rells} ${rellTutorialImg.rellP}<b>Break the Mold</b> and <b>Break the Mold <u>effect</u></b>.`,
+	),
+	initResults: useSimpleDescription(
+		'tutorial-rell-passive-init-results',
+		`In the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> section, the <var>StolenArmor</var> and <var>StolenMagicResist</var> show how much resists she is stealing from the target ${rellTutorialImg.rammus}. Furthermore, by comparing ${rellTutorialImg.rells} <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> values in the <i>stats section</i> section with those in her <i>stats panel</i>, you can see she gains exactly the amount stolen. The <i>effect's section rows</i> show <span class="code-like">n/a</span>, as the results are for ${rellTutorialImg.rell} and she is not being affected by her own passive's effect.`,
+	),
+	resultsTipRellOnlyCol: useSimpleDescription(
+		'tutorial-rell-passive-results-tip-rell-only-col',
+		`To make comparison with the base ${rellTutorialImg.rell} easier, add a second <i class="raw">column</i> and set only its <i class="raw">source</i> to ${rellTutorialImg.rell}. Then you will have the base stats right next to the modified ones.`,
+	),
+	initFlip: useSimpleDescription(
+		'tutorial-rell-passive-init-flip',
+		`To see the ${rellTutorialImg.rammus} stats at this point, with his resists stolen, check the <i>flip target vs source</i> checkbox. Additionally, to have the numbers we will be comparing closer together, move the ${rellTutorialImg.rellP}<b>Break the Mold</b> <i>ability section</i> to the top using the <span title="move up" class="pretend-ui-btn"><span>move up</span><span class="icon i-ph:arrow-up" aria-hidden="true"></span></span> button. It should be first, with its <i>effect's section</i> being second.`,
+	),
+	flippedInitDescription: useSimpleDescription(
+		'tutorial-rell-flipped-init-description',
+		`The <i>effect's section</i> now shows the same stolen resist values the <i>ability section rows</i> did. The <b>stats section</b> is now showing ${rellTutorialImg.rammuss} stats. His <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> <i>rows'</i> values are reduced by the amounts stolen.`,
+	),
+	duplicateRammus: useSimpleDescription(
+		'tutorial-rell-rammus-duplicated',
+		`Uncheck the <i>flip target vs source</i>, then scroll back up to the <i>scoreboard</i>. Duplicate the ${rellTutorialImg.rammus} using the <span title="duplicate" class="pretend-ui-btn"><span>duplicate</span><span class="icon i-ph:copy" aria-hidden="true"></span></span> button.`,
+	),
+	// Afterwards, make sure you have a second <i>results column</i> with ${rellTutorialImg.rell} set as its <i>source</i> and the <u>second</u> ${rellTutorialImg.rammus} as its <i>target</i>.
+};
+
 const example = {
 	spellCrit: useSimpleDescription(
 		'example-shadowflame-ie-randuin',
@@ -153,6 +202,15 @@ const applyXOnTargetStepConfigs = {
 	addedSterakSection: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0&tblSct=1-3053_1',
 	resultsFlipped: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&flpTbl=&tblCol=0-0&tblCol=-0&tblSct=1-3053_1',
 	sourceStatsAttackSpeed: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0&tblSct=a-stats_1',
+};
+
+const rellPassiveStepConfigs = {
+	rellRammusConfigured: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____',
+	resultSectionsAdded: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblSct=2-0G_1&tblSct=0-526-0-0_1&tblSct=a-stats_1',
+	tipRellOnlyCol: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-&tblSct=2-0G_1&tblSct=0-526-0-0_1&tblSct=a-stats_1',
+	initFlipped: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&flpTbl=&tblCol=0-0&tblCol=0-&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
+	rammusDuplicated:
+		'/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
 };
 
 interface IHintStep {
@@ -436,8 +494,8 @@ function nextHint() {
 				<li>
 					<span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink>
 					<p class="alert info">
-						The effects can be quickly (but in limited manner) modified by clicking on their icons above the stat panel. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while clicking changes
-						the value by +/- 10 (if possible).
+						The effects can be quickly (but in limited manner) modified by clicking on their icons above the <i class="raw">stat panel</i>. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while
+						clicking changes the value by +/- 10 (if possible).
 						<Icon class="i-ph:info" />
 					</p>
 				</li>
@@ -507,7 +565,41 @@ function nextHint() {
 				Rell passive resists drain
 				<TextPageSectionLink target="rell-passive" text="Rell passive resists drain" />
 			</summary>
-			<p>TODO it's complicated</p>
+			<p v-html="tutorialRellPassive.intro.value" class="game-description" />
+			<p>
+				<b>lolcalc</b> lets you choose the moment of application, but it's <i><s>complicated</s></i> <b>really easy and intuitive</b> once you read this tutorial. <i>I believe you can do it. Lock in.</i>
+			</p>
+			<p v-html="tutorialRellPassive.tutorialDescription.value" class="game-description" />
+			<ol>
+				<li>
+					<span v-html="tutorialRellPassive.configureRellRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rellRammusConfigured" target="_blank">config</NuxtLink>
+					<!-- configured rell & rammus -->
+					<div class="tmp-image" />
+				</li>
+				<li>
+					<span v-html="tutorialRellPassive.addResultSections.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.resultSectionsAdded" target="_blank">config</NuxtLink>
+					<!-- results with all of the sections added -->
+					<div class="tmp-image" />
+					<p v-html="tutorialRellPassive.initResults.value" class="game-description" />
+					<p class="alert tip">
+						<span v-html="tutorialRellPassive.resultsTipRellOnlyCol.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.tipRellOnlyCol" target="_blank">config</NuxtLink>
+						<Icon class="i-ph:lightbulb" />
+					</p>
+					<!-- results rell only col, hovering resists to show diff -->
+					<div class="tmp-image" />
+				</li>
+				<li>
+					<span v-html="tutorialRellPassive.initFlip.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.initFlipped" target="_blank">config</NuxtLink>
+					<!-- results flipped and sections moved -->
+					<div class="tmp-image" />
+					<p v-html="tutorialRellPassive.flippedInitDescription.value" class="game-description" />
+				</li>
+				<li>
+					<span v-html="tutorialRellPassive.duplicateRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rammusDuplicated" target="_blank">config</NuxtLink>
+					<!-- scoreboard 2 rammuses -->
+					<div class="tmp-image" />
+				</li>
+			</ol>
 		</details>
 
 		<TextPageHeading id="example-configurations" text="example configurations" />
@@ -602,6 +694,10 @@ function nextHint() {
 			}
 		}
 
+		.pretend-ui-btn {
+			--at-apply: 'size-6 inline-flex justify-center items-center align-middle';
+		}
+
 		#tutorial-apply-x-takeaway {
 			--at-apply: 'text-center block mbe-[0.5em] leading-normal text-blue-100';
 		}
@@ -625,10 +721,6 @@ function nextHint() {
 
 			> button {
 				--at-apply: 'text-neutral-400 hoverable:underline ms-[0.5ch] text-start';
-			}
-
-			.pretend-ui-btn {
-				--at-apply: 'size-6 inline-flex justify-center items-center align-middle';
 			}
 
 			&[data-on-last-hint] > button {
