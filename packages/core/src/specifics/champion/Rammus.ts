@@ -1,3 +1,4 @@
+/* if Rammus', Negatron Cloak's or Chain Vest's stats change between patches, the guide tutorial for Rell passive configuration links should be updated. They snapshot Rammus' stats and might be inaccurate if not updated */
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
@@ -15,8 +16,6 @@ export default {
 		};
 	},
 	w: {
-		// TODO not sure if actually desired, looks weird without styling the W as active (the border animation) and only clutters results, skip for now
-		// additionalVariantsObjectNames: ['DefensiveBallCurlCancel'],
 		variables: defineChampionVariables<'Rammus', typeof IRammus, 'w'>()({
 			meta: {
 				ReturnDamageCalc: {

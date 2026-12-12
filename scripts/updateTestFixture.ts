@@ -12,7 +12,7 @@
  *   -q <role[,role,...]>       role quest entry (e.g. `mid`, `top,mid`)
  *
  * example:
- *   node scripts/updateTestFixture.ts 26.23.1 -c Belveth:passive,r -i overlordsBloodmail,riftmaker,rabadon -d Cloud:stack -q mid
+ *   node scripts/updateTestFixture.ts 26.23 -c Belveth:passive,r -i overlordsBloodmail,riftmaker,rabadon -d Cloud:stack -q mid
  */
 
 import fs from 'node:fs/promises';
@@ -46,7 +46,7 @@ interface IFixtureShape {
 
 function normalizeSemver(version: string): string {
 	const parts = version.split('.');
-	return parts.length >= 3 ? version : `${version}.1`;
+	return parts.length >= 3 ? `${parts[0]}.${parts[1]}` : version;
 }
 
 interface IParsedArgs {

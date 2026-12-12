@@ -12,61 +12,160 @@ test.before(() => {
 	setupPatchFixture(fixture);
 });
 
-test('16.16 Rammus W when shredded', async () => {
-	const sourceCommon: IOverrides<'Rammus'> = {
-		level: 2,
-		runes: {
-			shards: {
-				offensive: 'cdrscaling',
-				flex: 'healthscaling',
-				defensive: 'healthscaling',
-			},
+test('Rell passive steal / Rammus W when shredded', async (t) => {
+	const runes: IOverrides['runes'] = {
+		shards: {
+			offensive: 'cdrscaling',
+			flex: 'healthscaling',
+			defensive: 'healthscaling',
 		},
-		items: [],
-		abilityLevels: { w: 1 },
 	};
-	const rell = await setupDamageSource(fixture, 'Rell', {
-		level: 18,
+	const rellCommonItems = [ITEMS_BY_NAME.blackCleaver, ITEMS_BY_NAME.bloodlettersCurse, ITEMS_BY_NAME.malignance];
+	const rammusJakShoOverrides: IOverrides<'Rammus'> = {
+		level: 5,
+		items: [ITEMS_BY_NAME.jakSho],
+		dragonStacks: ['Mountain', 'Mountain'],
+	};
+
+	async function setupRellAndRammus(rammusOverrides: IOverrides<'Rammus'> = {}, rellOverrides: IOverrides<'Rell'> = {}) {
+		const rell = await setupDamageSource(fixture, 'Rell', {
+			level: 18,
+			runes,
+			items: rellCommonItems,
+			dragonStacks: ['Mountain', 'Mountain'],
+			internalData: { passiveStacksOnTarget: 5 },
+			...rellOverrides,
+		});
+
+		/* add 1 stack of carve and vile decay to Rammus initially, then Rell effect because that's the order they are applied in in-game. Rell snapshots the reduced stats */
+		const rammus = await setupDamageSource(fixture, 'Rammus', {
+			level: 2,
+			runes,
+			items: [],
+			abilityLevels: { w: 1 },
+			appliedEffects: [overridesAppliedEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.blackCleaverCarve), [1]), overridesAppliedEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.bloodletterVileDecay), [1])],
+			...rammusOverrides,
+		});
+
+		rell.calculationDamageTarget.value = rammus;
+
+		/* adding the effect now snapshots the resists reduced by the items */
+		const rellPEffect = rammus.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.rellPBreakMold), undefined, undefined, rell, rell.champion.value!);
+		await rellPEffect.newDataPromise;
+
+		/* Rell then attacks Rammus until effects are fully stacked */
+		rammus.getEffect(EffectObjectName.blackCleaverCarve)![0]!.data.value[0] = 5;
+		rammus.getEffect(EffectObjectName.bloodletterVileDecay)![0]!.data.value[0] = 4;
+		rellPEffect.data.value[0] = 5;
+
+		return { rell, rammus };
+	}
+
+	await t.test('base', async () => {
+		const { rell, rammus } = await setupRellAndRammus();
+
+		typedPartialDeepStrictEqual(
+			rammus.computed.formattedStatTotals.value,
+			{
+				attackDamage: 71,
+				armor: 16,
+				magicResist: 13,
+			},
+			rammus,
+			'rammus shredded',
+		);
+		typedPartialDeepStrictEqual(
+			rell.computed.formattedStatTotals.value,
+			{
+				armor: 124,
+				magicResist: 81,
+			},
+			rell,
+			'rell with stolen resists',
+		);
+
+		rammus.internalData.value.defensiveCurl = 1;
+
+		typedPartialDeepStrictEqual(
+			rammus.computed.formattedStatTotals.value,
+			{
+				attackDamage: 79,
+				armor: 46,
+				magicResist: 35,
+			},
+			rammus,
+			'rammus with W while shredded',
+		);
 	});
 
-	const damageSource = await setupDamageSource(fixture, 'Rammus', {
-		...sourceCommon,
-		appliedEffects: [overridesAppliedEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.blackCleaverCarve), [1]), overridesAppliedEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.bloodletterVileDecay), [1])],
+	await t.test("Rammus has jak'sho", async () => {
+		const { rell, rammus } = await setupRellAndRammus(rammusJakShoOverrides);
+		(rammus.internalItemData.value as IInternalItemDataOf<'jakSho'>).vbResistance = 1;
+
+		typedPartialDeepStrictEqual(
+			rammus.computed.formattedStatTotals.value,
+			{
+				attackDamage: 93,
+				armor: 68,
+				magicResist: 60,
+			},
+			rammus,
+			'rammus shredded',
+		);
+		typedPartialDeepStrictEqual(
+			rell.computed.formattedStatTotals.value,
+			{
+				armor: 124,
+				magicResist: 81,
+			},
+			rell,
+			'rell with stolen resists',
+		);
+
+		rammus.internalData.value.defensiveCurl = 1;
+
+		typedPartialDeepStrictEqual(
+			rammus.computed.formattedStatTotals.value,
+			{
+				attackDamage: 107,
+				armor: 123,
+				magicResist: 103,
+			},
+			rammus,
+			"rammus with W and Jak'Sho while shredded",
+		);
 	});
 
-	const rellPEffect = damageSource.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.rellPBreakMold), undefined, undefined, rell, rell.champion.value!);
-	await rellPEffect.newDataPromise;
+	await t.test("both have jak'sho", async () => {
+		const { rell, rammus } = await setupRellAndRammus(rammusJakShoOverrides, {
+			items: [...rellCommonItems, ITEMS_BY_NAME.jakSho],
+			internalItemData: { vbResistance: 1 } satisfies IInternalItemDataOf<'jakSho'>,
+		});
+		(rammus.internalItemData.value as IInternalItemDataOf<'jakSho'>).vbResistance = 1;
 
-	const blackCleaverEffect = damageSource.getEffect(EffectObjectName.blackCleaverCarve)?.[0]!;
-	const bloodletterEffect = damageSource.getEffect(EffectObjectName.bloodletterVileDecay)?.[0]!;
-	blackCleaverEffect.data.value[0] = 5;
-	bloodletterEffect.data.value[0] = 4;
-	rellPEffect.data.value[0] = 5;
-
-	typedPartialDeepStrictEqual(
-		damageSource.computed.formattedStatTotals.value,
-		{
-			attackDamage: 71,
-			armor: 16,
-			magicResist: 13,
-		},
-		damageSource,
-	);
-
-	damageSource.internalData.value.defensiveCurl = 1;
-
-	typedPartialDeepStrictEqual(
-		damageSource.computed.formattedStatTotals.value,
-		{
-			attackDamage: 79,
-			armor: 46,
-			magicResist: 35,
-		},
-		damageSource,
-	);
+		typedPartialDeepStrictEqual(
+			rammus.computed.formattedStatTotals.value,
+			{
+				attackDamage: 93,
+				armor: 68,
+				magicResist: 60,
+			},
+			rammus,
+			'rammus shredded',
+		);
+		typedPartialDeepStrictEqual(
+			rell.computed.formattedStatTotals.value,
+			{
+				armor: 194,
+				magicResist: 150,
+			},
+			rell,
+			"rell with stolen resists and jak'sho",
+		);
+	});
 });
 
-test('16.16 Ryze passive interactions', async (t) => {
+test('Ryze passive interactions', async (t) => {
 	const sourceCommon: IOverrides<'Ryze'> = {
 		level: 1,
 		runes: {

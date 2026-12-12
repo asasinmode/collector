@@ -892,6 +892,62 @@
 				"APAmp": 0.3
 			}
 		},
+		"3118": {
+			"searchString": "malignance;burn;spelldamage;mana;abilityhaste;abilitypower",
+			"stats": {
+				"FlatMPPoolMod": 600,
+				"FlatMagicDamageMod": 90,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"AOESize": 250,
+				"UltimateHaste": 20,
+				"GroundDuration": 3,
+				"BaseDamage": 60,
+				"APRatio": 0.05,
+				"MaxRadius": 550
+			},
+			"itemCalculations": {
+				"{8e8f7a34}": {
+					"mMultiplier": {
+						"mNumber": 0.25,
+						"__type": "NumberCalculationPart"
+					},
+					"mSimpleTooltipCalculationDisplay": 5,
+					"mExpandedTooltipCalculationDisplay": 5,
+					"mFormulaParts": [
+						{
+							"mDataValue": "BaseDamage",
+							"__type": "NamedDataValueCalculationPart"
+						},
+						{
+							"mDataValue": "APRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				},
+				"MagicResistanceShred": {
+					"mFormulaParts": [
+						{
+							"mNumber": 10,
+							"__type": "NumberCalculationPart"
+						}
+					]
+				},
+				"GroundBurnDamagePerTickTooltipOnly": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "BaseDamage",
+							"__type": "NamedDataValueCalculationPart"
+						},
+						{
+							"mDataValue": "APRatio",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				}
+			}
+		},
 		"3121": {
 			"searchString": "fimbulwinter;health;mana;abilityhaste",
 			"stats": {
@@ -1030,6 +1086,18 @@
 				"DamageOverTimeAmp": 0.2
 			}
 		},
+		"6665": {
+			"searchString": "jakshotheprotean;health;magicresist;armor",
+			"stats": {
+				"FlatSpellBlockMod": 45,
+				"FlatHPPoolMod": 350,
+				"FlatArmorMod": 45
+			},
+			"dataValues": {
+				"BonusResistPercentage": 0.3,
+				"MaxStacks": 5
+			}
+		},
 		"8010": {
 			"name": "Bloodletter's Curse",
 			"stats": {
@@ -1049,17 +1117,20 @@
 		"shards": {
 			"offensive": {
 				"adaptive": {
+					"id": 5008,
 					"effectAmount": {
-						"StatGain2": 12,
+						"StatGain2": 9,
 						"StatGain1": 5.4
 					}
 				},
 				"attackspeed": {
+					"id": 5005,
 					"effectAmount": {
 						"StatGain": 10
 					}
 				},
 				"cdrscaling": {
+					"id": 5007,
 					"effectAmount": {
 						"HasteGain": 8
 					}
@@ -1067,17 +1138,20 @@
 			},
 			"flex": {
 				"adaptive": {
+					"id": 5008,
 					"effectAmount": {
 						"StatGain2": 9,
 						"StatGain1": 5.4
 					}
 				},
 				"movementspeed": {
+					"id": 5010,
 					"effectAmount": {
 						"StatGain1": 2.5
 					}
 				},
 				"healthscaling": {
+					"id": 5001,
 					"effectAmount": {
 						"StatGainMin": 10,
 						"StatGainMax": 180
@@ -1086,16 +1160,19 @@
 			},
 			"defensive": {
 				"health": {
+					"id": 5011,
 					"effectAmount": {
 						"StatGain": 65
 					}
 				},
 				"tenacity": {
+					"id": 5013,
 					"effectAmount": {
 						"StatGain": 15
 					}
 				},
 				"healthscaling": {
+					"id": 5001,
 					"effectAmount": {
 						"StatGainMin": 10,
 						"StatGainMax": 180
