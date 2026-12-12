@@ -302,6 +302,34 @@ test('maxHealth/maxAbilityResource watch', async (t) => {
 		assert.equal(damageSource.currentHealth.value, 0);
 		assert.equal(damageSource.currentAbilityResource.value, 0);
 	});
+
+	await t.test('respects abilityResourceStartAt', async () => {
+		const belveth = await new DamageSource({ champion: CHAMPIONS.Belveth }).await();
+		await nextTick();
+		assert.equal(belveth.currentAbilityResource.value, 0);
+		assert.ok(belveth.maxAbilityResource.value > 0);
+
+		const vladimir = await new DamageSource({ champion: CHAMPIONS.Vladimir }).await();
+		await nextTick();
+		assert.equal(vladimir.currentAbilityResource.value, 0);
+		assert.equal(vladimir.maxAbilityResource.value, 2);
+
+		const switched = await new DamageSource({ champion: CHAMPIONS.Ahri }).await();
+		await nextTick();
+		assert.equal(switched.currentAbilityResource.value, switched.maxAbilityResource.value);
+		switched.listedChampion.value = CHAMPIONS.Vladimir;
+		await switched.await();
+		await nextTick();
+		assert.equal(switched.currentAbilityResource.value, 0, 'switch from another champion');
+
+		const vladimirOverride = await new DamageSource({ champion: CHAMPIONS.Vladimir, currentAbilityResource: 1 }).await();
+		await nextTick();
+		assert.equal(vladimirOverride.currentAbilityResource.value, 'explicit override');
+
+		const restored = await DamageSource.fromStringifiedData(vladimirOverride.stringifiedData.value).await();
+		await nextTick();
+		assert.equal(restored.currentAbilityResource.value, 1, 'from stringified data');
+	});
 });
 
 test('granular computed invalidation and lazy reactivity', async (t) => {
