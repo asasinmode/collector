@@ -366,9 +366,9 @@ export function calculateChampionStats(source: DamageSource): IStatsCalculationR
 
 	dragonStats.abilityPower = calculatedVariables.apMultipliersBase * dragonStatMultipliers.abilityPower;
 	totalMultipliersStats.abilityPower += dragonStats.abilityPower;
-	dragonStats.armor = (totalPreMultipliersStats.armor + (calculatedVariables.jakShoArmor ?? 0) + (championPassiveStats.armor ?? 0) - calculatedVariables.ignoredMountainArmor) * dragonStatMultipliers.armor;
+	dragonStats.armor = (totalPreMultipliersStats.armor + totalMultipliersStats.armor - calculatedVariables.ignoredMountainArmor) * dragonStatMultipliers.armor;
 	totalMultipliersStats.armor += dragonStats.armor;
-	dragonStats.magicResist = (totalPreMultipliersStats.magicResist + (calculatedVariables.jakShoMagicResist ?? 0) + (championPassiveStats.magicResist ?? 0) - calculatedVariables.ignoredMountainMR) * dragonStatMultipliers.magicResist;
+	dragonStats.magicResist = (totalPreMultipliersStats.magicResist + totalMultipliersStats.magicResist - calculatedVariables.ignoredMountainMR) * dragonStatMultipliers.magicResist;
 	totalMultipliersStats.magicResist += dragonStats.magicResist;
 
 	addStatsInPlace(bonusStats, totalMultipliersStats);
