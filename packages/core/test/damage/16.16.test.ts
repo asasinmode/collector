@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
-import fixture from '../fixtures/16.16.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/16.16.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture } from '../utils.ts';
 
 test.before(() => {

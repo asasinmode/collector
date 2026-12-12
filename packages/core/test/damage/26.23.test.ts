@@ -5,7 +5,7 @@ import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName, ITEM_NAME_TO_ID } from '@lolcalc/shared';
-import fixture from '../fixtures/26.23.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.23.fixture.json' with { type: 'json' };
 import { overridesAppliedEffect, setupPatchFixture } from '../utils.ts';
 import type { IDamageHitExpectation } from './utils.ts';
 import { assertAbilityDamage, assertBasicAttackDamage, assertDragonSoulDamage, assertItemDamage, assertRoundedHit, setupDamagePair } from './utils.ts';

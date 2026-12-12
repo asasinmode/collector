@@ -1,7 +1,7 @@
 import test from 'node:test';
 import type { IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
-import fixture from '../fixtures/26.21.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.21.fixture.json' with { type: 'json' };
 import { forceShapeshift, setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {

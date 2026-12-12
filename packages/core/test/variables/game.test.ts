@@ -10,7 +10,7 @@ import type { TText } from '@lolcalc/data';
 import { ITEMS_BY_NAME, TEXT } from '@lolcalc/data';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
 import { ITEM_NAME_TO_ID } from '@lolcalc/shared';
-import fixture from '../fixtures/16.12.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/16.12.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture } from '../utils.ts';
 
 test.before(() => {

@@ -72,7 +72,7 @@ All checks are fast (usually under a few seconds):
 
 ```sh
 # Tests (Node built-in test runner; keep using it)
-node packages/core/test/damage/26.23.1.test.ts  # fast, untruncated single-file iteration
+node packages/core/test/damage/26.23.test.ts    # fast, untruncated single-file iteration
 pnpm test                                       # full suite (~1s; run before finishing)
 pnpm test:core
 pnpm test:shared

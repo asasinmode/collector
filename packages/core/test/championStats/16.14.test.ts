@@ -5,7 +5,7 @@ import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import type { IItem } from '@lolcalc/data/types.js';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
-import fixture from '../fixtures/16.14.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/16.14.fixture.json' with { type: 'json' };
 import { overridesAppliedEffect, setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {

@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { IOverrides } from '@lolcalc/core/DamageSource';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { nextTick } from 'vue';
-import fixture from '../fixtures/26.23.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.23.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {

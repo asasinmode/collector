@@ -7,7 +7,7 @@ import { ITEMS_BY_NAME } from '@lolcalc/data';
 import type { IDragonName } from '@lolcalc/data/types.js';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import { nextTick } from 'vue';
-import fixture from '../fixtures/26.18.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.18.fixture.json' with { type: 'json' };
 import { forceShapeshift, overridesAppliedEffect, setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {

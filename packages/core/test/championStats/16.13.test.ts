@@ -5,7 +5,7 @@ import type { IInternalDragonDataOf, IInternalItemDataOf } from '@lolcalc/core/s
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import { ref, shallowRef } from 'vue';
-import fixture from '../fixtures/16.13.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/16.13.fixture.json' with { type: 'json' };
 import { overridesAppliedEffect, setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {

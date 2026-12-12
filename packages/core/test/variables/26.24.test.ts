@@ -7,7 +7,7 @@ import { ITEMS_BY_NAME } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
 import { assertRoundedHit } from '../damage/utils.ts';
-import fixture from '../fixtures/26.24.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.24.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture } from '../utils.ts';
 
 test.before(() => {

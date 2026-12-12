@@ -6,7 +6,7 @@ import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import { nextTick } from 'vue';
-import fixture from '../fixtures/26.19.1.fixture.json' with { type: 'json' };
+import fixture from '../fixtures/26.19.fixture.json' with { type: 'json' };
 import { forceShapeshift, setupDamageSource, setupPatchFixture, typedPartialDeepStrictEqual } from '../utils.ts';
 
 test.before(() => {
