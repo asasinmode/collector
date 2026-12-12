@@ -8,6 +8,7 @@ import { HOOK_PRIORITIES } from '../index.ts';
 import { defineChampionVariables } from './shared.ts';
 
 export default {
+	abilityResourceStartAt: 0,
 	setupData(self) {
 		return {
 			applyR: clamp(0, Math.round(self.internalData.value.applyR ?? 0), 1),
@@ -172,6 +173,22 @@ export default {
 		}),
 	},
 	calculateHooks: {
+		onChampionPassive: {
+			handler(self, _stats, { calculatedVariables }) {
+				if (self.currentAbilityResource.value >= 2 && self.abilityLevels.value.q) {
+					const bonusMS = championAbilityVariableValue('MovementSpeedOnQ2', {
+						abilityKey: 'q',
+						abilityVariant: self.champion.value!.abilities.q.variants[0]!,
+						damageSource: self,
+					});
+					if (typeof bonusMS.value === 'number') {
+						calculatedVariables.totalBonusPercentMoveSpeed += bonusMS.value * 0.01;
+					} else {
+						console.warn('[CHAMPION_SPECIFICS vladimir] failed to calculate q2 move speed', bonusMS);
+					}
+				}
+			},
+		},
 		postTotal: {
 			handler(self, { totalStats, bonusStats, dragonStatMultipliers, championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStats }, { calculatedVariables }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
