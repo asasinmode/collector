@@ -130,6 +130,10 @@ const example = {
 		'example-2026-worlds-akali',
 		`during his costream (<a href="https://youtu.be/TfdHzkOyQ7w?t=25001" target="_blank" rel="noopener noreferrer">VOD</a>), LS asked which 4th item would deal more damage on Akali - ${linkedFormattedItemImage('voidStaff')} (which Chovy chose) or ${linkedFormattedItemImage('rabadon')}. The configuration has champion builds from this moment of the game and 2 ${linkedFormattedChampionImage('Akali')} builds for comparison. <a href="https://gol.gg/game/stats/83725/page-game/" target="_blank" rel="noopener noreferrer">game's gol.gg</a>. <rules>Neither runes nor dragons are set, but none of them should be impactful (no Mountain/Conditioning was in the game)</rules>`,
 	),
+	ivernWOnHitMults: useSimpleDescription(
+		'example-ivern-w-on-hit-mults',
+		`basic attack damage with on-hit effects from ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Bushmaker</b>, affected by various damage dealt and taken modifiers.`,
+	),
 };
 
 const qaItemsScalingWithLevels = useSimpleDescription(
@@ -521,6 +525,7 @@ function nextHint() {
 					spell crit</NuxtLink
 				>
 				- <span class="game-description" v-html="example.spellCrit.value" />
+				<div class="tmp-image" />
 			</li>
 			<li id="example-2026-worlds-akali">
 				<NuxtLink
@@ -530,6 +535,17 @@ function nextHint() {
 					worlds 2026 finals Akali Rabadon vs Void Staff</NuxtLink
 				>
 				- <span class="game-description" v-html="example.worldsAkali2026.value" />
+				<div class="tmp-image" />
+			</li>
+			<li id="example-2026-worlds-akali">
+				<NuxtLink
+					to="/?v=1&src=427_18_3161-4628-4005-3115-3168-3042_0__000_2828_2470_5553_00000___1_slay-10*fWill-4*hypershot-1*command-1___2&tgt=-1_1__0___1000_500_0000_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tblSct=a-ba_1&tblSct=1-3115_1&tblSct=2-0P_1"
+					target="_blank"
+				>
+					Ivern W on-hit with damage amps</NuxtLink
+				>
+				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
+				<div class="tmp-image" />
 			</li>
 		</ul>
 

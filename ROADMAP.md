@@ -13,18 +13,14 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] actualizer
     - [ ] separate in/out going heal & shield
     - [ ] item damage? says only ability
-  - [ ] tests for rests of the documented dmg mult blocks, update `implemented_basic_attack_things` list
-  - [ ] dmg mults document hextech/infernal soul tests
-  - [ ] dmg mults document item dmg actualizer and shojin. Actualizer works on gunblade, profane/ravenous hydra, rocketbelt, shojin doesn't.
+  - [ ] dmg mults document hextech soul/item active dmg actualizer and shojin. Actualizer works on gunblade, profane/ravenous hydra, rocketbelt, shojin doesn't.
 - [ ] guide/about page
-  - [ ] guide/about add subheadings to toc
   - [ ] finish ui guide
-  - [ ] more examples (corki crit/bruiser, ivern on hit with mults); example screenshots of in-game + lolcalc results
+  - [ ] more examples (corki crit/bruiser); example screenshots of in-game + lolcalc results
   - [ ] add screenshots
-  - [ ] readme screenshots
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
   - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
-- [ ] readme.md
+- [ ] readme screenshots
 - [ ] submit feedback on page / report issues
   - [ ] rust wasm cloudflare worker server
   - [ ] github issue template
@@ -32,11 +28,11 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] update contributing.md with rust package
 - [ ] cleanup git history
 - [ ] check if .md links work
-- [ ] start doing releases
 
 ### after submitting
 
-- [ ] auto attack modifiers (on hit, passives, etc.)
+- [ ] start doing releases
+- [ ] rest of auto attack modifiers (on hit, passives, etc.)
 - [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too
 - [ ] PWA
