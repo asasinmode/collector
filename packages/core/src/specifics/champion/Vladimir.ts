@@ -46,7 +46,7 @@ export default {
 				BaseDamageTooltip: {
 					type: VariableType.magic,
 				},
-				BaseHeal: {
+				BaseHealTooltip: {
 					type: VariableType.heal,
 				},
 				EmpoweredDamageTooltip: {

@@ -35,6 +35,10 @@ When you hit a target, damage is calculated in this order:
 - **Damage over time (Liandry's burn):** Nothing is locked in when the burn starts. Every tick recalculates live using whatever boosts, debuffs, or damage reductions are active at that moment. General damage boosts (tested with Liandry, Horizon Focus, and LDR) add together on the burn just like on normal hits, and Shadowflame crits burn ticks using the exact same `+20%` formula (scaled identically by IE and Randuin's).
 - **Amumu's Curse (and true damage):** Deals bonus true damage equal to `10%` of the triggering magic damage **before MR**, but **after** attacker boosts, target amplifiers (Abyssal, Mandate), Celestial Opposition, and Shadowflame (including Randuin's cut on Shadowflame). Works on magic on-hit (Wit's End) as well as abilities. On that true damage hit itself, attacker-side boosts (Horizon Focus) and Shadowflame apply a second time (double-dipping, with Randuin's cutting Shadowflame's bonus again), while target-side modifiers (MR, Mandate, Celestial) do not apply a second time.
 - **Dragon soul damage procs (Infernal and Hextech):** Both are boosted by Spear of Shojin when triggered by an ability (not when triggered by a basic attack), and neither is boosted by Actualizer.
+- **Heal multipliers (Patch 26.24):**
+  - **Actualizer (`15% + 0.5%` per `100` bonus mana):** Multiplies self-heals on mana champions (`+16.5%` alone, `+18%` with `+300` extra mana). On manaless champions (Vladimir, Briar), the active is grayed out and unusable (`0%` boost despite the tooltip showing `15%`).
+  - **Stacking:** Actualizer, Heal & Shield Power (HSP), Spirit Visage (`+25%`), and Immortal Path (`+12%` below 50% HP) all **multiply separately** with each other on self-heals.
+  - **Briar passive:** Adds with Spirit Visage (`1 + BriarPassive + 0.25`) instead of multiplying, then multiplies with HSP (`(1 + BriarPassive + SpiritVisage) x (1 + HSP)`). On Briar E (`5%` current HP cast cost + `16%` max HP over 5 ticks of `3.2%`), each tick recalculates her passive live from updated HP, and tick 1 merges visually with the cast cost.
 
 ### Display and Rounding Quirks
 
@@ -44,6 +48,7 @@ When you hit a target, damage is calculated in this order:
 - **Dummy "last hit" with Randuin's:** On normal attack crits and native ability crits, the dummy's "last hit" readout ignores Randuin's `30%` cut and shows the pre-Randuin damage. On Shadowflame crits, "last hit" includes Randuin's cut normally.
 - **White and yellow popups:** Negative white numbers show damage blocked by Exhaust, Celestial, or Warden's Mail. Warden's Mail and Exhaust round to nearest; Celestial rounds up (`3-3` was 1 higher still) and calculates its popup before Chemtech Soul, Fizz's passive, and Amumu's E. With two reductions, the larger white absorbs the rounding so that screen + both whites equals the rounded pre-reduction damage. Bloodsong's yellow number shows its own damage share (already included in the main number).
 - **Tiny rounding quirks and merged popups:** League's math can leave an exact-looking number a hair below the next whole number (for example `50 x 1.06` showing `52` on screen while rounding to `53` in last hit). Two damage instances landing at the exact same moment can also combine into one floating number on screen (seen with Neeko E and the first tick of Liandry's burn).
+- **Heal popups:** Green floating heal numbers round to the **nearest** whole number. If an HP regen tick lands on the same frame as a heal, it merges into the green popup (`+1` to `+5` higher on champions with HP regen like Nami and Vladimir; Briar with `0` base HP regen had zero variance).
 
 ---
 
@@ -58,12 +63,12 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 | Riftmaker                    | Up to `+8%` damage                                                                                      |                                                                                                      |
 | Liandry's Torment (Liandry)  | `60 AP`, up to `+6%` damage; burn deals `2%` max HP magic/sec for `3s` (`6` ticks of `1%` every `0.5s`) | Buffs its own burn                                                                                   |
 | Haunting Guise               | Up to `+6%` damage                                                                                      |                                                                                                      |
-| Immortal Path                | `+4%` damage above 50% HP, `+8%` bonus AD                                                               | Mid quest; exclusive with support quest; never applies with Chemtech Soul (opposite HP conditions)   |
+| Immortal Path                | `+4%` damage above 50% HP, `+12%` healing below 50% HP, `+8%` bonus AD/AP                               | Mid quest; exclusive with support quest; never applies with Chemtech Soul (opposite HP conditions)   |
 | Spear of Shojin (Shojin)     | Up to `+12%` ability and passive damage                                                                 | Abilities and passives (plus Infernal/Hextech Soul procs when triggered by an ability)               |
 | Chemtech Soul (damage)       | `+13%` damage below 50% HP                                                                              | Never applies with Immortal Path                                                                     |
 | Lord Dominik's Regards (LDR) | Up to `+15%` damage based on target bonus HP                                                            | Gives crit chance                                                                                    |
 | Horizon Focus (Horizon)      | `75 AP`, `+10%` damage when triggered                                                                   |                                                                                                      |
-| Actualizer                   | `+16.5%` ability damage (scales with bonus mana)                                                        | Abilities only (does not buff Infernal/Hextech Soul procs)                                           |
+| Actualizer                   | `90 AP`, `300` mana, `+16.5%` ability damage & healing (`15% + 0.5%` per `100` bonus mana)              | Abilities only (no dragon souls); active disabled on manaless champions                              |
 | Hexoptics                    | `55 AD`, up to `+10%` attack damage (needs `500+` range for full strength)                              | Multiplies separately; physical AA part only; gives crit chance                                      |
 | Infinity Edge (IE)           | `75 AD`, `+30%` crit damage                                                                             | Scales crit bonus by `x 1.30` (`200% -> 230%` AA; `145% -> 158.5%` MF R; `+20% -> +26%` Shadowflame) |
 | Shadowflame                  | `110 AP`, `15` flat magic pen; magic & true damage crit below 40% HP for `+20%`                         | Multiplies separately; works identically on abilities, magic on-hit, Liandry's burn, and true damage |
@@ -96,6 +101,9 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 - **Wit's End:** `45` flat magic on-hit damage.
 - **Pickaxe:** `25 AD`.
 - **Heartsteel (`900 HP`) + Titanic Hydra (`600 HP`):** used on dummies for bonus HP.
+- **Forbidden Idol:** `+8%` Heal & Shield Power (HSP).
+- **Spirit Visage:** `400 HP`, `+25%` incoming healing & shielding (multiplies with HSP, Actualizer, and Immortal Path; adds with Briar passive).
+- **Sapphire Crystal:** `300` mana (`+1.5%` Actualizer bonus).
 
 ### Still To Be Tested
 
@@ -374,6 +382,56 @@ Miss Fortune R rank 3 with `100%` crit chance and `170.8` total AD (`95.8` base 
 | 8-9  | IE + 75 armor (non-Randuin)     | Ab crit | 225.83 | 129    | 129      |
 | 8-10 | IE + Randuin (75 armor)         | Ab crit | 225.83 | 90     | 129      |
 | 8-11 | IE + plain dummy (0 armor)      | Ab crit | 225.83 | 226    | 226      |
+
+---
+
+### Block 9: Actualizer and Heal Multipliers (Patch 26.24)
+
+All rows used `2x` adaptive force (`+18 AP`) + `1x` flat HP (`+65 HP`) rune shards. Where two screen values are listed, the higher one includes a merged HP regen tick.
+
+#### 9A: Nami W Self-Heal and Stacking
+
+Level 18 Nami, rank 5 W (`155 + 40% AP`). `9A-0` to `9A-7` have `108 AP` (`198.2` raw heal, `+16.5%` Actualizer). `9A-8` to `9A-14` have completed mid quest (`+8% AP` -> `116.64 AP`, `201.66` raw heal); `9A-14` adds Sapphire Crystal (`+300` mana -> `+18%` Actualizer).
+
+| Step  | Setup                                                          | Raw    | Green heal |
+| ----- | -------------------------------------------------------------- | ------ | ---------- |
+| 9A-0  | Actualizer (inactive)                                          | 198.2  | 198        |
+| 9A-1  | Actualizer (active)                                            | 198.2  | 231        |
+| 9A-2  | Actualizer (inactive) + Forbidden Idol (`+8%` HSP)             | 198.2  | 214        |
+| 9A-3  | Actualizer (active) + Forbidden Idol                           | 198.2  | 249, 251   |
+| 9A-4  | Actualizer (inactive) + Spirit Visage (`+25%`)                 | 198.2  | 248        |
+| 9A-5  | Actualizer (active) + Spirit Visage                            | 198.2  | 289        |
+| 9A-6  | Actualizer (inactive) + Forbidden Idol + Spirit Visage         | 198.2  | 268        |
+| 9A-7  | Actualizer (active) + Forbidden Idol + Spirit Visage           | 198.2  | 312        |
+| 9A-8  | Actualizer (inactive) + Immortal Path (`> 50%` HP)             | 201.66 | 202        |
+| 9A-9  | Actualizer (inactive) + Immortal Path (`< 50%` HP, `+12%`)     | 201.66 | 226        |
+| 9A-10 | Actualizer (active) + Immortal Path (`> 50%` HP)               | 201.66 | 235        |
+| 9A-11 | Actualizer (active) + Immortal Path (`< 50%` HP)               | 201.66 | 263        |
+| 9A-12 | Actualizer (inactive) + Immortal Path + SV + Idol (`< 50%` HP) | 201.66 | 305, 309   |
+| 9A-13 | Actualizer (active) + Immortal Path + SV + Idol (`< 50%` HP)   | 201.66 | 355        |
+| 9A-14 | Actualizer (active) + Sapphire Crystal (`+300` mana, mid)      | 201.66 | 238, 239   |
+
+#### 9B: Non-Empowered Vladimir Q (Manaless)
+
+Level 18 Vladimir, rank 5 Q (`40 + 35% AP`). Actualizer active is grayed out and unusable (tooltip displays `15.0%`). Passive converts bonus HP (`65` base, `465` with Spirit Visage) to AP (`110.17 AP` -> `78.56` raw heal; `123.5 AP` with SV -> `83.23` raw heal).
+
+| Step | Setup                                                  | Raw   | Green heal |
+| ---- | ------------------------------------------------------ | ----- | ---------- |
+| 9B-0 | Actualizer (unusable)                                  | 78.56 | 79, 80     |
+| 9B-1 | Actualizer (unusable) + Spirit Visage                  | 83.23 | 104, 108   |
+| 9B-2 | Actualizer (unusable) + Forbidden Idol                 | 78.56 | 85, 87     |
+| 9B-3 | Actualizer (unusable) + Forbidden Idol + Spirit Visage | 83.23 | 112, 117   |
+
+#### 9C: Briar E Self-Heal (Manaless + Briar Passive)
+
+Level 18 Briar, rank 5 E (`5%` current HP cast cost, heals `16%` max HP over 5 ticks of `3.2%`). Actualizer active is grayed out and unusable (tooltip displays `15.0%`). Zero HP regen -> zero variance across repeated trials.
+
+| Step | Setup                                                  | HP before -> after (Max HP) | Green heal ticks       |
+| ---- | ------------------------------------------------------ | --------------------------- | ---------------------- |
+| 9C-0 | Actualizer (unusable)                                  | 982 -> 1381 (2305)          | 43, 91, 90, 88, 87     |
+| 9C-1 | Actualizer (unusable) + Spirit Visage                  | 1382 -> 1948 (2705)         | 62, 129, 127, 125, 123 |
+| 9C-2 | Actualizer (unusable) + Forbidden Idol                 | 982 -> 1416 (2305)          | 50, 98, 97, 95, 94     |
+| 9C-3 | Actualizer (unusable) + Spirit Visage + Forbidden Idol | 1254 -> 1885 (2705)         | 81, 141, 139, 136, 134 |
 
 ---
 

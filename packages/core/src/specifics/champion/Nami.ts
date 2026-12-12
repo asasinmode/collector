@@ -3,7 +3,7 @@ import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import { STAT_ICON } from '@lolcalc/data';
 import type INami from '@lolcalc/data/files/champion/Nami.json';
 import type { IChampion } from '@lolcalc/data/types.js';
-import { EffectObjectName } from '@lolcalc/shared';
+import { EffectObjectName, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
@@ -31,6 +31,19 @@ export default {
 			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
 			passiveMSTotalAP: self.internalData.value.passiveMSTotalAP !== undefined ? Math.max(0, self.internalData.value.passiveMSTotalAP) : undefined,
 		};
+	},
+	w: {
+		variables: defineChampionVariables<'Nami', typeof INami, 'w'>()({
+			meta: {
+				TotalHeal: {
+					type: VariableType.heal,
+				},
+				TotalDamage: {
+					type: VariableType.magic,
+				},
+			},
+			uninteresting: ['MaxTargets'],
+		}),
 	},
 	passive: {
 		effectControls: {

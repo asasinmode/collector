@@ -1478,19 +1478,31 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['Duration', 'ManaCostIncrease', 'CooldownTick'],
 		}),
+		calculateHooks: {
+			postTotal: {
+				handler(self, { bonusStats }, { calculatedVariables }) {
+					if (self.hasMana.value && (self.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered) {
+						const bonusPercent = itemVariableValue('ManaCalc', {
+							item: ITEMS_BY_NAME.actualizer,
+							damageSource: { stats: { value: { bonus: bonusStats } } } as DamageSource,
+						});
+						if (typeof bonusPercent.value === 'number') {
+							calculatedVariables.actualizerBuffPercent = bonusPercent.value;
+							calculatedVariables.healMult = combineCompounding(calculatedVariables.healMult, bonusPercent.value);
+							calculatedVariables.shieldMult = combineCompounding(calculatedVariables.shieldMult, bonusPercent.value);
+						} else {
+							console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
+						}
+					}
+				},
+				priority: HOOK_PRIORITIES.postTotal[ITEM_NAME_TO_ID.actualizer],
+			},
+		},
 		damageIOVars(self, vars) {
-			if ((self.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered) {
-				const bonusPercent = itemVariableValue('ManaCalc', {
-					item: ITEMS_BY_NAME.actualizer,
-					damageSource: self,
-				});
-				if (typeof bonusPercent.value === 'number') {
-					vars.tracking.actualizerBuffPercent = bonusPercent.value;
-					vars.dealt.additiveAmp.abilityAndPassive += bonusPercent.value;
-					vars.dealt.additiveAmp.itemActive += bonusPercent.value;
-				} else {
-					console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
-				}
+			if (self.stats.value.variables.actualizerBuffPercent) {
+				vars.tracking.actualizerBuffPercent = self.stats.value.variables.actualizerBuffPercent;
+				vars.dealt.additiveAmp.abilityAndPassive += vars.tracking.actualizerBuffPercent;
+				vars.dealt.additiveAmp.itemActive += vars.tracking.actualizerBuffPercent;
 			}
 		},
 	},

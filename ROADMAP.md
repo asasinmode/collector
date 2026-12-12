@@ -27,16 +27,16 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
   - [ ] update contributing.md with rust package
 - [ ] cleanup git history
-- [ ] check if .md links work
+- [ ] check if .md links work, replace lolcalc.app ones with github pages.
 
 ### after submitting
 
-- [ ] start doing releases
+- [ ] start doing releases, settle on versioning scheme
 - [ ] rest of auto attack modifiers (on hit, passives, etc.)
 - [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too
 - [ ] PWA
-- [ ] move to lolcalc.app
+- [ ] move to lolcalc.app, replace readme and other links
 - [ ] build github actions CI/CD
 - [ ] crit modifying passives (senna jhin) damage mults doc
 - [ ] example images

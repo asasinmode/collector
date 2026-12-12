@@ -13,71 +13,6 @@ Setup reminders (unless a block says otherwise):
 
 ## Part 1: Solo
 
-### Block 9: Actualizer and Heal Multipliers
-
-Tests Actualizer's effect on heals across the [League Wiki Heal and Shield Power notes](https://wiki.leagueoflegends.com/en-us/Heal_and_shield_power#Notes) categories (self-heals, drain effects, HP regen, life steal, omnivamp, bonus HP), stacking with HSP / Spirit Visage / Immortal Path, and manaless champion behavior (Vladimir, Briar). Outgoing vs incoming heals and ally Briar passive are in **Block M6**.
-
-Tip: take 1-2 tower shots before each self-heal row so your champion is missing enough HP for the full green heal number to appear. Keep passive-free items (`Forbidden Idol` = `+8%` HSP with no AP/mana; `Sapphire Crystal` = `+300` mana) so raw tooltip values stay easy to compare.
-
-#### 9A: Self-Heal and Stacking (Nami W self-cast)
-
-Play **Nami** (level 18, W rank 5: `155 + 40% AP`). Cast W on **self** (`Alt+W`). Record Nami's `AP`, `Bonus Mana`, W tooltip raw heal, Actualizer tooltip `%`, and the green heal number on screen.
-
-Nami level: ______. W rank: ______.
-
-| Step | Attacker items / state                                | AP  | Bonus Mana | Actualizer % | Raw W heal (tooltip) | Green heal (Screen) |
-| ---- | ----------------------------------------------------- | --- | ---------- | ------------ | -------------------- | ------------------- |
-| 9A-0 | Actualizer (inactive)                                 |     |            |              |                      |                     |
-| 9A-1 | Actualizer (active)                                   |     |            |              |                      |                     |
-| 9A-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP)      |     |            |              |                      |                     |
-| 9A-3 | Actualizer (active) + Spirit Visage (`+25%`)          |     |            |              |                      |                     |
-| 9A-4 | Actualizer (active) + Forbidden Idol + Spirit Visage  |     |            |              |                      |                     |
-| 9A-5 | Actualizer (active) + Immortal Path (mid, `> 50%` HP) |     |            |              |                      |                     |
-| 9A-6 | Actualizer (active) + Sapphire Crystal (`+300` mana)  |     |            |              |                      |                     |
-
-#### 9B: Non-Empowered Vladimir Q (Manaless Champion + Drain Effect)
-
-Play **Vladimir** (level 18, Q rank 5). Take tower damage first, then cast **non-empowered Q** (0 Crimson Rush stacks) on a plain dummy. Record both Q damage and green heal to see whether Actualizer grants `0%` or base `15%` on a manaless champion.
-
-Vladimir level: ______. Q rank: ______. Actualizer tooltip % on Vladimir: ______.
-
-| Step | Attacker items / state                           | AP  | Raw Q dmg / heal (tooltip) | Screen dmg | Green heal (Screen) |
-| ---- | ------------------------------------------------ | --- | -------------------------- | ---------- | ------------------- |
-| 9B-0 | Actualizer (inactive)                            |     |                            |            |                     |
-| 9B-1 | Actualizer (active)                              |     |                            |            |                     |
-| 9B-2 | Actualizer (active) + Spirit Visage (`+25%`)     |     |                            |            |                     |
-| 9B-3 | Actualizer (active) + Forbidden Idol (`+8%` HSP) |     |                            |            |                     |
-
-#### 9C: Health Regeneration, Life Steal, Omnivamp, and Bonus Health
-
-Run `9C-0` to `9C-5` on **Nami** (same session as `9A`, so Actualizer is guaranteed to give its mana-scaled `%` buff) after taking tower damage, attacking a plain dummy. For omnivamp (`9C-4`, `9C-5`), stack Riftmaker to full omnivamp on another dummy first and then **basic attack** the plain dummy (so Actualizer's ability damage boost does not alter the damage dealt).
-
-| Step | Category            | Attacker items / state                           | Stat / Hit               | Inactive value | Active value |
-| ---- | ------------------- | ------------------------------------------------ | ------------------------ | -------------- | ------------ |
-| 9C-0 | HP regen            | Actualizer                                       | HUD HP/5 (or regen tick) |                |              |
-| 9C-1 | HP regen            | Actualizer + Spirit Visage                       | HUD HP/5 (or regen tick) |                |              |
-| 9C-2 | Life steal          | Actualizer + Vampiric Scepter (`7%` LS)          | AA dmg / green heal      |                |              |
-| 9C-3 | Life steal          | Actualizer + Vampiric Scepter + Spirit Visage    | AA dmg / green heal      |                |              |
-| 9C-4 | Omnivamp            | Actualizer + Riftmaker (stacked)                 | AA dmg / green heal      |                |              |
-| 9C-5 | Omnivamp            | Actualizer + Riftmaker (stacked) + Spirit Visage | AA dmg / green heal      |                |              |
-| 9C-6 | (optional) Bonus HP | Renekton/Nasus R + Actualizer                    | Max HP gained on R cast  |                |              |
-
-#### 9D: Briar Passive + Actualizer (Manaless Self-Heal)
-
-Play **Briar** (level 18, E rank 5). Drop to a consistent low HP via tower shots (e.g. `~30%` HP) and cast **Briar E** (Chilling Scream, fixed % max HP heal over channel, independent of target damage). Record Briar's `Current HP / Max HP`, passive `HealIncrease %`, and green heal tick(s).
-
-Briar level: ______. E rank: ______. Actualizer tooltip % on Briar: ______.
-
-| Step | Attacker items / state                       | Briar HP before -> Max HP | Passive heal % | Green heal (per tick / total) |
-| ---- | -------------------------------------------- | ------------------------- | -------------- | ----------------------------- |
-| 9D-0 | Actualizer (inactive)                        |                           |                |                               |
-| 9D-1 | Actualizer (active)                          |                           |                |                               |
-| 9D-2 | Actualizer (active) + Spirit Visage (`+25%`) |                           |                |                               |
-
-Notes:
-
----
-
 ### Block 10: Warwick Passive Damage and Heal
 
 Play **Warwick** (level 18, passive: `55 + 15% bonus AD + 10% AP` magic on-hit; heals for `100%` of passive damage below `50%` HP and `250%` below `25%` HP). Do **not** equip any life steal or omnivamp items so the only green heal on AA is Warwick's passive. Take tower shots to put Warwick below `50%` HP (between `25%` and `50%`), or below `25%` HP where noted.
@@ -274,31 +209,36 @@ Notes:
 
 ### Block M6: Actualizer Outgoing/Incoming Heals and Briar Passive
 
-One ally friend on the **same team**. You play **Nami** (level 18, W rank 5). For `M6A`, ally plays any **mana** champion (or **Briar** for `M6B` - you can do `M6-0` to `M6-3` and `M6-5` on Briar too if Briar stays near full HP, and only need a mana champion for `M6-4` to verify incoming Actualizer). Ally takes 1-2 tower shots before each cast so they are missing enough HP to receive the full heal.
+One ally friend on the **same team**. You play **Nami** (level 18, W rank 5; note your rune shards and whether mid quest is completed). For `M6A`, ally plays any **mana** champion so they can activate Actualizer in `M6-4`. Ally takes 1-2 tower shots before each cast so they are missing enough HP to receive the full heal.
 
-Nami level: ______. Ally champion & level: ______.
+Nami level & shards: ______. Ally champion & level: ______.
 
 #### M6A: Outgoing vs Incoming Heals (Nami W -> Ally)
 
-| Step | Nami (caster) items / state                      | Ally (receiver) items / state         | Raw W heal (tooltip) | Green heal on ally |
-| ---- | ------------------------------------------------ | ------------------------------------- | -------------------- | ------------------ |
-| M6-0 | Actualizer (inactive)                            | (none)                                |                      |                    |
-| M6-1 | Actualizer (active)                              | (none)                                |                      |                    |
-| M6-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP) | (none)                                |                      |                    |
-| M6-3 | Actualizer (inactive) + Spirit Visage (`+25%`)   | (none)                                |                      |                    |
-| M6-4 | (none)                                           | Actualizer (active, on mana champion) |                      |                    |
-| M6-5 | Actualizer (active)                              | Spirit Visage (`+25%`)                |                      |                    |
-| M6-6 | (optional, needs enemy GW) Actualizer (active)   | Grievous Wounds (`-40%`)              |                      |                    |
+Covers every outgoing/incoming heal row from the wiki HSP table (Actualizer, HSP, Spirit Visage, Immortal Path, and optional Grievous Wounds).
+
+| Step | Nami (caster) items / state                             | Ally (receiver) items / state                    | Green heal on ally |
+| ---- | ------------------------------------------------------- | ------------------------------------------------ | ------------------ |
+| M6-0 | Actualizer (inactive)                                   | (none)                                           |                    |
+| M6-1 | Actualizer (active)                                     | (none)                                           |                    |
+| M6-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP)        | (none)                                           |                    |
+| M6-3 | Actualizer (inactive) + Spirit Visage (`+25%`)          | (none)                                           |                    |
+| M6-4 | (none)                                                  | Actualizer (active) + Forbidden Idol (`+8%` HSP) |                    |
+| M6-5 | Actualizer (active)                                     | Spirit Visage (`+25%`)                           |                    |
+| M6-6 | Actualizer (inactive) + Immortal Path (mid, `< 50%` HP) | (none)                                           |                    |
+| M6-7 | Actualizer (active)                                     | Immortal Path (mid, `< 50%` HP)                  |                    |
+| M6-8 | (optional, needs enemy GW) Actualizer (active)          | Grievous Wounds (`-40%`)                         |                    |
 
 #### M6B: Nami W (Actualizer) -> Low-HP Briar (Passive Incoming Heal Amp)
 
-Ally plays **Briar** (missing significant HP, e.g. `~20-30%` HP). Record Briar's `Current HP / Max HP`, bonus HP, and passive heal increase `%` right before each Nami W cast.
+Ally plays **Briar** (missing significant HP, e.g. `~20-30%` HP). Record Briar's `Current HP / Max HP` (and rune shards / bonus HP) right before each Nami W cast. `M6-12` checks whether Immortal Path adds with Briar's passive (like Spirit Visage did in `9C`) or multiplies with it (like Immortal Path did with Spirit Visage in `9A`).
 
-| Step | Nami (caster) items / state | Briar (receiver) items / state | Briar HP before / Max HP | Briar passive % | Raw W heal | Green heal on Briar |
-| ---- | --------------------------- | ------------------------------ | ------------------------ | --------------- | ---------- | ------------------- |
-| M6-7 | Actualizer (inactive)       | (none)                         |                          |                 |            |                     |
-| M6-8 | Actualizer (active)         | (none)                         |                          |                 |            |                     |
-| M6-9 | Actualizer (active)         | Spirit Visage (`+25%`)         |                          |                 |            |                     |
+| Step  | Nami (caster) items / state | Briar (receiver) items / state  | Briar HP before / Max HP | Green heal on Briar |
+| ----- | --------------------------- | ------------------------------- | ------------------------ | ------------------- |
+| M6-9  | Actualizer (inactive)       | (none)                          |                          |                     |
+| M6-10 | Actualizer (active)         | (none)                          |                          |                     |
+| M6-11 | Actualizer (active)         | Spirit Visage (`+25%`)          |                          |                     |
+| M6-12 | Actualizer (active)         | Immortal Path (mid, `< 50%` HP) |                          |                     |
 
 Notes:
 

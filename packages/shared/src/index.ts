@@ -288,6 +288,8 @@ export interface IStatsCalculationVariables {
 	terminusResists?: number;
 	/** heal, shield and regen mult from spirit visage's passive */
 	spiritVisageHSMult?: number;
+	/** ability damage, healing, and shielding multiplier from actualizer's active */
+	actualizerBuffPercent?: number;
 	/** healing multiplier from Briar's passive */
 	briarHealingMult?: number;
 	/** movement speed gained from dead man's plate passive */

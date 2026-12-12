@@ -90,6 +90,8 @@ export const HOOK_PRIORITIES = {
 		[ITEM_NAME_TO_ID.endlessHunger]: 20,
 		/** must be last, needs final total hp */
 		[ITEM_NAME_TO_ID.immortalPath]: 100,
+		/** needs final bonus mana (after Ryze passive) */
+		[ITEM_NAME_TO_ID.actualizer]: 100,
 		/** not used in calculations, just for keeping track of things to display them/use in other computeds */
 		recordKeeping: 999,
 	},
@@ -285,8 +287,12 @@ interface IGlobalModifyVariableFunction {
 	(value: number, meta: IVariableModifyMeta, self: DamageSource, damageTarget?: DamageSource): number;
 }
 
-function modifyValueByHSP(value: number, _meta: any, self: DamageSource): number {
+function modifyHealValue(value: number, _meta: IVariableModifyMeta, self: DamageSource): number {
 	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.healMult ?? 1);
+}
+
+function modifyShieldValue(value: number, _meta: IVariableModifyMeta, self: DamageSource): number {
+	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.shieldMult ?? 1);
 }
 
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
@@ -296,9 +302,9 @@ export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalMod
 	[VariableType.affectedBySlowResist](value, _meta, _self, damageTarget) {
 		return value * (1 - (damageTarget?.stats.value.total.slowResist ?? 0));
 	},
-	[VariableType.heal]: modifyValueByHSP,
-	[VariableType.shield]: modifyValueByHSP,
-	[VariableType.magicShield]: modifyValueByHSP,
+	[VariableType.heal]: modifyHealValue,
+	[VariableType.shield]: modifyShieldValue,
+	[VariableType.magicShield]: modifyShieldValue,
 	[VariableType.magic](value, meta, self, damageTarget) {
 		return calculateModifiedDamage(value, VariableType.magic, self, damageTarget, meta);
 	},
