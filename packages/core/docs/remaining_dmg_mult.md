@@ -6,51 +6,153 @@ Setup reminders (unless a block says otherwise):
 
 - **Dummy:** plain (`0` armor, `0` MR, `1000` HP) unless noted. Remember "Copy items to target" copies your whole inventory (own only the dummy's items, copy, sell, then buy your own) and record dummy armor/MR when changed.
 - **Per hit:** reset dummy to full HP before each hit (except `< 40%` HP Shadowflame rows and damaged-dummy Jhin 4th shot rows). For non-guaranteed crits, attack until a crit lands.
-- **Recording:** write `Raw` (re-check AD / tooltip after item swaps), `Screen` (including white/true numbers), `Last hit`, and `HP lost` where asked (especially on Randuin crits where Last hit ignores Randuin). Write "no change" if an effect does nothing.
+- **Recording:** write `Raw` (re-check AD / tooltip after item swaps), `Screen` (including white/true/green heal numbers), `Last hit`, and `HP lost` where asked (especially on Randuin crits where Last hit ignores Randuin). Write "no change" if an effect does nothing.
 - **Shadowflame rows:** keep the dummy at `0` MR (so Shadowflame's `15` flat magic pen does not change MR) and **below 40% HP**.
 
 ---
 
 ## Part 1: Solo
 
-### Block 9: Sundered Sky and Fiendhunter Bolts
+### Block 9: Actualizer and Heal Multipliers
+
+Tests Actualizer's effect on heals across the [League Wiki Heal and Shield Power notes](https://wiki.leagueoflegends.com/en-us/Heal_and_shield_power#Notes) categories (self-heals, drain effects, HP regen, life steal, omnivamp, bonus HP), stacking with HSP / Spirit Visage / Immortal Path, and manaless champion behavior (Vladimir, Briar). Outgoing vs incoming heals and ally Briar passive are in **Block M6**.
+
+Tip: take 1-2 tower shots before each self-heal row so your champion is missing enough HP for the full green heal number to appear. Keep passive-free items (`Forbidden Idol` = `+8%` HSP with no AP/mana; `Sapphire Crystal` = `+300` mana) so raw tooltip values stay easy to compare.
+
+#### 9A: Self-Heal and Stacking (Nami W self-cast)
+
+Play **Nami** (level 18, W rank 5: `155 + 40% AP`). Cast W on **self** (`Alt+W`). Record Nami's `AP`, `Bonus Mana`, W tooltip raw heal, Actualizer tooltip `%`, and the green heal number on screen.
+
+Nami level: ______. W rank: ______.
+
+| Step | Attacker items / state                                | AP  | Bonus Mana | Actualizer % | Raw W heal (tooltip) | Green heal (Screen) |
+| ---- | ----------------------------------------------------- | --- | ---------- | ------------ | -------------------- | ------------------- |
+| 9A-0 | Actualizer (inactive)                                 |     |            |              |                      |                     |
+| 9A-1 | Actualizer (active)                                   |     |            |              |                      |                     |
+| 9A-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP)      |     |            |              |                      |                     |
+| 9A-3 | Actualizer (active) + Spirit Visage (`+25%`)          |     |            |              |                      |                     |
+| 9A-4 | Actualizer (active) + Forbidden Idol + Spirit Visage  |     |            |              |                      |                     |
+| 9A-5 | Actualizer (active) + Immortal Path (mid, `> 50%` HP) |     |            |              |                      |                     |
+| 9A-6 | Actualizer (active) + Sapphire Crystal (`+300` mana)  |     |            |              |                      |                     |
+
+#### 9B: Non-Empowered Vladimir Q (Manaless Champion + Drain Effect)
+
+Play **Vladimir** (level 18, Q rank 5). Take tower damage first, then cast **non-empowered Q** (0 Crimson Rush stacks) on a plain dummy. Record both Q damage and green heal to see whether Actualizer grants `0%` or base `15%` on a manaless champion.
+
+Vladimir level: ______. Q rank: ______. Actualizer tooltip % on Vladimir: ______.
+
+| Step | Attacker items / state                           | AP  | Raw Q dmg / heal (tooltip) | Screen dmg | Green heal (Screen) |
+| ---- | ------------------------------------------------ | --- | -------------------------- | ---------- | ------------------- |
+| 9B-0 | Actualizer (inactive)                            |     |                            |            |                     |
+| 9B-1 | Actualizer (active)                              |     |                            |            |                     |
+| 9B-2 | Actualizer (active) + Spirit Visage (`+25%`)     |     |                            |            |                     |
+| 9B-3 | Actualizer (active) + Forbidden Idol (`+8%` HSP) |     |                            |            |                     |
+
+#### 9C: Health Regeneration, Life Steal, Omnivamp, and Bonus Health
+
+Run `9C-0` to `9C-5` on **Nami** (same session as `9A`, so Actualizer is guaranteed to give its mana-scaled `%` buff) after taking tower damage, attacking a plain dummy. For omnivamp (`9C-4`, `9C-5`), stack Riftmaker to full omnivamp on another dummy first and then **basic attack** the plain dummy (so Actualizer's ability damage boost does not alter the damage dealt).
+
+| Step | Category            | Attacker items / state                           | Stat / Hit               | Inactive value | Active value |
+| ---- | ------------------- | ------------------------------------------------ | ------------------------ | -------------- | ------------ |
+| 9C-0 | HP regen            | Actualizer                                       | HUD HP/5 (or regen tick) |                |              |
+| 9C-1 | HP regen            | Actualizer + Spirit Visage                       | HUD HP/5 (or regen tick) |                |              |
+| 9C-2 | Life steal          | Actualizer + Vampiric Scepter (`7%` LS)          | AA dmg / green heal      |                |              |
+| 9C-3 | Life steal          | Actualizer + Vampiric Scepter + Spirit Visage    | AA dmg / green heal      |                |              |
+| 9C-4 | Omnivamp            | Actualizer + Riftmaker (stacked)                 | AA dmg / green heal      |                |              |
+| 9C-5 | Omnivamp            | Actualizer + Riftmaker (stacked) + Spirit Visage | AA dmg / green heal      |                |              |
+| 9C-6 | (optional) Bonus HP | Renekton/Nasus R + Actualizer                    | Max HP gained on R cast  |                |              |
+
+#### 9D: Briar Passive + Actualizer (Manaless Self-Heal)
+
+Play **Briar** (level 18, E rank 5). Drop to a consistent low HP via tower shots (e.g. `~30%` HP) and cast **Briar E** (Chilling Scream, fixed % max HP heal over channel, independent of target damage). Record Briar's `Current HP / Max HP`, passive `HealIncrease %`, and green heal tick(s).
+
+Briar level: ______. E rank: ______. Actualizer tooltip % on Briar: ______.
+
+| Step | Attacker items / state                       | Briar HP before -> Max HP | Passive heal % | Green heal (per tick / total) |
+| ---- | -------------------------------------------- | ------------------------- | -------------- | ----------------------------- |
+| 9D-0 | Actualizer (inactive)                        |                           |                |                               |
+| 9D-1 | Actualizer (active)                          |                           |                |                               |
+| 9D-2 | Actualizer (active) + Spirit Visage (`+25%`) |                           |                |                               |
+
+Notes:
+
+---
+
+### Block 10: Warwick Passive Damage and Heal
+
+Play **Warwick** (level 18, passive: `55 + 15% bonus AD + 10% AP` magic on-hit; heals for `100%` of passive damage below `50%` HP and `250%` below `25%` HP). Do **not** equip any life steal or omnivamp items so the only green heal on AA is Warwick's passive. Take tower shots to put Warwick below `50%` HP (between `25%` and `50%`), or below `25%` HP where noted.
+
+Warwick level: ______. Base AD: ______. Raw passive magic dmg (tooltip, 0 items): ______.
+
+#### 10A: Passive Damage and Heal vs Multipliers and Resists
+
+Checks whether Warwick's passive heal scales off **post-mitigation / multiplied** passive damage or raw passive damage.
+
+| Step  | Warwick HP | Attacker items / state         | Dummy                      | Raw passive dmg | Screen magic dmg | Green heal (Screen) |
+| ----- | ---------- | ------------------------------ | -------------------------- | --------------- | ---------------- | ------------------- |
+| 10A-0 | `< 50%` HP | (none)                         | plain (`0` MR)             |                 |                  |                     |
+| 10A-1 | `< 25%` HP | (none)                         | plain (`0` MR)             |                 |                  |                     |
+| 10A-2 | `< 50%` HP | (none)                         | `100` MR                   |                 |                  |                     |
+| 10A-3 | `< 50%` HP | Horizon Focus (active, `+10%`) | plain (`0` MR)             |                 |                  |                     |
+| 10A-4 | `< 50%` HP | Abyssal Mask (active, `+12%`)  | plain (`0` MR)             |                 |                  |                     |
+| 10A-5 | `< 50%` HP | Shadowflame                    | plain (`0` MR, `< 40%` HP) |                 |                  |                     |
+| 10A-6 | `< 50%` HP | (none)                         | Celestial (active, `-35%`) |                 |                  |                     |
+
+#### 10B: Heal Multipliers on Warwick Passive Heal
+
+Plain dummy (`0` MR), Warwick below `50%` HP (`25%` to `50%`). Note: Immortal Path requires `> 50%` HP so it cannot be active while Warwick's passive heals; Chemtech Soul (`< 50%` HP) is included instead.
+
+| Step  | Attacker items / state                               | Raw passive dmg | Screen magic dmg | Green heal (Screen) |
+| ----- | ---------------------------------------------------- | --------------- | ---------------- | ------------------- |
+| 10B-0 | Spirit Visage (`+25%`)                               |                 |                  |                     |
+| 10B-1 | Forbidden Idol (`+8%` HSP)                           |                 |                  |                     |
+| 10B-2 | Actualizer (inactive)                                |                 |                  |                     |
+| 10B-3 | Actualizer (active)                                  |                 |                  |                     |
+| 10B-4 | Actualizer (active) + Spirit Visage + Forbidden Idol |                 |                  |                     |
+| 10B-5 | Chemtech Soul (`< 50%` HP, `+13%` dmg dealt)         |                 |                  |                     |
+
+Notes:
+
+---
+
+### Block 11: Sundered Sky and Fiendhunter Bolts
 
 Use a standard `200%` crit champion (e.g. level 18 Neeko, `90.5` base AD). No extra damage boosts unless listed.
 
 Champion & level: ______. Base AD: ______.
 
-#### 9A: Sundered Sky (`80%` of normal crit damage)
+#### 11A: Sundered Sky (`80%` of normal crit damage)
 
 Check whether `80%` applies to total crit damage (`200% x 0.80 = 160%`) or bonus crit only (`180%`), how IE and Randuin interact, and whether `100%` crit overrides it.
 
 | Step | Attacker items                             | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
 | ---- | ------------------------------------------ | -------------------- | --- | -------- | ------ | -------- | ------- |
-| 9-0  | Sundered Sky (`0%` crit)                   | plain                | AA  |          |        |          |         |
-| 9-1  | Sundered Sky + IE                          | plain                | AA  |          |        |          |         |
-| 9-2  | Sundered Sky (`0%` crit)                   | Randuin (`75` armor) | AA  |          |        |          |         |
-| 9-3  | Sundered Sky + `100%` crit (cloaks, no IE) | plain                | AA  |          |        |          |         |
+| 11-0 | Sundered Sky (`0%` crit)                   | plain                | AA  |          |        |          |         |
+| 11-1 | Sundered Sky + IE                          | plain                | AA  |          |        |          |         |
+| 11-2 | Sundered Sky (`0%` crit)                   | Randuin (`75` armor) | AA  |          |        |          |         |
+| 11-3 | Sundered Sky + `100%` crit (cloaks, no IE) | plain                | AA  |          |        |          |         |
 
-#### 9B: Fiendhunter Bolts (`80%` forced crit, or normal crit + `15%` bonus true damage)
+#### 11B: Fiendhunter Bolts (`80%` forced crit, or normal crit + `15%` bonus true damage)
 
-Cast R first, then hit with one of the 3 empowered AAs. Record physical and true floating numbers separately in `9-7` to `9-11`.
+Cast R first, then hit with one of the 3 empowered AAs. Record physical and true floating numbers separately in `11-7` to `11-11`.
 
-| Step | Attacker items                                                         | Dummy                    | Hit     | Raw (AD) | Screen (phys / true) | Last hit | HP lost |
-| ---- | ---------------------------------------------------------------------- | ------------------------ | ------- | -------- | -------------------- | -------- | ------- |
-| 9-4  | Fiendhunter (`0%` crit, or non-crit AA)                                | plain                    | AA      |          |                      |          |         |
-| 9-5  | Fiendhunter + IE (non-crit AA; check if Fiendhunter gives crit chance) | plain                    | AA      |          |                      |          |         |
-| 9-6  | Fiendhunter (`0%` crit / non-crit AA)                                  | Randuin (`75` armor)     | AA      |          |                      |          |         |
-| 9-7  | Fiendhunter + `100%` crit (no IE)                                      | plain                    | AA crit |          |                      |          |         |
-| 9-8  | Fiendhunter + `100%` crit (no IE)                                      | `75` armor (non-Randuin) | AA crit |          |                      |          |         |
-| 9-9  | Fiendhunter + `100%` crit (no IE)                                      | Randuin (`75` armor)     | AA crit |          |                      |          |         |
-| 9-10 | Fiendhunter + `100%` crit + Horizon (triggered)                        | plain                    | AA crit |          |                      |          |         |
-| 9-11 | Fiendhunter + `100%` crit + Shadowflame                                | plain (`< 40%` HP)       | AA crit |          |                      |          |         |
-| 9-12 | (optional) Fiendhunter + Sundered Sky (`0%` crit / non-crit AA)        | plain                    | AA      |          |                      |          |         |
+| Step  | Attacker items                                                         | Dummy                    | Hit     | Raw (AD) | Screen (phys / true) | Last hit | HP lost |
+| ----- | ---------------------------------------------------------------------- | ------------------------ | ------- | -------- | -------------------- | -------- | ------- |
+| 11-4  | Fiendhunter (`0%` crit, or non-crit AA)                                | plain                    | AA      |          |                      |          |         |
+| 11-5  | Fiendhunter + IE (non-crit AA; check if Fiendhunter gives crit chance) | plain                    | AA      |          |                      |          |         |
+| 11-6  | Fiendhunter (`0%` crit / non-crit AA)                                  | Randuin (`75` armor)     | AA      |          |                      |          |         |
+| 11-7  | Fiendhunter + `100%` crit (no IE)                                      | plain                    | AA crit |          |                      |          |         |
+| 11-8  | Fiendhunter + `100%` crit (no IE)                                      | `75` armor (non-Randuin) | AA crit |          |                      |          |         |
+| 11-9  | Fiendhunter + `100%` crit (no IE)                                      | Randuin (`75` armor)     | AA crit |          |                      |          |         |
+| 11-10 | Fiendhunter + `100%` crit + Horizon (triggered)                        | plain                    | AA crit |          |                      |          |         |
+| 11-11 | Fiendhunter + `100%` crit + Shadowflame                                | plain (`< 40%` HP)       | AA crit |          |                      |          |         |
+| 11-12 | (optional) Fiendhunter + Sundered Sky (`0%` crit / non-crit AA)        | plain                    | AA      |          |                      |          |         |
 
 Notes (note if Fiendhunter Bolts gives crit chance or AD/AS):
 
 ---
 
-### Block 10: Fiora E (Forced Crit)
+### Block 12: Fiora E (Forced Crit)
 
 Play **Fiora** with **E at rank 1** (`160%` crit damage on the 2nd hit, so it differs from a normal `200%` crit). Cast E, land hit 1, record **hit 2** only.
 
@@ -58,18 +160,18 @@ Fiora level: ______. Base AD: ______. E rank 1 tooltip crit %: ______.
 
 | Step | Attacker items                              | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
 | ---- | ------------------------------------------- | -------------------- | --- | -------- | ------ | -------- | ------- |
-| 10-0 | (none)                                      | plain                | E2  |          |        |          |         |
-| 10-1 | IE                                          | plain                | E2  |          |        |          |         |
-| 10-2 | (none)                                      | Randuin (`75` armor) | E2  |          |        |          |         |
-| 10-3 | IE                                          | Randuin (`75` armor) | E2  |          |        |          |         |
-| 10-4 | `100%` crit (cloaks, no IE)                 | plain                | E2  |          |        |          |         |
-| 10-5 | (optional) Fiendhunter (`0%` crit, after R) | plain                | E2  |          |        |          |         |
+| 12-0 | (none)                                      | plain                | E2  |          |        |          |         |
+| 12-1 | IE                                          | plain                | E2  |          |        |          |         |
+| 12-2 | (none)                                      | Randuin (`75` armor) | E2  |          |        |          |         |
+| 12-3 | IE                                          | Randuin (`75` armor) | E2  |          |        |          |         |
+| 12-4 | `100%` crit (cloaks, no IE)                 | plain                | E2  |          |        |          |         |
+| 12-5 | (optional) Fiendhunter (`0%` crit, after R) | plain                | E2  |          |        |          |         |
 
 Notes:
 
 ---
 
-### Block 11: Shaco Passive (Backstab) and Q (Deceive)
+### Block 13: Shaco Passive (Backstab) and Q (Deceive)
 
 Play **Shaco** with **Q at rank 1** (so Q backstab crit is `160%`, distinct from `200%`). Record your total AD, passive tooltip bonus, and Q tooltip bonus whenever AD changes.
 
@@ -77,92 +179,92 @@ Shaco level: ______. Base AD: ______. Passive bonus (tooltip): ______. Q rank 1 
 
 | Step | Position & Attacker items                              | Dummy                | Hit       | Raw (AD / bonuses) | Screen | Last hit | HP lost |
 | ---- | ------------------------------------------------------ | -------------------- | --------- | ------------------ | ------ | -------- | ------- |
-| 11-0 | Front, no items (`0%` crit)                            | plain                | AA        |                    |        |          |         |
-| 11-1 | Behind, no items (`0%` crit)                           | plain                | AA        |                    |        |          |         |
-| 11-2 | Behind, `100%` crit (cloaks, no IE)                    | plain                | AA crit   |                    |        |          |         |
-| 11-3 | Front, Q, no items (`0%` crit)                         | plain                | Q AA      |                    |        |          |         |
-| 11-4 | Front, Q, `100%` crit (cloaks, no IE)                  | plain                | Q AA crit |                    |        |          |         |
-| 11-5 | Behind, Q, no items (`0%` crit)                        | plain                | Q AA      |                    |        |          |         |
-| 11-6 | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain                | Q AA      |                    |        |          |         |
-| 11-7 | Behind, Q, `100%` crit (cloaks, no IE)                 | plain                | Q AA      |                    |        |          |         |
-| 11-8 | Behind, Q, no items (`0%` crit)                        | Randuin (`75` armor) | Q AA      |                    |        |          |         |
+| 13-0 | Front, no items (`0%` crit)                            | plain                | AA        |                    |        |          |         |
+| 13-1 | Behind, no items (`0%` crit)                           | plain                | AA        |                    |        |          |         |
+| 13-2 | Behind, `100%` crit (cloaks, no IE)                    | plain                | AA crit   |                    |        |          |         |
+| 13-3 | Front, Q, no items (`0%` crit)                         | plain                | Q AA      |                    |        |          |         |
+| 13-4 | Front, Q, `100%` crit (cloaks, no IE)                  | plain                | Q AA crit |                    |        |          |         |
+| 13-5 | Behind, Q, no items (`0%` crit)                        | plain                | Q AA      |                    |        |          |         |
+| 13-6 | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain                | Q AA      |                    |        |          |         |
+| 13-7 | Behind, Q, `100%` crit (cloaks, no IE)                 | plain                | Q AA      |                    |        |          |         |
+| 13-8 | Behind, Q, no items (`0%` crit)                        | Randuin (`75` armor) | Q AA      |                    |        |          |         |
 
 Notes:
 
 ---
 
-### Block 12: Yasuo and Yone (`190%` Crit Damage)
+### Block 14: Yasuo and Yone (`190%` Crit Damage)
 
-Play **Yasuo** for `12-0` to `12-4` (use **Yasuo E** at `0` stacks / first dash for the Shadowflame magic test so no extra magic item is needed), plus a quick 2-row check on **Yone** to confirm his passive behaves identically.
+Play **Yasuo** for `14-0` to `14-4` (use **Yasuo E** at `0` stacks / first dash for the Shadowflame magic test so no extra magic item is needed), plus a quick 2-row check on **Yone** to confirm his passive behaves identically.
 
 Yasuo level: ______. Base AD: ______. Yasuo E tooltip raw (with Shadowflame AP): ______.
 
 | Step | Setup                      | Dummy                | Hit       | Raw (AD / Ab) | Screen | Last hit | HP lost |
 | ---- | -------------------------- | -------------------- | --------- | ------------- | ------ | -------- | ------- |
-| 12-0 | Yasuo, crit cloaks (no IE) | plain                | AA crit   |               |        |          |         |
-| 12-1 | Yasuo, IE                  | plain                | AA crit   |               |        |          |         |
-| 12-2 | Yasuo, crit cloaks (no IE) | Randuin (`75` armor) | AA crit   |               |        |          |         |
-| 12-3 | Yasuo, Shadowflame         | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
-| 12-4 | Yasuo, Shadowflame + IE    | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
+| 14-0 | Yasuo, crit cloaks (no IE) | plain                | AA crit   |               |        |          |         |
+| 14-1 | Yasuo, IE                  | plain                | AA crit   |               |        |          |         |
+| 14-2 | Yasuo, crit cloaks (no IE) | Randuin (`75` armor) | AA crit   |               |        |          |         |
+| 14-3 | Yasuo, Shadowflame         | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
+| 14-4 | Yasuo, Shadowflame + IE    | plain (`< 40%` HP)   | E (magic) |               |        |          |         |
 
-#### 12B: Yone Quick Sanity Check (optional)
+#### 14B: Yone Quick Sanity Check (optional)
 
-Yone level: ______. Base AD: ______. (Use an AA with Wit's End or the point-and-click magic active item for `12-6`; record raw magic.)
+Yone level: ______. Base AD: ______. (Use an AA with Wit's End or the point-and-click magic active item for `14-6`; record raw magic.)
 
 | Step | Setup                            | Dummy              | Hit                          | Raw | Screen | Last hit |
 | ---- | -------------------------------- | ------------------ | ---------------------------- | --- | ------ | -------- |
-| 12-5 | Yone, IE                         | plain              | AA crit (1st hit, pure phys) |     |        |          |
-| 12-6 | Yone, Shadowflame + magic source | plain (`< 40%` HP) | magic                        |     |        |          |
+| 14-5 | Yone, IE                         | plain              | AA crit (1st hit, pure phys) |     |        |          |
+| 14-6 | Yone, Shadowflame + magic source | plain (`< 40%` HP) | magic                        |     |        |          |
 
 Notes:
 
 ---
 
-### Block 13: Senna (`160%` Crit Damage)
+### Block 15: Senna (`160%` Crit Damage)
 
-Play **Senna** (record Mist stacks / crit chance and base AD). Because Senna has no magic ability, for `13-3` and `13-4` use either magic on-hit items (e.g. Wit's End + Nashor's Tooth, `~100+` magic) or the point-and-click magic active item (`175-253 + 30% AP`) and write the exact raw magic damage.
+Play **Senna** (record Mist stacks / crit chance and base AD). Because Senna has no magic ability, for `15-3` and `15-4` use either magic on-hit items (e.g. Wit's End + Nashor's Tooth, `~100+` magic) or the point-and-click magic active item (`175-253 + 30% AP`) and write the exact raw magic damage.
 
-Senna level: ______. Mist stacks: ______. Base AD: ______. Magic source & raw magic used in `13-3`/`13-4`: ______.
+Senna level: ______. Mist stacks: ______. Base AD: ______. Magic source & raw magic used in `15-3`/`15-4`: ______.
 
 | Step | Attacker items                      | Dummy                | Hit     | Raw | Screen | Last hit | HP lost |
 | ---- | ----------------------------------- | -------------------- | ------- | --- | ------ | -------- | ------- |
-| 13-0 | Crit cloaks (no IE)                 | plain                | AA crit |     |        |          |         |
-| 13-1 | IE                                  | plain                | AA crit |     |        |          |         |
-| 13-2 | Crit cloaks (no IE)                 | Randuin (`75` armor) | AA crit |     |        |          |         |
-| 13-3 | Shadowflame + magic source          | plain (`< 40%` HP)   | magic   |     |        |          |         |
-| 13-4 | Shadowflame + IE + magic source     | plain (`< 40%` HP)   | magic   |     |        |          |         |
-| 13-5 | (optional) Sundered Sky (`0%` crit) | plain                | AA      |     |        |          |         |
+| 15-0 | Crit cloaks (no IE)                 | plain                | AA crit |     |        |          |         |
+| 15-1 | IE                                  | plain                | AA crit |     |        |          |         |
+| 15-2 | Crit cloaks (no IE)                 | Randuin (`75` armor) | AA crit |     |        |          |         |
+| 15-3 | Shadowflame + magic source          | plain (`< 40%` HP)   | magic   |     |        |          |         |
+| 15-4 | Shadowflame + IE + magic source     | plain (`< 40%` HP)   | magic   |     |        |          |         |
+| 15-5 | (optional) Sundered Sky (`0%` crit) | plain                | AA      |     |        |          |         |
 
 Notes:
 
 ---
 
-### Block 14: Jhin (`-25%` Crit Damage and 4th Shot)
+### Block 16: Jhin (`-25%` Crit Damage and 4th Shot)
 
 Play **Jhin**. Use **Jhin E** (trap, pure magic damage: base + AD + AP scaling) for the Shadowflame tests.
 
 Jhin level: ______. Base AD: ______. 4th shot missing HP % (tooltip): ______.
 
-#### 14A: Regular Crits (Shots 1 to 3) and Shadowflame (Jhin E)
+#### 16A: Regular Crits (Shots 1 to 3) and Shadowflame (Jhin E)
 
 | Step | Attacker items                       | Dummy                | Hit                | Raw (AD / E tooltip) | Screen | Last hit | HP lost |
 | ---- | ------------------------------------ | -------------------- | ------------------ | -------------------- | ------ | -------- | ------- |
-| 14-0 | Crit cloaks (no IE)                  | plain                | AA crit (shot 1-3) |                      |        |          |         |
-| 14-1 | IE                                   | plain                | AA crit (shot 1-3) |                      |        |          |         |
-| 14-2 | Crit cloaks (no IE)                  | Randuin (`75` armor) | AA crit (shot 1-3) |                      |        |          |         |
-| 14-3 | Shadowflame (re-read E tooltip)      | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
-| 14-4 | Shadowflame + IE (re-read E tooltip) | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
+| 16-0 | Crit cloaks (no IE)                  | plain                | AA crit (shot 1-3) |                      |        |          |         |
+| 16-1 | IE                                   | plain                | AA crit (shot 1-3) |                      |        |          |         |
+| 16-2 | Crit cloaks (no IE)                  | Randuin (`75` armor) | AA crit (shot 1-3) |                      |        |          |         |
+| 16-3 | Shadowflame (re-read E tooltip)      | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
+| 16-4 | Shadowflame + IE (re-read E tooltip) | plain (`< 40%` HP)   | E (magic)          |                      |        |          |         |
 
-#### 14B: Jhin 4th Shot (Full HP and Damaged Dummy)
+#### 16B: Jhin 4th Shot (Full HP and Damaged Dummy)
 
-For `14-6` to `14-8`, set the dummy to **`5000` max HP** (note if Randuin adds `+350` -> `5350` in `14-8`) and bring it down to roughly `1000` HP before shooting so the missing-HP execute damage is huge (`~1000` dmg) and easy to distinguish. Record dummy HP right before and right after the 4th shot.
+For `16-6` to `16-8`, set the dummy to **`5000` max HP** (note if Randuin adds `+350` -> `5350` in `16-8`) and bring it down to roughly `1000` HP before shooting so the missing-HP execute damage is huge (`~1000` dmg) and easy to distinguish. Record dummy HP right before and right after the 4th shot.
 
 | Step | Attacker items       | Dummy (max HP / armor)                  | Dummy HP before -> after | Raw (AD) | Screen | Last hit | HP lost |
 | ---- | -------------------- | --------------------------------------- | ------------------------ | -------- | ------ | -------- | ------- |
-| 14-5 | No items (`0%` crit) | plain (`1000` HP, full HP)              | 1000 ->                  |          |        |          |         |
-| 14-6 | No items (`0%` crit) | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
-| 14-7 | IE                   | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
-| 14-8 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | ->                       |          |        |          |         |
+| 16-5 | No items (`0%` crit) | plain (`1000` HP, full HP)              | 1000 ->                  |          |        |          |         |
+| 16-6 | No items (`0%` crit) | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
+| 16-7 | IE                   | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
+| 16-8 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | ->                       |          |        |          |         |
 
 Notes:
 
@@ -170,19 +272,51 @@ Notes:
 
 ## Part 2: Multiplayer
 
-### Block M6: Kassadin Passive (`-10%` Magic Damage Taken)
+### Block M6: Actualizer Outgoing/Incoming Heals and Briar Passive
 
-One friend playing **Kassadin** (keep level fixed; friend takes support quest for Celestial in `M6-1`). You play level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E). Record `Screen` (including white numbers).
+One ally friend on the **same team**. You play **Nami** (level 18, W rank 5). For `M6A`, ally plays any **mana** champion (or **Briar** for `M6B` - you can do `M6-0` to `M6-3` and `M6-5` on Briar too if Briar stays near full HP, and only need a mana champion for `M6-4` to verify incoming Actualizer). Ally takes 1-2 tower shots before each cast so they are missing enough HP to receive the full heal.
+
+Nami level: ______. Ally champion & level: ______.
+
+#### M6A: Outgoing vs Incoming Heals (Nami W -> Ally)
+
+| Step | Nami (caster) items / state                      | Ally (receiver) items / state         | Raw W heal (tooltip) | Green heal on ally |
+| ---- | ------------------------------------------------ | ------------------------------------- | -------------------- | ------------------ |
+| M6-0 | Actualizer (inactive)                            | (none)                                |                      |                    |
+| M6-1 | Actualizer (active)                              | (none)                                |                      |                    |
+| M6-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP) | (none)                                |                      |                    |
+| M6-3 | Actualizer (inactive) + Spirit Visage (`+25%`)   | (none)                                |                      |                    |
+| M6-4 | (none)                                           | Actualizer (active, on mana champion) |                      |                    |
+| M6-5 | Actualizer (active)                              | Spirit Visage (`+25%`)                |                      |                    |
+| M6-6 | (optional, needs enemy GW) Actualizer (active)   | Grievous Wounds (`-40%`)              |                      |                    |
+
+#### M6B: Nami W (Actualizer) -> Low-HP Briar (Passive Incoming Heal Amp)
+
+Ally plays **Briar** (missing significant HP, e.g. `~20-30%` HP). Record Briar's `Current HP / Max HP`, bonus HP, and passive heal increase `%` right before each Nami W cast.
+
+| Step | Nami (caster) items / state | Briar (receiver) items / state | Briar HP before / Max HP | Briar passive % | Raw W heal | Green heal on Briar |
+| ---- | --------------------------- | ------------------------------ | ------------------------ | --------------- | ---------- | ------------------- |
+| M6-7 | Actualizer (inactive)       | (none)                         |                          |                 |            |                     |
+| M6-8 | Actualizer (active)         | (none)                         |                          |                 |            |                     |
+| M6-9 | Actualizer (active)         | Spirit Visage (`+25%`)         |                          |                 |            |                     |
+
+Notes:
+
+---
+
+### Block M7: Kassadin Passive (`-10%` Magic Damage Taken)
+
+One friend playing **Kassadin** (keep level fixed; friend takes support quest for Celestial in `M7-1`). You play level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E). Record `Screen` (including white numbers).
 
 Kassadin level / armor / MR: ___ / ___ / ___.
 
 | Step | Setup                                        | Hit | Raw                  | Screen |
 | ---- | -------------------------------------------- | --- | -------------------- | ------ |
-| M6-0 | Kassadin baseline                            | AA  | 90.5                 |        |
-| M6-0 | Kassadin baseline                            | Ab  | 220                  |        |
-| M6-1 | Kassadin + Celestial                         | Ab  | 220                  |        |
-| M6-2 | Kassadin + Abyssal (on you)                  | Ab  | 220                  |        |
-| M6-3 | Kassadin (`< 40%` HP) + Shadowflame (on you) | Ab  | 291.5                |        |
-| M6-4 | (optional) Kassadin + Wit's End (on you)     | AA  | 90.5 phys + 45 magic |        |
+| M7-0 | Kassadin baseline                            | AA  | 90.5                 |        |
+| M7-0 | Kassadin baseline                            | Ab  | 220                  |        |
+| M7-1 | Kassadin + Celestial                         | Ab  | 220                  |        |
+| M7-2 | Kassadin + Abyssal (on you)                  | Ab  | 220                  |        |
+| M7-3 | Kassadin (`< 40%` HP) + Shadowflame (on you) | Ab  | 291.5                |        |
+| M7-4 | (optional) Kassadin + Wit's End (on you)     | AA  | 90.5 phys + 45 magic |        |
 
 Notes:
