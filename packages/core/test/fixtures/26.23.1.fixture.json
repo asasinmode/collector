@@ -27,6 +27,125 @@
 				"attackspeedratio": 0.658
 			}
 		},
+		"Amumu": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 685,
+				"hpperlevel": 94,
+				"mp": 285,
+				"mpperlevel": 40,
+				"movespeed": 335,
+				"armor": 33,
+				"armorperlevel": 4,
+				"spellblock": 32,
+				"spellblockperlevel": 2.05,
+				"attackrange": 125,
+				"hpregen": 9,
+				"hpregenperlevel": 0.85,
+				"mpregen": 7.4,
+				"mpregenperlevel": 0.55,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 57,
+				"attackdamageperlevel": 3.8,
+				"attackspeedperlevel": 2.18,
+				"attackspeed": 0.736,
+				"attackspeedratio": 0.638
+			},
+			"abilities": {
+				"passive": {
+					"maxLevel": 0,
+					"variants": [
+						{
+							"name": "Cursed Touch",
+							"objectName": "AmumuP",
+							"dataKey": "Characters/Amumu/Spells/AmumuPAbility/AmumuP",
+							"image": "assets/characters/amumu/hud/icons2d/amumu_passive.png",
+							"cooldownTime": [0, 0, 0, 0, 0, 0, 0],
+							"tooltip": "Amumu's Attacks <keywordMajor>Curse</keywordMajor> his enemies for @DebuffDuration@ seconds, causing them to take an additional <trueDamage>@DamageAmp*100@% true damage</trueDamage> from all magic damage they take.",
+							"dataValues": {
+								"DebuffDuration": [3, 3, 3, 3, 3, 3, 3],
+								"DamageAmp": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+							}
+						}
+					]
+				},
+				"e": {
+					"maxLevel": 5,
+					"variants": [
+						{
+							"name": "Tantrum",
+							"objectName": "Tantrum",
+							"dataKey": "Characters/Amumu/Spells/TantrumAbility/Tantrum",
+							"image": "assets/characters/amumu/hud/icons2d/amumu_e.png",
+							"mana": [35, 35, 35, 35, 35, 35],
+							"cooldownTime": [10, 9, 8, 7, 6, 5, 4],
+							"tooltip": "<spellPassive>Passive:</spellPassive> Amumu takes @DamageReduction@ reduced physical damage. Additionally, when Amumu is hit by an Attack, this Ability's Cooldown is reduced by @CDROnHit@ seconds.<br><br><spellActive>Active:</spellActive> Amumu throws a tantrum, dealing <magicDamage>@TantrumDamage@ magic damage</magicDamage> to nearby enemies.",
+							"tooltipExtendedBelowLine": "<rules>Damage reduction effect can't reduce the damage below @FlatDamageReductionMax*100@%.</rules>",
+							"abilityLevelVars": [
+								{
+									"name": "BaseDamageReduction",
+									"nameOverride": "spell_listtype_damagereduced"
+								},
+								{
+									"name": "BaseDamage",
+									"nameOverride": "spell_listtype_damage"
+								}
+							],
+							"dataValues": {
+								"FlatDamageReductionMax": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"BaseDamage": [35, 65, 95, 125, 155, 185, 215],
+								"BaseDamageReduction": [0, 5, 7, 9, 11, 13, 15],
+								"CDROnHit": [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
+								"PassiveScaling": [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+							},
+							"spellCalculations": {
+								"DamageReduction": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamageReduction",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 1,
+											"mStatFormula": 2,
+											"mCoefficient": 0.03,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mStat": 6,
+											"mStatFormula": 2,
+											"mCoefficient": 0.03,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"TantrumDamage": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.5,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								}
+							},
+							"effectAmount": {
+								"0": [0, 5, 7, 9, 11, 13, 15],
+								"1": [65, 65, 95, 125, 155, 185, 185],
+								"2": [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
+								"6": [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+							},
+							"castRange": [350, 350, 350, 350, 350, 350, 350]
+						}
+					]
+				}
+			}
+		},
 		"Belveth": {
 			"partype": "",
 			"stats": {
@@ -656,13 +775,323 @@
 					]
 				}
 			}
+		},
+		"Fizz": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 640,
+				"hpperlevel": 106,
+				"mp": 317,
+				"mpperlevel": 52,
+				"movespeed": 335,
+				"armor": 26,
+				"armorperlevel": 4.6,
+				"spellblock": 32,
+				"spellblockperlevel": 2.05,
+				"attackrange": 175,
+				"hpregen": 8,
+				"hpregenperlevel": 0.7,
+				"mpregen": 6,
+				"mpregenperlevel": 0.8,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 58,
+				"attackdamageperlevel": 3,
+				"attackspeedperlevel": 3.1,
+				"attackspeed": 0.658,
+				"attackspeedratio": 0.658
+			},
+			"abilities": {
+				"passive": {
+					"maxLevel": 0,
+					"variants": [
+						{
+							"name": "Nimble Fighter",
+							"objectName": "FizzPassive",
+							"dataKey": "Characters/Fizz/Spells/FizzPassiveAbility/FizzPassive",
+							"image": "assets/characters/fizz/hud/icons2d/fizz_p.png",
+							"mana": [40, 40, 40, 40, 40, 40],
+							"tooltip": "{{Spell_FizzPassive_Tooltip}}",
+							"tooltipExtended": "{{Spell_FizzPassive_Tooltip}}<br><br><rules>Ghosted units ignore collision with other units.<br>Damage reduction modified to @MonsterDamageReductionCalc@ against jungle monsters.<br>Damage cannot be reduced by more than @DamageReductionMax*100@%.</rules>",
+							"dataValues": {
+								"DamageReduction": [4, 4, 4, 4, 4, 4, 4],
+								"DamageReductionMax": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"MonsterDamageReduction": [14, 14, 14, 14, 14, 14, 14],
+								"APRatio": [0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]
+							},
+							"spellCalculations": {
+								"DamageReductionCalc": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "DamageReduction",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mDataValue": "APRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								},
+								"MonsterDamageReductionCalc": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "MonsterDamageReduction",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mDataValue": "APRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								}
+							},
+							"effectAmount": {
+								"0": [15, 30, 45, 60, 75, 90, 105],
+								"1": [3, 4, 5, 6, 7, 8, 9],
+								"2": [5, 5, 5, 5, 5, 5, 5],
+								"3": [3, 3, 3, 3, 3, 3, 3],
+								"4": [0, 10, 20, 30, 40, 50, 60],
+								"5": [20, 35, 50, 65, 80, 95, 110]
+							},
+							"castRange": [600, 600, 600, 600, 600, 600, 600]
+						}
+					]
+				}
+			}
+		},
+		"MissFortune": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 625,
+				"hpperlevel": 100,
+				"mp": 300,
+				"mpperlevel": 40,
+				"movespeed": 325,
+				"armor": 25,
+				"armorperlevel": 4,
+				"spellblock": 33,
+				"spellblockperlevel": 1.1,
+				"attackrange": 550,
+				"hpregen": 3.75,
+				"hpregenperlevel": 0.65,
+				"mpregen": 8,
+				"mpregenperlevel": 0.8,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 55,
+				"attackdamageperlevel": 2.4,
+				"attackspeedperlevel": 3,
+				"attackspeed": 0.656,
+				"attackspeedratio": 0.656
+			},
+			"abilities": {
+				"r": {
+					"maxLevel": 3,
+					"variants": [
+						{
+							"name": "Bullet Time",
+							"objectName": "MissFortuneBulletTime",
+							"dataKey": "Characters/MissFortune/Spells/MissFortuneBulletTimeAbility/MissFortuneBulletTime",
+							"image": "assets/characters/missfortune/hud/icons2d/missfortune_r.png",
+							"mana": [100, 100, 100, 100, 100, 100],
+							"cooldownTime": [130, 120, 110, 100, 90, 80, 70],
+							"tooltip": "Miss Fortune channels a barrage of bullets, firing @BaseWaves@ waves over @BaseChannelDuration@ seconds, dealing <physicalDamage>@PhysicalDamagePerWave@ physical damage</physicalDamage> per wave (total <physicalDamage>@TotalPhysicalDamage@ physical damage</physicalDamage>).<br><br>Each wave can critically strike for %i:scaleCrit% <physicalDamage>@CritDamagePerWave@ physical damage</physicalDamage>.",
+							"abilityLevelVars": [
+								{
+									"name": "BaseWaves",
+									"nameOverride": "spell_missfortuner_bulletbarrages"
+								}
+							],
+							"dataValues": {
+								"BaseWaves": [12, 14, 16, 18, 20, 22, 24],
+								"BaseDamage": [10, 20, 30, 40, 50, 60, 70],
+								"tADRatio": [0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6],
+								"APRatio": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+								"CritDamageMultiplier": [0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45],
+								"BaseChannelDuration": [3, 3, 3, 3, 3, 3, 3]
+							},
+							"spellCalculations": {
+								"PhysicalDamagePerWave": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mDataValue": "tADRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										},
+										{
+											"mDataValue": "APRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								},
+								"CritDamagePerWave": {
+									"mMultiplier": {
+										"mSubparts": [
+											{
+												"mNumber": 1,
+												"__type": "NumberCalculationPart"
+											},
+											{
+												"mPart1": {
+													"mDataValue": "CritDamageMultiplier",
+													"__type": "NamedDataValueCalculationPart"
+												},
+												"mPart2": {
+													"mSubparts": [
+														{
+															"mStat": 9,
+															"mCoefficient": 1,
+															"__type": "StatByCoefficientCalculationPart"
+														},
+														{
+															"mNumber": -1,
+															"__type": "NumberCalculationPart"
+														}
+													],
+													"__type": "SumOfSubPartsCalculationPart"
+												},
+												"__type": "ProductOfSubPartsCalculationPart"
+											}
+										],
+										"__type": "SumOfSubPartsCalculationPart"
+									},
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mModifiedGameCalculation": "PhysicalDamagePerWave",
+									"__type": "GameCalculationModified"
+								},
+								"TotalPhysicalDamage": {
+									"mMultiplier": {
+										"mDataValue": "BaseWaves",
+										"__type": "NamedDataValueCalculationPart"
+									},
+									"mModifiedGameCalculation": "PhysicalDamagePerWave",
+									"__type": "GameCalculationModified"
+								}
+							}
+						}
+					]
+				}
+			}
+		},
+		"Neeko": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 610,
+				"hpperlevel": 104,
+				"mp": 450,
+				"mpperlevel": 30,
+				"movespeed": 340,
+				"armor": 21,
+				"armorperlevel": 5.2,
+				"spellblock": 30,
+				"spellblockperlevel": 1.3,
+				"attackrange": 550,
+				"hpregen": 7.5,
+				"hpregenperlevel": 0.75,
+				"mpregen": 7,
+				"mpregenperlevel": 0.7,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 48,
+				"attackdamageperlevel": 2.5,
+				"attackspeedperlevel": 3.5,
+				"attackspeed": 0.625,
+				"attackspeedratio": 0.67
+			},
+			"abilities": {
+				"e": {
+					"maxLevel": 5,
+					"variants": [
+						{
+							"name": "Tangle-Barbs",
+							"objectName": "NeekoE",
+							"dataKey": "Characters/Neeko/Spells/NeekoEAbility/NeekoE",
+							"image": "assets/characters/neeko/hud/icons2d/neeko_e.png",
+							"mana": [60, 65, 70, 75, 80, 60],
+							"cooldownTime": [12, 12, 11.5, 11, 10.5, 10, 10],
+							"tooltip": "Neeko slings a tangle that deals <magicDamage>@BaseDamage@ magic damage</magicDamage> and <status>Roots</status> for @MinRootDuration@ seconds.<br><br>The tangle becomes empowered after hitting an enemy, growing larger, moving faster, and <status>Rooting</status> for @MaxRootDuration@ seconds.",
+							"abilityLevelVars": [
+								{
+									"name": "Damage",
+									"nameOverride": "spell_listtype_damage"
+								},
+								{
+									"name": "MinRootDuration",
+									"nameOverride": "spell_neekoe_lasttargetroot"
+								},
+								{
+									"name": "MaxRootDuration",
+									"nameOverride": "spell_neekoe_maxrootduration"
+								},
+								{
+									"name": "Cost"
+								}
+							],
+							"dataValues": {
+								"Damage": [45, 80, 115, 150, 185, 220, 255],
+								"BaseRootDuration": [0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"MinRootDuration": [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7],
+								"TargetsRequiredForMaxValue": [0, 2, 2, 2, 2, 2, 2],
+								"MaxRootDuration": [1.75, 2, 2.25, 2.5, 2.75, 3, 3.25],
+								"EmpoweredWidth": [100, 100, 100, 100, 100, 100, 100],
+								"EmpoweredSpeed": [200, 200, 200, 200, 200, 200, 200]
+							},
+							"spellCalculations": {
+								"BaseDamage": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "Damage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.65,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								}
+							},
+							"castRange": [1000, 1000, 1000, 1000, 1000, 1000, 1000],
+							"isImmobilizing": true
+						}
+					]
+				}
+			}
 		}
 	},
 	"items": {
+		"1031": {
+			"searchString": "chainvest;armor",
+			"stats": {
+				"FlatArmorMod": 40
+			}
+		},
+		"1036": {
+			"searchString": "longsword;damage;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 10
+			}
+		},
 		"1037": {
 			"searchString": "pickaxe;damage;attackdamage",
 			"stats": {
 				"FlatPhysicalDamageMod": 25
+			}
+		},
+		"1038": {
+			"searchString": "bfsword;bf;damage;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 40
+			}
+		},
+		"1057": {
+			"searchString": "negatroncloak;magicresist",
+			"stats": {
+				"FlatSpellBlockMod": 45
 			}
 		},
 		"1083": {
@@ -851,6 +1280,17 @@
 				"MaxBonusDamagePercent": 0.15,
 				"MaxBonusHealth": 1500
 			}
+		},
+		"3047": {
+			"searchString": "platedsteelcaps;ninjatabi;armor;boots;movespeed",
+			"stats": {
+				"FlatMovementSpeedMod": 45,
+				"FlatArmorMod": 25
+			},
+			"dataValues": {
+				"FeatsArmor": 5
+			},
+			"effectAmount": [0.1]
 		},
 		"3053": {
 			"searchString": "steraksgage;shield;sterakscage;health;damage;tenacity",
@@ -1052,6 +1492,17 @@
 				}
 			}
 		},
+		"3082": {
+			"searchString": "wardensmail;armor",
+			"stats": {
+				"FlatArmorMod": 40
+			},
+			"dataValues": {
+				"MaxHPRatio": 0.005,
+				"WardenDamageMax": 0.2,
+				"BlockBase": 15
+			}
+		},
 		"3084": {
 			"searchString": "heartsteel;quest;steal;boyband;health;healthregen",
 			"stats": {
@@ -1150,6 +1601,36 @@
 						}
 					]
 				}
+			}
+		},
+		"3109": {
+			"searchString": "knightsvow;kv;health;healthregen;armor;aura;active;cooldownreduction;abilityhaste",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"FlatArmorMod": 40,
+				"AbilityHasteMod": 10,
+				"PercentBaseHPRegenMod": 1
+			},
+			"dataValues": {
+				"DamageRedirection": 0.14,
+				"DamageRedirectionThreshold": 0.3,
+				"TetherRange": 1250,
+				"AllyHealingConversion": 0.12,
+				"Cooldown": 60
+			}
+		},
+		"3143": {
+			"searchString": "randuinsomen;health;armor;active;slow",
+			"stats": {
+				"FlatHPPoolMod": 350,
+				"FlatArmorMod": 75
+			},
+			"dataValues": {
+				"PercentCritDamageReduction": 0.3,
+				"SlowAmount": 0.7,
+				"SlowDuration": 2,
+				"Radius": 500,
+				"Cooldown": 90
 			}
 		},
 		"3146": {
@@ -1371,6 +1852,27 @@
 				}
 			}
 		},
+		"3869": {
+			"searchString": "celestialopposition;health;healthregen;manaregen;vision;goldper",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"PercentBaseHPRegenMod": 0.75,
+				"PercentBaseMPRegenMod": 0.75
+			},
+			"dataValues": {
+				"StealthWardCap": 4,
+				"IncreasedWardRange": 300,
+				"GP10": 9,
+				"Cooldown": 18,
+				"MeleeShieldDRPercentage": 0.35,
+				"RangedShieldDRPercentage": 0.25,
+				"ShieldLingerAfterInitiallyPopped": 2,
+				"Radius": 500,
+				"SlowDuration": 1.5,
+				"SlowAmount": 0.5
+			},
+			"effectAmount": [9]
+		},
 		"3877": {
 			"searchString": "bloodsong;spellblade;health;healthregen;manaregen;vision;goldper",
 			"stats": {
@@ -1492,6 +1994,18 @@
 				}
 			}
 		},
+		"4645": {
+			"searchString": "shadowflame;spelldamage;magicpenetration;abilitypower",
+			"stats": {
+				"FlatMagicDamageMod": 110,
+				"FlatMagicPenetrationMod": 15
+			},
+			"dataValues": {
+				"HealthThreshold": 0.4,
+				"SpellItemDamageAmp": 0.2,
+				"DamageOverTimeAmp": 0.2
+			}
+		},
 		"6653": {
 			"searchString": "liandrystorment;lastshadow;ls;burn;health;spelldamage;abilitypower",
 			"stats": {
@@ -1550,6 +2064,18 @@
 					"mModifiedGameCalculation": "DamageAmount",
 					"__type": "GameCalculationModified"
 				}
+			}
+		},
+		"8020": {
+			"searchString": "abyssalmask;health;magicresist;cooldownreduction;abilityhaste",
+			"stats": {
+				"FlatSpellBlockMod": 45,
+				"FlatHPPoolMod": 350,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"Radius": 700,
+				"DamageAmp": 0.12
 			}
 		}
 	},
@@ -1736,6 +2262,37 @@
 					"BonusADAP": 0.08
 				}
 			}
+		}
+	},
+	"effects": {
+		"summonerExhaust": {
+			"dataKey": "summonerExhaust",
+			"sharedSpellObjectKey": "Shared/Spells/SummonerExhaust",
+			"sharedSpellEffectObjectKey": [
+				"Shared/Spells/SummonerExhaustDebuff",
+				"Shared/Spells/SummonerExhaustSlow"
+			],
+			"objectName": "SummonerExhaust",
+			"name": "Exhaust",
+			"description": "This unit deals significantly less damage. This unit's Move Speed is slowed.",
+			"image": "assets/spells/icons2d/summoner_exhaust.png",
+			"dataValues": {
+				"DebuffDuration": [3, 3, 3, 3, 3, 3, 3],
+				"DamageReduction": [35, 35, 35, 35, 35, 35, 35],
+				"Slow": [40, 40, 40, 40, 40, 40, 40]
+			},
+			"spellCalculations": {
+				"DamageReductionTOOLTIP": {
+					"mFormulaParts": [
+						{
+							"mEffectIndex": 2,
+							"__type": "EffectValueCalculationPart"
+						}
+					]
+				}
+			},
+			"cooldownTime": [240, 240, 240, 240, 240, 240, 240],
+			"tooltip": "<keyword>Slows</keyword> target enemy champion by @Slow@% and reduces their damage dealt by @DamageReduction@% for @DebuffDuration@ seconds."
 		}
 	}
 }

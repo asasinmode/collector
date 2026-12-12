@@ -18,4 +18,23 @@ export default {
 			uninteresting: ['LoveTapRefund' as any],
 		}),
 	},
+	r: {
+		variables: defineChampionVariables<'MissFortune', typeof IMissFortune, 'r'>()({
+			meta: {
+				PhysicalDamagePerWave: {
+					type: VariableType.physical,
+				},
+				TotalPhysicalDamage: {
+					type: VariableType.physical,
+				},
+				CritDamagePerWave: {
+					type: VariableType.physical,
+					modifyMeta: {
+						isNativeCrit: true,
+					},
+				},
+			},
+			uninteresting: ['BaseChannelDuration'],
+		}),
+	},
 } satisfies IChampionSpecific<'MissFortune'>;

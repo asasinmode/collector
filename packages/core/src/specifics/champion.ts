@@ -78,7 +78,7 @@ export interface IChampionAbilityVariantDataOverrides {
 
 export interface IChampionInternalDataMap {
 	TargetDummy: IChampionStats & {
-		/** hp/armor/mr will be counted as bonus. Check the dummy config element tooltip for the checkbox that manages this for more info */
+		/** hp/armor/mr will be counted as bonus. Check the checkbox that manages this in the dummy config element for more info */
 		imitateInGame: number;
 	};
 	Akali: { isPassiveMSActive: number; passiveRangeSnapshot?: number; wMSProgress: number };

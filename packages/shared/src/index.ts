@@ -772,6 +772,7 @@ export const ITEM_NAME_TO_ID = {
 	voidStaff: '3135',
 	cull: '1083',
 	doransBow: '1086',
+	negatronCloak: '1057',
 } as const;
 
 export type TItemNameToId = typeof ITEM_NAME_TO_ID;

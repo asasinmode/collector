@@ -244,7 +244,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	const attackMagic = calculateModifiedDamage(attack.magic, VariableType.magic, self, target, { source: 'basicAttack' }, { out: attackMagicOut });
 	const attackTrue = calculateModifiedDamage(attack.true, VariableType.true, self, target, { source: 'basicAttack' });
 
-	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots this function */
+	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
 	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
 	const totalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + (onHitMagicOut.preResistDamage ?? 0);
 	const amumuCurseTrueDamage = amumuCurseRatio > 0 && totalPreResistMagic > 0 ? calculateModifiedDamage(totalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0;
