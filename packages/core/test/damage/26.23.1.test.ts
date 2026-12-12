@@ -1669,7 +1669,7 @@ test('dragons | hextech soul true damage amps', async (t) => {
 	});
 });
 
-test("cho'gath R | true damage amps", async (t) => {
+test("Cho'gath R | true damage amps", async (t) => {
 	const chogathBase: IOverrides<'Chogath'> = {
 		level: 6,
 		roleQuest: 'support',
@@ -1783,5 +1783,27 @@ test("cho'gath R | true damage amps", async (t) => {
 		);
 
 		assertAbilityDamage(damageSource, 'r', 'RDamage', { floor: 492 }, "cho'gath R + horizon focus + mandate + bloodsong");
+	});
+});
+
+test('Ivern W on-hit | dmg amps', async (t) => {
+	const ivernBase: IOverrides<'Ivern'> = {
+		level: 18,
+		roleQuest: 'mid',
+		abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+		internalData: { applyW: 1 },
+	};
+
+	await t.test('base', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Ivern', ivernBase, 'TargetDummy');
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 65, total: 166 } });
 	});
 });
