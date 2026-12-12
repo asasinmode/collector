@@ -524,8 +524,7 @@ export const ITEM_SPECIFICS = {
 		},
 		imgTextLabel: 'Focused Will ability damage increase',
 		imgText(self) {
-			const { shojinBonusDamagePercent } = self.damageIOVars.value.tracking;
-			return shojinBonusDamagePercent ? `${Math.round(shojinBonusDamagePercent * 100)}%` : '';
+			return self.internalItemData.value.fWill;
 		},
 		variables: defineVariables({
 			known: {
@@ -1458,6 +1457,9 @@ export const ITEM_SPECIFICS = {
 		imgActive(internalData: { hypershot: number }) {
 			return internalData.hypershot;
 		},
+		variables: defineVariables({
+			uninteresting: ['SnipeRange', 'BuffDuration', 'DamageAmp', 'VisionRadius', 'SecondaryBuffDuration'],
+		}),
 	},
 	[ITEM_NAME_TO_ID.actualizer]: {
 		internalDataProperties: ['empowered'],
