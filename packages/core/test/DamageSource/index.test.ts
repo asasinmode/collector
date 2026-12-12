@@ -324,7 +324,7 @@ test('maxHealth/maxAbilityResource watch', async (t) => {
 
 		const vladimirOverride = await new DamageSource({ champion: CHAMPIONS.Vladimir, currentAbilityResource: 1 }).await();
 		await nextTick();
-		assert.equal(vladimirOverride.currentAbilityResource.value, 'explicit override');
+		assert.equal(vladimirOverride.currentAbilityResource.value, 1, 'explicit override');
 
 		const restored = await DamageSource.fromStringifiedData(vladimirOverride.stringifiedData.value).await();
 		await nextTick();
