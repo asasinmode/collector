@@ -294,6 +294,9 @@ function addComputedSection(sectionId: string) {
 	const section = computeSection(resultSections.find((section) => section.id === sectionId)!);
 	calculateComputedSectionComparisonMaps(section);
 	computedResults.value.set(sectionId, section);
+	if (sectionId !== ResultSectionId.CustomTotal && customTotalRowIds.value.some((id) => id.startsWith(`${sectionId}*`))) {
+		recomputeCustomTotal();
+	}
 }
 
 function computeSection(section: IDamageResultTableSection): IComputedSection {
@@ -374,12 +377,14 @@ function addResultsColumn() {
 
 function addComputedColumn(column: IDamageResultTableColumn) {
 	for (const section of computedResults.value.values()) {
+		if (section.sectionId === ResultSectionId.CustomTotal) continue;
 		const resultSection = resultSections.find((rSection) => rSection.id === section.sectionId)!;
 		for (const row of section.rows.values()) {
 			const resultRow = toValue(resultSection.rows).find((rRow) => rRow.id === row.rowId)!;
 			row.columns.set(column.id, computeSectionRowColumn(resultSection, resultRow, column));
 		}
 	}
+	computeCustomTotalColumn(column);
 }
 
 function startRemovingColumn(event: MouseEvent, index: number) {
@@ -713,17 +718,22 @@ async function getAbilitySectionRows({ variables, unknownVariables }: Pick<IRepl
 function removeResultsSection(index: number, force = false) {
 	const section = resultSections[index]!;
 	let remove = true;
+	let customTotalChanged = false;
 
 	if (section.isCustomTotal) {
 		remove = force || !customTotalRowIds.value.length;
 		customTotalRowIds.value.length = 0;
+		customTotalChanged = true;
 	} else if (section.isCustomValue) {
 		const rows = section.rows as Ref<IDamageResultTableSectionRow[]>;
 		remove = force || !rows.value.length;
 
 		for (const row of rows.value) {
 			const cTotalIndex = customTotalRowIds.value.indexOf(`${ResultSectionId.CustomValue}*${row.id}`);
-			~cTotalIndex && customTotalRowIds.value.splice(cTotalIndex, 1);
+			if (~cTotalIndex) {
+				customTotalRowIds.value.splice(cTotalIndex, 1);
+				customTotalChanged = true;
+			}
 		}
 		rows.value.length = 0;
 		computedResults.value.get(section.id)?.rows.clear();
@@ -732,11 +742,16 @@ function removeResultsSection(index: number, force = false) {
 	if (remove) {
 		const [section] = resultSections.splice(index, 1);
 		for (let i = customTotalRowIds.value.length - 1; i >= 0; i--) {
-			if (customTotalRowIds.value[i]!.startsWith(section!.id)) {
+			if (customTotalRowIds.value[i]!.startsWith(`${section!.id}*`)) {
 				customTotalRowIds.value.splice(i, 1);
+				customTotalChanged = true;
 			}
 		}
 		computedResults.value.delete(section!.id);
+	}
+
+	if (customTotalChanged) {
+		recomputeCustomTotal();
 	}
 
 	debouncedSaveState();
@@ -823,6 +838,7 @@ function recalculateAllColumns() {
 	debouncedSaveState();
 	for (const column of resultColumns) {
 		for (const section of resultSections) {
+			if (section.isCustomTotal) continue;
 			for (const row of toValue(section.rows)) {
 				computedResults.value
 					.get(section.id)!
@@ -830,6 +846,7 @@ function recalculateAllColumns() {
 					.columns.set(column.id, computeSectionRowColumn(section, row, column));
 			}
 		}
+		computeCustomTotalColumn(column);
 	}
 	recalculateResultCellComparisonNumbers();
 }
@@ -838,6 +855,7 @@ function recalculateColumn(column: IDamageResultTableColumn) {
 	addComputedColumnSources(column);
 
 	for (const section of resultSections) {
+		if (section.isCustomTotal) continue;
 		const rows = toValue(section.rows);
 		if (rows) {
 			for (const row of rows) {
@@ -848,6 +866,7 @@ function recalculateColumn(column: IDamageResultTableColumn) {
 			}
 		}
 	}
+	computeCustomTotalColumn(column);
 	recalculateResultCellComparisonNumbers();
 }
 
@@ -952,6 +971,7 @@ function cleanupUnused() {
 	for (let i = cleanableColumnsSections.value[1].length - 1; i >= 0; i--) {
 		const [sectionIndex, section] = cleanableColumnsSections.value[1][i]!;
 		let removeSection = true;
+		let customTotalChanged = false;
 		if (section.id === ResultSectionId.CustomValue) {
 			const rows = section.rows as Ref<IDamageResultTableSectionCustomValueRow[]>;
 			for (let i = rows.value.length - 1; i >= 0; i--) {
@@ -963,12 +983,17 @@ function cleanupUnused() {
 				const cTotalIndex = customTotalRowIds.value.indexOf(`${ResultSectionId.CustomValue}*${row.id}`);
 				if (~cTotalIndex) {
 					customTotalRowIds.value.splice(cTotalIndex, 1);
+					customTotalChanged = true;
 				}
 				rows.value.splice(i, 1);
 				computedCustomValueSection.value?.rows.delete(row.id);
 			}
 		}
-		removeSection && removeResultsSection(sectionIndex, true);
+		if (removeSection) {
+			removeResultsSection(sectionIndex, true);
+		} else if (customTotalChanged) {
+			recomputeCustomTotal();
+		}
 	}
 }
 
@@ -1295,10 +1320,16 @@ function onCustomTotalRowsChange() {
 	debouncedSaveState();
 }
 
+function computeCustomTotalColumn(column: IDamageResultTableColumn) {
+	if (computedCustomTotalSectionTotalRow.value) {
+		computedCustomTotalSectionTotalRow.value.columns.set(column.id, computeSectionRowColumn(customSections.customTotal, (customSections.customTotal.rows as IDamageResultTableSectionRow[])[0]!, column));
+	}
+}
+
 function recomputeCustomTotal() {
 	if (!computedCustomTotalSectionTotalRow.value) return;
 	for (const column of resultColumns) {
-		computedCustomTotalSectionTotalRow.value.columns.set(column.id, computeSectionRowColumn(customSections.customTotal, (customSections.customTotal.rows as IDamageResultTableSectionRow[])[0]!, column));
+		computeCustomTotalColumn(column);
 	}
 	calculateComputedRowComparisonMap(computedCustomTotalSectionTotalRow.value, ResultSectionId.CustomTotal);
 }
@@ -1424,9 +1455,12 @@ function removeCustomValueRow(rowIndex: number) {
 	const row = (customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value[rowIndex];
 	if (row) {
 		const cTotalIndex = customTotalRowIds.value.indexOf(`${ResultSectionId.CustomValue}*${row.id}`);
-		~cTotalIndex && customTotalRowIds.value.splice(cTotalIndex, 1);
 		(customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value.splice(rowIndex, 1);
 		computedCustomValueSection.value?.rows.delete(row.id);
+		if (~cTotalIndex) {
+			customTotalRowIds.value.splice(cTotalIndex, 1);
+			recomputeCustomTotal();
+		}
 		debouncedSaveState();
 	}
 }
