@@ -42,7 +42,7 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-amber-950';
 			}
 
-			i {
+			i:not(.raw) {
 				--at-apply: 'text-amber-600';
 			}
 		}
@@ -58,7 +58,7 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-red-950';
 			}
 
-			i {
+			i:not(.raw) {
 				--at-apply: 'text-red-500';
 			}
 		}
@@ -74,7 +74,7 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-blue-950';
 			}
 
-			i {
+			i:not(.raw) {
 				--at-apply: 'text-blue-400';
 			}
 		}
