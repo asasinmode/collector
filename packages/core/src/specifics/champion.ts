@@ -18,6 +18,8 @@ export type IHypotheticalChampionSpecifics = {
 export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, Id extends keyof IChampionInternalDataMap ? IChampionInternalDataMap[Id] : never> & {
 	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecific<Id>;
 } & {
+	/** initial `currentAbilityResource` value when the champion is loaded, instead of starting at max */
+	abilityResourceStartAt?: number;
 	variables?: ISpecificVariables<any, any, Id, 'championAbility'>;
 	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;

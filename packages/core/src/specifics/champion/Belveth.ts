@@ -14,6 +14,7 @@ import { HOOK_PRIORITIES } from '../index.ts';
 import { cooldownReductionPercentageFromHaste, defineChampionVariables } from './shared.ts';
 
 export default {
+	abilityResourceStartAt: 0,
 	setupData(self) {
 		return {
 			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
