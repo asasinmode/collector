@@ -145,6 +145,7 @@ export interface IChampionInternalDataMap {
 	};
 	MonkeyKing: { passiveStacks: number };
 	Nasus: { wProgress: number };
+	Neeko: { wMSActive: number };
 	Nidalee: { passiveVariantActive: number };
 	Nunu: { isPassiveActive: number };
 	Orianna: { passiveStacksOnTarget: number; wMSProgress: number; applyEResists: number };

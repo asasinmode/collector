@@ -269,6 +269,15 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 	Nasus: {
 		config: lazyChampionConfig('Nasus', (Nasus) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Nasus', 'w', 0), 'wProgress', 'apply Wither on target', Nasus.w.derivedSlow)),
 	},
+	Neeko: {
+		config: lazyChampionConfig('Neeko', (Neeko) =>
+			enumConfigEl(GameAbilityId.build(AbilityType.champion, 'Neeko', 'w', 0), 'wMSActive', 'move speed', [
+				[Neeko.w.msOptions.none, 'none'],
+				[Neeko.w.msOptions.thirdHit, '3rd hit'],
+				[Neeko.w.msOptions.cloneProjected, 'clone projected'],
+			]),
+		),
+	},
 	Nidalee: {
 		config: lazyChampionConfig('Nidalee', (Nidalee) =>
 			enumConfigEl(GameAbilityId.build(AbilityType.champion, 'Nidalee', 'passive', 0), 'passiveVariantActive', 'passive bonus MS', [
