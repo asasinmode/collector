@@ -1,8 +1,10 @@
 import assert from 'node:assert';
 import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
+import { computeEffectResultVariables } from '@lolcalc/core/DamageSource.ts';
 import { applyEffectsFromTo } from '@lolcalc/core/specifics/effect.ts';
 import type { IChampionId } from '@lolcalc/data/types';
-import type { IBasicAttackVars, IChampionAbilityKey } from '@lolcalc/shared';
+import type { EffectObjectName, IBasicAttackVars, IChampionAbilityKey } from '@lolcalc/shared';
+import { toValue } from 'vue';
 import { setupDamageSource } from '../utils.ts';
 
 export type IBasicAttackProperty = Exclude<keyof IBasicAttackVars, 'meta'>;
@@ -68,6 +70,12 @@ export function assertDragonSoulDamage(damageSource: DamageSource, variable: str
 	const variables = damageSource.computed.dragonSoulAbility.value?.variables;
 	const entry = variables?.get(variable) ?? (variables && Array.from(variables.values()).find((v) => v.actualName === variable));
 	assertRoundedHit(entry?.value as number, expected, damageSource, message || `dragonSoul.${variable}`);
+}
+
+export function assertEffectDamage(damageSource: DamageSource, effectObjectName: EffectObjectName, variable: string, expected: IDamageHitExpectation, message = '') {
+	const computedEffect = damageSource.computed.effects.value.find((effect) => effect.abilityId.id === effectObjectName);
+	const resultVariables = toValue(computedEffect?.resultVariables) ?? computeEffectResultVariables(damageSource, effectObjectName);
+	assertRoundedHit(resultVariables?.get(variable)?.value as number, expected, damageSource, message || `${effectObjectName}.${variable}`);
 }
 
 function mapBasicAttackParts(vars: IBasicAttackVars[IBasicAttackProperty], fn: (n: number) => number) {

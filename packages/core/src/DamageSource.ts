@@ -48,7 +48,7 @@ import { DRAGON_SPECIFICS } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
 import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
 import type { IGameAbilityData, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
-import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES } from './specifics/index.ts';
+import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES } from './specifics/index.ts';
 import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from './specifics/item';
 import { consumeItemComponents, ITEM_SPECIFICS, itemBuyability } from './specifics/item.ts';
 import type { IHypotheticalRuneSpecifics } from './specifics/rune';
@@ -923,10 +923,9 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			}
 
 			const withPriority: Partial<Record<VariableType, [IModifyVariableFunction, number][]>> = {};
-			const selfTargetTypes: VariableType[] = [VariableType.affectedByTenacity, VariableType.affectedBySlowResist];
 
 			for (const [modifyVariableType, modifyVariableFn] of GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES) {
-				const target = selfTargetTypes.includes(modifyVariableType) ? this : this.calculationDamageTarget.value;
+				const target = EFFECT_VARIABLE_SELF_TARGET_TYPES.has(modifyVariableType) ? this : this.calculationDamageTarget.value;
 				addModifyVariableFnWithPriority(withPriority, modifyVariableType, (value, meta) => modifyVariableFn(value, meta, this, target), 0);
 			}
 			for (const entry of this.appliedEffectsModifyVariableFunctions.value) {
@@ -2864,12 +2863,15 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 	return rv;
 }
 
+const EFFECT_VARIABLE_SELF_TARGET_TYPES = new Set<VariableType>([VariableType.affectedByTenacity, VariableType.affectedBySlowResist]);
+
 export function computeEffectResultVariables(self: DamageSource, effectObjectName: EffectObjectName): IReplaceGameVariablesRV['variables'] | undefined {
 	const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effectObjectName];
 	if (!specific?.variables) {
 		return;
 	}
 
+	const effectSource = !specific.isAppliedBySelf?.(self) ? self.getEffect(effectObjectName)?.[0]?.source.value : undefined;
 	const vars = calculateDynamicVariables(self, self.calculationDamageTarget.value, specific.variables);
 	return new Map(
 		vars?.values
@@ -2879,7 +2881,14 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 						source: 'custom',
 						...specific.variables!.meta?.[variableName]?.modifyMeta,
 					};
-					const modifyVariableFunctions = specific.variables!.meta?.[variableName]?.type && self.effectVariablesModifyFunctions.value[specific.variables!.meta?.[variableName]?.type];
+					const varType = specific.variables!.meta?.[variableName]?.type;
+					let modifyVariableFunctions = varType && self.effectVariablesModifyFunctions.value[varType];
+					if (self.isResultsCopy && effectSource && effectSource !== self && varType && !EFFECT_VARIABLE_SELF_TARGET_TYPES.has(varType)) {
+						const globalFn = GLOBAL_MODIFY_VARIABLE_FNS[varType];
+						if (globalFn) {
+							modifyVariableFunctions = [(val, meta) => globalFn(val, meta, effectSource, self.calculationDamageTarget.value)];
+						}
+					}
 
 					if (Array.isArray(value)) {
 						console.error('[DamageSource computeEffectResultVariables] unexpected computed variable array value', effectObjectName, variableName, value);
@@ -3454,12 +3463,19 @@ export interface IDamageIOVarsHook<Id extends IChampionId | undefined = any> {
 	(self: DamageSource<Id>, vars: IDamageIOVars, damageTarget?: DamageSource): void;
 }
 
+export interface IBasicAttackOnHitEntry {
+	type: typeof VariableType.physical | typeof VariableType.magic | typeof VariableType.true;
+	value: number;
+	modifyMeta?: IVariableModifyMeta;
+	source?: DamageSource;
+}
+
 export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> {
 	(
 		self: DamageSource<Id>,
 		vars: {
 			attack: Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;
-			onHit: Pick<IBasicAttackVars['onHit'], 'physical' | 'magic' | 'true'>;
+			onHit: IBasicAttackOnHitEntry[];
 		},
 		damageTarget?: DamageSource,
 	): void;

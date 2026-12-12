@@ -6,9 +6,9 @@ import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import fixture from '../fixtures/26.23.1.fixture.json' with { type: 'json' };
-import { overridesAppliedEffect, setupPatchFixture } from '../utils.ts';
+import { overridesAppliedEffect, setupDamageSource, setupPatchFixture } from '../utils.ts';
 import type { IDamageHitExpectation } from './utils.ts';
-import { assertAbilityDamage, assertBasicAttackDamage, assertDragonSoulDamage, assertItemDamage, assertRoundedHit, setupDamagePair } from './utils.ts';
+import { assertAbilityDamage, assertBasicAttackDamage, assertDragonSoulDamage, assertEffectDamage, assertItemDamage, assertRoundedHit, setupDamagePair } from './utils.ts';
 
 test.before(() => {
 	setupPatchFixture(fixture);
@@ -1786,10 +1786,9 @@ test("Cho'gath R | true damage amps", async (t) => {
 	});
 });
 
-test('Ivern W on-hit | dmg amps', async (t) => {
+test.only('Ivern W on-hit | dmg amps', async (t) => {
 	const ivernBase: IOverrides<'Ivern'> = {
 		level: 18,
-		roleQuest: 'mid',
 		abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
 		runes: {
 			shards: {
@@ -1801,9 +1800,41 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 		internalData: { applyW: 1 },
 	};
 
-	await t.test('base', async () => {
-		const { damageSource } = await setupDamagePair(fixture, 'Ivern', ivernBase, 'TargetDummy');
+	const { damageSource } = await setupDamagePair(fixture, 'Ivern', ivernBase, 'TargetDummy');
 
-		assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 65, total: 166 } });
+	assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 65, total: 166 } }, 'base');
+
+	damageSource.items.value = [ITEMS_BY_NAME.shojin];
+
+	assertBasicAttackDamage(damageSource, { floor: { physical: 156, magic: 60, total: 216 } }, 'shojin 0 stacks');
+
+	(damageSource.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+	assertAbilityDamage(damageSource, 'w', 'TotalDamage', { round: 67 }, 'shojin 4 stacks ability');
+	assertBasicAttackDamage(damageSource, { floor: { magic: 67 } }, 'shojin 4 stacks basic attack');
+
+	await t.test('externally applied Bushmaker benefits from source damage amps', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{
+				...ivernBase,
+				internalData: { applyW: 0 },
+				items: [ITEMS_BY_NAME.shojin],
+				internalItemData: { fWill: 2 } satisfies IInternalItemDataOf<'shojin'>,
+			},
+			'TargetDummy',
+		);
+
+		const ivern = await setupDamageSource(fixture, 'Ivern', {
+			...ivernBase,
+			internalData: { applyW: 0 },
+			items: [ITEMS_BY_NAME.shojin],
+			internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'>,
+		});
+		const ivernWEffect = damageSource.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
+		await ivernWEffect.newDataPromise;
+
+		assertBasicAttackDamage(damageSource, { floor: { magic: 67 } }, 'external shojin 4 stacks basic attack');
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { round: 67 }, 'external shojin 4 stacks effect');
 	});
 });

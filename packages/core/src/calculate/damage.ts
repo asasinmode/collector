@@ -1,6 +1,6 @@
 import type { IBasicAttackVars, IDamageIOVars, IEffectOntoTargetVars, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
-import type { DamageSource } from '../DamageSource';
+import type { DamageSource, IBasicAttackOnHitEntry } from '../DamageSource';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { IGameAbilityId } from '../GameAbilityId.ts';
 
@@ -209,34 +209,44 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 		magic: 0,
 		true: 0,
 	};
-	const rawOnHit: Pick<IBasicAttackVars['onHit'], 'physical' | 'magic' | 'true'> = {
-		physical: 0,
-		magic: 0,
-		true: 0,
-	};
+	const onHitEntries: IBasicAttackOnHitEntry[] = [];
 
 	for (const hook of self.basicAttackHooks.all.value) {
-		hook(self, { attack, onHit: rawOnHit }, target);
+		hook(self, { attack, onHit: onHitEntries }, target);
 	}
 
 	const raw: IBasicAttackVars['raw'] = {
-		physical: attack.physical + rawOnHit.physical,
-		magic: attack.magic + rawOnHit.magic,
-		true: attack.true + rawOnHit.true,
+		physical: attack.physical,
+		magic: attack.magic,
+		true: attack.true,
 		total: 0,
 		dps: 0,
 	};
+
+	let onHitPreResistMagic = 0;
+	const onHit: IBasicAttackVars['onHit'] = {
+		physical: 0,
+		magic: 0,
+		true: 0,
+		total: 0,
+		dps: 0,
+	};
+
+	for (const entry of onHitEntries) {
+		raw[entry.type] += entry.value;
+		const modifyMeta: IVariableModifyMeta = { source: 'onHit', ...entry.modifyMeta };
+		const entrySource = entry.source ?? self;
+		if (entry.type === VariableType.magic) {
+			const entryOut: { preResistDamage?: number } = {};
+			onHit.magic += calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
+			onHitPreResistMagic += entryOut.preResistDamage ?? 0;
+		} else {
+			onHit[entry.type] += calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
+		}
+	}
+
 	raw.total = raw.physical + raw.magic + raw.true;
 	raw.dps = raw.total * totalStats.attackSpeed;
-
-	const onHitMagicOut: { preResistDamage?: number } = {};
-	const onHit: IBasicAttackVars['onHit'] = {
-		physical: calculateModifiedDamage(rawOnHit.physical, VariableType.physical, self, target, { source: 'onHit' }),
-		magic: calculateModifiedDamage(rawOnHit.magic, VariableType.magic, self, target, { source: 'onHit' }, { out: onHitMagicOut }),
-		true: calculateModifiedDamage(rawOnHit.true, VariableType.true, self, target, { source: 'onHit' }),
-		total: 0,
-		dps: 0,
-	};
 
 	const attackMagicOut: { preResistDamage?: number } = {};
 	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' });
@@ -246,7 +256,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 
 	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
 	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
-	const totalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + (onHitMagicOut.preResistDamage ?? 0);
+	const totalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + onHitPreResistMagic;
 	const amumuCurseTrueDamage = amumuCurseRatio > 0 && totalPreResistMagic > 0 ? calculateModifiedDamage(totalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0;
 
 	const normal: IBasicAttackVars['normal'] = {

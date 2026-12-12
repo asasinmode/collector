@@ -135,7 +135,7 @@ export default {
 		if (self.internalData.value.applyW) {
 			const onHitDamage = calculateWOnHitDamage(self.champion.value!, true, self);
 			if (!Number.isNaN(onHitDamage)) {
-				onHit.magic += onHitDamage;
+				onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'ability' } });
 			}
 		}
 	},

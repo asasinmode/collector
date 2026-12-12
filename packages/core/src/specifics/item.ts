@@ -3027,7 +3027,7 @@ export const ITEM_SPECIFICS = {
 				damageSource: self,
 			});
 			if (typeof onHitDamage.value === 'number') {
-				onHit.magic += onHitDamage.value;
+				onHit.push({ type: VariableType.magic, value: onHitDamage.value });
 			} else {
 				console.warn("[ITEM_SPECIFICS wit's end] failed to calculate OnHitDamage", onHitDamage);
 			}
@@ -3121,7 +3121,7 @@ export const ITEM_SPECIFICS = {
 			});
 
 			if (typeof onHitDamage.value === 'number') {
-				onHit.magic += onHitDamage.value;
+				onHit.push({ type: VariableType.magic, value: onHitDamage.value });
 			} else {
 				console.warn("[ITEM_SPECIFICS nashor's tooth] failed to calculate TotalOnHitDamage", onHitDamage);
 			}

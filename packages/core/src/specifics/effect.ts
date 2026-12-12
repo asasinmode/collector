@@ -1591,7 +1591,7 @@ export const EFFECT_SPECIFICS = {
 					isCustom: true,
 					type: VariableType.magic,
 					modifyMeta: {
-						source: 'onHit',
+						source: 'ability',
 					},
 				},
 			},
@@ -1604,7 +1604,7 @@ export const EFFECT_SPECIFICS = {
 			if (effect.champion.value?.id === 'Ivern') {
 				const onHitDamage = Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value);
 				if (!Number.isNaN(onHitDamage)) {
-					onHit.magic += onHitDamage;
+					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'ability' }, source: effect.source.value });
 				}
 			}
 		},
