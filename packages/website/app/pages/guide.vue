@@ -132,7 +132,7 @@ const example = {
 	),
 	ivernWOnHitMults: useSimpleDescription(
 		'example-ivern-w-on-hit-mults',
-		`basic attack damage with on-hit effects from ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Bushmaker</b>, affected by various damage dealt and taken modifiers.`,
+		`basic attack damage with on-hit effects from: ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Bushmaker</b>; affected by various damage dealt and taken modifiers.`,
 	),
 };
 
@@ -522,8 +522,8 @@ function nextHint() {
 					to="/?v=1&src=8_1_4645_0__000_841_2_0000_00000_______&src=8_1_4645-3031_0__000_841_2_0000_00000_______&tgt=-1_1__0___1000_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1__0___97_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___1350_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___199_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tblCol=1-0&tblCol=1-1&tblCol=1-2&tblCol=1-3&tblSct=0-8-1-0_1&tblSct=a-stats_&tblSct=a-ba_1&tblSct=a-cTtl_1"
 					target="_blank"
 				>
-					spell crit</NuxtLink
-				>
+					spell crit
+				</NuxtLink>
 				- <span class="game-description" v-html="example.spellCrit.value" />
 				<div class="tmp-image" />
 			</li>
@@ -542,8 +542,8 @@ function nextHint() {
 					to="/?v=1&src=427_18_3161-4628-4005-3115-3168-3042_0__000_2828_2470_5553_00000___1_slay-10*fWill-4*hypershot-1*command-1___2&tgt=-1_1__0___1000_500_0000_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tblSct=a-ba_1&tblSct=1-3115_1&tblSct=2-0P_1"
 					target="_blank"
 				>
-					Ivern W on-hit with damage amps</NuxtLink
-				>
+					Ivern W on-hit with damage amps
+				</NuxtLink>
 				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
 				<div class="tmp-image" />
 			</li>
