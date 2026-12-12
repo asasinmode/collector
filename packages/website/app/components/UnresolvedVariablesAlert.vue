@@ -42,7 +42,7 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-amber-950';
 			}
 
-			i:not(.raw) {
+			i {
 				--at-apply: 'text-amber-600';
 			}
 		}
@@ -58,7 +58,7 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-red-950';
 			}
 
-			i:not(.raw) {
+			i {
 				--at-apply: 'text-red-500';
 			}
 		}
@@ -74,10 +74,32 @@ const { reportAnIssue } = useReportIssueDialog();
 				--at-apply: 'text-blue-950';
 			}
 
-			i:not(.raw) {
+			i {
 				--at-apply: 'text-blue-400';
 			}
 		}
+
+		&.tip {
+			--at-apply: 'b-green-600 bg-green-950 text-green-300';
+
+			&::after {
+				--at-apply: 'bg-green-400';
+			}
+
+			.icon {
+				--at-apply: 'text-green-950';
+			}
+
+			i {
+				--at-apply: 'text-green-400';
+			}
+		}
+	}
+}
+
+@layer overrides {
+	.alert i.raw {
+		--at-apply: 'text-neutral-300';
 	}
 }
 </style>
