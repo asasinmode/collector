@@ -54,7 +54,7 @@ export function replaceGameIcons(text: string, subpath?: string, addAlt = true):
 
 			return `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/${
 				STAT_ICON_NAME_SET.has(name) ? 'statsicon' : (subpath ?? (isChampionIcon ? 'champion' : 'gameplay'))
-			}/${championIconName ?? name}.png" width="20" height="20" ${altSource ? `alt="${altSource} icon"` : 'aria-hidden="true"'}>`;
+			}/${championIconName ?? name}.png" width="20" height="20" ${altSource ? `alt="${altSource} icon"` : 'aria-hidden="true"'} loading="lazy">`;
 		});
 	}
 
@@ -172,7 +172,7 @@ export function formatImageHtml(imageInfo: IGameImageData, addAlt = true, textur
 						: value
 				}"`,
 		)
-		.join(' ')}>`;
+		.join(' ')} loading="lazy">`;
 }
 
 function formatImageAttrs(imageInfo: IGameImageData, addAlt = true, textureSize = 20): ImgHTMLAttributes {

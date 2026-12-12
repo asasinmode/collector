@@ -406,12 +406,12 @@ let appVersion = '1.0';
 				--at-apply: 'mbs-[0.5em]';
 			}
 
-			&[open] {
+			&[open]:not(:has(+ h2)) {
 				--at-apply: 'mbe-[1em]';
+			}
 
-				> summary {
-					--at-apply: 'mbe-[0.33em]';
-				}
+			&[open] > summary {
+				--at-apply: 'mbe-[0.33em]';
 			}
 		}
 
