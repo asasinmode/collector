@@ -161,7 +161,7 @@ const tutorialRellPassive = {
 	),
 	flippedInitDescription: useSimpleDescription(
 		'tutorial-rell-flipped-init-description',
-		`The <i>effect's section</i> now shows the same stolen resist values the <i>ability section rows</i> did. The <b>stats section</b> is now showing ${rellTutorialImg.rammuss} stats. His <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> <i>rows'</i> values are reduced by the amounts stolen.`,
+		`The <i>effect's section</i> now shows the same stolen resist values the <i>ability section rows</i> did. The <b>stats section</b> is now showing ${rellTutorialImg.rammuss} stats. His <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> <i>rows'</i> values are reduced by the amounts stolen (and his <scalead>AD</scalead> is reduced).`,
 	),
 	duplicateRammus: useSimpleDescription(
 		'tutorial-rell-rammus-duplicated',
@@ -492,7 +492,7 @@ function nextHint() {
 					<div class="tmp-image" />
 				</li>
 				<li>
-					<span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink>
+					<p><span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink></p>
 					<p class="alert info">
 						The effects can be quickly (but in limited manner) modified by clicking on their icons above the <i class="raw">stat panel</i>. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while
 						clicking changes the value by +/- 10 (if possible).
@@ -567,7 +567,7 @@ function nextHint() {
 			</summary>
 			<p v-html="tutorialRellPassive.intro.value" class="game-description" />
 			<p>
-				<b>lolcalc</b> lets you choose the moment of application, but it's <i><s>complicated</s></i> <b>really easy and intuitive</b> once you read this tutorial. <i>I believe you can do it. Lock in.</i>
+				<strong>lolcalc</strong> lets you choose the moment of application, but it's <i><s>complicated</s></i> <b>really easy and intuitive</b> once you read this tutorial. <i>I believe you can do it. Lock in.</i>
 			</p>
 			<p v-html="tutorialRellPassive.tutorialDescription.value" class="game-description" />
 			<ol>
@@ -629,7 +629,7 @@ function nextHint() {
 				- <span class="game-description" v-html="example.worldsAkali2026.value" />
 				<div class="tmp-image" />
 			</li>
-			<li id="example-2026-worlds-akali">
+			<li>
 				<NuxtLink
 					to="/?v=1&src=427_18_3161-4628-4005-3115-3168-3042_0__000_2828_2470_5553_00000___1_slay-10*fWill-4*hypershot-1*command-1___2&tgt=-1_1__0___1000_500_0000_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tblSct=a-ba_1&tblSct=1-3115_1&tblSct=2-0P_1"
 					target="_blank"
@@ -637,6 +637,19 @@ function nextHint() {
 					Ivern W on-hit with damage amps
 				</NuxtLink>
 				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
+				<!-- ivern on-hit dmg mult test -->
+				<div class="tmp-image" />
+			</li>
+			<li>
+				<NuxtLink
+					to="/?v=1&src=526_18_3071-8010-3118-6665_0__222_3898_1600_0000_00000_11__5_carve-5*vDecay-4*vbResistance-1___&tgt=33_5_6665-1011-1011-1011_0__222_2454_411_1110_00000_11__0_vbResistance-1__0G*5*97.09777*84.7928537os0l0m*5l0k*4_&tblSct=a-stats_1"
+					target="_blank"
+				>
+					Rell passive and Rammus interaction
+				</NuxtLink>
+				- a simpler variant of what the <NuxtLink to="#rell-passive">Rell passive</NuxtLink> tutorial goes through. Make sure to read it as the setup is a bit convoluted, but good news is that this is the most complicated
+				<strong>lolcalc</strong> gets.
+				<!-- rell rammus test with results of both -->
 				<div class="tmp-image" />
 			</li>
 		</ul>
@@ -694,7 +707,7 @@ function nextHint() {
 			}
 		}
 
-		.pretend-ui-btn {
+		span.pretend-ui-btn {
 			--at-apply: 'size-6 inline-flex justify-center items-center align-middle';
 		}
 

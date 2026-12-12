@@ -77,9 +77,9 @@ let appVersion = '1.0';
 
 		<TextPageHeading id="does-it-work" text="does it work?" />
 		<p>
-			While it's impossible for me to check all 172+ champions with every item/rune/dragon/quest/buff/debuff combination, I tried my best to make it work and
-			<NuxtLink to="/guide#example-configurations">here are some examples of it</NuxtLink>. If you encounter a configuration that's not calculated correctly (<NuxtLink to="#known-discrepancies">known discrepancies</NuxtLink>), please
-			<button class="link-like" @click="reportAnIssue">report it</button>
+			While it's impossible for me to check all 172+ champions with every item/rune/dragon/quest/buff/debuff combination, I tried my best to make it work. The <NuxtLink to="/guide">guide page</NuxtLink> has a few
+			<NuxtLink to="/guide#example-configurations">example configurations</NuxtLink> and <NuxtLink to="/guide#tutorials">step-by-step tutorials</NuxtLink> showcasing <strong>lolcalc's</strong> capabilities. If you encounter a configuration
+			that's not calculated correctly (<NuxtLink to="#known-discrepancies">known discrepancies</NuxtLink>), please <button class="link-like" @click="reportAnIssue">report it</button>
 		</p>
 		<p class="alert info">
 			For now only champion <u>passives</u> (not QWER), items, and rune <u>shards</u> (not paths) calculate properly.
