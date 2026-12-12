@@ -938,7 +938,7 @@ function modifyEffectValue(effectIndex: number, by: 1 | -1, event: MouseEvent) {
 
 	if (globalKeyModifiers.value.ctrl || event.ctrlKey || event.metaKey) {
 		if (globalKeyModifiers.value.shift) {
-			effect.data.value[0] = by < 0 ? /* this branch doesn't happen, right click + ctrl + shift is hijacked by the browser and the event doesn't fire, potential TODO */ min : max === undefined ? effect.data.value[0] + 100 : max;
+			effect.data.value[0] = by < 0 ? /* this branch doesn't happen, right click + ctrl + shift is hijacked by the browser and the event doesn't fire */ min : max === undefined ? effect.data.value[0] + 100 : max;
 		} else {
 			effect.data.value[0] =
 				by < 0 ? (computedEffect.specific.minValue === 0 || computedEffect.maxValue !== undefined ? Math.max(min, effect.data.value[0] - 10) : min) : max === undefined ? effect.data.value[0] + 10 : Math.min(max, effect.data.value[0] + 10);
@@ -1400,7 +1400,7 @@ defineExpose({ el });
 						<label :for="`${idSuffix}-current-ability-health`"> health </label>
 						<input :id="`${idSuffix}-current-ability-health`" :value="Math.round(healthDragValueRef)" min="0" :max="value.maxHealth.value" type="number" @input="updateChampionHealth" />
 						<span>/ {{ value.maxHealth.value }}</span>
-						<span>+{{ hpRegenPerSec }} <span>per second</span></span>
+						<span class="regen" v-if="hpRegenPerSec">+{{ hpRegenPerSec }} <span>per second</span></span>
 					</template>
 				</div>
 				<ChampionKledHpBar v-else :value :id-suffix :update-champion-health :health-resource-slider-events />
@@ -1418,7 +1418,7 @@ defineExpose({ el });
 						</label>
 						<input :id="`${idSuffix}-current-ability-resource`" :value="Math.round(abilityResourceDragValueRef)" min="0" :max="value.maxAbilityResource.value" type="number" @input="updateChampionAbilityResource" />
 						<span>/ {{ value.maxAbilityResource.value }}</span>
-						<span>+{{ abilityResourceRegenPerSec }} <span>per second</span></span>
+						<span class="regen" v-if="abilityResourceRegenPerSec">+{{ abilityResourceRegenPerSec }} <span>per second</span></span>
 					</template>
 				</div>
 			</section>
@@ -2579,7 +2579,7 @@ defineExpose({ el });
 					> span {
 						--at-apply: 'z-1 pointer-events-none select-none';
 
-						&:last-of-type {
+						&.regen {
 							--at-apply: 'absolute inset-e-1 font-500 inset-bs-1/2 -translate-y-1/2 text-xs invisible';
 
 							> span {
@@ -2590,7 +2590,7 @@ defineExpose({ el });
 
 					&:hover,
 					&:focus-within {
-						> span:last-of-type {
+						> span.regen {
 							--at-apply: 'visible';
 						}
 					}
