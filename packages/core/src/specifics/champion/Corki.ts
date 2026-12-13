@@ -61,8 +61,11 @@ export default {
 			}
 		},
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'e'>()({
-			TotalDamage: {
-				type: VariableType.physical,
+			meta: {
+				TotalDamage: {
+					type: VariableType.physical,
+					additionalInfo: "Doesn't factor in the target's resists going down over the duration. The value is for the <scalearmor>armor</scalearmor> the target has at this moment",
+				},
 			},
 			uninteresting: ['SprayDuration', 'ShredDuration'],
 		}),
