@@ -9,6 +9,9 @@ export default {
 			meta: {
 				CombinedDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						ticks: 3,
+					},
 				},
 			},
 		}),
