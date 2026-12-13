@@ -1900,6 +1900,17 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f1', 'ARMRMaxScaling', 'PenPerHit', 'PenMax', 'BuffDuration'],
 		}),
+		basicAttackVars(self, { onHit }) {
+			const onHitDamage = itemVariableValue('OnHitDamage' satisfies DetectItemVariables<(typeof ITEMS_BY_NAME)['terminus']>, {
+				item: ITEMS_BY_NAME.terminus,
+				damageSource: self,
+			});
+			if (typeof onHitDamage.value === 'number') {
+				onHit.push({ type: VariableType.magic, value: onHitDamage.value });
+			} else {
+				console.warn('[ITEM_SPECIFICS terminus] failed to calculate OnHitDamage', onHitDamage);
+			}
+		},
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }, { calculatedVariables }) {
@@ -2300,6 +2311,16 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f4'],
 		}),
+		basicAttackVars(self, { onHit }, damageTarget) {
+			if (!damageTarget) {
+				return;
+			}
+			const multiplier = self.stats.value.isRanged ? ITEMS_BY_NAME.botrk?.dataValues.RangedValue : ITEMS_BY_NAME.botrk?.dataValues.MeleeValue;
+			const targetHealth = Math.min(damageTarget.currentHealth.value, damageTarget.stats.value.total.hp);
+			if (targetHealth > 0) {
+				onHit.push({ type: VariableType.physical, value: targetHealth * multiplier });
+			}
+		},
 	},
 	[ITEM_NAME_TO_ID.overlordsBloodmail]: {
 		internalDataProperties: ['retribution', 'tyranny'],
@@ -3914,19 +3935,10 @@ export const ITEM_SPECIFICS = {
 				Damage: [],
 			},
 			calculate(self, target) {
-				const damage = itemVariableValue('DamageAmount', {
-					item: ITEMS_BY_NAME.krakenSlayer,
-					damageSource: self,
-					isRanged: self.stats.value.isRanged,
-				});
-				const maxMultiplier = (ITEMS_BY_NAME.krakenSlayer?.dataValues as any)[ITEMS_BY_NAME.krakenSlayer?.itemCalculations.MaximumDamage.mMultiplier.mDataValue!] ?? 1;
-				const targetMissingHpPercent = target ? (target.currentHealth.value ? Math.max(0, target.stats.value.total.hp - target.currentHealth.value) / Math.max(target.stats.value.total.hp, 1) : 1) : 1;
-				const damageMultiplier = 1 + (maxMultiplier - 1) * targetMissingHpPercent;
-
 				return {
 					f2: { value: 0 },
 					Damage: {
-						value: Array.isArray(damage.value) ? [(damage.value as number[])[0]! * damageMultiplier, (damage.value as number[])[1]! * damageMultiplier] : (damage.value as number) * damageMultiplier,
+						value: calculateKrakenSlayerDamage(self, target),
 					},
 				};
 			},
@@ -3946,6 +3958,21 @@ export const ITEM_SPECIFICS = {
 			},
 			uninteresting: ['f2'],
 		}),
+		basicAttackVars(self, { onHit }, damageTarget) {
+			if (self.stats.value.isRanged === undefined) {
+				return;
+			}
+			const damage = calculateKrakenSlayerDamage(self, damageTarget);
+			if (typeof damage === 'number') {
+				onHit.push({
+					type: VariableType.physical,
+					value: damage,
+					everyNAttacks: ITEMS_BY_NAME.krakenSlayer?.dataValues.AttackCount,
+				});
+			} else {
+				console.warn('[ITEM_SPECIFICS krakenSlayer] failed to calculate damage', damage);
+			}
+		},
 	},
 	[ITEM_NAME_TO_ID.immortalShieldbow]: {
 		variables: defineVariables({
@@ -4608,4 +4635,20 @@ export function itemBuyability(item: IItem, target: DamageSource | undefined, co
 	}
 
 	return 1;
+}
+
+function calculateKrakenSlayerDamage(self: DamageSource, target?: DamageSource): number | [number, number] | undefined {
+	const damage = itemVariableValue('DamageAmount', {
+		item: ITEMS_BY_NAME.krakenSlayer,
+		damageSource: self,
+		isRanged: self.stats.value.isRanged,
+	});
+	if (damage.value === undefined) {
+		return;
+	}
+	const maxMultiplier = (ITEMS_BY_NAME.krakenSlayer?.dataValues as any)[ITEMS_BY_NAME.krakenSlayer?.itemCalculations.MaximumDamage.mMultiplier.mDataValue!];
+	const targetMissingHpPercent = target ? (target.currentHealth.value ? Math.max(0, target.stats.value.total.hp - target.currentHealth.value) / Math.max(target.stats.value.total.hp, 1) : 1) : 1;
+	const damageMultiplier = 1 + (maxMultiplier - 1) * targetMissingHpPercent;
+
+	return Array.isArray(damage.value) ? [(damage.value as number[])[0]! * damageMultiplier, (damage.value as number[])[1]! * damageMultiplier] : (damage.value as number) * damageMultiplier;
 }

@@ -3470,6 +3470,8 @@ export interface IBasicAttackOnHitEntry {
 	value: number;
 	modifyMeta?: IVariableModifyMeta;
 	source?: DamageSource;
+	/** for periodic on-hit procs (e.g. Kraken Slayer every 3rd attack); modified damage is calculated on the full proc hit first, then divided by this count and added to `dps` */
+	everyNAttacks?: number;
 }
 
 export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> {

@@ -1,5 +1,7 @@
+import assert from 'node:assert';
 import test from 'node:test';
-import type { IOverrides } from '@lolcalc/core/DamageSource.ts';
+import { computeEffectResultVariables } from '@lolcalc/core/DamageSource.ts';
+import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
@@ -247,45 +249,257 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 	});
 });
 
-test('Fizz passive flat reduction | basic attack + on-hit effects', async () => {
-	const { damageSource } = await setupDamagePair(
-		fixture,
-		'Ivern',
-		{
-			level: 1,
-			abilityLevels: { w: 1 },
-			runes: {
-				shards: {
-					offensive: 'adaptive',
-					flex: 'adaptive',
-					defensive: 'health',
-				},
+test('Flat pre-resist reduction | basic attack + on-hit effects', async (t) => {
+	const ivernLvl1: IOverrides<'Ivern'> = {
+		level: 1,
+		abilityLevels: { w: 1 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
 			},
-			items: [ITEMS_BY_NAME.witsEnd],
 		},
-		'Fizz',
-		{ level: 1 },
-	);
+	};
 
-	/* each damage instance (AA, Wit's End, Nashor's, Muramana, Brushmaker) is reduced individually by Fizz's -4 flat reduction */
-	assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 31 } }, "wit's end");
-	assertItemDamage(damageSource, ITEM_NAME_TO_ID.witsEnd, 'OnHitDamage', { floor: 31 }, "wit's end item");
+	await t.test('Fizz passive', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{
+				...ivernLvl1,
+				items: [ITEMS_BY_NAME.witsEnd],
+			},
+			'Fizz',
+			{ level: 1 },
+		);
 
-	damageSource.internalData.value.applyW = 1;
+		/* each damage instance (AA, Wit's End, Nashor's, Muramana, Brushmaker) is reduced individually by Fizz's -4 flat reduction */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 31 } }, "wit's end");
+		assertItemDamage(damageSource, ITEM_NAME_TO_ID.witsEnd, 'OnHitDamage', { floor: 31 }, "wit's end item");
 
-	/* in-game shown: 36 phys + 31 magic, then 16 brushmaker missile (31.06 + 16.21 = 47.27) */
-	assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 16 }, 'brushmaker');
-	assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 47 } }, "wit's end + brushmaker");
+		damageSource.internalData.value.applyW = 1;
 
-	damageSource.items.value = [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana];
-	damageSource.internalData.value.applyW = 0;
+		/* in-game shown: 36 phys + 31 magic, then 16 brushmaker missile (31.06 + 16.21 = 47.27) */
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 16 }, 'brushmaker');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 47 } }, "wit's end + brushmaker");
 
-	/* in-game shown: 97 phys (AA + Muramana each -4) + 50 magic (Wit's End + Nashor's each -4) */
-	assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 50 } }, "wit's end, nashor's, muramana");
+		damageSource.items.value = [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana];
+		damageSource.internalData.value.applyW = 0;
 
-	damageSource.internalData.value.applyW = 1;
+		/* in-game shown: 97 phys (AA + Muramana each -4) + 50 magic (Wit's End + Nashor's each -4) */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 50 } }, "wit's end, nashor's, muramana");
 
-	/* + 34 brushmaker missile (50.53 + 34.39 = 84.92) */
-	assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker with full build');
-	assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 84 } }, "wit's end, nashor's, muramana + brushmaker");
+		damageSource.internalData.value.applyW = 1;
+
+		/* + 34 brushmaker missile (50.53 + 34.39 = 84.92) */
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker with full build');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 84 } }, "wit's end, nashor's, muramana + brushmaker");
+	});
+
+	await t.test('Amumu E passive', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{
+				...ivernLvl1,
+				items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana],
+			},
+			'Amumu',
+			{ level: 2, abilityLevels: { e: 1 } },
+		);
+
+		/* in-game shown: 89 phys (AA + Muramana each reduced by Amumu E rank 1 -5) + 55 magic */
+		assertBasicAttackDamage(damageSource, { floor: { physical: 89, magic: 55 } }, "wit's end, nashor's, muramana");
+
+		damageSource.internalData.value.applyW = 1;
+
+		/* + 37 brushmaker missile (55.97 + 37.01 = 92.98) */
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 37 }, 'brushmaker');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 89, magic: 92 } }, "wit's end, nashor's, muramana + brushmaker");
+	});
+});
+
+test('On-hit items | consecutive hits on 5000 HP dummy', async (t) => {
+	const ivernLvl1: IOverrides<'Ivern'> = {
+		level: 1,
+		abilityLevels: { w: 1 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+	const dummy5k: IOverrides<'TargetDummy'> = {
+		currentHealth: 5000,
+		internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+	};
+
+	interface IConsecutiveHitExpectation {
+		phys: number;
+		magic?: number;
+		brushmaker?: number;
+		remainingHp: number;
+		krakenProc?: boolean;
+		terminusDarkStacks?: number;
+	}
+
+	function assertConsecutiveHits(damageSource: DamageSource, damageTarget: DamageSource, hits: IConsecutiveHitExpectation[]) {
+		const hasKraken = damageSource.items.value.some((item) => item?.id === ITEM_NAME_TO_ID.krakenSlayer);
+		for (let i = 0; i < hits.length; i++) {
+			const hit = hits[i]!;
+			const label = `hit ${i + 1}`;
+			if (hit.terminusDarkStacks !== undefined) {
+				(damageSource.internalItemData.value as IInternalItemDataOf<'terminus'>).jxtpD = hit.terminusDarkStacks;
+			}
+
+			const normal = damageSource.basicAttackVars.value.normal;
+			const krakenDamage = hasKraken ? (damageSource.computed.items.value.find((item) => item?.item.id === ITEM_NAME_TO_ID.krakenSlayer)?.variables.get('Damage')?.value as number) : 0;
+			const procKraken = hit.krakenProc ? krakenDamage : 0;
+
+			assert.strictEqual(Math.floor(normal.physical + procKraken), hit.phys, `${label} physical (${normal.physical + procKraken})`);
+			if (hit.brushmaker !== undefined) {
+				assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: hit.brushmaker }, `${label} brushmaker`);
+				if (hit.magic !== undefined) {
+					const brushDamage = computeEffectResultVariables(damageSource, EffectObjectName.ivernWBrushmaker)?.get('OnHitDamage')?.value as number;
+					assert.strictEqual(Math.floor(normal.magic - brushDamage), hit.magic, `${label} non-brushmaker magic (${normal.magic - brushDamage})`);
+				}
+			} else if (hit.magic !== undefined) {
+				assert.strictEqual(Math.floor(normal.magic), hit.magic, `${label} magic (${normal.magic})`);
+			}
+
+			/* verify dps includes botrk (1x) + kraken (1/AttackCount) at current target hp */
+			const expectedDps = (normal.total + (hasKraken ? krakenDamage / ITEMS_BY_NAME.krakenSlayer.dataValues.AttackCount : 0)) * damageSource.stats.value.total.attackSpeed;
+			assert.ok(Math.abs(normal.dps - expectedDps) < 1e-9, `${label} dps (${normal.dps} vs ${expectedDps})`);
+
+			damageTarget.currentHealth.value -= normal.total + procKraken;
+			assert.strictEqual(Math.ceil(damageTarget.currentHealth.value), hit.remainingHp, `${label} remaining hp (${damageTarget.currentHealth.value})`);
+		}
+	}
+
+	await t.test("base (wit's end, nashor, muramana)", async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(fixture, 'Ivern', { ...ivernLvl1, items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana] }, 'TargetDummy', dummy5k);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 131, magic: 74, remainingHp: 4794 },
+			{ phys: 131, magic: 74, remainingHp: 4588 },
+			{ phys: 131, magic: 74, remainingHp: 4382 },
+			{ phys: 131, magic: 74, remainingHp: 4176 },
+			{ phys: 131, magic: 74, remainingHp: 3970 },
+			{ phys: 131, magic: 74, remainingHp: 3764 },
+		]);
+	});
+
+	await t.test('base with brushmaker', async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(fixture, 'Ivern', { ...ivernLvl1, internalData: { applyW: 1 }, items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana] }, 'TargetDummy', dummy5k);
+
+		/* hit 6 is exact 3467.0 (in-game displayed 3468 from float ceiling on .0) */
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 4745 },
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 4489 },
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 4234 },
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 3978 },
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 3723 },
+			{ phys: 131, magic: 74, brushmaker: 49, remainingHp: 3467 },
+		]);
+	});
+
+	await t.test('kraken', async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(fixture, 'Ivern', { ...ivernLvl1, items: [ITEMS_BY_NAME.krakenSlayer] }, 'TargetDummy', dummy5k);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 105, remainingHp: 4895 },
+			{ phys: 105, remainingHp: 4789 },
+			{ phys: 229, krakenProc: true, remainingHp: 4559 },
+			{ phys: 105, remainingHp: 4453 },
+			{ phys: 105, remainingHp: 4348 },
+			{ phys: 237, krakenProc: true, remainingHp: 4110 },
+		]);
+	});
+
+	await t.test('botrk', async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(fixture, 'Ivern', { ...ivernLvl1, items: [ITEMS_BY_NAME.botrk] }, 'TargetDummy', dummy5k);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 400, remainingHp: 4600 },
+			{ phys: 376, remainingHp: 4223 },
+			{ phys: 354, remainingHp: 3869 },
+			{ phys: 332, remainingHp: 3536 },
+			{ phys: 312, remainingHp: 3223 },
+			{ phys: 294, remainingHp: 2929 },
+		]);
+	});
+
+	await t.test('botrk, kraken', async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(fixture, 'Ivern', { ...ivernLvl1, items: [ITEMS_BY_NAME.botrk, ITEMS_BY_NAME.krakenSlayer] }, 'TargetDummy', dummy5k);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 445, remainingHp: 4555 },
+			{ phys: 419, remainingHp: 4136 },
+			{ phys: 529, krakenProc: true, remainingHp: 3606 },
+			{ phys: 362, remainingHp: 3244 },
+			{ phys: 340, remainingHp: 2904 },
+			{ phys: 477, krakenProc: true, remainingHp: 2426 },
+		]);
+	});
+
+	await t.test("botrk, kraken, nashor, wit's end, muramana", async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{ ...ivernLvl1, items: [ITEMS_BY_NAME.botrk, ITEMS_BY_NAME.krakenSlayer, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.muramana] },
+			'TargetDummy',
+			dummy5k,
+		);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 527, magic: 72, remainingHp: 4401 },
+			{ phys: 491, magic: 72, remainingHp: 3838 },
+			{ phys: 598, magic: 72, krakenProc: true, remainingHp: 3168 },
+			{ phys: 417, magic: 72, remainingHp: 2678 },
+			{ phys: 387, magic: 72, remainingHp: 2219 },
+			{ phys: 530, magic: 72, krakenProc: true, remainingHp: 1616 },
+		]);
+	});
+
+	await t.test("botrk, kraken, nashor, wit's end, muramana, terminus", async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{ ...ivernLvl1, items: [ITEMS_BY_NAME.botrk, ITEMS_BY_NAME.krakenSlayer, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.muramana, ITEMS_BY_NAME.terminus] },
+			'TargetDummy',
+			dummy5k,
+		);
+
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 557, magic: 128, remainingHp: 4314 },
+			{ phys: 516, magic: 128, remainingHp: 3669 },
+			{ phys: 621, magic: 128, krakenProc: true, remainingHp: 2919 },
+			{ phys: 432, magic: 128, remainingHp: 2358 },
+			{ phys: 398, magic: 128, remainingHp: 1830 },
+			{ phys: 544, magic: 128, krakenProc: true, remainingHp: 1157 },
+		]);
+	});
+
+	await t.test('same 6 items, dummy has 100 resists', async () => {
+		const { damageSource, damageTarget } = await setupDamagePair(
+			fixture,
+			'Ivern',
+			{ ...ivernLvl1, items: [ITEMS_BY_NAME.botrk, ITEMS_BY_NAME.krakenSlayer, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.muramana, ITEMS_BY_NAME.terminus] },
+			'TargetDummy',
+			{ currentHealth: 5000, internalData: { hp: 5000, armor: 100, magicResist: 100 } as IOverrides<'TargetDummy'>['internalData'] },
+		);
+
+		/* Terminus alternates Light/Dark; Dark pen stacks apply from hits 3 (10%) and 5 (20%) */
+		assertConsecutiveHits(damageSource, damageTarget, [
+			{ phys: 278, magic: 64, terminusDarkStacks: 0, remainingHp: 4657 },
+			{ phys: 268, magic: 64, terminusDarkStacks: 0, remainingHp: 4325 },
+			{ phys: 341, magic: 67, krakenProc: true, terminusDarkStacks: 1, remainingHp: 3915 },
+			{ phys: 258, magic: 67, terminusDarkStacks: 1, remainingHp: 3588 },
+			{ phys: 262, magic: 71, terminusDarkStacks: 2, remainingHp: 3254 },
+			{ phys: 335, magic: 71, krakenProc: true, terminusDarkStacks: 2, remainingHp: 2847 },
+		]);
+	});
 });

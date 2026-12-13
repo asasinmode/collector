@@ -27,6 +27,108 @@
 				"attackspeedratio": 0.658
 			}
 		},
+		"Amumu": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 685,
+				"hpperlevel": 94,
+				"mp": 285,
+				"mpperlevel": 40,
+				"movespeed": 335,
+				"armor": 33,
+				"armorperlevel": 4,
+				"spellblock": 32,
+				"spellblockperlevel": 2.05,
+				"attackrange": 125,
+				"hpregen": 9,
+				"hpregenperlevel": 0.85,
+				"mpregen": 7.4,
+				"mpregenperlevel": 0.55,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 57,
+				"attackdamageperlevel": 3.8,
+				"attackspeedperlevel": 2.18,
+				"attackspeed": 0.736,
+				"attackspeedratio": 0.638
+			},
+			"abilities": {
+				"e": {
+					"maxLevel": 5,
+					"variants": [
+						{
+							"name": "Tantrum",
+							"objectName": "Tantrum",
+							"dataKey": "Characters/Amumu/Spells/TantrumAbility/Tantrum",
+							"image": "assets/characters/amumu/hud/icons2d/amumu_e.png",
+							"mana": [35, 35, 35, 35, 35, 35],
+							"cooldownTime": [10, 9, 8, 7, 6, 5, 4],
+							"tooltip": "<spellPassive>Passive:</spellPassive> Amumu takes @DamageReduction@ reduced physical damage. Additionally, when Amumu is hit by an Attack, this Ability's Cooldown is reduced by @CDROnHit@ seconds.<br><br><spellActive>Active:</spellActive> Amumu throws a tantrum, dealing <magicDamage>@TantrumDamage@ magic damage</magicDamage> to nearby enemies.",
+							"tooltipExtendedBelowLine": "<rules>Damage reduction effect can't reduce the damage below @FlatDamageReductionMax*100@%.</rules>",
+							"abilityLevelVars": [
+								{
+									"name": "BaseDamageReduction",
+									"nameOverride": "spell_listtype_damagereduced"
+								},
+								{
+									"name": "BaseDamage",
+									"nameOverride": "spell_listtype_damage"
+								}
+							],
+							"dataValues": {
+								"FlatDamageReductionMax": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"BaseDamage": [35, 65, 95, 125, 155, 185, 215],
+								"BaseDamageReduction": [0, 5, 7, 9, 11, 13, 15],
+								"CDROnHit": [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
+								"PassiveScaling": [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+							},
+							"spellCalculations": {
+								"DamageReduction": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamageReduction",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mStat": 1,
+											"mStatFormula": 2,
+											"mCoefficient": 0.03,
+											"__type": "StatByCoefficientCalculationPart"
+										},
+										{
+											"mStat": 6,
+											"mStatFormula": 2,
+											"mCoefficient": 0.03,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								},
+								"TantrumDamage": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "BaseDamage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.5,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								}
+							},
+							"effectAmount": {
+								"0": [0, 5, 7, 9, 11, 13, 15],
+								"1": [65, 65, 95, 125, 155, 185, 185],
+								"2": [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
+								"6": [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+							},
+							"castRange": [350, 350, 350, 350, 350, 350, 350]
+						}
+					]
+				}
+			}
+		},
 		"Briar": {
 			"partype": "Fury",
 			"stats": {
@@ -1013,6 +1115,136 @@
 				}
 			}
 		},
+		"3153": {
+			"searchString": "bladeoftheruinedking;brk;bork;botrk;mist;damage;attackspeed;lifesteal;slow;onhit;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 40,
+				"PercentAttackSpeedMod": 0.25,
+				"PercentLifeStealMod": 0.1
+			},
+			"dataValues": {
+				"MoveSpeedMod": -0.3,
+				"MoveSpeedDuration": 1,
+				"Cooldown": 15,
+				"RangedValue": 0.06,
+				"MeleeValue": 0.09,
+				"MonsterDamageCap": 100,
+				"AttackCounterDuration": 6,
+				"RangedMoveSpeedMod": -0.15
+			},
+			"itemCalculations": {
+				"SiphonDamage": {
+					"mFormulaParts": [
+						{
+							"mLevel1Value": 40,
+							"mBreakpoints": [
+								{
+									"mLevel": 10,
+									"mBonusPerLevelAtAndAfter": 7
+								}
+							],
+							"__type": "ByCharLevelBreakpointsCalculationPart"
+						}
+					]
+				},
+				"MeleeItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "MeleeValue",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"RangedItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "RangedValue",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"{c0b34d7a}": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "MoveSpeedMod",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"{fe7dca43}": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "RangedMoveSpeedMod",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"MeleeItemCalcValueB": {
+					"mMultiplier": {
+						"mNumber": -1,
+						"__type": "NumberCalculationPart"
+					},
+					"mFormulaParts": [
+						{
+							"mDataValue": "MoveSpeedMod",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"RangedItemCalcValueB": {
+					"mMultiplier": {
+						"mNumber": -1,
+						"__type": "NumberCalculationPart"
+					},
+					"mFormulaParts": [
+						{
+							"mDataValue": "RangedMoveSpeedMod",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"{d96e60e3}": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "MeleeValue",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"{42565e68}": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "RangedValue",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					]
+				},
+				"{79b6144b}": {
+					"mDefaultGameCalculation": "{d96e60e3}",
+					"mConditionalGameCalculation": "{42565e68}",
+					"__type": "GameCalculationConditional"
+				},
+				"{405deeb1}": {
+					"mMultiplier": {
+						"mSpellCalculationKey": "{79b6144b}",
+						"__type": "{f3cbe7b2}"
+					},
+					"DamageType": 0,
+					"mFormulaParts": [
+						{
+							"{a8cb9c14}": true,
+							"mStat": 13,
+							"mCoefficient": 1,
+							"__type": "StatByCoefficientCalculationPart"
+						}
+					]
+				}
+			}
+		},
 		"3161": {
 			"searchString": "spearofshojin;health;damage;abilityhaste;attackdamage",
 			"stats": {
@@ -1060,6 +1292,74 @@
 				"HealingMod": 0.12
 			}
 		},
+		"3302": {
+			"searchString": "terminus;bow;sentinel;damage;attackspeed;onhit;magicpenetration;armorpenetration;attackdamage",
+			"stats": {
+				"FlatPhysicalDamageMod": 30,
+				"PercentAttackSpeedMod": 0.35
+			},
+			"dataValues": {
+				"BuffDuration": 5,
+				"DebuffDuration": 5,
+				"PenMax": 0.3,
+				"PenPerHit": 0.1
+			},
+			"itemCalculations": {
+				"ARMRPerHitScaling": {
+					"mFormulaParts": [
+						{
+							"mLevel1Value": 6,
+							"mBreakpoints": [
+								{
+									"mLevel": 11,
+									"mAdditionalBonusAtThisLevel": 1
+								},
+								{
+									"mLevel": 14,
+									"mAdditionalBonusAtThisLevel": 1
+								}
+							],
+							"__type": "ByCharLevelBreakpointsCalculationPart"
+						}
+					]
+				},
+				"ARMRMaxScaling": {
+					"mMultiplier": {
+						"mNumber": 3,
+						"__type": "NumberCalculationPart"
+					},
+					"mModifiedGameCalculation": "ARMRPerHitScaling",
+					"__type": "GameCalculationModified"
+				},
+				"{592c02e8}": {
+					"DamageType": 1,
+					"mFormulaParts": [
+						{
+							"mSpellCalculationKey": "OnHitDamage",
+							"__type": "{f3cbe7b2}"
+						}
+					]
+				},
+				"OnHitDamage": {
+					"mFormulaParts": [
+						{
+							"mNumber": 30,
+							"__type": "NumberCalculationPart"
+						},
+						{
+							"mStat": 2,
+							"mStatFormula": 2,
+							"mCoefficient": 0.1,
+							"__type": "StatByCoefficientCalculationPart"
+						},
+						{
+							"mCoefficient": 0.1,
+							"__type": "StatByCoefficientCalculationPart"
+						}
+					]
+				}
+			}
+		},
 		"4005": {
 			"searchString": "imperialmandate;bannerofcommand;flag;spelldamage;manaregen;cooldownreduction;abilityhaste;abilitypower",
 			"stats": {
@@ -1088,6 +1388,48 @@
 				"SecondaryBuffDuration": 3,
 				"Cooldown": 30,
 				"DamageAmp": 0.1
+			}
+		},
+		"6672": {
+			"searchString": "krakenslayer;damage;attackspeed;onhit;movement;attackdamage;movespeed",
+			"stats": {
+				"FlatPhysicalDamageMod": 45,
+				"PercentAttackSpeedMod": 0.4,
+				"PercentMovementSpeedMod": 0.04
+			},
+			"dataValues": {
+				"AttackCount": 3,
+				"BuffDuration": 4,
+				"MaxAmpNumber": 1.75,
+				"RangedDamageMultiplier": 0.8
+			},
+			"itemCalculations": {
+				"DamageAmount": {
+					"mFormulaParts": [
+						{
+							"mLevel1Value": 150,
+							"mBreakpoints": [
+								{
+									"mLevel": 9,
+									"mBonusPerLevelAtAndAfter": 5
+								}
+							],
+							"__type": "ByCharLevelBreakpointsCalculationPart"
+						}
+					],
+					"mRangedMultiplier": {
+						"mDataValue": "RangedDamageMultiplier",
+						"__type": "NamedDataValueCalculationPart"
+					}
+				},
+				"MaximumDamage": {
+					"mMultiplier": {
+						"mDataValue": "MaxAmpNumber",
+						"__type": "NamedDataValueCalculationPart"
+					},
+					"mModifiedGameCalculation": "DamageAmount",
+					"__type": "GameCalculationModified"
+				}
 			}
 		}
 	},

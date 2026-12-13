@@ -195,8 +195,7 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 
 // stuff from calculateDamageIOVars
 // item on hit
-//   kraken slayer
-//   ardent censer, fiendhunter bolts, nashor's tooth, guinsoo, terminus, botrk, manamune/muramana, recurve bow, wit's end
+//   ardent censer, fiendhunter bolts, guinsoo, recurve bow
 //   check tiamat items damage
 // champions
 //   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, warwick passive, ekko W, elise passive, lulu passive
@@ -227,6 +226,8 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	};
 
 	let onHitPreResistMagic = 0;
+	let periodicRawPerAttack = 0;
+	let periodicOnHitPerAttack = 0;
 	const onHit: IBasicAttackVars['onHit'] = {
 		physical: 0,
 		magic: 0,
@@ -236,7 +237,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	};
 
 	for (const entry of onHitEntries) {
-		raw[entry.type] += entry.value;
+		const everyN = entry.everyNAttacks;
 		const modifyMeta: IVariableModifyMeta = { source: 'onHit', ...entry.modifyMeta };
 		const entrySource = entry.source ?? self;
 		const hasExternalSource = entrySource !== self;
@@ -251,19 +252,31 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 					entryOut.preResistDamage = selfOut.preResistDamage;
 				}
 			}
-			onHit.magic += magicDamage;
-			onHitPreResistMagic += entryOut.preResistDamage ?? 0;
+			if (everyN && everyN > 1) {
+				periodicRawPerAttack += entry.value / everyN;
+				periodicOnHitPerAttack += magicDamage / everyN;
+			} else {
+				raw.magic += entry.value;
+				onHit.magic += magicDamage;
+				onHitPreResistMagic += entryOut.preResistDamage ?? 0;
+			}
 		} else {
 			let entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
 			if (hasExternalSource) {
 				entryDamage = Math.max(entryDamage, calculateModifiedDamage(entry.value, entry.type, self, target, modifyMeta));
 			}
-			onHit[entry.type] += entryDamage;
+			if (everyN && everyN > 1) {
+				periodicRawPerAttack += entry.value / everyN;
+				periodicOnHitPerAttack += entryDamage / everyN;
+			} else {
+				raw[entry.type] += entry.value;
+				onHit[entry.type] += entryDamage;
+			}
 		}
 	}
 
 	raw.total = raw.physical + raw.magic + raw.true;
-	raw.dps = raw.total * totalStats.attackSpeed;
+	raw.dps = (raw.total + periodicRawPerAttack) * totalStats.attackSpeed;
 
 	const attackMagicOut: { preResistDamage?: number } = {};
 	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' });
@@ -302,7 +315,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 
 	for (const obj of [normal, crit, average, onHit]) {
 		obj.total = obj.physical + obj.magic + obj.true;
-		obj.dps = obj.total * totalStats.attackSpeed;
+		obj.dps = (obj.total + periodicOnHitPerAttack) * totalStats.attackSpeed;
 	}
 
 	return { raw, normal, crit, average, onHit };
@@ -312,5 +325,8 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.witsEnd),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.nashorsTooth),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.muramana),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.botrk),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.krakenSlayer),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.terminus),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 ];
