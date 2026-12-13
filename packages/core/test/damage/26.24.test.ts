@@ -246,3 +246,46 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 		});
 	});
 });
+
+test('Fizz passive flat reduction | basic attack + on-hit effects', async () => {
+	const { damageSource } = await setupDamagePair(
+		fixture,
+		'Ivern',
+		{
+			level: 1,
+			abilityLevels: { w: 1 },
+			runes: {
+				shards: {
+					offensive: 'adaptive',
+					flex: 'adaptive',
+					defensive: 'health',
+				},
+			},
+			items: [ITEMS_BY_NAME.witsEnd],
+		},
+		'Fizz',
+		{ level: 1 },
+	);
+
+	/* each damage instance (AA, Wit's End, Nashor's, Muramana, Brushmaker) is reduced individually by Fizz's -4 flat reduction */
+	assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 31 } }, "wit's end");
+	assertItemDamage(damageSource, ITEM_NAME_TO_ID.witsEnd, 'OnHitDamage', { floor: 31 }, "wit's end item");
+
+	damageSource.internalData.value.applyW = 1;
+
+	/* in-game shown: 36 phys + 31 magic, then 16 brushmaker missile (31.06 + 16.21 = 47.27) */
+	assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 16 }, 'brushmaker');
+	assertBasicAttackDamage(damageSource, { floor: { physical: 36, magic: 47 } }, "wit's end + brushmaker");
+
+	damageSource.items.value = [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.nashorsTooth, ITEMS_BY_NAME.muramana];
+	damageSource.internalData.value.applyW = 0;
+
+	/* in-game shown: 97 phys (AA + Muramana each -4) + 50 magic (Wit's End + Nashor's each -4) */
+	assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 50 } }, "wit's end, nashor's, muramana");
+
+	damageSource.internalData.value.applyW = 1;
+
+	/* + 34 brushmaker missile (50.53 + 34.39 = 84.92) */
+	assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker with full build');
+	assertBasicAttackDamage(damageSource, { floor: { physical: 97, magic: 84 } }, "wit's end, nashor's, muramana + brushmaker");
+});
