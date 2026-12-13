@@ -684,7 +684,11 @@ function nextHint() {
 					spell crit</NuxtLink
 				>
 				- <span class="game-description" v-html="example.spellCrit.value" />
-				<div class="tmp-image" />
+				<img
+					src="~/assets/guide_image/example_spell_crit.webp"
+					alt="top half showing screenshot from practice tool and Vladimir Q damage on a dummy. Bottom half showing the lolcalc results table with that same number highlighted"
+					class="content"
+				/>
 			</li>
 			<li id="example-2026-worlds-akali">
 				<NuxtLink
@@ -694,7 +698,11 @@ function nextHint() {
 					worlds 2026 finals Akali Rabadon vs Void Staff</NuxtLink
 				>
 				- <span class="game-description" v-html="example.worldsAkali2026.value" />
-				<div class="tmp-image" />
+				<img
+					src="~/assets/guide_image/example_worlds_2026_akali.webp"
+					alt="top half showing the scoreboard from the BLG vs GenG game 4 at the moment Chovy buys void staff. Bottom half showing the lolcalc results table with the total damage of 2 Akali builds - one with Void Staff, the other with Rabadon; vs all BLG champions"
+					class="content"
+				/>
 			</li>
 			<li>
 				<NuxtLink
@@ -704,20 +712,26 @@ function nextHint() {
 					Ivern W on-hit with damage amps</NuxtLink
 				>
 				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
-				<!-- ivern on-hit dmg mult test -->
-				<div class="tmp-image" />
+				<img
+					src="~/assets/guide_image/example_ivern_on_hit.webp"
+					alt="left side showing the lolcalc results table basic attack sections for the linked Ivern configuration. Right side showing a practice tool screenshot of that same Ivern hitting a target dummy. The right side floating damage numbers and the left side result column values are highlighted to draw attention to them being the same."
+					class="content"
+				/>
 			</li>
 			<li>
 				<NuxtLink
-					to="/?v=1&src=526_18_3071-8010-3118-6665_0__222_3898_1600_0000_00000_11__5_carve-5*vDecay-4*vbResistance-1___&tgt=33_5_6665-1011-1011-1011_0__222_2454_411_1110_00000_11__0_vbResistance-1__0G*5*97.09777*84.7928537os0l0m*5l0k*4_&tblSct=a-stats_1"
+					to="/?v=1&src=526_18_3071-8010-3118-6665_0__222_3898_1600_0000_00000_11__5_carve-5*vDecay-4*vbResistance-1___&tgt=33_5_6665-1011-1011-1011-1011_0__222_2804_411_1110_00000_11__0_vbResistance-1__0G*5*97.09777*84.7928537os0l0m*5l0k*4_&tblSct=a-stats_1"
 					target="_blank"
 				>
 					Rell passive and Rammus interaction</NuxtLink
 				>
-				- a simpler variant of what the <NuxtLink to="#rell-passive">Rell passive</NuxtLink> tutorial goes through. Make sure to read it as the setup is a bit convoluted, but good news is that this is the most complicated
+				- a simpler variant of what the <NuxtLink to="#rell-passive">Rell passive</NuxtLink> tutorial goes through. Make sure to read it, as the setup is a bit convoluted. Good news is that this is the most complicated
 				<strong>lolcalc</strong> gets.
-				<!-- rell rammus test with results of both -->
-				<div class="tmp-image" />
+				<img
+					src="~/assets/guide_image/example_rell_rammus.webp"
+					alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc"
+					class="content"
+				/>
 			</li>
 		</ul>
 
