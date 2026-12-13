@@ -192,13 +192,14 @@ let appVersion = '1.0';
 			</dd>
 			<dt id="discord">discord? telegram? whatsapp group chat? <TextPageSectionLink target="discord" text="discord" /></dt>
 			<dd>
+				<p>At the moment I can't commit to managing and moderating a discord server. Sorry.</p>
 				<p>
-					These and other chat platforms are cool, but anything discussed there doesn't show up when I google it. If you think other people might find whatever you want to discuss/need help with useful, open a
+					Additionally, while these and other chat platforms are cool, anything discussed there doesn't show up when I google it. If you think other people might find whatever you want to discuss/need help with useful, open a
 					<NuxtLink to="https://github.com/asasinmode/lolcalc/discussions" target="_blank">discussion on the project's github page</NuxtLink>.
 				</p>
 				<p>
-					If you want to be in a community dedicated to League of Legends theorycrafting, I encourage you to share this tool and your findings in the communities you are already in, whether they are subreddits, discord servers or lobby
-					chats in the League client. You can message me directly as well, contact info at the bottom of the page.
+					If you want to be in a community dedicated to League of Legends theorycrafting, I encourage you to share this tool and your findings in the communities you are already in - subreddits, discord servers or lobby chats in the League
+					client. You can message me directly as well, contact info at the bottom of the page.
 				</p>
 			</dd>
 		</dl>
