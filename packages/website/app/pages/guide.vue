@@ -497,8 +497,7 @@ function nextHint() {
 				All of these function roughly the same way their in-game counterparts do. One difference is that the item tooltips have an additional functionality. Some of them, when hovered, in the footer at the bottom have text saying
 				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory vs when you look at
 				them in the item shop. This lets you swap between the two whenever you feel like.
-				<!-- image of the same item shop vs inventory view -->
-				<div class="tmp-image" />
+				<img src="~/assets/guide_image/item_tooltip_views.webp" alt="side by side of the 2 views of an item tooltip" class="content" />
 			</dd>
 			<dt id="effects-dialog">
 				effects dialog
@@ -507,7 +506,7 @@ function nextHint() {
 			<dd>
 				All effects currently implemented in <strong>lolcalc</strong> can be applied in the <i>effects dialog</i>, opened with the <b>"effects"</b> button found next to the <i>stats panel</i>. Inside, you will find
 				<i><NuxtLink to="#config-element">config elements</NuxtLink></i> of every effect. Effects that have been configured will be duplicated at the top of the dialog for quicker access
-				<div class="tmp-image" />
+				<img src="~/assets/guide_image/effects_dialog.webp" alt="lolcalc effects dialog" class="content" />
 			</dd>
 		</dl>
 
@@ -679,11 +678,11 @@ function nextHint() {
 		<ul>
 			<li>
 				<NuxtLink
-					to="/?v=1&src=8_1_4645_0__000_841_2_0000_00000_______&src=8_1_4645-3031_0__000_841_2_0000_00000_______&tgt=-1_1__0___1000_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1__0___97_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___1350_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___199_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tblCol=1-0&tblCol=1-1&tblCol=1-2&tblCol=1-3&tblSct=0-8-1-0_1&tblSct=a-stats_&tblSct=a-ba_1&tblSct=a-cTtl_1"
+					to="/?v=1&src=8_1_4645_0__000_841_2_0000_00000___0____&src=8_1_4645-3031_0__000_841_2_0000_00000___0____&tgt=-1_1__0___1000_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1__0___97_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___1350_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1_3143_0___199_500_1111_00000___1000*500*0*0*0*0*0*0*0*0*0*200*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0*0____&tblCol=1-0&tblCol=1-1&tblCol=1-2&tblCol=1-3&tblSct=0-8-1-0_1"
 					target="_blank"
 				>
-					spell crit
-				</NuxtLink>
+					spell crit</NuxtLink
+				>
 				- <span class="game-description" v-html="example.spellCrit.value" />
 				<div class="tmp-image" />
 			</li>
@@ -702,8 +701,8 @@ function nextHint() {
 					to="/?v=1&src=427_18_3161-4628-4005-3115-3168-3042_0__000_2828_2470_5553_00000___1_slay-10*fWill-4*hypershot-1*command-1___2&tgt=-1_1__0___1000_500_0000_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tblSct=a-ba_1&tblSct=1-3115_1&tblSct=2-0P_1"
 					target="_blank"
 				>
-					Ivern W on-hit with damage amps
-				</NuxtLink>
+					Ivern W on-hit with damage amps</NuxtLink
+				>
 				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
 				<!-- ivern on-hit dmg mult test -->
 				<div class="tmp-image" />
@@ -713,8 +712,8 @@ function nextHint() {
 					to="/?v=1&src=526_18_3071-8010-3118-6665_0__222_3898_1600_0000_00000_11__5_carve-5*vDecay-4*vbResistance-1___&tgt=33_5_6665-1011-1011-1011_0__222_2454_411_1110_00000_11__0_vbResistance-1__0G*5*97.09777*84.7928537os0l0m*5l0k*4_&tblSct=a-stats_1"
 					target="_blank"
 				>
-					Rell passive and Rammus interaction
-				</NuxtLink>
+					Rell passive and Rammus interaction</NuxtLink
+				>
 				- a simpler variant of what the <NuxtLink to="#rell-passive">Rell passive</NuxtLink> tutorial goes through. Make sure to read it as the setup is a bit convoluted, but good news is that this is the most complicated
 				<strong>lolcalc</strong> gets.
 				<!-- rell rammus test with results of both -->
