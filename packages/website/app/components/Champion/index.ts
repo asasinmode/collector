@@ -1,5 +1,5 @@
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
+import { linkedFormattedItemImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import type { TChampionSpecifics } from '@lolcalc/core/specifics/champion';
 import { getLoadedChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect';
@@ -148,7 +148,17 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		config: lazyChampionConfig('Irelia', (Irelia) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Irelia', 'passive', 0), 'passiveStacks', 'Ionian Fervor stacks', 0, Irelia.passive.maxStacks)),
 	},
 	Ivern: {
-		config: lazyChampionConfig('Ivern', (Ivern) => booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0), 'applyW', 'Brushmaker', undefined, undefined, undefined, { onUpdate: Ivern.w.onComponentUpdateValue })),
+		config: lazyChampionConfig('Ivern', (Ivern) =>
+			booleanConfigEl(
+				GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
+				'applyW',
+				'Brushmaker',
+				undefined,
+				undefined,
+				`Tested on patch 26.24. Affected by ${linkedFormattedItemImage('shojin')} but seemed slightly inconsistent when applied to allies. Both ally and Ivern's <b>Focused Will</b> stacks increased the damage, but not twice (damage boost was only applied once).<br> <rules>Additionally, sometimes Ivern's stacks (when ally had none) boosted the damage, other times they didn't. Might have something to do with the moment the bush is placed/entered by an ally</rules>`,
+				{ onUpdate: Ivern.w.onComponentUpdateValue },
+			),
+		),
 	},
 	Jax: {
 		config: lazyChampionConfig('Jax', (Jax) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jax', 'passive', 0), 'passiveStacks', 'Relentless Assault stacks', 0, Jax.passive.maxStacks)),

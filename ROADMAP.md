@@ -9,7 +9,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 ### before submitting to riot
 
 - [ ] damage multipliers
-  - [ ] warwick heal mult calculates off of multed/non multed dmg?
+  - [ ] warwick heal mult calculates off of multed/non multed dmg? check wits end increased heal
   - [ ] actualizer
     - [ ] separate in/out going heal & shield
     - [ ] item damage? says only ability
@@ -21,17 +21,17 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
   - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
 - [ ] readme screenshots
-- [ ] submit feedback on page / report issues
-  - [ ] rust wasm cloudflare worker server
-  - [ ] github issue template
-  - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
-  - [ ] update contributing.md with rust package
 - [ ] cleanup git history
 - [ ] check if .md links work, replace lolcalc.app ones with github pages.
 
 ### after submitting
 
 - [ ] start doing releases, settle on versioning scheme
+- [ ] submit feedback on page / report issues
+  - [ ] rust wasm cloudflare worker server
+  - [ ] github issue template
+  - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
+  - [ ] update contributing.md with rust package
 - [ ] rest of auto attack modifiers (on hit, passives, etc.)
 - [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too

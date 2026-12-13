@@ -196,7 +196,7 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 //   ardent censer, fiendhunter bolts, nashor's tooth, guinsoo, terminus, botrk, manamune/muramana, recurve bow, wit's end
 //   check tiamat items damage
 // champions
-//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, warwick passive, ekko W, elise passive
+//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, warwick passive, ekko W, elise passive, lulu passive
 //   jhin passive, senna passive
 //   kayn passive assassin at the start of combat
 /** everything needed for basic attacks results section */

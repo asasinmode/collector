@@ -212,7 +212,7 @@ const example = {
 	),
 	ivernWOnHitMults: useSimpleDescription(
 		'example-ivern-w-on-hit-mults',
-		`basic attack damage with on-hit effects from: ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Bushmaker</b>; affected by various damage dealt and taken modifiers.`,
+		`basic attack damage with on-hit effects from: ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Brushmaker</b>; affected by various damage dealt and taken modifiers.`,
 	),
 };
 
