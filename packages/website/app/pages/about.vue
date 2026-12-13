@@ -362,16 +362,23 @@ let appVersion = '1.0';
 		p + p,
 		ul + p,
 		ol + p,
+		img.content + p,
 		.tmp-image + p {
 			--at-apply: 'mbs-[1em]';
 		}
 
+		img.content,
 		.tmp-image {
 			--at-apply: 'mbs-[0.75em]';
 		}
 
+		p + img.content,
 		p + .tmp-image {
 			--at-apply: 'mbs-[1em]';
+		}
+
+		img.content {
+			--at-apply: 'b b-dashed b-2 b-[--ui-btn-border-clr]/40';
 		}
 
 		> h2 + p {

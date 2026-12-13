@@ -383,15 +383,21 @@ function nextHint() {
 		<dl>
 			<dt id="configuration-scoreboard">configuration scoreboard <TextPageSectionLink target="configuration-scoreboard" text="configuration scoreboard" /></dt>
 			<dd>
-				The first section of the calculator where you can configure <i>damage sources</i> and <i>damage targets</i>. If you want to change something, do it here. The <i>results</i> (described below) should be thought of as
-				<b>"view only"</b> - no changes to champions can be made in them.
-				<div class="tmp-image" />
+				<p>
+					The first section of the calculator where you can configure <i>damage sources</i> and <i>damage targets</i>. If you want to change something, do it here. The <i>results</i> (described below) should be thought of as
+					<b>"view only"</b> - no changes to champions can be made in them.
+				</p>
+				<img src="~/assets/guide_image/configuration_scoreboard.webp" alt="lolcalc's configuration scoreboard" class="content" />
+				<p>The <i>scoreboard</i> has an alternative layout that can be switched to with the <b>"mirror layout"</b> checkbox located in its top right corner.</p>
 			</dd>
 			<dt id="scoreboard-item">scoreboard item (damage source/target) <TextPageSectionLink target="scoreboard-item" text="scoreboard item" /></dt>
 			<dd>
-				The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and role quest. A whole of champion and everything they can have configured
-				might be referred to as a <i>source</i>. <i>Note that the layout shifts considerably on small screens to fit everything</i>
-				<div class="tmp-image" />
+				<p>
+					The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and role quest. A whole of champion and everything they can have configured
+					might be referred to as a <i>source</i>.
+				</p>
+				<img src="~/assets/guide_image/scoreboard_item.webp" alt="lolcalc's scoreboard item" class="content" />
+				<p>Note that the layout shifts considerably on small screens to fit everything</p>
 			</dd>
 			<dt id="config-element">
 				config element
