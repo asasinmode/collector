@@ -41,7 +41,7 @@ const definitions = {
 	results: {
 		stats: useSimpleDescription(
 			'ui-custom-result-sections-stats',
-			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}% hastes (ultimate, basic ability, etc.) at the bottom.`,
+			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}%hastes (ultimate, basic ability, etc.) at the bottom.`,
 		),
 		basicAttack: useSimpleDescription(
 			'ui-custom-result-sections-basic-attack',
@@ -57,7 +57,7 @@ const definitions = {
 		),
 		customValueBriar: useSimpleDescription(
 			'ui-custom-value-briar',
-			`Lets you add arbitrary values to be calculated for the <i>column's source</i>. For example, you could check how much <healing>healing</healing> a ${linkedFormattedItemImage('redemption')} from a different champion will give ${linkedFormattedChampionImage('Briar')}, factoring in her passive.`,
+			`Lets you add arbitrary values to be calculated for the <i>column's source</i>. For example, you could check how much <healing>healing</healing> a ${linkedFormattedItemImage('mikaelsBlessing')} from one champion will give another that has ${linkedFormattedItemImage('spiritVisage')} or ${linkedFormattedItemImage('immortalPath')}.`,
 		),
 		customValueTypeForUnimplementedVar: useSimpleDescription(
 			'ui-custom-value-type-for-unimplemented-var',
@@ -65,7 +65,7 @@ const definitions = {
 		),
 		customValueFizzE: useSimpleDescription(
 			'ui-custom-value-fizz-e',
-			`In the screenshot below, ${linkedFormattedChampionImage('Fizz', "Fizz's")} E - [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Fizz', 'e', 0))}Playful Trickster's](https://wiki.leagueoflegends.com/en-us/Fizz#Playful) <var>EDamage</var> is not assigned as <magicdamage>magic damage</magicdamage> (internally in <strong>lolcalc</strong>). The <b>custom value</b> section has a <magicdamage>magic damage</magicdamage> row with a value equal to the damage Fizz's E should deal. The number shown in the first column is increased by ${linkedFormattedItemImage('shadowflame', "Shadowflame's")} [Cinderbloom](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Cinderbloom) and reduced by the <i>target's</i> <scalemr>magic resist</scalemr>.`,
+			`In the screenshot below, ${linkedFormattedChampionImage('Fizz', "Fizz's")} E - [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Fizz', 'e', 0))}Playful Trickster's](https://wiki.leagueoflegends.com/en-us/Fizz#Playful) <var>EDamage</var> is not assigned as <magicdamage>magic damage</magicdamage> (internally in <strong>lolcalc</strong>). The <b>custom value</b> section has a <magicdamage>magic damage</magicdamage> row with a value equal to the damage Fizz's E deals. The number shown in the custom value <magicdamage>magic damage</magicdamage> row, is increased by ${linkedFormattedChampionImage('Fizz', "Fizz's")} ${linkedFormattedItemImage('shadowflame', "Shadowflame's")} [Cinderbloom](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Cinderbloom) and reduced by ${linkedFormattedChampionImage('Galio', "Galio's")} <scalemr>magic resist</scalemr>.`,
 		),
 	},
 };
@@ -336,6 +336,7 @@ function nextHint() {
 					<li><NuxtLink to="#scoreboard-item">scoreboard item</NuxtLink></li>
 					<li><NuxtLink to="#config-element">config element</NuxtLink></li>
 					<li><NuxtLink to="#guide-results">results table</NuxtLink></li>
+					<li><NuxtLink to="#custom-result-sections">custom result sections</NuxtLink></li>
 					<li><NuxtLink to="#game-dialogs">champ select, item shop, runes</NuxtLink></li>
 					<li><NuxtLink to="#effects-dialog">effects dialog</NuxtLink></li>
 				</ul>
@@ -431,8 +432,11 @@ function nextHint() {
 					<dd>
 						In the table you can compare variables found in any number of things like <b>items</b>, <b>champion abilities</b>, <b>effects</b> and <b>runes</b> (coming soon). These can be added by selecting a section in the
 						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table. Additionally there are 4
-						<details id="custom-result-sections">
-							<summary>custom result sections</summary>
+						<details>
+							<summary id="custom-result-sections">
+								custom result sections
+								<TextPageSectionLink target="custom-result-sections" text="custom result sections" />
+							</summary>
 							<p>Besides champion ability, item or effect <i>result sections</i>, you can view the following custom ones</p>
 							<img src="~/assets/guide_image/custom_sections_select.webp" alt="lolcalc's results section select with the 4 custom ones highlighted" class="content" />
 							<dl>
@@ -446,15 +450,13 @@ function nextHint() {
 									<p class="game-description" v-html="definitions.results.basicAttack.value" />
 									<img src="~/assets/guide_image/custom_section_basic_attack.webp" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
-									<!-- basic attack, wits end end custom total showing the double counting -->
-									<div class="tmp-image" />
+									<img src="~/assets/guide_image/basic_attack_total_double_count.webp" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="game-description" v-html="definitions.results.averageSetting.value" />
 								</dd>
 								<dt>custom total</dt>
 								<dd>
 									<p>Lets you sum any of the other sections' rows. After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row for summing.</p>
-									<!-- custom total section with a few rows summed, like an ability hit with stormsurge -->
-									<div class="tmp-image" />
+									<img src="~/assets/guide_image/custom_section_custom_total.webp" alt="lolcalc's results custom total section" class="content" />
 									<p>
 										Useful for when you want to see how much total (some would call it <i>potential</i>) damage a champion's rotation deals. It's especially helpful if a champion's abilities have different scalings. One ability can benefit
 										more from penetration than it can from a raw stat. Or it finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use of it.
@@ -468,12 +470,14 @@ function nextHint() {
 								<dt>custom value</dt>
 								<dd>
 									<p v-html="definitions.results.customValueBriar.value" class="game-description" />
-									<!-- champion with redemption, section showing its value, then that same value on Briar as custom heal -->
-									<div class="tmp-image" />
+									<img src="~/assets/guide_image/custom_section_custom_value.webp" alt="lolcalc's results custom value section showcasing damage sources buffing a heal value with their multipliers" class="content" />
 									<p v-html="definitions.results.customValueTypeForUnimplementedVar.value" class="game-description" />
 									<p v-html="definitions.results.customValueFizzE.value" class="game-description" />
-									<!-- screenshot of Fizz E damage, normal Fizz E section + custom value and a target with MR -->
-									<div class="tmp-image" />
+									<img
+										src="~/assets/guide_image/custom_value_not_implemented_var.webp"
+										alt="lolcalc's results custom value section showcasing an unimplemented variable being calculated with target's resists through a custom value"
+										class="content"
+									/>
 								</dd>
 							</dl>
 						</details>

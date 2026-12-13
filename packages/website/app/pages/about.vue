@@ -293,13 +293,13 @@ let appVersion = '1.0';
 		}
 
 		> dl > dt,
-		> details > summary {
+		details > summary {
 			--at-apply: 'relative';
 		}
 
 		> h2 > a,
 		> dl > dt > a,
-		> details > summary > a {
+		details > summary > a {
 			--at-apply: 'op-0 inline-block ps-1 pe-2';
 
 			> span:last-child {
@@ -310,23 +310,23 @@ let appVersion = '1.0';
 		@media (width >= 920px) {
 			> h2::before,
 			> dl > dt::before,
-			> details > summary::before {
+			details > summary:has(> a)::before {
 				--at-apply: 'absolute -inset-y-0.25 -inset-s-0 translate-y-0.5 -translate-x-full op-0 z-0 px-1 block';
 				content: '#';
 			}
 
 			> h2 > a,
 			> dl > dt > a,
-			> details > summary > a {
+			details > summary > a {
 				--at-apply: 'absolute -inset-s-0 inset-bs-0.5 -translate-x-full z-1';
 			}
 		}
 
 		> h2 > a:focus-visible,
 		> dl > dt > a:focus-visible,
-		> details > summary > a:focus-visible,
+		details > summary > a:focus-visible,
 		> h2:hover > a,
-		> details > summary:hover > a,
+		details > summary:hover > a,
 		> dl > dt:hover > a {
 			--at-apply: 'op-100';
 		}
