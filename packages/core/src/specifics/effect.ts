@@ -1560,7 +1560,13 @@ export const EFFECT_SPECIFICS = {
 			},
 		},
 		watch(effect) {
-			return `${effect.source.value?.abilityLevels.value.w ?? ''}-${effect.source.value?.stats.value.total.abilityPower ?? ''}`;
+			const source = effect.source.value;
+			if (!source) {
+				return '';
+			}
+			const { total } = source.stats.value;
+			const { dealt } = source.damageIOVars.value;
+			return `${source.abilityLevels.value.w}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}`;
 		},
 		isAppliedBySelf(self) {
 			return self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW;
@@ -1591,7 +1597,7 @@ export const EFFECT_SPECIFICS = {
 					isCustom: true,
 					type: VariableType.magic,
 					modifyMeta: {
-						source: 'ability',
+						source: 'abilityOnHit',
 					},
 				},
 			},
@@ -1604,7 +1610,7 @@ export const EFFECT_SPECIFICS = {
 			if (effect.champion.value?.id === 'Ivern') {
 				const onHitDamage = Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value);
 				if (!Number.isNaN(onHitDamage)) {
-					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'ability' }, source: effect.source.value });
+					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit' }, source: effect.source.value });
 				}
 			}
 		},

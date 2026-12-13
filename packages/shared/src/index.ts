@@ -399,7 +399,7 @@ export interface IFlatDamageReduction {
 	maxPercent: number;
 }
 
-export type IDamageSourceKind = 'ability' | 'passive' | 'item' | 'itemActive' | 'basicAttack' | 'onHit' | 'dragon' | 'custom';
+export type IDamageSourceKind = 'ability' | 'abilityOnHit' | 'passive' | 'item' | 'itemActive' | 'basicAttack' | 'onHit' | 'dragon' | 'custom';
 
 export interface IVariableModifyMeta {
 	source?: IDamageSourceKind;
@@ -415,6 +415,7 @@ export interface IDamageIOVars {
 		additiveAmp: {
 			all: number;
 			abilityAndPassive: number;
+			abilityOnHit: number;
 			dragon: number;
 			itemActive: number;
 		};

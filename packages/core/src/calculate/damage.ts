@@ -66,11 +66,13 @@ export function calculateModifiedDamage(
 	const sourceAdditiveAmp =
 		modifyMeta.source === 'ability' || modifyMeta.source === 'passive'
 			? dealt.additiveAmp.abilityAndPassive
-			: modifyMeta.source === 'dragon'
-				? dealt.additiveAmp.dragon
-				: modifyMeta.source === 'itemActive'
-					? dealt.additiveAmp.itemActive
-					: 0;
+			: modifyMeta.source === 'abilityOnHit'
+				? dealt.additiveAmp.abilityOnHit
+				: modifyMeta.source === 'dragon'
+					? dealt.additiveAmp.dragon
+					: modifyMeta.source === 'itemActive'
+						? dealt.additiveAmp.itemActive
+						: 0;
 
 	// Stage 2: Attacker boosts (applies to physical, magic, and true)
 	let damage = rawValue * (1 + dealt.additiveAmp.all + (taken?.attackerAdditiveAmp ?? 0) + sourceAdditiveAmp);
@@ -149,6 +151,7 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 			additiveAmp: {
 				all: 0,
 				abilityAndPassive: 0,
+				abilityOnHit: 0,
 				dragon: 0,
 				itemActive: 0,
 			},
@@ -236,12 +239,26 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 		raw[entry.type] += entry.value;
 		const modifyMeta: IVariableModifyMeta = { source: 'onHit', ...entry.modifyMeta };
 		const entrySource = entry.source ?? self;
+		const hasExternalSource = entrySource !== self;
 		if (entry.type === VariableType.magic) {
 			const entryOut: { preResistDamage?: number } = {};
-			onHit.magic += calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
+			let magicDamage = calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
+			if (hasExternalSource) {
+				const selfOut: { preResistDamage?: number } = {};
+				const selfMagicDamage = calculateModifiedDamage(entry.value, VariableType.magic, self, target, modifyMeta, { out: selfOut });
+				if (selfMagicDamage > magicDamage) {
+					magicDamage = selfMagicDamage;
+					entryOut.preResistDamage = selfOut.preResistDamage;
+				}
+			}
+			onHit.magic += magicDamage;
 			onHitPreResistMagic += entryOut.preResistDamage ?? 0;
 		} else {
-			onHit[entry.type] += calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
+			let entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
+			if (hasExternalSource) {
+				entryDamage = Math.max(entryDamage, calculateModifiedDamage(entry.value, entry.type, self, target, modifyMeta));
+			}
+			onHit[entry.type] += entryDamage;
 		}
 	}
 

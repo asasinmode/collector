@@ -2,7 +2,7 @@ import test from 'node:test';
 import type { IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
-import { ITEMS, ITEMS_BY_NAME } from '@lolcalc/data';
+import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import fixture from '../fixtures/26.24.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture } from '../utils.ts';
@@ -139,8 +139,14 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 		refreshTarget();
 
 		assertBasicAttackDamage(damageSource, { floor: { physical: 101, magic: 92 } }, "actualizer, doesn't do anything");
+		assertAbilityDamage(damageSource, 'w', 'TotalDamage', { floor: 92 }, "actualizer, doesn't do anything (ability)");
+		assertEffectDamage(damageSource, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 92 }, "actualizer, doesn't do anything (effect)");
 	});
 
+	/*
+	 * In-game, ally Brushmaker ownership can flip between Ivern and the attacking ally (whichever client sees the blue magic number owns 100% of its damage amps).
+	 * lolcalc picks whichever single owner yields higher damage (max(ally, ivern)).
+	 */
 	await t.test('externally applied brushmaker damage amps', async (t) => {
 		const shards: NonNullable<IOverrides['runes']>['shards'] = {
 			offensive: 'adaptive',
@@ -160,72 +166,83 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 			abilityLevels: { w: 5 },
 		};
 
-		t.test('shojin', async () => {
+		await t.test('shojin', async () => {
 			const { damageSource: neeko } = await setupDamagePair(fixture, 'Neeko', neekoCommon, 'TargetDummy');
 			const ivern = await setupDamageSource(fixture, 'Ivern', ivernCommon);
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 156 } }, 'raw basic attack, no effects');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156 }, round: { physical: 157 } }, 'raw basic attack, no effects');
 
 			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 			await ivernWEffect.newDataPromise;
 
-			assertBasicAttackDamage(neeko, { floor: { magic: 30, total: 186 } }, 'basic attack + brushmaker');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 30 }, 'brushmaker');
+			/* 0 stacks on both: neeko owns -> 31 magic (+4% immortal path); ivern owns -> 30 magic, 186 total */
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 31 } }, 'basic attack + brushmaker (neeko owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 31 }, 'brushmaker (neeko owns)');
 
+			/* ivern 4 stacks, neeko 0: ivern owns -> 33 magic (+12% shojin), 190 total */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { magic: 34, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + ivern 4 shojin');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 33, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin (ivern owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 33 }, 'brushmaker + ivern 4 shojin (ivern owns)');
 
-			/* 4 stacks on self instead of source ivern - still applies to the brushmaker effect */
+			/* ivern 4 stacks, neeko 2: neeko owns -> 33 magic (+4% IP + 6% shojin); ivern owns -> 33 magic (+12% shojin) */
+			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 2;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 33 } }, 'basic attack + brushmaker + ivern 4, neeko 2 shojin');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 33 }, 'brushmaker + ivern 4, neeko 2 shojin');
+
+			/* ivern 0 stacks, neeko 4: neeko owns -> 34 magic (+4% IP + 12% shojin) */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { magic: 34, total: 190 } }, 'basic attack + brushmaker + self 4 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + self 4 shojin');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + self 4 shojin (neeko owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + self 4 shojin (neeko owns)');
 
-			/* 4 stacks on both, only 1 shojin amp is applied to the damage */
+			/* both 4 stacks: only 1 shojin amp applies (neeko owns -> 34 magic) */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { magic: 34, total: 190 } }, 'basic attack + brushmaker + both 4 shojin');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + both 4 shojin');
 			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + both 4 shojin');
 		});
 
-		t.test('actualizer', async () => {
+		await t.test('actualizer', async () => {
 			const { damageSource: neeko } = await setupDamagePair(fixture, 'Neeko', { ...neekoCommon, items: [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.shojin, ITEMS_BY_NAME.actualizer] }, 'TargetDummy');
 			const ivern = await setupDamageSource(fixture, 'Ivern', { ...ivernCommon, items: [ITEMS_BY_NAME.shojin, ITEMS_BY_NAME.actualizer] });
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 144 } }, 'raw basic attack, no effects');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144 }, round: { physical: 145 } }, 'raw basic attack, no effects');
 
 			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 			await ivernWEffect.newDataPromise;
 
-			/* basic attack showed 144, last hit on dummy 145, then dummy lost 185 hp */
-			assertBasicAttackDamage(neeko, { floor: { magic: 42 }, round: { total: 185 } }, 'basic attack + brushmaker');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker');
+			/* 0 stacks on both: neeko owns -> 42 magic (+4% IP); ivern owns -> 40.8 magic, 185 total */
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker (neeko owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker (neeko owns)');
 
-			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
-
-			/* total unknown, dummy was already 0 hp due to stacking shojin */
-			assertBasicAttackDamage(neeko, { floor: { magic: 47, physical: 144 } }, 'basic attack + brushmaker + self 4 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + self 4 shojin');
-
-			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
-			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
-
-			/* dummy hp lost was 190 */
-			assertBasicAttackDamage(neeko, { floor: { magic: 47, physical: 144, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + ivern 4 shojin');
-
+			/* ivern 4 stacks, neeko 0: ivern owns -> 45.7 magic (+12% shojin), 190 total */
+			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
-			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin (ivern owns)');
+
+			/* both 4 stacks: neeko owns -> 47 magic (+4% IP + 12% shojin; shojin not applied twice) */
+			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin (neeko owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin (neeko owns)');
+
+			/* actualizer on either does nothing (with 4 shojin and with 0 shojin) */
 			(neeko.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
 			(ivern.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
 
-			/* actualizer on either does nothing */
-			assertBasicAttackDamage(neeko, { floor: { magic: 47, physical: 144, total: 190 } }, 'basic attack + brushmaker + self 4 shojin + both actualizer');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + self 4 shojin + both actualizer');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin + both actualizer');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin + both actualizer');
+
+			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker + 0 shojin + both actualizer');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker + 0 shojin + both actualizer');
 		});
 	});
 });

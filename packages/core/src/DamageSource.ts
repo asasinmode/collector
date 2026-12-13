@@ -2886,7 +2886,9 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 					if (self.isResultsCopy && effectSource && effectSource !== self && varType && !EFFECT_VARIABLE_SELF_TARGET_TYPES.has(varType)) {
 						const globalFn = GLOBAL_MODIFY_VARIABLE_FNS[varType];
 						if (globalFn) {
-							modifyVariableFunctions = [(val, meta) => globalFn(val, meta, effectSource, self.calculationDamageTarget.value)];
+							const rest = modifyVariableFunctions ? modifyVariableFunctions.slice(1) : [];
+							/* choose the damage highest dmg amps between the effect source and its recipient. In the game it depends on when the effect is applied, whether the recipient triggers a recalculation somehow and other mysterious factors. Lolcalc chooses the most favourable mult. */
+							modifyVariableFunctions = [(val, meta) => Math.max(globalFn(val, meta, effectSource, self.calculationDamageTarget.value), globalFn(val, meta, self, self.calculationDamageTarget.value)), ...rest];
 						}
 					}
 

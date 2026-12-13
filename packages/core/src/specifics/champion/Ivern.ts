@@ -81,9 +81,15 @@ export default {
 			meta: {
 				TotalDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
 				},
 				TotalAllyDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
 				},
 			},
 			uninteresting: ['BuffDuration', 'AllyBuffDuration', 'RevealDuration', 'MaxBrushDuration'],
@@ -135,7 +141,7 @@ export default {
 		if (self.internalData.value.applyW) {
 			const onHitDamage = calculateWOnHitDamage(self.champion.value!, true, self);
 			if (!Number.isNaN(onHitDamage)) {
-				onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'ability' } });
+				onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit' } });
 			}
 		}
 	},

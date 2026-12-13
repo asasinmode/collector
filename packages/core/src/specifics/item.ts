@@ -547,6 +547,7 @@ export const ITEM_SPECIFICS = {
 		damageIOVars(self, vars) {
 			vars.tracking.shojinBonusDamagePercent = ((self.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill ?? 0) * ITEMS_BY_NAME.shojin?.dataValues.SpellDamageIncrease;
 			vars.dealt.additiveAmp.abilityAndPassive += vars.tracking.shojinBonusDamagePercent;
+			vars.dealt.additiveAmp.abilityOnHit += vars.tracking.shojinBonusDamagePercent;
 			vars.dealt.additiveAmp.dragon += vars.tracking.shojinBonusDamagePercent;
 		},
 	},
