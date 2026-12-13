@@ -409,12 +409,10 @@ function nextHint() {
 					<i>config element</i> will appear at the bottom of a <i>scoreboard item</i>. These could be grouped into 2 categories. Ones that directly affect the <i>source</i> they are on, and ones that affect the <i>target</i> the source will
 					be hitting. For the latter, the effects will be visible in the <i>results</i>. Read the <NuxtLink to="#apply-x-on-target">apply x on target</NuxtLink> tutorial for more details
 				</p>
-				<!-- image showcasing different kinds of config els -->
-				<div class="tmp-image" />
+				<img src="~/assets/guide_image/config_els.webp" alt="lolcalc's config elements" class="content" />
 				<p v-html="definitions.configElSource.value" class="game-description" />
 				<p v-html="definitions.configElSnapshot.value" class="game-description" />
-				<!-- image showcasing source config el + one with snapshot and the snapshot value tooltip -->
-				<div class="tmp-image" />
+				<img src="~/assets/guide_image/source_config_els.webp" alt="lolcalc's config elements with source configuration" class="content" />
 			</dd>
 			<dt id="guide-results">
 				results table (results)
@@ -422,7 +420,7 @@ function nextHint() {
 			</dt>
 			<dd>
 				The table found below the <i>configuration scoreboard</i> where you can see and compare most of the calculated values
-				<div class="tmp-image" />
+				<img src="~/assets/guide_image/results_table.webp" alt="lolcalc's results table" class="content" />
 				<dl>
 					<dt>results table column (results column)</dt>
 					<dd>
@@ -436,20 +434,17 @@ function nextHint() {
 						<details id="custom-result-sections">
 							<summary>custom result sections</summary>
 							<p>Besides champion ability, item or effect <i>result sections</i>, you can view the following custom ones</p>
-							<!-- select with some abilities and custom highlighted -->
-							<div class="tmp-image" />
+							<img src="~/assets/guide_image/custom_sections_select.webp" alt="lolcalc's results section select with the 4 custom ones highlighted" class="content" />
 							<dl>
 								<dt>stats</dt>
 								<dd>
 									<p v-html="definitions.results.stats.value" class="game-description" />
-									<!-- stats section, formatted to show both inventory value and slow resists/haste at the bottom -->
-									<div class="tmp-image" />
+									<img src="~/assets/guide_image/custom_section_stats.webp" alt="lolcalc's results custom stats section" class="content" />
 								</dd>
 								<dt id="custom-section-basic-attack">basic attack</dt>
 								<dd>
 									<p class="game-description" v-html="definitions.results.basicAttack.value" />
-									<!-- basic attacks section with hover tooltip -->
-									<div class="tmp-image" />
+									<img src="~/assets/guide_image/custom_section_basic_attack.webp" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
 									<!-- basic attack, wits end end custom total showing the double counting -->
 									<div class="tmp-image" />

@@ -176,7 +176,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 	Jinx: {
 		config: lazyChampionConfig('Jinx', (Jinx) => [
 			numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveStacks', 'Get Excited stacks', 0, Jinx.passive.maxStacks),
-			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveMSProgress', 'Get Excited MS value', Jinx.passive.derivedMS),
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Jinx', 'passive', 0), 'passiveMSProgress', 'Get Excited MS value (needs stacks)', Jinx.passive.derivedMS),
 			enumConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Jinx', 'q', 0),
 				'qBuff',
