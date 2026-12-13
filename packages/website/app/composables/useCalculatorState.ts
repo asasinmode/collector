@@ -196,7 +196,7 @@ Effects affecting basic attacks are currently being worked on. So far implemente
 			},
 			hoverTooltipData: useSimpleDescription(
 				'results-custom-value',
-				`This section lets you add custom values for some variable types. For example you could have a ${linkedFormattedItemImage('redemption')} <healing>heal</healing> value from a different champion that a ${linkedFormattedChampionImage('Briar')} receives, factoring in her passive. Or add a <magicdamage>magic damage</magicdamage> value and it will be calculated with column source's effects (like ${linkedFormattedItemImage('shadowflame', "Shadowflame's")} passive) against column target's <scalemr>resists</scalemr>.
+				`This section lets you add custom values for some variable types. For example you could have a ${linkedFormattedItemImage('redemption')} <healing>heal</healing> value from one champion that a different one with ${linkedFormattedItemImage('spiritVisage')} receives, factoring in its passive. Or add a <magicdamage>magic damage</magicdamage> value and it will be calculated with column source's effects (like ${linkedFormattedItemImage('shadowflame', "Shadowflame's")} passive) against column target's <scalemr>resists</scalemr>.
 `,
 			),
 		},

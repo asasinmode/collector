@@ -1431,7 +1431,7 @@ function recomputeCustomValueRow(row: IDamageResultTableSectionRow) {
 }
 
 let currentCustomValueInputRowRef: IDamageResultTableSectionCustomValueRow | undefined;
-const customValueOnInput = useNumberInput(() => [currentCustomValueInputRowRef, 'value']);
+const customValueOnInput = useNumberInput(() => [currentCustomValueInputRowRef, 'value'], false);
 
 function updateCustomValueRowValue(rowIndex: number, event: Event) {
 	(event as any).composing = false;
