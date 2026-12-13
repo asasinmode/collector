@@ -329,4 +329,6 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.krakenSlayer),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.terminus),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
+	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),
+	GameAbilityId.build(AbilityType.champion, 'Fizz', 'passive', 0),
 ];
