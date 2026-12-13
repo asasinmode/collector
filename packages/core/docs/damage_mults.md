@@ -20,7 +20,7 @@ When you hit a target, damage is calculated in this order:
    Target amplifiers (Abyssal Mask, Mandate, Bloodsong), Exhaust, Celestial Opposition (`x 0.65` melee / `x 0.75` ranged; dummies count as melee), and Chemtech Soul's damage reduction (`x 0.87`) all multiply separately with your boost total and with each other. Universal target amplifiers (Mandate, Bloodsong) also apply to direct true damage (tested on Hextech Soul and Cho'Gath R), while magic-only amplifiers (Abyssal Mask) apply only to magic damage, and damage reductions do not apply to true damage. Direct true damage finishes after this step.
 
 4. **Champion flat reductions apply (before armor and MR).**
-   Fizz's passive (`-4` from all non-true sources, including each Liandry burn tick) and Amumu's E passive (`-13` from physical damage only) subtract flat damage (capped at `50%` of the hit) _after_ the percentage amps and reductions above (like Abyssal and Celestial), and _before_ armor and magic resist.
+   Fizz's passive (`-4` from all non-true sources, including each Liandry burn tick, each on-hit effect individually such as Wit's End, Nashor's Tooth, Muramana, and Ivern W, and each missile of multi-missile procs like Lulu's Pix) and Amumu's E passive (`-13` from physical damage only) subtract flat damage (capped at `50%` of the hit) _after_ the percentage amps and reductions above (like Abyssal and Celestial), and _before_ armor and magic resist.
 
 5. **Armor, magic resist, and Plated Steelcaps apply.**
    Positive armor and magic resist (after penetration) multiply damage by `100 / (100 + resist)`. Plated Steelcaps (and Armored Advance) multiply physical basic attacks by `0.90` (ignoring abilities and magic on-hit).
@@ -86,17 +86,17 @@ All stats below are for Patch 26.23 (any future blocks on later patches note loc
 
 ### Damage Reductions (Each Multiplies Separately Unless Noted)
 
-| Effect                           | Stats & Effect                                                                           | Notes                                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Exhaust                          | `-35%` damage dealt                                                                      | White negative popup                                                                                     |
-| Celestial Opposition (Celestial) | `200 HP`, `-35%` melee / `-25%` ranged incoming champion damage (dummies count as melee) | Support quest; white negative popup; does not apply directly to true damage                              |
-| Chemtech Soul (reduction)        | `-13%` damage taken below 50% HP                                                         | Multiplies with Celestial, Steelcaps, and Randuin; applies before Warden's Mail                          |
-| Knight's Vow                     | `40 armor`; redirects `14%` of partner's final damage to holder                          | `86% / 14%` split (non-true only); holder's resists & amps apply to the `14%`                            |
-| Plated Steelcaps (Steelcaps)     | `25 armor`, `-10%` basic attack damage (same `-10%` on Armored Advance, `35 armor`)      | Physical AA part only; ignores abilities and magic on-hit                                                |
-| Fizz Passive                     | `-4` flat damage (`4 + 1% AP`) from all non-true sources                                 | Capped at `50%` of hit; applied after amps/Celestial and before armor/MR; reduces each Liandry burn tick |
-| Amumu E Passive                  | `-13` flat damage (`13 + 3% bonus armor + 3% bonus MR`)                                  | Physical damage only (capped at `50%` of hit); ignores magic abilities/on-hit; applied before armor      |
-| Warden's Mail (Warden)           | `40 armor`, `-15` flat damage from attacks, capped at `20%` of hit                       | Physical AA part only; applied after resists, amps, Steelcaps, Chemtech, Celestial; white popup          |
-| Randuin's Omen (Randuin)         | `75 armor`, `350 HP`, `-30%` damage taken from crits                                     | Whole hit (after Warden) on AA & native ability crits; bonus part only on Shadowflame crits (incl. true) |
+| Effect                           | Stats & Effect                                                                           | Notes                                                                                                                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Exhaust                          | `-35%` damage dealt                                                                      | White negative popup                                                                                                                                                                             |
+| Celestial Opposition (Celestial) | `200 HP`, `-35%` melee / `-25%` ranged incoming champion damage (dummies count as melee) | Support quest; white negative popup; does not apply directly to true damage                                                                                                                      |
+| Chemtech Soul (reduction)        | `-13%` damage taken below 50% HP                                                         | Multiplies with Celestial, Steelcaps, and Randuin; applies before Warden's Mail                                                                                                                  |
+| Knight's Vow                     | `40 armor`; redirects `14%` of partner's final damage to holder                          | `86% / 14%` split (non-true only); holder's resists & amps apply to the `14%`                                                                                                                    |
+| Plated Steelcaps (Steelcaps)     | `25 armor`, `-10%` basic attack damage (same `-10%` on Armored Advance, `35 armor`)      | Physical AA part only; ignores abilities and magic on-hit                                                                                                                                        |
+| Fizz Passive                     | `-4` flat damage (`4 + 1% AP`) from all non-true sources                                 | Capped at `50%` of hit; applied after amps/Celestial and before armor/MR; reduces each Liandry tick, each on-hit effect (Wit's End, Nashor's, Muramana, Ivern W), and each Pix bolt individually |
+| Amumu E Passive                  | `-13` flat damage (`13 + 3% bonus armor + 3% bonus MR`)                                  | Physical damage only (capped at `50%` of hit); ignores magic abilities/on-hit; applied before armor                                                                                              |
+| Warden's Mail (Warden)           | `40 armor`, `-15` flat damage from attacks, capped at `20%` of hit                       | Physical AA part only; applied after resists, amps, Steelcaps, Chemtech, Celestial; white popup                                                                                                  |
+| Randuin's Omen (Randuin)         | `75 armor`, `350 HP`, `-30%` damage taken from crits                                     | Whole hit (after Warden) on AA & native ability crits; bonus part only on Shadowflame crits (incl. true)                                                                                         |
 
 ### Other Items Used in Tests
 
@@ -519,6 +519,16 @@ _\*Shadowflame's `15` flat magic pen lowers Fizz's effective MR from `66.85` to 
 #### M4-12: Liandry's Burn on Fizz
 
 Neeko with pre-stacked Liandry (`+6%`), Fizz at `7051` max HP (`70.51` raw/tick) and `66.85` MR: `6x 42` on screen.
+
+#### On-Hit Effects and Multi-Missile Procs on Fizz (Patch 26.24)
+
+Level 1 Ivern (`50` base AD, rank 1 W, `2x` adaptive + `1x` flat HP shards) attacking a level 1 Fizz bot (`26` armor, `32` MR, `-4` flat reduction). Every on-hit effect is reduced by `-4` individually (even when same-frame hits merge into one floating number on screen); tested separately on Lulu's passive, all `3` Pix bolts are also reduced individually.
+
+| Setup                                                      | Raw (phys / magic)                                                                | Screen                                  |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- |
+| Wit's End                                                  | `50` AA / `45` Wit's End                                                          | `36` phys + `31` magic                  |
+| Wit's End + Brushmaker                                     | `50` AA / `45` Wit's End + `25.4` Brushmaker                                      | `36` phys + `31` magic, `16` Brushmaker |
+| Wit's End + Nashor's + Muramana + W (`98` AP, `1450` mana) | `114` AA + `17.4` Muramana / `45` Wit's End + `29.7` Nashor's + `49.4` Brushmaker | `97` phys + `50` magic, `34` Brushmaker |
 
 ---
 
