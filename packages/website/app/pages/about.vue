@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
+import { linkedFormattedChampionImage, linkedFormattedItemImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import { STAT_ICON, CHAMPIONS, CHAMPION_IMAGES } from '@lolcalc/data/index';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
@@ -10,18 +10,35 @@ useHashTargetHighlighting();
 const { championImageSize, championImage } = CHAMPION_IMAGES;
 const { reportAnIssue } = useReportIssueDialog();
 
-const discrepancyMaxHealthMana = useSimpleDescription(
-	'about-discrepancy-1',
-	`Max <scalehealth>%i:${STAT_ICON.hp}%health</scalehealth> and <scalemana>%i:${STAT_ICON.mana}%mana</scalemana>/<scaleenergy>ability resource</scaleenergy> have a <span class="error-margin">margin of error of <strong>1</strong></span>. Most of the differences should be coming from floating point arithmetic and the in game ui rounding the displayed <scalehealth>hp</scalehealth> up and <scalemana>mana</scalemana> down. This means that the game displays something like <span class="code-like">2773.0000001</span> as <span class="code-like">2774</span>, even though it's effectively <span class="code-like">2773</span>.`,
-);
-const discrepancyAttackRangeRfc = useSimpleDescription(
-	'about-discrepancy-2',
-	`%i:${STAT_ICON.attackRange}%Attack range with [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.rfc))}Rapid Firecannon's](https://wiki.leagueoflegends.com/en-us/Rapid_Firecannon) passive active has a <span class="error-margin">margin of error of <strong>1</strong></span>. I don't know why.`,
-);
-const discrepancyBloodmailRetribution = useSimpleDescription(
-	'about-discrepancy-3',
-	`<scalead>%i:${STAT_ICON.attackDamage}%Attack damage</scalead> with [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.overlordsBloodmail))}Overlord's Bloodmail's](https://wiki.leagueoflegends.com/en-us/Overlord's_Bloodmail) [Retribution](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Retribution) passive can be slightly off for high <scalehealth>max hp</scalehealth> values, or might be difficult to exactly verify with the game, since it calculates it &quot;on top&quot; of other stat calculations (as if it was an external effect). For example, if in game you see a champion with <scalehealth>300 %i:${STAT_ICON.hp}%hp</scalehealth>, in that exact moment you are looking at their stats, their displayed <scalead>ad</scalead> might be lagging behind and showing the value for <scalehealth>299 %i:${STAT_ICON.hp}%hp</scalehealth> that was just there, before it regenerated. Because of this, when [Retribution](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Retribution) is a factor, <scalead>%i:${STAT_ICON.attackDamage}%attack damage's</scalead> <span class="error-margin">margin of error is <strong>1</strong> within <strong>+/-0.5%</strong></span> <scalehealth>%i:${STAT_ICON.hp}%current health</scalehealth> (check if <scalead>ad</scalead> is correct within +/-0.5% <scalehealth>hp</scalehealth>).`,
-);
+const formattedImg = {
+	lulu: linkedFormattedChampionImage('Lulu'),
+	lulus: linkedFormattedChampionImage('Lulu', "Lulu's"),
+	iverns: linkedFormattedChampionImage('Ivern', "Ivern's"),
+	ivernW: simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0)),
+};
+
+const discrepancy = {
+	maxHealthMana: useSimpleDescription(
+		'about-discrepancy-max-health-mana',
+		`Max <scalehealth>%i:${STAT_ICON.hp}%health</scalehealth> and <scalemana>%i:${STAT_ICON.mana}%mana</scalemana>/<scaleenergy>ability resource</scaleenergy> have a <span class="error-margin">margin of error of <strong>1</strong></span>. Most of the differences should be coming from floating point arithmetic and the in game ui rounding the displayed <scalehealth>hp</scalehealth> up and <scalemana>mana</scalemana> down. This means that the game displays something like <span class="code-like">2773.0000001</span> as <span class="code-like">2774</span>, even though it's effectively <span class="code-like">2773</span>.`,
+	),
+	attackRangeRfc: useSimpleDescription(
+		'about-discrepancy-attack-range-rfc',
+		`%i:${STAT_ICON.attackRange}%Attack range with [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.rfc))}Rapid Firecannon's](https://wiki.leagueoflegends.com/en-us/Rapid_Firecannon) passive active has a <span class="error-margin">margin of error of <strong>1</strong></span>. I don't know why.`,
+	),
+	bloodmailRetribution: useSimpleDescription(
+		'about-discrepancy-bloodmail-retribution',
+		`<scalead>%i:${STAT_ICON.attackDamage}%Attack damage</scalead> with [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.overlordsBloodmail))}Overlord's Bloodmail's](https://wiki.leagueoflegends.com/en-us/Overlord's_Bloodmail) [Retribution](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Retribution) passive can be slightly off for high <scalehealth>max hp</scalehealth> values, or might be difficult to exactly verify with the game, since it calculates it &quot;on top&quot; of other stat calculations (as if it was an external effect). For example, if in game you see a champion with <scalehealth>300 %i:${STAT_ICON.hp}%hp</scalehealth>, in that exact moment you are looking at their stats, their displayed <scalead>ad</scalead> might be lagging behind and showing the value for <scalehealth>299 %i:${STAT_ICON.hp}%hp</scalehealth> that was just there, before it regenerated. Because of this, when [Retribution](https://wiki.leagueoflegends.com/en-us/Named_item_effect#Retribution) is a factor, <scalead>%i:${STAT_ICON.attackDamage}%attack damage's</scalead> <span class="error-margin">margin of error is <strong>1</strong> within <strong>+/-0.5%</strong></span> <scalehealth>%i:${STAT_ICON.hp}%current health</scalehealth> (check if <scalead>ad</scalead> is correct within +/-0.5% <scalehealth>hp</scalehealth>).`,
+	),
+	damageMults: useSimpleDescription(
+		'about-discrepancy-damage-mults',
+		`For effects like ${formattedImg.iverns} ${formattedImg.ivernW}<b>Brushmaker</b> or ${formattedImg.lulus} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0))}<b>Pix, Faerie Companion</b>, the <span class="error-margin">[damage modifiers](https://wiki.leagueoflegends.com/en-us/Damage_modifier) are either the effect's source's or its recipient's</span>. In short, if ${formattedImg.lulu} <i>(TODO pending test, Ivern is confirmed)</i> has 4 stacks of ${linkedFormattedItemImage('shojin', "Spear of Shojin's")} <b>Focused Will</b> and the ally she gave the <b>Pix</b> to has ${linkedFormattedItemImage('immortalPath')} (4% bonus damage above 50% <scalehealth>health</scalehealth>), either the damage multiplier from ${linkedFormattedItemImage('shojin')}, or ${linkedFormattedItemImage('immortalPath')} will be applied. <span class="error-margin">Not both</span>. I haven't figured out when and based on what exactly the game decides which modifiers will be given. <rules>The champion to which the effect is ascribed to (who's damage amplifiers are used) is shown the floating damage numbers in their client.</rules>`,
+	),
+	testingHealValues: useSimpleDescription(
+		'about-discrepancy-testing-heal-values',
+		`Not necessarily a discrepancy, but when testing any <healing>healing</healing> values in game, if a <scalehealth>HP regen</scalehealth> tick happens at the same time a <healing>heal</healing> is received, <span class="error-margin">it will be included in the floating <healing>heal</healing> number</span>. This means that, on the same ability, you can see different <healing>green</healing> floating numbers, despite no stats or effects changing. <strong>Always test things <u>at least</u> twice and record it.</strong>`,
+	),
+};
 
 const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 	'about-non-passive-abilities-disclaimer',
@@ -90,9 +107,11 @@ let appVersion = '1.0';
 
 		<TextPageHeading id="known-discrepancies" text="known calculation discrepancies" />
 		<ul>
-			<li class="game-description" v-html="discrepancyMaxHealthMana" />
-			<li class="game-description" v-html="discrepancyAttackRangeRfc" />
-			<li class="game-description" v-html="discrepancyBloodmailRetribution" />
+			<li class="game-description" v-html="discrepancy.maxHealthMana.value" />
+			<li class="game-description" v-html="discrepancy.attackRangeRfc.value" />
+			<li class="game-description" v-html="discrepancy.bloodmailRetribution.value" />
+			<li class="game-description" v-html="discrepancy.damageMults.value" />
+			<li class="game-description" v-html="discrepancy.testingHealValues.value" />
 		</ul>
 
 		<TextPageHeading id="implemented-champions" :text="`implemented champions (${IMPLEMENTED_CHAMPION_IDS.length}/${Object.keys(CHAMPIONS).length - 1})`" />

@@ -9,17 +9,15 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 ### before submitting to riot
 
 - [ ] damage multipliers
-  - [ ] warwick heal mult calculates off of multed/non multed dmg? check wits end increased heal
+  - [ ] warwick heal mult calculates off of multed/non multed dmg
   - [ ] actualizer
     - [ ] separate in/out going heal & shield
     - [ ] item damage? says only ability
-  - [ ] dmg mults document hextech soul/item active dmg actualizer and shojin. Actualizer works on gunblade, profane/ravenous hydra, rocketbelt, shojin doesn't.
+- [ ] lulu passive, dmg mults. Update the about page section about them.
 - [ ] guide/about page
   - [ ] finish ui guide
   - [ ] more examples (corki crit/bruiser); example screenshots of in-game + lolcalc results
   - [ ] add screenshots
-  - [ ] heal values shown on top of character can lie? 16.16 amumu redemption/visage/immortal path screen?
-  - [ ] guide page damage numbers in game (how they round), verifying results section with test setup?
 - [ ] readme screenshots
 - [ ] cleanup git history
 - [ ] check if .md links work, replace lolcalc.app ones with github pages.
@@ -32,6 +30,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] github issue template
   - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
   - [ ] update contributing.md with rust package
+- [ ] lulu passive shojin
 - [ ] rest of auto attack modifiers (on hit, passives, etc.)
 - [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too
