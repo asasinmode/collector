@@ -503,6 +503,20 @@ let appVersion = '1.0';
 				--at-apply: 'ms-0 mbs-0';
 			}
 		}
+
+		> details > ol > li > ul {
+			p + & {
+				--at-apply: 'mbs-[0.75em]';
+			}
+
+			> li {
+				--at-apply: 'leading-normal';
+			}
+
+			> li + li {
+				--at-apply: 'mbs-[0.33em]';
+			}
+		}
 	}
 
 	#implemented-champion-list {
