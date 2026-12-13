@@ -511,13 +511,7 @@ function nextHint() {
 		</dl>
 
 		<TextPageHeading id="tutorials" text="tutorials" />
-		<p>
-			A few step by step guides to doing things in <strong>lolcalc</strong>. Additionally, you can use the "reset tutorial" button to do <i>you-won't-guess-what</i> (will take effect when you visit the <NuxtLink to="/">main page</NuxtLink>)
-		</p>
-		<button id="reset-tutorial" class="pretend-ui-btn remove" @click="resetTutorial" aria-live="polite">
-			<span>reset tutorial</span>
-			<span>reset done <Icon class="i-ph:check-bold" /></span>
-		</button>
+		<p>A few step by step guides to doing things in <strong>lolcalc</strong>.</p>
 		<details>
 			<summary id="apply-external-effect">
 				applying external effects
@@ -668,6 +662,16 @@ function nextHint() {
 				</li>
 			</ol>
 		</details>
+		<p>You can use the "reset tutorial" button to do <i>you-won't-guess-what</i> (will take effect when you visit the <NuxtLink to="/">main page</NuxtLink>).</p>
+		<button id="reset-tutorial" class="pretend-ui-btn remove" @click="resetTutorial" aria-live="polite">
+			<span>reset tutorial</span>
+			<span>reset done <Icon class="i-ph:check-bold" /></span>
+		</button>
+		<p>
+			If you are visiting <strong>lolcalc</strong> on another device, or you've reset the tutorial accidentally; on the first step, hold [<kbd>Shift</kbd>] while pressing <b>"No"</b> (or long press the <b>"No"</b> button if using a touch
+			device). It will <i>super refuse</i> it and you won't get any popups. Unless you are a skilled <strong>lolcalc</strong> user and have already went through the tutorial, I'd recommend against it. Not all of the tutorial popups are
+			shown on the first guided tour when you press <b>"Yes"</b>. Some of them appear when an appropriate configurations is detected and <i>super refusing</i> might make it so you never see them.
+		</p>
 
 		<TextPageHeading id="example-configurations" text="example configurations" />
 		<p>A couple of configurations that could be interesting to look at. The list is rather short for now. More entries will be added as I come across things worth sharing.</p>
@@ -796,10 +800,6 @@ function nextHint() {
 			--at-apply: 'text-center block mbe-[0.5em] leading-normal text-blue-100';
 		}
 
-		#tutorials + p i {
-			--at-apply: 'text-inherit';
-		}
-
 		#delete-last-column-answer {
 			> p + p {
 				--at-apply: 'mbs-0';
@@ -871,7 +871,7 @@ function nextHint() {
 
 @layer overrides {
 	#reset-tutorial {
-		--at-apply: 'inline-32 mx-auto text-center mbs-[1em] mbe-[0.4em]';
+		--at-apply: 'inline-32 mx-auto text-center my-[1em]';
 
 		> span:last-child {
 			--at-apply: 'hidden';

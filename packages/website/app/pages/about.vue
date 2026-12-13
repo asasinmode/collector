@@ -359,6 +359,7 @@ let appVersion = '1.0';
 			--at-apply: 'mbs-[1em]';
 		}
 
+		details + p,
 		p + p,
 		ul + p,
 		ol + p,
