@@ -651,14 +651,14 @@ function nextHint() {
 					<!-- results with 2 columns -->
 					<div class="tmp-image" />
 				</li>
-				<li>
+				<li id="rell-final-comp">
 					<p v-html="tutorialRellPassive.toggleRammusW.value" class="game-description" />
 					<!-- video of first Rammus W toggling -->
 					<div class="tmp-image" />
 					<p v-html="tutorialRellPassive.firstRammusToggleExplanation.value" class="game-description" />
-					<ul id="rell-final-comp-list-1" v-html="tutorialRellPassive.firstToggleList.value" />
+					<ul v-html="tutorialRellPassive.firstToggleList.value" />
 					<p v-html="tutorialRellPassive.secondRammusToggleExplanation.value" class="game-description" />
-					<ul id="rell-final-comp-list-2" v-html="tutorialRellPassive.secondToggleList.value" />
+					<ul v-html="tutorialRellPassive.secondToggleList.value" />
 					<!-- video of second Rammus W toggling -->
 					<div class="tmp-image" />
 				</li>
@@ -812,9 +812,8 @@ function nextHint() {
 			}
 		}
 
-		#rell-final-comp-list-1,
-		#rell-final-comp-list-2 {
-			> li {
+		#rell-final-comp {
+			> ul > li {
 				--at-apply: 'relative';
 
 				&::before {
@@ -841,15 +840,13 @@ function nextHint() {
 					--at-apply: 'text-[--cmp-clr]';
 				}
 			}
-		}
 
-		#rell-final-comp-list-1 > li:is(:hover, :focus-within)::before,
-		#rell-final-comp-list-2 > li:is(:hover, :focus-within)::before,
-		#rell-final-comp-list-1:has(> :nth-child(1):hover, > :nth-child(1):focus-within) + * + #rell-final-comp-list-2 > :nth-child(1)::before,
-		#rell-final-comp-list-1:has(> :nth-child(2):hover, > :nth-child(2):focus-within) + * + #rell-final-comp-list-2 > :nth-child(2)::before,
-		#rell-final-comp-list-1:has(> :nth-child(3):hover, > :nth-child(3):focus-within) + * + #rell-final-comp-list-2 > :nth-child(3)::before,
-		#rell-final-comp-list-1:has(> :nth-child(4):hover, > :nth-child(4):focus-within) + * + #rell-final-comp-list-2 > :nth-child(4)::before {
-			--at-apply: 'bg-[--cmp-clr]/15';
+			&:has(> ul > li:nth-child(1):is(:hover, :focus-within)) > ul > li:nth-child(1)::before,
+			&:has(> ul > li:nth-child(2):is(:hover, :focus-within)) > ul > li:nth-child(2)::before,
+			&:has(> ul > li:nth-child(3):is(:hover, :focus-within)) > ul > li:nth-child(3)::before,
+			&:has(> ul > li:nth-child(4):is(:hover, :focus-within)) > ul > li:nth-child(4)::before {
+				--at-apply: 'bg-[--cmp-clr]/15';
+			}
 		}
 	}
 }
