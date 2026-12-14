@@ -421,7 +421,7 @@ function loadDragonImages() {
 <style>
 @layer components {
 	#scoreboard {
-		--at-apply: 'b-b b-neutral-700 mbs-[--fluid-8-20-t768] relative mx-auto inline-max';
+		--at-apply: 'b-b b-neutral-700 mbs-[--fluid-8-20-t768] relative mx-auto';
 		--config-els-gap: calc(2 * var(--spacing));
 		--config-els-cols: 3;
 		--scoreboard-gap-x: var(--fluid-f1092-18-40-t1114);
@@ -430,8 +430,7 @@ function loadDragonImages() {
 		--scoreboard-item-pe: var(--fluid-f1126-10-16-t1194);
 		--scoreboard-item-b-w: 0.25rem;
 		/* 3 config el columns starting from `1680px` that go up to 256px */
-		/* --scoreboard-item-max-w: calc(var(--scoreboard-item-ps) + var(--scoreboard-item-pe) + 3 * var(--config-el-max-w) + 2 * var(--config-els-gap) + var(--scoreboard-item-b-w)); */
-		--scoreboard-item-max-w: max-content;
+		--scoreboard-item-max-w: calc(var(--scoreboard-item-ps) + var(--scoreboard-item-pe) + 3 * var(--config-el-max-w) + 2 * var(--config-els-gap) + var(--scoreboard-item-b-w));
 		--runes-stats-img-w: calc(5 * var(--spacing));
 		--runes-stats-text-w: calc(20 * var(--spacing));
 		--runes-stats-px: calc(0.5 * var(--spacing));
@@ -444,15 +443,15 @@ function loadDragonImages() {
 		.switch-group {
 			--at-apply: 'hidden absolute -translate-y-1/2 top-3.5 start-0 px-2 pbe-0.75 pbs-0.25 inline-max';
 
-			/* @media (width < 1079px) { */
-			/* 	& { */
-			/* 		--at-apply: 'block'; */
-			/* 	} */
-			/* } */
+			@media (width < 1079px) {
+				& {
+					--at-apply: 'block';
+				}
+			}
 		}
 
 		> div {
-			--at-apply: 'mbs-3 mx-auto gap-x-[--scoreboard-gap-x] max-inline-full of-x-auto inline-full grid grid-flow-col grid-rows-[min-content_1fr] grid-cols-[repeat(2,minmax(0,var(--scoreboard-item-max-w)))] relative pb-2 justify-center';
+			--at-apply: 'mbs-3 mx-auto gap-x-[--scoreboard-gap-x] max-inline-full inline-full grid grid-flow-col grid-rows-[min-content_1fr] grid-cols-[repeat(2,minmax(0,var(--scoreboard-item-max-w)))] relative pb-2 justify-center';
 
 			&::after {
 				--at-apply: 'bg-neutral-700 w-px content-empty start-1/2 top-2 bottom-0 absolute -translate-x-1/2';
@@ -527,105 +526,105 @@ function loadDragonImages() {
 				}
 			}
 
-			/* @media (width < 1680px) { */
-			/* 	& { */
-			/* 		--config-els-cols: 2; */
-			/* 		grid-template-columns: repeat(2, minmax(calc(var(--config-els-cols) * var(--config-el-min-w) + var(--config-els-gap) + var(--scoreboard-item-pe) + var(--scoreboard-item-ps) + var(--scoreboard-item-b-w)), auto)); */
-			/* 	} */
-			/* } */
+			@media (width < 1680px) {
+				& {
+					--config-els-cols: 2;
+					grid-template-columns: repeat(2, minmax(calc(var(--config-els-cols) * var(--config-el-min-w) + var(--config-els-gap) + var(--scoreboard-item-pe) + var(--scoreboard-item-ps) + var(--scoreboard-item-b-w)), auto));
+				}
+			}
 
-			/* @media (width < 1079px) { */
-			/* 	& { */
-			/* 		--at-apply: 'of-clip inline-[200%] max-inline-full grid-cols-[repeat(2,100%)]'; */
-			/* 		--scoreboard-item-ps: var(--scoreboard-item-base-px); */
-			/* 		--scoreboard-item-pe: var(--scoreboard-item-base-px); */
+			@media (width < 1079px) {
+				& {
+					--at-apply: 'of-clip inline-[200%] max-inline-full grid-cols-[repeat(2,100%)]';
+					--scoreboard-item-ps: var(--scoreboard-item-base-px);
+					--scoreboard-item-pe: var(--scoreboard-item-base-px);
 
-			/* 		> ul:first-of-type, */
-			/* 		> h3:first-of-type { */
-			/* 			--at-apply: '-me-[--children-offset-x,0px]'; */
-			/* 		} */
+					> ul:first-of-type,
+					> h3:first-of-type {
+						--at-apply: '-me-[--children-offset-x,0px]';
+					}
 
-			/* 		> ul:last-of-type, */
-			/* 		> h3:last-of-type { */
-			/* 			--at-apply: 'ms-[--children-offset-x,0px]'; */
-			/* 		} */
+					> ul:last-of-type,
+					> h3:last-of-type {
+						--at-apply: 'ms-[--children-offset-x,0px]';
+					}
 
-			/* 		> h3:first-of-type { */
-			/* 			--at-apply: 'ps-[--children-offset-x,0px]'; */
-			/* 		} */
+					> h3:first-of-type {
+						--at-apply: 'ps-[--children-offset-x,0px]';
+					}
 
-			/* 		&.displaying-targets { */
-			/* 			> ul:first-of-type, */
-			/* 			> h3:first-of-type { */
-			/* 				--at-apply: 'me-[--children-offset-x,0px]'; */
-			/* 			} */
+					&.displaying-targets {
+						> ul:first-of-type,
+						> h3:first-of-type {
+							--at-apply: 'me-[--children-offset-x,0px]';
+						}
 
-			/* 			> ul:last-of-type, */
-			/* 			> h3:last-of-type { */
-			/* 				--at-apply: '-ms-[--children-offset-x,0px]'; */
-			/* 			} */
+						> ul:last-of-type,
+						> h3:last-of-type {
+							--at-apply: '-ms-[--children-offset-x,0px]';
+						}
 
-			/* 			> h3:first-of-type { */
-			/* 				--at-apply: 'ps-0'; */
-			/* 			} */
+						> h3:first-of-type {
+							--at-apply: 'ps-0';
+						}
 
-			/* 			> h3:last-of-type { */
-			/* 				--at-apply: 'pe-[--children-offset-x,0px]'; */
-			/* 			} */
-			/* 		} */
+						> h3:last-of-type {
+							--at-apply: 'pe-[--children-offset-x,0px]';
+						}
+					}
 
-			/* 		> ul:first-of-type { */
-			/* 			--scoreboard-item-ps: calc(var(--scoreboard-item-base-px) - var(--scoreboard-item-b-w)); */
-			/* 		} */
+					> ul:first-of-type {
+						--scoreboard-item-ps: calc(var(--scoreboard-item-base-px) - var(--scoreboard-item-b-w));
+					}
 
-			/* 		> ul:last-of-type { */
-			/* 			--scoreboard-item-pe: calc(var(--scoreboard-item-base-px) - var(--scoreboard-item-b-w)); */
-			/* 		} */
-			/* 	} */
+					> ul:last-of-type {
+						--scoreboard-item-pe: calc(var(--scoreboard-item-base-px) - var(--scoreboard-item-b-w));
+					}
+				}
 
-			/* 	&::after { */
-			/* 		--at-apply: 'hidden'; */
-			/* 	} */
-			/* } */
+				&::after {
+					--at-apply: 'hidden';
+				}
+			}
 
-			/* @media (width < 400px) and (width >= 375px) { */
-			/* 	& { */
-			/* 		--scoreboard-item-ps: var(--fluid-f375-4-10-t400); */
-			/* 		--scoreboard-item-pe: var(--fluid-f375-4-10-t400); */
+			@media (width < 400px) and (width >= 375px) {
+				& {
+					--scoreboard-item-ps: var(--fluid-f375-4-10-t400);
+					--scoreboard-item-pe: var(--fluid-f375-4-10-t400);
 
-			/* 		> ul:first-of-type { */
-			/* 			--scoreboard-item-pe: calc(var(--fluid-f375-5-11-t400) + var(--scoreboard-item-b-w)); */
-			/* 		} */
+					> ul:first-of-type {
+						--scoreboard-item-pe: calc(var(--fluid-f375-5-11-t400) + var(--scoreboard-item-b-w));
+					}
 
-			/* 		> ul:last-of-type { */
-			/* 			--scoreboard-item-ps: calc(var(--fluid-f375-5-11-t400) + var(--scoreboard-item-b-w)); */
-			/* 		} */
-			/* 	} */
-			/* } */
+					> ul:last-of-type {
+						--scoreboard-item-ps: calc(var(--fluid-f375-5-11-t400) + var(--scoreboard-item-b-w));
+					}
+				}
+			}
 		}
 
-		/* @media (width < 539px) { */
-		/* 	& { */
-		/* 		--at-apply: 'grid grid-cols-2'; */
-		/* 	} */
+		@media (width < 539px) {
+			& {
+				--at-apply: 'grid grid-cols-2';
+			}
 
-		/* 	> h2 { */
-		/* 		--at-apply: 'col-span-full mbe-[--fluid-8-12-t540]'; */
-		/* 	} */
+			> h2 {
+				--at-apply: 'col-span-full mbe-[--fluid-8-12-t540]';
+			}
 
-		/* 	> label, */
-		/* 	.switch-group { */
-		/* 		--at-apply: 'static translate-0'; */
-		/* 	} */
+			> label,
+			.switch-group {
+				--at-apply: 'static translate-0';
+			}
 
-		/* 	> label { */
-		/* 		--at-apply: 'justify-self-end self-center'; */
-		/* 	} */
+			> label {
+				--at-apply: 'justify-self-end self-center';
+			}
 
-		/* 	> div { */
-		/* 		--at-apply: 'col-span-full mbs-2'; */
-		/* 	} */
-		/* } */
+			> div {
+				--at-apply: 'col-span-full mbs-2';
+			}
+		}
 	}
 
 	.damage-source-thumbnail {
