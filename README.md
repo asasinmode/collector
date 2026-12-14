@@ -6,7 +6,9 @@ Monorepository for everything related to [lolcalc.app](https://lolcalc.app) - to
 
 The goal of the project is to be a tool that helps comparing champion builds and view game data, like item or ability descriptions. For more information, read the [lolcalc about page](https://lolcalc.app/about).
 
-![screenshot of the lolcalc calculator page with an example configuration](assets/readme_img.webp)
+![screenshot of the lolcalc configuration scoreboard with an example configuration](assets/readme_scoreboard.webp)
+
+![screenshot of the lolcalc results table with a couple sections and columns for comparison](assets/readme_results.webp)
 
 > [!NOTE]
 > The website is currently deployed and can be found on [github pages](https://asasinmode.github.io/lolcalc). It will be migrated to the intended [lolcalc.app](https://lolcalc.app) once it's approved by Riot.
