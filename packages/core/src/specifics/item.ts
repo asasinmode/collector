@@ -1489,8 +1489,8 @@ export const ITEM_SPECIFICS = {
 						});
 						if (typeof bonusPercent.value === 'number') {
 							calculatedVariables.actualizerBuffPercent = bonusPercent.value;
-							calculatedVariables.healMult = combineCompounding(calculatedVariables.healMult, bonusPercent.value);
-							calculatedVariables.shieldMult = combineCompounding(calculatedVariables.shieldMult, bonusPercent.value);
+							calculatedVariables.healShieldMults.outgoing.heal = combineCompounding(calculatedVariables.healShieldMults.outgoing.heal, bonusPercent.value);
+							calculatedVariables.healShieldMults.outgoing.shield = combineCompounding(calculatedVariables.healShieldMults.outgoing.shield, bonusPercent.value);
 						} else {
 							console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
 						}
@@ -2139,8 +2139,8 @@ export const ITEM_SPECIFICS = {
 						const value = ITEMS_BY_NAME.immortalPath?.dataValues.HealingMod;
 						calculatedVariables.hpRegenMult += value;
 						calculatedVariables.lifeStealOmnivampMult = combineRecursive(calculatedVariables.lifeStealOmnivampMult, value);
-						calculatedVariables.healMult = combineCompounding(calculatedVariables.healMult, value);
-						calculatedVariables.shieldMult = combineCompounding(calculatedVariables.shieldMult, value);
+						calculatedVariables.healShieldMults.incoming.heal = combineCompounding(calculatedVariables.healShieldMults.incoming.heal, value);
+						calculatedVariables.healShieldMults.incoming.shield = combineCompounding(calculatedVariables.healShieldMults.incoming.shield, value);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal[ITEM_NAME_TO_ID.immortalPath],
@@ -2757,8 +2757,8 @@ export const ITEM_SPECIFICS = {
 					const { HealingIncrease, ShieldIncrease } = ITEMS_BY_NAME.spiritVisage?.dataValues ?? {};
 					calculatedVariables.hpRegenMult += HealingIncrease;
 					calculatedVariables.lifeStealOmnivampMult = combineRecursive(calculatedVariables.lifeStealOmnivampMult, HealingIncrease);
-					calculatedVariables.healMultAdditive += HealingIncrease;
-					calculatedVariables.shieldMultAdditive += ShieldIncrease;
+					calculatedVariables.healShieldMults.incomingAdditive.heal += HealingIncrease;
+					calculatedVariables.healShieldMults.incomingAdditive.shield += ShieldIncrease;
 				},
 			},
 		},

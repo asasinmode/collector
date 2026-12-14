@@ -8,6 +8,28 @@ import { HOOK_PRIORITIES } from '../index.ts';
 import { defineChampionVariables } from './shared.ts';
 
 export default {
+	passive: {
+		variables: defineChampionVariables<'Briar', typeof IBriar, 'passive'>()({
+			known: {
+				HealIncrease: [],
+			},
+			calculate(self) {
+				return {
+					HealIncrease: {
+						value: self.stats.value.variables.briarHealingMult ?? 0,
+					},
+				};
+			},
+			meta: {
+				HealIncrease: {
+					isCustom: true,
+					resultsMultiplier: 100,
+					resultsIsPercentage: true,
+				},
+			},
+			uninteresting: ['BleedDuration', 'MaxBleedStacks', 'HealPercent', 'CurrentHealthPercentCost', 'PercentOfBleedHealedOnKill'],
+		}),
+	},
 	e: {
 		variables: defineChampionVariables<'Briar', typeof IBriar, 'e'>()({
 			meta: {
@@ -30,28 +52,6 @@ export default {
 					type: VariableType.affectedByTenacity,
 				},
 			},
-		}),
-	},
-	passive: {
-		variables: defineChampionVariables<'Briar', typeof IBriar, 'passive'>()({
-			known: {
-				HealIncrease: [],
-			},
-			calculate(self) {
-				return {
-					HealIncrease: {
-						value: self.stats.value.variables.briarHealingMult ?? 0,
-					},
-				};
-			},
-			meta: {
-				HealIncrease: {
-					isCustom: true,
-					resultsMultiplier: 100,
-					resultsIsPercentage: true,
-				},
-			},
-			uninteresting: ['BleedDuration', 'MaxBleedStacks', 'HealPercent', 'CurrentHealthPercentCost', 'PercentOfBleedHealedOnKill'],
 		}),
 	},
 	calculateHooks: {
@@ -77,7 +77,7 @@ export default {
 				calculatedVariables.briarHealingMult = (calculatesFrom[0].value * missingHealthPercent) / 10_000 + ((bonusStats.hp / 100) * missingHealthPercent * calculatesFrom[1].value) / 100;
 
 				calculatedVariables.hpRegenMult = combineCompounding(calculatedVariables.hpRegenMult, calculatedVariables.briarHealingMult);
-				calculatedVariables.healMultAdditive += calculatedVariables.briarHealingMult;
+				calculatedVariables.healShieldMults.selfOnlyHealAdditive += calculatedVariables.briarHealingMult;
 			},
 			priority: HOOK_PRIORITIES.postTotal.Briar,
 		},

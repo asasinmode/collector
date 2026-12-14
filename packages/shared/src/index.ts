@@ -151,19 +151,33 @@ export interface IStatsCalculationVariables {
 	 */
 	bloodmailRetributionExcludedAd: number;
 	/**
-	 * heal multiplier from things like spirit visage/actualizer/briar passive
+	 * heal and shield multipliers (excluding `healShieldPower`), split by direction:
+	 * - `outgoing`: caster-side outgoing amplifiers (e.g. Actualizer); excludes `healShieldPower`
+	 * - `incoming`: receiver-side incoming amplifiers (e.g. Spirit Visage * Immortal Path); used for external heals/shields (`custom` value section)
+	 * - `self`: self-sourced heals/shields (`outgoing * incoming` plus self-only passives like Briar passive adding with Spirit Visage)
+	 * - `incomingAdditive` / `selfOnlyHealAdditive`: intermediate accumulators folded into `incoming` / `self` at the end of `calculateChampionStats`
 	 * [wiki of sources](https://wiki.leagueoflegends.com/en-us/Heal_and_shield_power#Notes)
 	 * TODO include revitalize
 	 */
-	healMult: number;
-	/** heal multiplier from spirit visage & briar passive. Combined into `healMult` which itself combines compundingly */
-	healMultAdditive: number;
-	/**
-	 * same as `healMult` but for shields from things like spirit visage/actualizer/immortal path passive
-	 */
-	shieldMult: number;
-	/** same as `additiveHealMult` but for `shieldMult` */
-	shieldMultAdditive: number;
+	healShieldMults: {
+		self: {
+			heal: number;
+			shield: number;
+		};
+		outgoing: {
+			heal: number;
+			shield: number;
+		};
+		incoming: {
+			heal: number;
+			shield: number;
+		};
+		incomingAdditive: {
+			heal: number;
+			shield: number;
+		};
+		selfOnlyHealAdditive: number;
+	};
 	/** same as `healShieldMult` but just for regen. Note that it starts at 0 */
 	hpRegenMult: number;
 	/** same as `healShieldMult` but for life steal/omnivamp. Note that it starts at 0 */

@@ -65,10 +65,13 @@ export function calculateChampionStats(source: DamageSource): IStatsCalculationR
 		attackSpeedCap: CONSTS.baseAttackSpeedCap,
 		midQuestMultiplier: source.roleQuest.value === 'mid' ? (MISC as TMiscData).roleQuests.mid.dataValues.BonusADAP : 0,
 		bloodmailRetributionExcludedAd: 0,
-		healMult: 0,
-		healMultAdditive: 0,
-		shieldMult: 0,
-		shieldMultAdditive: 0,
+		healShieldMults: {
+			self: { heal: 1, shield: 1 },
+			outgoing: { heal: 0, shield: 0 },
+			incoming: { heal: 0, shield: 0 },
+			incomingAdditive: { heal: 0, shield: 0 },
+			selfOnlyHealAdditive: 0,
+		},
 		hpRegenMult: 0,
 		lifeStealOmnivampMult: 0,
 		tenacityBucketB: 1,
@@ -454,8 +457,17 @@ export function calculateChampionStats(source: DamageSource): IStatsCalculationR
 
 	{
 		/* stat related heal multipliers */
-		calculatedVariables.healMult = 1 + combineCompounding(calculatedVariables.healMult, calculatedVariables.healMultAdditive);
-		calculatedVariables.shieldMult = 1 + combineCompounding(calculatedVariables.shieldMult, calculatedVariables.shieldMultAdditive);
+		const { healShieldMults } = calculatedVariables;
+		const incomingHealBonus = combineCompounding(healShieldMults.incoming.heal, healShieldMults.incomingAdditive.heal);
+		const incomingShieldBonus = combineCompounding(healShieldMults.incoming.shield, healShieldMults.incomingAdditive.shield);
+		const selfIncomingHealBonus = combineCompounding(healShieldMults.incoming.heal, healShieldMults.incomingAdditive.heal + healShieldMults.selfOnlyHealAdditive);
+
+		healShieldMults.outgoing.heal = 1 + healShieldMults.outgoing.heal;
+		healShieldMults.outgoing.shield = 1 + healShieldMults.outgoing.shield;
+		healShieldMults.incoming.heal = 1 + incomingHealBonus;
+		healShieldMults.incoming.shield = 1 + incomingShieldBonus;
+		healShieldMults.self.heal = healShieldMults.outgoing.heal * (1 + selfIncomingHealBonus);
+		healShieldMults.self.shield = healShieldMults.outgoing.shield * healShieldMults.incoming.shield;
 		const hpRegenMultValue = totalStats.hpRegen * calculatedVariables.hpRegenMult;
 		debuffs.totalGrievousedRegen = totalStats.hpRegen * debuffs.grievousWounds;
 		bonusStats.hpRegen = Math.max(0, bonusStats.hpRegen - debuffs.totalGrievousedRegen);

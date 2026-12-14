@@ -287,12 +287,20 @@ interface IGlobalModifyVariableFunction {
 	(value: number, meta: IVariableModifyMeta, self: DamageSource, damageTarget?: DamageSource): number;
 }
 
-function modifyHealValue(value: number, _meta: IVariableModifyMeta, self: DamageSource): number {
-	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.healMult ?? 1);
+function modifyHealValue(value: number, meta: IVariableModifyMeta, self: DamageSource): number {
+	const mults = self?.stats.value.variables.healShieldMults;
+	if (meta.source === 'custom') {
+		return value * (mults?.incoming.heal ?? 1);
+	}
+	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (mults?.self.heal ?? 1);
 }
 
-function modifyShieldValue(value: number, _meta: IVariableModifyMeta, self: DamageSource): number {
-	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (self?.stats.value.variables.shieldMult ?? 1);
+function modifyShieldValue(value: number, meta: IVariableModifyMeta, self: DamageSource): number {
+	const mults = self?.stats.value.variables.healShieldMults;
+	if (meta.source === 'custom') {
+		return value * (mults?.incoming.shield ?? 1);
+	}
+	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (mults?.self.shield ?? 1);
 }
 
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
