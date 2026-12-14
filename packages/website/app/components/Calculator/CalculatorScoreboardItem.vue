@@ -1548,7 +1548,7 @@ defineExpose({ el });
 	}
 
 	[data-scoreboard-item] {
-		--at-apply: 'relative grid grid-flow-col grid-rows-[var(--header-h)_minmax(0,0fr)]';
+		--at-apply: 'relative grid grid-flow-col grid-rows-[var(--header-h)_minmax(0,0fr)] inline-max';
 
 		--py: calc(3 * var(--spacing));
 		--select-champion-size: calc(14 * var(--spacing));
@@ -1587,22 +1587,22 @@ defineExpose({ el });
 		anchor-name: --scoreboard-item;
 		background: var(--scoreboard-item-bg);
 
-		@media (width < 512px) {
-			& {
-				--select-champion-size: var(--fluid-f375-56-64-t400);
-				--select-level-size: calc(6.5 * var(--spacing));
-				--header-box-h: calc(2 * var(--item-size));
-				--header-gap-y: calc(1.5 * var(--spacing));
-				--select-runes-items-translate: calc(0.5 * (var(--select-runes-size) + var(--item-size)) + 1.5 * var(--select-items-runes-gap));
-			}
-		}
+		/* @media (width < 512px) { */
+		/* 	& { */
+		/* 		--select-champion-size: var(--fluid-f375-56-64-t400); */
+		/* 		--select-level-size: calc(6.5 * var(--spacing)); */
+		/* 		--header-box-h: calc(2 * var(--item-size)); */
+		/* 		--header-gap-y: calc(1.5 * var(--spacing)); */
+		/* 		--select-runes-items-translate: calc(0.5 * (var(--select-runes-size) + var(--item-size)) + 1.5 * var(--select-items-runes-gap)); */
+		/* 	} */
+		/* } */
 
-		@media (width < 375px) {
-			& {
-				--select-champion-size: calc(var(--select-runes-size) + 2px);
-				--select-runes-items-translate: calc(0.5 * (var(--item-size) + var(--select-items-runes-gap)) - 2 * var(--spacing));
-			}
-		}
+		/* @media (width < 375px) { */
+		/* 	& { */
+		/* 		--select-champion-size: calc(var(--select-runes-size) + 2px); */
+		/* 		--select-runes-items-translate: calc(0.5 * (var(--item-size) + var(--select-items-runes-gap)) - 2 * var(--spacing)); */
+		/* 	} */
+		/* } */
 
 		.header {
 			--at-apply: 'grid grid-rows-[repeat(2,calc(var(--header-box-h)/2))] py-[--py] pe-[--scoreboard-item-pe] ps-[--scoreboard-item-ps] gap-y-[--header-gap-y,0px]';
@@ -1615,35 +1615,35 @@ defineExpose({ el });
 				--glow-duration: 4s;
 			}
 
-			@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-				& {
-					grid-template-areas:
-						'select-champion	select-runes	select-items	items			manipulate'
-						'select-champion	select-runes	select-items	items			expand';
-					grid-template-columns: repeat(3, max-content) minmax(0, 1fr) max-content;
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+			/* 	& { */
+			/* 		grid-template-areas: */
+			/* 			'select-champion	select-runes	select-items	items			manipulate' */
+			/* 			'select-champion	select-runes	select-items	items			expand'; */
+			/* 		grid-template-columns: repeat(3, max-content) minmax(0, 1fr) max-content; */
+			/* 	} */
+			/* } */
 
-			@media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) {
-				& {
-					--at-apply: 'sticky inset-bs-0 z-10';
-					background: var(--scoreboard-item-bg), var(--mauve-bg);
-				}
-			}
+			/* @media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) { */
+			/* 	& { */
+			/* 		--at-apply: 'sticky inset-bs-0 z-10'; */
+			/* 		background: var(--scoreboard-item-bg), var(--mauve-bg); */
+			/* 	} */
+			/* } */
 
-			@media (width < 512px) {
-				grid-template-areas:
-					'select-champion select-runes select-items	manipulate'
-					'select-champion items				items					expand';
-				grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) max-content;
-			}
+			/* @media (width < 512px) { */
+			/* 	grid-template-areas: */
+			/* 		'select-champion select-runes select-items	manipulate' */
+			/* 		'select-champion items				items					expand'; */
+			/* 	grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) max-content; */
+			/* } */
 
-			@media (width < 375px) {
-				grid-template-areas:
-					'select-champion select-runes select-items	manipulate'
-					'items						items				items					expand';
-				grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr) max-content;
-			}
+			/* @media (width < 375px) { */
+			/* 	grid-template-areas: */
+			/* 		'select-champion select-runes select-items	manipulate' */
+			/* 		'items						items				items					expand'; */
+			/* 	grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr) max-content; */
+			/* } */
 		}
 
 		&.highlighted {
@@ -1736,15 +1736,15 @@ defineExpose({ el });
 			}
 		}
 
-		@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-			.move-up,
-			.move-down,
-			.move-group,
-			.duplicate,
-			.clear-remove {
-				--at-apply: 'hidden';
-			}
-		}
+		/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+		/* 	.move-up, */
+		/* 	.move-down, */
+		/* 	.move-group, */
+		/* 	.duplicate, */
+		/* 	.clear-remove { */
+		/* 		--at-apply: 'hidden'; */
+		/* 	} */
+		/* } */
 
 		.manipulate {
 			--at-apply: 'size-[--manipulate-btn-size] hidden';
@@ -1755,11 +1755,11 @@ defineExpose({ el });
 			}
 
 			/* this query should be kept in sync with one found at the end of this <style> block */
-			@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-				& {
-					--at-apply: 'grid';
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+			/* 	& { */
+			/* 		--at-apply: 'grid'; */
+			/* 	} */
+			/* } */
 		}
 
 		.select-champion {
@@ -1769,32 +1769,32 @@ defineExpose({ el });
 			--glow-offset-path: inset(0% round 50%);
 			grid-area: select-champion;
 
-			@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-				& {
-					--at-apply: 'ms-0';
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+			/* 	& { */
+			/* 		--at-apply: 'ms-0'; */
+			/* 	} */
+			/* } */
 
-			@media (width < 512px) {
-				& {
-					--me: var(--fluid-f375-0-16-t400);
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--me: var(--fluid-f375-0-16-t400); */
+			/* 	} */
+			/* } */
 
-			@media (width < 375px) {
-				& {
-					--at-apply: 'flex items-center gap-[--select-items-runes-gap] justify-self-end me-[--select-items-runes-gap] -translate-x-[--select-runes-items-translate]';
-				}
-			}
+			/* @media (width < 375px) { */
+			/* 	& { */
+			/* 		--at-apply: 'flex items-center gap-[--select-items-runes-gap] justify-self-end me-[--select-items-runes-gap] -translate-x-[--select-runes-items-translate]'; */
+			/* 	} */
+			/* } */
 
 			> button {
 				--at-apply: 'group b b-2 b-[--ui-btn-border-clr] rounded-full size-[--select-champion-size] of-hidden';
 
-				@media (width < 375px) {
-					& {
-						--at-apply: 'b';
-					}
-				}
+				/* @media (width < 375px) { */
+				/* 	& { */
+				/* 		--at-apply: 'b'; */
+				/* 	} */
+				/* } */
 
 				> span {
 					--at-apply: 'sr-only';
@@ -1820,11 +1820,11 @@ defineExpose({ el });
 				--at-apply: 'absolute inset-be-[--inset] inset-e-[--inset]';
 				--inset: calc(-0.75 * var(--spacing));
 
-				@media (width < 375px) {
-					& {
-						--at-apply: 'relative inset-auto size-[--select-items-effects-size]';
-					}
-				}
+				/* @media (width < 375px) { */
+				/* 	& { */
+				/* 		--at-apply: 'relative inset-auto size-[--select-items-effects-size]'; */
+				/* 	} */
+				/* } */
 
 				> select {
 					--at-apply: 'rounded-full';
@@ -1833,17 +1833,17 @@ defineExpose({ el });
 				> label > span:last-child {
 					--at-apply: 'size-[--select-level-size] bg-black text-white b b-[--ui-btn-border-clr] text-center text-[length:15px]/4 rounded-full grid-center';
 
-					@media (width < 512px) {
-						& {
-							--at-apply: 'text-lg/5';
-						}
-					}
+					/* @media (width < 512px) { */
+					/* 	& { */
+					/* 		--at-apply: 'text-lg/5'; */
+					/* 	} */
+					/* } */
 
-					@media (width < 375px) {
-						& {
-							--at-apply: 'size-[--select-items-effects-size]';
-						}
-					}
+					/* @media (width < 375px) { */
+					/* 	& { */
+					/* 		--at-apply: 'size-[--select-items-effects-size]'; */
+					/* 	} */
+					/* } */
 				}
 
 				> :is(select:hover, select:focus-visible) + label > span:last-child {
@@ -1859,11 +1859,11 @@ defineExpose({ el });
 			--glow-offset-path: inset(0% round 50%);
 			grid-area: select-runes;
 
-			@media (width < 512px) {
-				& {
-					--at-apply: 'justify-self-end -translate-x-[--select-runes-items-translate]';
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-end -translate-x-[--select-runes-items-translate]'; */
+			/* 	} */
+			/* } */
 
 			> span:first-of-type {
 				--at-apply: 'sr-only';
@@ -1887,11 +1887,11 @@ defineExpose({ el });
 			grid-area: select-items;
 			--glow-offset-path: inset(0% round calc(infinity * 1px));
 
-			@media (width < 512px) {
-				& {
-					--at-apply: '-translate-x-[--select-runes-items-translate]';
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: '-translate-x-[--select-runes-items-translate]'; */
+			/* 	} */
+			/* } */
 
 			> img {
 				--at-apply: 'w-4';
@@ -1906,31 +1906,32 @@ defineExpose({ el });
 			--computed-me: var(--me);
 			--ms: var(--fluid-f1240-12-20-t1248);
 
-			@media (width < 1230px) {
-				& {
-					--ms: calc(5 * var(--spacing));
-				}
-			}
+			/* @media (width < 1230px) { */
+			/* 	& { */
+			/* 		--ms: calc(5 * var(--spacing)); */
+			/* 	} */
+			/* } */
 
-			@media (width < 1079px) {
-				& {
-					--ms: var(--fluid-f600-12-20-t616);
-				}
-			}
-			@media (width < 594px) {
-				& {
-					--me: var(--fluid-f540-7-12-t594);
-					--ms: var(--fluid-f540-10-20-t594);
-				}
-			}
+			/* @media (width < 1079px) { */
+			/* 	& { */
+			/* 		--ms: var(--fluid-f600-12-20-t616); */
+			/* 	} */
+			/* } */
 
-			@media (width < 512px) {
-				& {
-					--at-apply: 'justify-self-center';
-					--ms: 0px;
-					--me: 0px;
-				}
-			}
+			/* @media (width < 594px) { */
+			/* 	& { */
+			/* 		--me: var(--fluid-f540-7-12-t594); */
+			/* 		--ms: var(--fluid-f540-10-20-t594); */
+			/* 	} */
+			/* } */
+
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-center'; */
+			/* 		--ms: 0px; */
+			/* 		--me: 0px; */
+			/* 	} */
+			/* } */
 
 			> li {
 				--at-apply: 'pe-[--item-pe]';
@@ -2082,32 +2083,32 @@ defineExpose({ el });
 					'runes stats role-quest-dragons';
 			}
 
-			@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-				&::details-content {
-					--at-apply: 'grid-cols-2 grid-rows-none auto-rows-max justify-items-end';
+			/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+			/* 	&::details-content { */
+			/* 		--at-apply: 'grid-cols-2 grid-rows-none auto-rows-max justify-items-end'; */
 
-					grid-template-areas:
-						'abilities abilities'
-						'resources resources'
-						'effects stats'
-						'runes stats'
-						'role-quest-dragons role-quest-dragons';
-				}
-			}
+			/* 		grid-template-areas: */
+			/* 			'abilities abilities' */
+			/* 			'resources resources' */
+			/* 			'effects stats' */
+			/* 			'runes stats' */
+			/* 			'role-quest-dragons role-quest-dragons'; */
+			/* 	} */
+			/* } */
 
-			@media (width < 460px) {
-				&::details-content {
-					--at-apply: 'grid-cols-1';
+			/* @media (width < 460px) { */
+			/* 	&::details-content { */
+			/* 		--at-apply: 'grid-cols-1'; */
 
-					grid-template-areas:
-						'abilities'
-						'resources'
-						'effects'
-						'stats'
-						'runes'
-						'role-quest-dragons';
-				}
-			}
+			/* 		grid-template-areas: */
+			/* 			'abilities' */
+			/* 			'resources' */
+			/* 			'effects' */
+			/* 			'stats' */
+			/* 			'runes' */
+			/* 			'role-quest-dragons'; */
+			/* 	} */
+			/* } */
 
 			.loading-header {
 				--at-apply: 'hidden z-10 text-center pt-10 absolute -inset-1 inset-t-1 font-600 text-2xl backdrop-blur-2';
@@ -2141,11 +2142,11 @@ defineExpose({ el });
 			.stats {
 				--at-apply: 'grid grid-cols-subgrid grid-rows-subgrid inline-min';
 
-				@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-					& {
-						--at-apply: 'grid-cols-[max-content]';
-					}
-				}
+				/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+				/* 	& { */
+				/* 		--at-apply: 'grid-cols-[max-content]'; */
+				/* 	} */
+				/* } */
 
 				> dl {
 					--at-apply: 'grid grid-rows-[repeat(var(--runes-stats-rows),var(--runes-stats-row-h))] items-center whitespace-nowrap bg-[--cyan-bg] py-[--runes-stats-py] px-[--runes-stats-px] inline-fit row-span-2 box-content';
@@ -2182,11 +2183,11 @@ defineExpose({ el });
 				grid-area: runes;
 				anchor-name: --scoreboard-item-runes;
 
-				@media (width < 460px) {
-					& {
-						--at-apply: 'justify-self-center b-e';
-					}
-				}
+				/* @media (width < 460px) { */
+				/* 	& { */
+				/* 		--at-apply: 'justify-self-center b-e'; */
+				/* 	} */
+				/* } */
 
 				> dl {
 					grid-area: runes;
@@ -2293,24 +2294,24 @@ defineExpose({ el });
 					--at-apply: 'b-bs b-[--ui-btn-border-clr]';
 				}
 
-				@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-					& {
-						--at-apply: 'block-max';
-					}
-				}
+				/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+				/* 	& { */
+				/* 		--at-apply: 'block-max'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 460px) {
-					& {
-						--at-apply: 'grid-rows-2 justify-self-center b-be-0';
-					}
-				}
+				/* @media (width < 460px) { */
+				/* 	& { */
+				/* 		--at-apply: 'grid-rows-2 justify-self-center b-be-0'; */
+				/* 	} */
+				/* } */
 
 				.hover-tooltip.champion-stat {
-					@media (width < 460px) {
-						& {
-							position-try-fallbacks: --scoreboard-stat-tooltip-flip-block, --hover-tooltip-sheet;
-						}
-					}
+					/* @media (width < 460px) { */
+					/* 	& { */
+					/* 		position-try-fallbacks: --scoreboard-stat-tooltip-flip-block, --hover-tooltip-sheet; */
+					/* 	} */
+					/* } */
 
 					dl {
 						--at-apply: 'leading-5.5 b-t b-[--ui-btn-border-clr] pt-[--footer-pt] mt-[--footer-mt]';
@@ -2354,21 +2355,21 @@ defineExpose({ el });
 				grid-area: effects;
 				anchor-name: --scoreboard-item-effects;
 
-				@media (width < 460px) {
-					& {
-						--at-apply: 'justify-self-center block-auto pbs-1';
-					}
-				}
+				/* @media (width < 460px) { */
+				/* 	& { */
+				/* 		--at-apply: 'justify-self-center block-auto pbs-1'; */
+				/* 	} */
+				/* } */
 
 				> button {
 					--at-apply: 'my-auto hoverable:z-2';
 					--glow-offset-path: inset(0% round calc(infinity * 1px));
 
-					@media (width < 460px) {
-						& {
-							--at-apply: 'mbe-3';
-						}
-					}
+					/* @media (width < 460px) { */
+					/* 	& { */
+					/* 		--at-apply: 'mbe-3'; */
+					/* 	} */
+					/* } */
 
 					> img {
 						--at-apply: '-mx-1';
@@ -2423,22 +2424,22 @@ defineExpose({ el });
 					}
 				}
 
-				@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-					& {
-						--at-apply: 'mx-0';
-					}
-				}
+				/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+				/* 	& { */
+				/* 		--at-apply: 'mx-0'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 400px) and (width >= 375px) {
-					&:has(> .shapeshift) {
-						--at-apply: '-translate-x-[--fluid-f375-18-0-t400]';
-					}
-				}
+				/* @media (width < 400px) and (width >= 375px) { */
+				/* 	&:has(> .shapeshift) { */
+				/* 		--at-apply: '-translate-x-[--fluid-f375-18-0-t400]'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 375px) {
-					--ability-size: var(--fluid-44-56-t375);
-					--ability-size-passive: var(--fluid-36-40-t375);
-				}
+				/* @media (width < 375px) { */
+				/* 	--ability-size: var(--fluid-44-56-t375); */
+				/* 	--ability-size-passive: var(--fluid-36-40-t375); */
+				/* } */
 
 				.info-tooltip-trigger.warning {
 					--size: calc(5 * var(--spacing));
@@ -2447,11 +2448,11 @@ defineExpose({ el });
 
 				&:has(> .shapeshift) .info-tooltip-trigger.warning {
 					--at-apply: 'translate-x-1/2 inset-bs-[calc(-0.5*var(--size)+var(--spacing)+0.5*var(--ability-size)+var(--shapeshift-btn-size))]';
-					@media (width < 375px) {
-						& {
-							--at-apply: 'inset-e-[calc(0.5*var(--shapeshift-btn-size))]';
-						}
-					}
+					/* @media (width < 375px) { */
+					/* 	& { */
+					/* 		--at-apply: 'inset-e-[calc(0.5*var(--shapeshift-btn-size))]'; */
+					/* 	} */
+					/* } */
 				}
 
 				[data-ability] {
@@ -2507,11 +2508,11 @@ defineExpose({ el });
 				.shapeshift {
 					--at-apply: 'z-1 absolute -end-[--abilities-gap] translate-x-full size-[--shapeshift-btn-size] grid-center rounded-full mbs-[calc(0.5*(var(--ability-size)-var(--shapeshift-btn-size)))]';
 
-					@media (width < 375px) {
-						& {
-							--at-apply: 'static translate-0';
-						}
-					}
+					/* @media (width < 375px) { */
+					/* 	& { */
+					/* 		--at-apply: 'static translate-0'; */
+					/* 	} */
+					/* } */
 
 					> span:first-child {
 						--at-apply: 'sr-only';
@@ -2536,31 +2537,31 @@ defineExpose({ el });
 				--glow-offset-path: inset(var(--pbs) 0px var(--pbe) 0px);
 				grid-area: resources;
 
-				@media (width < 1680px) {
-					& {
-						--at-apply: 'grid-rows-2 inline-[calc(100%-var(--gap-x))] max-inline-[calc(2*var(--runes-stats-section-w)+1px)] justify-self-center';
-					}
-				}
+				/* @media (width < 1680px) { */
+				/* 	& { */
+				/* 		--at-apply: 'grid-rows-2 inline-[calc(100%-var(--gap-x))] max-inline-[calc(2*var(--runes-stats-section-w)+1px)] justify-self-center'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-					& {
-						--at-apply: 'pbs-[--pbs] pbe-[--pbe] ms-0 inline-full';
-						--pbs: calc(1.5 * var(--spacing));
-						--pbe: calc(2.75 * var(--spacing));
-					}
-				}
+				/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+				/* 	& { */
+				/* 		--at-apply: 'pbs-[--pbs] pbe-[--pbe] ms-0 inline-full'; */
+				/* 		--pbs: calc(1.5 * var(--spacing)); */
+				/* 		--pbe: calc(2.75 * var(--spacing)); */
+				/* 	} */
+				/* } */
 
-				@media (width < 1079px) and (width >= 840px) {
-					& {
-						--at-apply: 'grid-rows-subgrid';
-					}
-				}
+				/* @media (width < 1079px) and (width >= 840px) { */
+				/* 	& { */
+				/* 		--at-apply: 'grid-rows-subgrid'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 460px) {
-					& {
-						--at-apply: 'inline-full';
-					}
-				}
+				/* @media (width < 460px) { */
+				/* 	& { */
+				/* 		--at-apply: 'inline-full'; */
+				/* 	} */
+				/* } */
 
 				.current-health,
 				/* target direct child div for ChampionKledHpBar */
@@ -2656,34 +2657,34 @@ defineExpose({ el });
 				--at-apply: 'flex justify-between gap-x-[--gap-x] ps-[--gap-x] pbs-2';
 				grid-area: role-quest-dragons;
 
-				@media (width < 1680px) {
-					& {
-						--at-apply: 'inline-max justify-self-center';
-					}
-				}
+				/* @media (width < 1680px) { */
+				/* 	& { */
+				/* 		--at-apply: 'inline-max justify-self-center'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-					& {
-						--at-apply: 'px-0 pbs-[--fluid-20-12-t375]';
-					}
-				}
+				/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+				/* 	& { */
+				/* 		--at-apply: 'px-0 pbs-[--fluid-20-12-t375]'; */
+				/* 	} */
+				/* } */
 
-				@media (width < 360px) {
-					& {
-						--at-apply: 'flex-col inline-max mx-auto justify-start';
-					}
-				}
+				/* @media (width < 360px) { */
+				/* 	& { */
+				/* 		--at-apply: 'flex-col inline-max mx-auto justify-start'; */
+				/* 	} */
+				/* } */
 			}
 
 			section.role-quest,
 			.dragons {
 				--at-apply: 'self-center';
 
-				@media (width < 360px) {
-					& {
-						--at-apply: 'self-start';
-					}
-				}
+				/* @media (width < 360px) { */
+				/* 	& { */
+				/* 		--at-apply: 'self-start'; */
+				/* 	} */
+				/* } */
 
 				> h4 {
 					--at-apply: 'absolute -top-0.5 start-0 text-xs uppercase font-500 text-neutral-200 leading-3 whitespace-nowrap';
@@ -3008,32 +3009,32 @@ defineExpose({ el });
 				'clear			items				select-items		select-runes	select-champion move-group	move-up'
 				'expand			items				select-items		select-runes	select-champion	duplicate		move-down';
 
-			@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-				& {
-					grid-template-areas:
-						'manipulate items			select-items	select-runes	select-champion'
-						'expand			items			select-items	select-runes	select-champion';
-					grid-template-columns: max-content 1fr repeat(3, max-content);
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+			/* 	& { */
+			/* 		grid-template-areas: */
+			/* 			'manipulate items			select-items	select-runes	select-champion' */
+			/* 			'expand			items			select-items	select-runes	select-champion'; */
+			/* 		grid-template-columns: max-content 1fr repeat(3, max-content); */
+			/* 	} */
+			/* } */
 
-			@media (width < 512px) {
-				grid-template-areas:
-					'manipulate select-items	select-runes	select-champion'
-					'expand			items					items					select-champion';
-				grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) max-content;
-			}
+			/* @media (width < 512px) { */
+			/* 	grid-template-areas: */
+			/* 		'manipulate select-items	select-runes	select-champion' */
+			/* 		'expand			items					items					select-champion'; */
+			/* 	grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) max-content; */
+			/* } */
 
-			@media (width < 375px) {
-				grid-template-areas:
-					'manipulate select-items	select-runes	select-champion'
-					'expand			items					items					items';
-				grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+			/* @media (width < 375px) { */
+			/* 	grid-template-areas: */
+			/* 		'manipulate select-items	select-runes	select-champion' */
+			/* 		'expand			items					items					items'; */
+			/* 	grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); */
 
-				.select-champion {
-					--at-apply: 'flex-row-reverse';
-				}
-			}
+			/* 	.select-champion { */
+			/* 		--at-apply: 'flex-row-reverse'; */
+			/* 	} */
+			/* } */
 		}
 
 		.move-group,
@@ -3044,35 +3045,35 @@ defineExpose({ el });
 		.select-champion {
 			--at-apply: 'ms-[--me] me-[--ms]';
 
-			@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-				& {
-					--at-apply: 'me-0';
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+			/* 	& { */
+			/* 		--at-apply: 'me-0'; */
+			/* 	} */
+			/* } */
 
-			@media (width < 375px) {
-				& {
-					--at-apply: 'justify-self-start translate-x-[--select-runes-items-translate] ms-[--select-items-runes-gap]';
-				}
-			}
+			/* @media (width < 375px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-start translate-x-[--select-runes-items-translate] ms-[--select-items-runes-gap]'; */
+			/* 	} */
+			/* } */
 
 			.select-champion-level {
 				--at-apply: 'inset-e-auto inset-s-[--inset]';
 
-				@media (width < 375px) {
-					& {
-						--at-apply: 'inset-auto';
-					}
-				}
+				/* @media (width < 375px) { */
+				/* 	& { */
+				/* 		--at-apply: 'inset-auto'; */
+				/* 	} */
+				/* } */
 			}
 		}
 
 		.select-runes {
-			@media (width < 512px) {
-				& {
-					--at-apply: 'justify-self-start translate-x-[--select-runes-items-translate]';
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-start translate-x-[--select-runes-items-translate]'; */
+			/* 	} */
+			/* } */
 
 			.secondary-path-icon {
 				--at-apply: 'end-auto start-[--secondary-path-inset-end]';
@@ -3086,21 +3087,21 @@ defineExpose({ el });
 		.select-items {
 			--at-apply: 'me-[--select-items-runes-gap] ms-0';
 
-			@media (width < 512px) {
-				& {
-					--at-apply: 'justify-self-end translate-x-[--select-runes-items-translate]';
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-end translate-x-[--select-runes-items-translate]'; */
+			/* 	} */
+			/* } */
 		}
 
 		.items {
 			--at-apply: 'ms-[--computed-me] me-[--ms] justify-self-end flex-row-reverse';
 
-			@media (width < 512px) {
-				& {
-					--at-apply: 'justify-self-center';
-				}
-			}
+			/* @media (width < 512px) { */
+			/* 	& { */
+			/* 		--at-apply: 'justify-self-center'; */
+			/* 	} */
+			/* } */
 
 			> li {
 				--at-apply: 'ps-[--item-pe] pe-0';
@@ -3137,11 +3138,11 @@ defineExpose({ el });
 					'role-quest-dragons stats runes';
 			}
 
-			@media (width < 1230px) and ((width >= 1079px) or (width < 840px)) {
-				.select-champion {
-					--at-apply: 'ms-0 me-[--me]';
-				}
-			}
+			/* @media (width < 1230px) and ((width >= 1079px) or (width < 840px)) { */
+			/* 	.select-champion { */
+			/* 		--at-apply: 'ms-0 me-[--me]'; */
+			/* 	} */
+			/* } */
 
 			.effects {
 				> ul {
@@ -3158,11 +3159,11 @@ defineExpose({ el });
 			.runes {
 				--at-apply: 'b-e b-s-0';
 
-				@media (width < 460px) {
-					& {
-						--at-apply: 'b-s';
-					}
-				}
+				/* @media (width < 460px) { */
+				/* 	& { */
+				/* 		--at-apply: 'b-s'; */
+				/* 	} */
+				/* } */
 			}
 
 			.abilities {
@@ -3176,11 +3177,11 @@ defineExpose({ el });
 			.role-quest-dragons {
 				--at-apply: 'ps-0 pe-[--gap-x] flex-row-reverse';
 
-				@media (width < 360px) {
-					& {
-						--at-apply: 'flex-col';
-					}
-				}
+				/* @media (width < 360px) { */
+				/* 	& { */
+				/* 		--at-apply: 'flex-col'; */
+				/* 	} */
+				/* } */
 
 				section.role-quest,
 				.dragons {
@@ -3190,11 +3191,11 @@ defineExpose({ el });
 				}
 
 				section.role-quest {
-					@media (width < 360px) {
-						& {
-							--at-apply: 'self-end';
-						}
-					}
+					/* @media (width < 360px) { */
+					/* 	& { */
+					/* 		--at-apply: 'self-end'; */
+					/* 	} */
+					/* } */
 
 					> .v-select {
 						--at-apply: 'ms-auto';
@@ -3222,60 +3223,60 @@ defineExpose({ el });
 				}
 			}
 
-			@media (width < 1680px) and ((width >= 1079px) or (width < 840px)) {
-				&::details-content {
-					--at-apply: 'grid-cols-2';
-					grid-template-areas:
-						'abilities abilities'
-						'resources resources'
-						'stats effects'
-						'stats runes'
-						'role-quest-dragons role-quest-dragons';
-				}
+			/* @media (width < 1680px) and ((width >= 1079px) or (width < 840px)) { */
+			/* 	&::details-content { */
+			/* 		--at-apply: 'grid-cols-2'; */
+			/* 		grid-template-areas: */
+			/* 			'abilities abilities' */
+			/* 			'resources resources' */
+			/* 			'stats effects' */
+			/* 			'stats runes' */
+			/* 			'role-quest-dragons role-quest-dragons'; */
+			/* 	} */
 
-				.stats {
-					--at-apply: 'justify-self-end';
-				}
+			/* 	.stats { */
+			/* 		--at-apply: 'justify-self-end'; */
+			/* 	} */
 
-				.effects {
-					--at-apply: 'ms-0 me-auto';
-				}
+			/* 	.effects { */
+			/* 		--at-apply: 'ms-0 me-auto'; */
+			/* 	} */
 
-				.runes {
-					--at-apply: 'justify-self-start';
-				}
+			/* 	.runes { */
+			/* 		--at-apply: 'justify-self-start'; */
+			/* 	} */
 
-				.abilities,
-				.health-ability-resource {
-					--at-apply: 'me-0';
-				}
+			/* 	.abilities, */
+			/* 	.health-ability-resource { */
+			/* 		--at-apply: 'me-0'; */
+			/* 	} */
 
-				.role-quest-dragons {
-					--at-apply: 'pe-0';
-				}
-			}
+			/* 	.role-quest-dragons { */
+			/* 		--at-apply: 'pe-0'; */
+			/* 	} */
+			/* } */
 
-			@media (width < 460px) {
-				&::details-content {
-					--at-apply: 'grid-cols-1';
-					grid-template-areas:
-						'abilities'
-						'resources'
-						'effects'
-						'stats'
-						'runes'
-						'role-quest-dragons';
-				}
+			/* @media (width < 460px) { */
+			/* 	&::details-content { */
+			/* 		--at-apply: 'grid-cols-1'; */
+			/* 		grid-template-areas: */
+			/* 			'abilities' */
+			/* 			'resources' */
+			/* 			'effects' */
+			/* 			'stats' */
+			/* 			'runes' */
+			/* 			'role-quest-dragons'; */
+			/* 	} */
 
-				.effects {
-					--at-apply: 'mx-0';
-				}
+			/* 	.effects { */
+			/* 		--at-apply: 'mx-0'; */
+			/* 	} */
 
-				.stats,
-				.runes {
-					--at-apply: 'justify-self-center';
-				}
-			}
+			/* 	.stats, */
+			/* 	.runes { */
+			/* 		--at-apply: 'justify-self-center'; */
+			/* 	} */
+			/* } */
 		}
 	}
 }
@@ -3286,21 +3287,21 @@ defineExpose({ el });
 		--at-apply: 'hidden';
 
 		/* this query should be kept in sync with one for `.manipulate` in the styles above */
-		@media (width < 1230px) and ((width >= 1079px) or (width < 594px)) {
-			& {
-				--at-apply: 'inline';
-			}
-		}
+		/* @media (width < 1230px) and ((width >= 1079px) or (width < 594px)) { */
+		/* 	& { */
+		/* 		--at-apply: 'inline'; */
+		/* 	} */
+		/* } */
 	}
 
 	.not-si-manipulate-only {
 		--at-apply: 'hidden';
 
-		@media (width >= 1230px) or ((width < 1079px) and (width >= 594px)) {
-			& {
-				--at-apply: 'inline';
-			}
-		}
+		/* @media (width >= 1230px) or ((width < 1079px) and (width >= 594px)) { */
+		/* 	& { */
+		/* 		--at-apply: 'inline'; */
+		/* 	} */
+		/* } */
 	}
 }
 </style>

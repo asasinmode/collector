@@ -224,6 +224,7 @@ const qaItemsScalingWithLevels = useSimpleDescription(
 const applyExternalEffectsStepConfigs = {
 	sourceWithEffects: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_',
 	targetForComparison: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tgt=31_1__0___644_270_0000_00000___0____',
+	effectResultSections: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tblSct=2-0f_1&tblSct=2-0m_1',
 };
 
 const applyXOnTargetStepConfigs = {
@@ -521,22 +522,24 @@ function nextHint() {
 				<li>Select a champion, then press the <b>"effects"</b> button to open the <i>effects dialog</i>.</li>
 				<li>
 					<span class="game-description" v-html="tutorialExternalEffect.selectEffect.value" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink>
-					<!-- configured effects in the effects dialog -->
-					<div class="tmp-image" />
+					<img src="~/assets/guide_image/tutorial_external_effect/source_with_effects.webp" alt="the effects dialog with the effects configuration described in the step" class="content" />
 				</li>
 				<li>
 					<p><span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink></p>
 					<p class="alert info">
-						The effects can be quickly (but in limited manner) modified by clicking on their icons above the <i class="raw">stat panel</i>. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while
-						clicking changes the value by +/- 10 (if possible).
+						The effects can be quickly (but in limited manner) modified by clicking on their icons above the <i>stat panel</i>. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while clicking
+						changes the value by +/- 10 (if possible).
 						<Icon class="i-ph:info" />
 					</p>
 				</li>
 				<li>
 					A few effects have their own <i>result sections</i>. If you scroll down to the <i>results table</i>, you should be able to find both <b>Winter's Caress</b> and <b>Carve</b> in the <i>new section select</i>. Add them to see how
-					much of their corresponding stats they reduce on your configured champion.
-					<!-- image of both effect values in results -->
-					<div class="tmp-image" />
+					much of their corresponding stats they reduce on your configured champion. <NuxtLink :to="applyExternalEffectsStepConfigs.effectResultSections" target="_blank">config</NuxtLink>
+					<img
+						src="~/assets/guide_image/tutorial_external_effect/effect_result_sections.webp"
+						alt="the result sections with Winter Caress and Carve effects. Winter Caress shows '0.13' attack speed reduced on the source Cho'Gath. Carve shows 12% shred and '4.56' armor shredded."
+						class="content"
+					/>
 				</li>
 			</ol>
 			<p class="alert warning">
@@ -544,8 +547,11 @@ function nextHint() {
 				<Icon class="i-ph:warning-light" />
 			</p>
 			<p v-html="tutorialExternalEffect.extraExample.value" class="game-description" />
-			<!-- image showing ornn overriding its effect -->
-			<div class="tmp-image" />
+			<img
+				src="~/assets/guide_image/tutorial_external_effect/champion_overrides_external.webp"
+				alt="Ornn scoreboard item with his masterwork passive set to slot 2 and an external effect set to 5. His inventory and the config element setting it to 2 are highlighted and there's a line connecting them. The masterwork is on the second slot. The external effect slot 5 is circled with a red border."
+				class="content"
+			/>
 		</details>
 		<details>
 			<summary id="apply-x-on-target">
