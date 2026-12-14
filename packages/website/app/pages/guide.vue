@@ -565,28 +565,39 @@ function nextHint() {
 			</p>
 			<p class="game-description" v-html="tutorialApplyOnTarget.example.value" />
 			<ol>
-				<li><span class="game-description" v-html="tutorialApplyOnTarget.source.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.serpentSource" target="_blank">config</NuxtLink></li>
+				<li>
+					<span class="game-description" v-html="tutorialApplyOnTarget.source.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.serpentSource" target="_blank">config</NuxtLink>
+					<img src="~/assets/guide_image/tutorial_apply_on_target/source_configured.webp" alt="Ambessa damage source with Serpent's Fang. Its config element, 'apply Serpent's Venom on target' is checked." class="content" />
+				</li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.target.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.configuredTarget" target="_blank">config</NuxtLink>
-					<!-- image of both source and the target configured, maybe source in its own image in first step if hard to see -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_apply_on_target/target_configured.webp"
+						alt="damage target without a champion, but with Frozen Heart and Sterak's Gage. Frozen Heart config element has 'apply Winter's Caress on target' checked."
+						class="content"
+					/>
 				</li>
 				<li><span class="game-description" v-html="tutorialApplyOnTarget.columns.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.configuredColumns" target="_blank">config</NuxtLink></li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.addSection.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.addedSterakSection" target="_blank">config</NuxtLink>
-					<!-- results with 2 columns and sterak section -->
-					<div class="tmp-image" />
+					<img src="~/assets/guide_image/tutorial_apply_on_target/results_sterak_section.webp" alt="the results table with the described configuration" class="content" />
 					<p class="game-description" v-html="tutorialApplyOnTarget.sourceResults.value" />
 				</li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.flippedResults.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.resultsFlipped" target="_blank">config</NuxtLink>
-					<!-- same image as the previous one but flipped, hovering over the shieldsize var -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_apply_on_target/results_sterak_flipped.webp"
+						alt="the results Sterak's Gage section, with the 'flip target vs source' checked. The 'ShieldSize' row is highlighted, showing the 120 shield difference between the target that's affected by source's Serpent's Venom in the first column and the unaffected, full value second column."
+						class="content"
+					/>
 				</li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.stats.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.sourceStatsAttackSpeed" target="_blank">config</NuxtLink>
-					<!-- only stats section scrolled to attack speed, arrow pointing to ambessa's AS -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_apply_on_target/results_stats_attack_speed.webp"
+						alt="results section of the source attack speed with the fragment of source stats panel next to it. Both results and stats panel attack speed is the same and they are highlighted."
+						class="content"
+					/>
 				</li>
 			</ol>
 			<p>
