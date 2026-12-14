@@ -18,6 +18,7 @@ function onClose() {
 const category = ref('calculations');
 
 function submitIssue(_event: SubmitEvent) {
+	// oxlint-disable-next-line no-console
 	console.log('submitting', rawPackageVersion, window.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY));
 }
 </script>
@@ -71,7 +72,7 @@ function submitIssue(_event: SubmitEvent) {
 				<span>*</span>I understand that submitting this form will open an issue on the <NuxtLink to="https://github.com/asasinmode/lolcalc/issues" target="_blank">project's github page</NuxtLink>. Images or further comments can be added
 				there later, but require an account. If you already have an account, consider opening an issue on github directly.
 			</label>
-			<button class="other-ui-btn">submit</button>
+			<button disabled class="other-ui-btn">TODO submit</button>
 		</form>
 	</VDialog>
 </template>
