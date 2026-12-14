@@ -494,7 +494,7 @@ function nextHint() {
 				<TextPageSectionLink target="game-dialogs" text="game dialogs" />
 			</dt>
 			<dd>
-				All of these function roughly the same way their in-game counterparts do. One difference is that the item tooltips have an additional functionality. Some of them, when hovered, in the footer at the bottom have text saying
+				All of these function roughly the same way their in-game counterparts do, with item tooltips have an additional functionality. For some of them, the following text is visible in the footer:
 				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory vs when you look at
 				them in the item shop. This lets you swap between the two whenever you feel like.
 				<img src="~/assets/guide_image/item_tooltip_views.webp" alt="side by side of the 2 views of an item tooltip" class="content" />
@@ -668,7 +668,7 @@ function nextHint() {
 			<span>reset done <Icon class="i-ph:check-bold" /></span>
 		</button>
 		<p>
-			If you are visiting <strong>lolcalc</strong> on another device, or you've reset the tutorial accidentally; on the first step, hold [<kbd>Shift</kbd>] while pressing <b>"No"</b> (or long press the <b>"No"</b> button if using a touch
+			If you are visiting <strong>lolcalc</strong> on another device, or you've reset the tutorial accidentally: on the first step, hold [<kbd>Shift</kbd>] when pressing <b>"No"</b> (or long press the <b>"No"</b> button if using a touch
 			device). It will <i>super refuse</i> it and you won't get any popups. Unless you are a skilled <strong>lolcalc</strong> user and have already went through the tutorial, I'd recommend against it. Not all of the tutorial popups are
 			shown on the first guided tour when you press <b>"Yes"</b>. Some of them appear when an appropriate configurations is detected and <i>super refusing</i> might make it so you never see them.
 		</p>
