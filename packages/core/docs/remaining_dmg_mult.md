@@ -13,43 +13,6 @@ Setup reminders (unless a block says otherwise):
 
 ## Part 1: Solo
 
-### Block 10: Warwick Passive Damage and Heal
-
-Play **Warwick** (level 18, passive: `55 + 15% bonus AD + 10% AP` magic on-hit; heals for `100%` of passive damage below `50%` HP and `250%` below `25%` HP). Do **not** equip any life steal or omnivamp items so the only green heal on AA is Warwick's passive. Take tower shots to put Warwick below `50%` HP (between `25%` and `50%`), or below `25%` HP where noted.
-
-Warwick level: ______. Base AD: ______. Raw passive magic dmg (tooltip, 0 items): ______.
-
-#### 10A: Passive Damage and Heal vs Multipliers and Resists
-
-Checks whether Warwick's passive heal scales off **post-mitigation / multiplied** passive damage or raw passive damage.
-
-| Step  | Warwick HP | Attacker items / state         | Dummy                      | Raw passive dmg | Screen magic dmg | Green heal (Screen) |
-| ----- | ---------- | ------------------------------ | -------------------------- | --------------- | ---------------- | ------------------- |
-| 10A-0 | `< 50%` HP | (none)                         | plain (`0` MR)             |                 |                  |                     |
-| 10A-1 | `< 25%` HP | (none)                         | plain (`0` MR)             |                 |                  |                     |
-| 10A-2 | `< 50%` HP | (none)                         | `100` MR                   |                 |                  |                     |
-| 10A-3 | `< 50%` HP | Horizon Focus (active, `+10%`) | plain (`0` MR)             |                 |                  |                     |
-| 10A-4 | `< 50%` HP | Abyssal Mask (active, `+12%`)  | plain (`0` MR)             |                 |                  |                     |
-| 10A-5 | `< 50%` HP | Shadowflame                    | plain (`0` MR, `< 40%` HP) |                 |                  |                     |
-| 10A-6 | `< 50%` HP | (none)                         | Celestial (active, `-35%`) |                 |                  |                     |
-
-#### 10B: Heal Multipliers on Warwick Passive Heal
-
-Plain dummy (`0` MR), Warwick below `50%` HP (`25%` to `50%`). Note: Immortal Path requires `> 50%` HP so it cannot be active while Warwick's passive heals; Chemtech Soul (`< 50%` HP) is included instead.
-
-| Step  | Attacker items / state                               | Raw passive dmg | Screen magic dmg | Green heal (Screen) |
-| ----- | ---------------------------------------------------- | --------------- | ---------------- | ------------------- |
-| 10B-0 | Spirit Visage (`+25%`)                               |                 |                  |                     |
-| 10B-1 | Forbidden Idol (`+8%` HSP)                           |                 |                  |                     |
-| 10B-2 | Actualizer (inactive)                                |                 |                  |                     |
-| 10B-3 | Actualizer (active)                                  |                 |                  |                     |
-| 10B-4 | Actualizer (active) + Spirit Visage + Forbidden Idol |                 |                  |                     |
-| 10B-5 | Chemtech Soul (`< 50%` HP, `+13%` dmg dealt)         |                 |                  |                     |
-
-Notes:
-
----
-
 ### Block 11: Sundered Sky and Fiendhunter Bolts
 
 Use a standard `200%` crit champion (e.g. level 18 Neeko, `90.5` base AD). No extra damage boosts unless listed.
@@ -207,56 +170,59 @@ Notes:
 
 ## Part 2: Multiplayer
 
-### Block M6: Actualizer Outgoing/Incoming Heals and Briar Passive
+### Block M8: Lulu Passive (Pix, Faerie Companion) on Ally
 
-One ally friend on the **same team**. You play **Nami** (level 18, W rank 5; note your rune shards and whether mid quest is completed). For `M6A`, ally plays any **mana** champion so they can activate Actualizer in `M6-4`. Ally takes 1-2 tower shots before each cast so they are missing enough HP to receive the full heal.
+Tests how damage multipliers, ownership, and snapshotting work on an ally-granted on-hit effect that is applied cleanly on demand via **Lulu E** (`6s` duration). Lulu's passive fires `3` bolts per basic attack, each dealing `5-39` (by level) `+ 5% AP` magic damage (`15-117 + 15% AP` combined).
 
-Nami level & shards: ______. Ally champion & level: ______.
+**Setup tips:**
 
-#### M6A: Outgoing vs Incoming Heals (Nami W -> Ally)
+- Spawn **2 plain dummies** (`0` armor, `0` MR, `1000` HP): use Dummy 1 to pre-stack Riftmaker (`+8%`) / Shojin (`+12%`), and Dummy 2 (reset to full HP before each hit) to record the test hit.
+- Keep **Ally** (e.g. Neeko, no passive on-hit on hit 1) and **Lulu** at **different levels** (e.g. Ally level 18, Lulu level 9) and note both champions' levels, rune shards, AD, and AP so it is obvious whose level/AP Pix scales from.
+- **Record all three on the same hit:** `Who sees blue popup` (Ally or Lulu), `Screen` (phys / magic; note whether Pix shows 3 separate numbers or 1 combined), and `Dummy HP lost` (`1000 - remaining HP`).
+- Because only one champion per team can complete the mid quest for **Immortal Path** (`+4%` damage above 50% HP), split into **Session 1** (Ally has mid quest + Immortal Path) and **Session 2** (Lulu has mid quest + Immortal Path).
 
-Covers every outgoing/incoming heal row from the wiki HSP table (Actualizer, HSP, Spirit Visage, Immortal Path, and optional Grievous Wounds).
+#### M8-Solo: Lulu Baseline (Solo, Same Lobby Before Session 1)
 
-| Step | Nami (caster) items / state                             | Ally (receiver) items / state                    | Green heal on ally |
-| ---- | ------------------------------------------------------- | ------------------------------------------------ | ------------------ |
-| M6-0 | Actualizer (inactive)                                   | (none)                                           |                    |
-| M6-1 | Actualizer (active)                                     | (none)                                           |                    |
-| M6-2 | Actualizer (active) + Forbidden Idol (`+8%` HSP)        | (none)                                           |                    |
-| M6-3 | Actualizer (inactive) + Spirit Visage (`+25%`)          | (none)                                           |                    |
-| M6-4 | (none)                                                  | Actualizer (active) + Forbidden Idol (`+8%` HSP) |                    |
-| M6-5 | Actualizer (active)                                     | Spirit Visage (`+25%`)                           |                    |
-| M6-6 | Actualizer (inactive) + Immortal Path (mid, `< 50%` HP) | (none)                                           |                    |
-| M6-7 | Actualizer (active)                                     | Immortal Path (mid, `< 50%` HP)                  |                    |
-| M6-8 | (optional, needs enemy GW) Actualizer (active)          | Grievous Wounds (`-40%`)                         |                    |
+Confirms whether Shojin and Actualizer affect Pix at all on Lulu herself.
 
-#### M6B: Nami W (Actualizer) -> Low-HP Briar (Passive Incoming Heal Amp)
+Lulu level & shards: ______. Lulu AP (per row): ______.
 
-Ally plays **Briar** (missing significant HP, e.g. `~20-30%` HP). Record Briar's `Current HP / Max HP` (and rune shards / bonus HP) right before each Nami W cast. `M6-12` checks whether Immortal Path adds with Briar's passive (like Spirit Visage did in `9C`) or multiplies with it (like Immortal Path did with Spirit Visage in `9A`).
+| Step | Lulu items / state            | Raw Pix (3x bolt) | Screen (phys / magic) | Dummy HP lost |
+| ---- | ----------------------------- | ----------------- | --------------------- | ------------- |
+| M8-0 | No dmg amp items (or bare)    |                   |                       |               |
+| M8-1 | Shojin (4 stacks, `+12%`)     |                   |                       |               |
+| M8-2 | Actualizer (active, `+16.5%`) |                   |                       |               |
 
-| Step  | Nami (caster) items / state | Briar (receiver) items / state  | Briar HP before / Max HP | Green heal on Briar |
-| ----- | --------------------------- | ------------------------------- | ------------------------ | ------------------- |
-| M6-9  | Actualizer (inactive)       | (none)                          |                          |                     |
-| M6-10 | Actualizer (active)         | (none)                          |                          |                     |
-| M6-11 | Actualizer (active)         | Spirit Visage (`+25%`)          |                          |                     |
-| M6-12 | Actualizer (active)         | Immortal Path (mid, `< 50%` HP) |                          |                     |
+#### M8A: Session 1 (Ally Has Mid Quest + Immortal Path, Lulu Does Not)
 
-Notes:
+Ally champion, level & shards: ______. Lulu level & shards: ______.
 
----
+| Step  | Ally (attacker, has Immortal Path `+4%`)        | Lulu (caster, no Immortal Path)                      | Who sees magic popup | Screen (phys / magic) | Dummy HP lost |
+| ----- | ----------------------------------------------- | ---------------------------------------------------- | -------------------- | --------------------- | ------------- |
+| M8-3  | Immortal Path only                              | (none)                                               |                      |                       |               |
+| M8-4  | Immortal Path + Riftmaker (stacked `+8%`)       | (none)                                               |                      |                       |               |
+| M8-5  | Immortal Path only                              | Riftmaker (pre-stacked `+8%` before casting E)       |                      |                       |               |
+| M8-6  | Immortal Path + Riftmaker (stacked `+8%`)       | Riftmaker (pre-stacked `+8%` before casting E)       |                      |                       |               |
+| M8-7  | Immortal Path + Shojin (`0` stacks)             | Shojin (pre-stacked `4` stacks before E)             |                      |                       |               |
+| M8-8  | Immortal Path + Shojin (`4` stacks)             | Shojin (`0` stacks)                                  |                      |                       |               |
+| M8-9  | Immortal Path + Shojin (`4` stacks)             | Shojin (pre-stacked `4` stacks before E)             |                      |                       |               |
+| M8-10 | Immortal Path only (hit after Lulu drops/gains) | Riftmaker: cast E at `0` stacks, then stack to `+8%` |                      |                       |               |
+| M8-11 | (optional, Dummy 2 at `100` MR) Void Staff only | (none), then swap Void Staff to Lulu only            |                      |                       |               |
 
-### Block M7: Kassadin Passive (`-10%` Magic Damage Taken)
+_Skip `M8-7` to `M8-9` if `M8-1` shows Shojin does not affect Pix at all._
 
-One friend playing **Kassadin** (keep level fixed; friend takes support quest for Celestial in `M7-1`). You play level 18 Neeko (`90.5` base AD, `Ab` = rank 5 E). Record `Screen` (including white numbers).
+#### M8B: Session 2 (New Lobby: Lulu Has Mid Quest + Immortal Path, Ally Does Not)
 
-Kassadin level / armor / MR: ___ / ___ / ___.
+Mirrors the mixed-amp rows with Immortal Path on Lulu instead of Ally.
 
-| Step | Setup                                        | Hit | Raw                  | Screen |
-| ---- | -------------------------------------------- | --- | -------------------- | ------ |
-| M7-0 | Kassadin baseline                            | AA  | 90.5                 |        |
-| M7-0 | Kassadin baseline                            | Ab  | 220                  |        |
-| M7-1 | Kassadin + Celestial                         | Ab  | 220                  |        |
-| M7-2 | Kassadin + Abyssal (on you)                  | Ab  | 220                  |        |
-| M7-3 | Kassadin (`< 40%` HP) + Shadowflame (on you) | Ab  | 291.5                |        |
-| M7-4 | (optional) Kassadin + Wit's End (on you)     | AA  | 90.5 phys + 45 magic |        |
+Ally champion, level & shards: ______. Lulu level & shards: ______.
+
+| Step  | Ally (attacker, no Immortal Path)                       | Lulu (caster, has Immortal Path `+4%`)    | Who sees magic popup | Screen (phys / magic) | Dummy HP lost |
+| ----- | ------------------------------------------------------- | ----------------------------------------- | -------------------- | --------------------- | ------------- |
+| M8-12 | (none)                                                  | Immortal Path only                        |                      |                       |               |
+| M8-13 | (none)                                                  | Immortal Path + Riftmaker (stacked `+8%`) |                      |                       |               |
+| M8-14 | Riftmaker (stacked `+8%`)                               | Immortal Path only                        |                      |                       |               |
+| M8-15 | Shojin (`4` stacks)                                     | Immortal Path + Shojin (`0` stacks)       |                      |                       |               |
+| M8-16 | (only if `M8-2` worked) Actualizer (inactive -> active) | Actualizer (active -> inactive)           |                      |                       |               |
 
 Notes:
