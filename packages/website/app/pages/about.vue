@@ -363,18 +363,15 @@ let appVersion = '1.0';
 		p + p,
 		ul + p,
 		ol + p,
-		img.content + p,
-		.tmp-image + p {
+		img.content + p {
 			--at-apply: 'mbs-[1em]';
 		}
 
-		img.content,
-		.tmp-image {
+		img.content {
 			--at-apply: 'mbs-[0.75em]';
 		}
 
-		p + img.content,
-		p + .tmp-image {
+		p + img.content {
 			--at-apply: 'mbs-[1em]';
 		}
 
@@ -453,15 +450,6 @@ let appVersion = '1.0';
 
 		.error-margin {
 			--at-apply: 'underline decoration-2 decoration-red-600';
-		}
-
-		.tmp-image {
-			--at-apply: 'bg-rose-900 rounded-lg block-12 mx-auto grid place-items-center';
-
-			&::before {
-				--at-apply: 'font-600 text-neutral-950 uppercase text-sm';
-				content: 'todo image';
-			}
 		}
 	}
 

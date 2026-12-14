@@ -177,27 +177,27 @@ const tutorialRellPassive = {
 	),
 	configure2ndCol: useSimpleDescription(
 		'tutorial-rell-configure-2nd-col',
-		`Go down to the <i>results table</i> and configure a second <i>result column</i>. Set its <i>source</i> to ${rellTutorialImg.rell} and its target to <u>the second</u> ${rellTutorialImg.rammus}. The values in both columns should be the same.`,
+		`Go down to the <i>results table</i> and configure a second <i>result column</i>. Set its <i>source</i> to ${rellTutorialImg.rell} and its target to <u>the second</u> ${rellTutorialImg.rammus}. The values in both columns shoul be the same.`,
 	),
 	toggleRammusW: useSimpleDescription(
 		'tutorial-rell-toggle-rammus-w',
-		`Finally, in the <i>scoreboard</i>, toggle either ${rellTutorialImg.rammuss} ${rellTutorialImg.rammusW}<b>[W] apply Defensive Curl</b> and watch the changes in result values.`,
+		`Finally, in the <i>scoreboard</i>, toggle either ${rellTutorialImg.rammuss} ${rellTutorialImg.rammusW}<b>[W] apply Defensive Curl</b> and watch the changes in result values. If you <i>flip the results</i> again (so that they are checked), you can see the <i>effect's section</i> stolen resists and the ${rellTutorialImg.rammuss} stats changing next to each other.`,
 	),
-	firstRammusToggleExplanation: useSimpleDescription('tutorial-rell-first-rammus-toggle-explanation', `Applying the first ${rellTutorialImg.rammuss} <b>W</b> (video above):`),
+	firstRammusToggleExplanation: useSimpleDescription('tutorial-rell-first-rammus-toggle-explanation', `Applying the first ${rellTutorialImg.rammuss} <b>W</b> (image above):`),
 	firstToggleList: useSimpleDescription(
 		'tutorial-rell-first-toggle-list',
 		`<li class="game-description"><span class="cmp">lowers</span> the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> <i>ability section's</i> <var>OnHitDamage</var> row's value because the ${rellTutorialImg.rammus} gains more resists.</li>
 <li class="game-description"><span class="cmp">doesn't change</span> the <var>StolenArmor</var> and <var>StolenMagicResist</var> rows in both the <i>ability</i> and <i>effect sections</i>. This ${rellTutorialImg.rammus} has his resists snapshot with pre-W values. To update them, you must open the <i>effects dialog</i> and use the <span title="refresh" class="pretend-ui-btn"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button.</li>
 <li class="game-description"><span class="cmp">doesn't change</span> ${rellTutorialImg.rells} resists. The steal base is snapshot.</li>
-<li class="game-description">changes ${rellTutorialImg.rammuss} resists by a <span class="cmp">normal amount</span>. <i>Flip the results</i> to see them change as you toggle the W.</li>`,
+<li class="game-description">changes ${rellTutorialImg.rammuss} resists by a <span class="cmp">normal amount</span>. Make sure the results are <i>flipped</i> to see the stats change as you toggle the W.</li>`,
 	),
-	secondRammusToggleExplanation: useSimpleDescription('tutorial-rell-second-rammus-toggle-explanation', `Applying the second ${rellTutorialImg.rammuss} <b>W</b> (video below):`),
+	secondRammusToggleExplanation: useSimpleDescription('tutorial-rell-second-rammus-toggle-explanation', `Applying the second ${rellTutorialImg.rammuss} <b>W</b> (image below):`),
 	secondToggleList: useSimpleDescription(
 		'tutorial-rell-second-toggle-list',
 		`<li class="game-description"><span class="cmp">slightly lowers</span>  the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> <i>ability section's</i> <var>OnHitDamage</var> row's value. The second ${rellTutorialImg.rammus} gains a lot less resists from ${rellTutorialImg.rammusW}<b>Defensive Ball Curl</b>. For him, ${rellTutorialImg.rell} calculates the steal percentage off of his increased <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr>.</li>
 <li class="game-description"><span class="cmp">changes</span> the <var>StolenArmor</var> and <var>StolenMagicResist</var> in both the <i>ability</i> and <i>effect sections</i>. They are always calculated off of the current ${rellTutorialImg.rammus} resists and when he uses his <b>W</b>, it's as if she attacked him and snapshot those values while it was active.</li>
-<li class="game-description"><span class="cmp">increases</span> ${rellTutorialImg.rells} resists. Steal base is dynamic, always using the current value - the same one shown in the ${rellTutorialImg.rammuss} <i>scoreboard stat panel</i>.</li>
-<li class="game-description">changes ${rellTutorialImg.rammuss} resists <span class="cmp">by a smaller value</span> than it does for the first ${rellTutorialImg.rammus}. <i>Flip the results</i> to see them change as you toggle the W.</li>`,
+<li class="game-description"><span class="cmp">increases</span> ${rellTutorialImg.rells} resists. Steal base is dynamic, always using the current value - the same one shown in the second ${rellTutorialImg.rammuss} <i>scoreboard stat panel</i>.</li>
+<li class="game-description">changes ${rellTutorialImg.rammuss} resists <span class="cmp">by a smaller value</span> than it does for the first ${rellTutorialImg.rammus}. Make sure the results are <i>flipped</i> to see the stats change as you toggle the W.</li>`,
 	),
 };
 
@@ -238,15 +238,17 @@ const applyXOnTargetStepConfigs = {
 
 const rellPassiveStepConfigs = {
 	rellRammusConfigured: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____',
-	resultSectionsAdded: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblSct=2-0G_1&tblSct=0-526-0-0_1&tblSct=a-stats_1',
+	resultSectionsAdded: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblSct=2-0G_&tblSct=0-526-0-0_&tblSct=a-stats_',
 	tipRellOnlyCol: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-&tblSct=2-0G_1&tblSct=0-526-0-0_1&tblSct=a-stats_1',
-	initFlipped: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&flpTbl=&tblCol=0-0&tblCol=0-&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
+	initFlipped: '/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&flpTbl=&tblCol=0-0&tblCol=-0&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
 	rammusDuplicated:
 		'/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
 	rellEffectOnFirst:
 		'/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0___0G*0*231.5*201.85_&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
 	secondColConfigured:
 		'/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0___0G*0*231.5*201.85_&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0____&tblCol=0-0&tblCol=0-1&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
+	secondRammusWToggled:
+		'/?v=1&src=526_1__0___620_320_0000_00000___5____&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___0___0G*0*231.5*201.85_&tgt=33_18_1057-1057-1057-1031-1031-1031_0___2345_871_0500_00000___1____&flpTbl=&tblCol=0-0&tblCol=0-1&tblSct=0-526-0-0_1&tblSct=2-0G_1&tblSct=a-stats_1',
 };
 
 interface IHintStep {
@@ -623,59 +625,81 @@ function nextHint() {
 			<ol>
 				<li>
 					<span v-html="tutorialRellPassive.configureRellRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rellRammusConfigured" target="_blank">config</NuxtLink>
-					<!-- configured rell & rammus -->
-					<div class="tmp-image" />
+					<img src="~/assets/guide_image/tutorial_rell_rammus/rell_rammus_configured.webp" alt="Rell damage source and Rammus damage target with the described configuration" class="content" />
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.addResultSections.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.resultSectionsAdded" target="_blank">config</NuxtLink>
-					<!-- results with all of the sections added -->
-					<div class="tmp-image" />
+					<img src="~/assets/guide_image/tutorial_rell_rammus/result_sections_added.webp" alt="the results table with the 3 added sections. They are collapsed" class="content" />
 					<p v-html="tutorialRellPassive.initResults.value" class="game-description" />
 					<p class="alert tip">
 						<span v-html="tutorialRellPassive.resultsTipRellOnlyCol.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.tipRellOnlyCol" target="_blank">config</NuxtLink>
 						<Icon class="i-ph:lightbulb" />
 					</p>
-					<!-- results rell only col, hovering resists to show diff -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/second_rell_armor_comparison.webp"
+						alt="the results table with 2 columns, second one having only Rell. The stats section armor row is being hovered, highlighting the difference of almost 35 armor between the 2 columns"
+						class="content"
+					/>
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.initFlip.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.initFlipped" target="_blank">config</NuxtLink>
-					<!-- results flipped and sections moved -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/flipped_rammus_resists_stolen.webp"
+						alt="the results table with the Rell Break the Mold effect and the stats section. The results are flipped, showing Rammus' stats. The effect armor and magic resist stolen values; stats attack damage, armor and magic resist rows are highlighted. Armor row is being hovered, showing -34.72 armor red comparison number next to it. This number and the same one shown in Rell passive effect stolen armor row are circled and there's a line connecting them."
+						class="content"
+					/>
 					<p v-html="tutorialRellPassive.flippedInitDescription.value" class="game-description" />
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.duplicateRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rammusDuplicated" target="_blank">config</NuxtLink>
-					<!-- scoreboard 2 rammuses -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/rammus_duplicated.webp"
+						alt="configuration scoreboard showing collapsed Rell damage source and 2 identical, also collapsed, Rammus damage targets (after the first one has been copied)"
+						class="content"
+					/>
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.emptyRellEffectToFirst.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rellEffectOnFirst" target="_blank">config</NuxtLink>
-					<!-- effects dialog with break the mold 0 stacks set -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/rammus_rell_effect_added.webp"
+						alt="the effects dialog showing Rell passive effect with the value 0 at the top of it, meaning it's been added to the first Rammus"
+						class="content"
+					/>
 					<p v-html="tutorialRellPassive.emptyEffectExplanation.value" class="game-description" />
-					<!-- hovered effect's snapshot stats -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/rammus_rell_effect_snapshot.webp"
+						alt="the effects dialog showing Rell passive effect config element being hovered. Its hover tooltip is shown with its text saying 'stealing from: 231.5 armor icon | 201.85 magic resist icon'"
+						class="content"
+					/>
 					<p>
-						Technically the number of stacks you set on the effect here doesn't matter. In the <i>results</i>, the effect applied from the <i>source</i> overrides the same one <i>external</i> one. You can see that regardless of what numbers
-						of stacks you set here, despite the resists changing in the <i>stats panel</i>, the <i>results table</i> <i>stats section</i> values won't change.
+						The number of stacks you set on the effect here (or its <i>source</i>) doesn't matter. In the <i>results</i>, the effect applied from the <i>source</i> overrides the same one <i>external</i> one. You can see that regardless of
+						what numbers of stacks you set here, despite the resists changing in the <i>stats panel</i>, the <i>results table</i> <i>stats section</i> values won't change.
 					</p>
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.configure2ndCol.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.secondColConfigured" target="_blank">config</NuxtLink>
-					<!-- results with 2 columns -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/results_2_columns_same_values.webp"
+						alt="the results section with 2 columns. Both have Rell set as their source, but different Rammus set as the target. The shown section's (Rell's passive Break the Mold) values are the same in both columns."
+						class="content"
+					/>
 				</li>
 				<li id="rell-final-comp">
-					<p v-html="tutorialRellPassive.toggleRammusW.value" class="game-description" />
-					<!-- video of first Rammus W toggling -->
-					<div class="tmp-image" />
+					<span v-html="tutorialRellPassive.toggleRammusW.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.secondRammusWToggled" target="_blank">config</NuxtLink>
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/first_rammus_w_toggled_results.webp"
+						alt="the results section showing 2 columns, with the first one highlighted. The stats armor row is being hovered, showing +165.89 armor on the column with the first Rammus"
+						class="content"
+					/>
 					<p v-html="tutorialRellPassive.firstRammusToggleExplanation.value" class="game-description" />
 					<ul v-html="tutorialRellPassive.firstToggleList.value" />
 					<p v-html="tutorialRellPassive.secondRammusToggleExplanation.value" class="game-description" />
 					<ul v-html="tutorialRellPassive.secondToggleList.value" />
-					<!-- video of second Rammus W toggling -->
-					<div class="tmp-image" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/second_rammus_w_toggled_results.webp"
+						alt="the results section showing 2 columns, with the second one highlighted. The stats armor row is being hovered, showing +124.66 armor on the column with the second Rammus"
+						class="content"
+					/>
 				</li>
 			</ol>
 		</details>

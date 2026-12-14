@@ -8,17 +8,12 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ### before submitting to riot
 
-- [ ] damage multipliers
-  - [ ] warwick heal mult calculates off of multed/non multed dmg
-  - [ ] actualizer
-    - [ ] separate in/out going heal & shield
-    - [ ] item damage? says only ability
 - [ ] lulu passive, dmg mults. Update the about page section about them.
 - [ ] guide/about page
   - [ ] finish ui guide
   - [ ] more examples (corki crit/bruiser); example screenshots of in-game + lolcalc results
   - [ ] add screenshots
-- [ ] readme screenshots
+- [ ] about about page known discrepancies disclaimer about damage mults with pen/lulu showing values for both
 - [ ] cleanup git history
 - [ ] check if .md links work, replace lolcalc.app ones with github pages.
 
