@@ -198,7 +198,7 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 //   ardent censer, fiendhunter bolts, guinsoo, recurve bow
 //   check tiamat items damage
 // champions
-//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, warwick passive, ekko W, elise passive, lulu passive
+//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive, lulu passive
 //   jhin passive, senna passive
 //   kayn passive assassin at the start of combat
 /** everything needed for basic attacks results section */
@@ -331,4 +331,6 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),
 	GameAbilityId.build(AbilityType.champion, 'Fizz', 'passive', 0),
+	GameAbilityId.build(AbilityType.champion, 'Kassadin', 'passive', 0),
+	GameAbilityId.build(AbilityType.champion, 'Warwick', 'passive', 0),
 ];

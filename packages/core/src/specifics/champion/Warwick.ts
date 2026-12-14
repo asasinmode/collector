@@ -37,7 +37,7 @@ export default {
 				};
 				const baseDamage = championAbilityVariableValue('OnHitDamage', passiveParams);
 				const healRatio = championAbilityVariableValue('HealingRatio', passiveParams);
-				const mitigatedDamage = typeof baseDamage.value === 'number' ? applyModifyVarFns(baseDamage.value, self, VariableType.magic, { source: 'passive' }) : Number.NaN;
+				const mitigatedDamage = typeof baseDamage.value === 'number' ? applyModifyVarFns(baseDamage.value, self, VariableType.magic, { source: 'abilityOnHit' }) : Number.NaN;
 				if (typeof baseDamage.value === 'number' && typeof healRatio.value === 'number') {
 					Healing = mitigatedDamage * healRatio.value;
 				} else {
@@ -63,6 +63,9 @@ export default {
 			meta: {
 				OnHitDamage: {
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
 				},
 				Healing: {
 					type: VariableType.heal,
@@ -170,6 +173,22 @@ export default {
 			},
 			uninteresting: ['RDuration'],
 		}),
+	},
+	basicAttackVars(self, { onHit }) {
+		const variant = self.champion.value?.abilities.passive.variants[0];
+		if (!variant) {
+			return;
+		}
+		const onHitDamage = championAbilityVariableValue('OnHitDamage', {
+			abilityKey: 'passive',
+			abilityVariant: variant,
+			damageSource: self,
+		});
+		if (typeof onHitDamage.value === 'number') {
+			onHit.push({ type: VariableType.magic, value: onHitDamage.value, modifyMeta: { source: 'abilityOnHit' } });
+		} else {
+			console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive on-hit damage', onHitDamage);
+		}
 	},
 	calculateHooks: {
 		onChampionPassive: {
