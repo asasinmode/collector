@@ -503,3 +503,264 @@ test('On-hit items | consecutive hits on 5000 HP dummy', async (t) => {
 		]);
 	});
 });
+
+test('dmg mults block 10 | Warwick passive on-hit damage', async (t) => {
+	const warwickBase: IOverrides<'Warwick'> = {
+		level: 18,
+	};
+
+	const warwickLowHp: IOverrides<'Warwick'> = {
+		...warwickBase,
+		currentHealth: 900,
+	};
+
+	const dummy100Resists: IOverrides<'TargetDummy'> = {
+		internalData: { armor: 100, magicResist: 100 } as IOverrides<'TargetDummy'>['internalData'],
+	};
+
+	const dummyLowHp: IOverrides<'TargetDummy'> = {
+		currentHealth: 300,
+	};
+
+	const celestialActive = {
+		mbReduction: 1,
+		mbSlow: 0,
+	} satisfies IInternalItemDataOf<'celestialOpposition'>;
+
+	await t.test('10A-0 / 10A-1 | baseline on plain dummy', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Warwick', warwickLowHp, 'TargetDummy');
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 107, magic: 55 } }, '10A-0 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 55 }, '10A-0 passive');
+	});
+
+	await t.test('10A-2 | 100 armor & MR dummy', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Warwick', warwickLowHp, 'TargetDummy', dummy100Resists);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 53, magic: 27 } }, '10A-2 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 27 }, '10A-2 passive');
+	});
+
+	await t.test('10A-3 / 10A-4 | Haunting Guise + Riftmaker (plain and 100 resists)', async () => {
+		const guiseRiftmaker: IOverrides<'Warwick'> = {
+			...warwickLowHp,
+			items: [ITEMS_BY_NAME.hauntingGuise, ITEMS_BY_NAME.riftmaker],
+			internalItemData: { madness: 3, corruption: 4 } satisfies IInternalItemDataOf<'hauntingGuise' | 'riftmaker'>,
+		};
+
+		const { damageSource } = await setupDamagePair(fixture, 'Warwick', guiseRiftmaker, 'TargetDummy');
+		assertBasicAttackDamage(damageSource, { floor: { physical: 122, magic: 75 } }, '10A-3 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 75 }, '10A-3 passive');
+
+		const { damageSource: vs100 } = await setupDamagePair(fixture, 'Warwick', guiseRiftmaker, 'TargetDummy', dummy100Resists);
+		assertBasicAttackDamage(vs100, { floor: { physical: 61, magic: 37 } }, '10A-4 AA');
+		assertAbilityDamage(vs100, 'passive', 'OnHitDamage', { floor: 37 }, '10A-4 passive');
+	});
+
+	await t.test('10A-5 | Abyssal Mask', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				items: [ITEMS_BY_NAME.abyssalMask],
+				internalItemData: { unmake: 1 } satisfies IInternalItemDataOf<'abyssalMask'>,
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 107, magic: 61 } }, '10A-5 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 61 }, '10A-5 passive');
+	});
+
+	await t.test('10A-6 | Shadowflame (< 40% HP dummy)', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				items: [ITEMS_BY_NAME.shadowflame],
+			},
+			'TargetDummy',
+			dummyLowHp,
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 107 }, round: { magic: 79 } }, '10A-6 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { round: 79 }, '10A-6 passive');
+	});
+
+	await t.test('10A-7 | Celestial Opposition on dummy', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Warwick', warwickLowHp, 'TargetDummy', {
+			roleQuest: 'support',
+			items: [ITEMS_BY_NAME.celestialOpposition],
+			internalItemData: celestialActive,
+		});
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 69, magic: 35 } }, '10A-7 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 35 }, '10A-7 passive');
+	});
+
+	await t.test('10A-8 / 10A-9 | Shojin 4 stacks boosts passive on-hit damage', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				items: [ITEMS_BY_NAME.shojin],
+				internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'>,
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 152, magic: 69 } }, '10A-8 AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 69 }, '10A-8 passive');
+	});
+
+	await t.test('10B-2 / 10B-3 | Actualizer active does NOT boost passive on-hit damage', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				items: [ITEMS_BY_NAME.actualizer],
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 107, magic: 64 } }, '10B-2 AA (Actualizer inactive)');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 64 }, '10B-2 passive');
+
+		(damageSource.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
+		assertBasicAttackDamage(damageSource, { floor: { physical: 107, magic: 64 } }, '10B-3 AA (Actualizer active)');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 64 }, '10B-3 passive');
+	});
+
+	await t.test('10B-5 / 10B-6 / 10B-7 / 10B-8 | Chemtech Soul (+ Actualizer inactive/active)', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				dragonSoul: 'Chemtech',
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 121, magic: 62 } }, '10B-5/6 Chemtech AA');
+		assertAbilityDamage(damageSource, 'passive', 'OnHitDamage', { floor: 62 }, '10B-5/6 Chemtech passive');
+
+		const { damageSource: withActualizer } = await setupDamagePair(
+			fixture,
+			'Warwick',
+			{
+				...warwickLowHp,
+				dragonSoul: 'Chemtech',
+				items: [ITEMS_BY_NAME.actualizer, ITEMS_BY_NAME.spiritVisage, ITEMS_BY_NAME.forbiddenIdol],
+			},
+			'TargetDummy',
+		);
+
+		assertBasicAttackDamage(withActualizer, { floor: { physical: 121, magic: 72 } }, '10B-7 AA (Actualizer inactive)');
+		(withActualizer.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
+		assertBasicAttackDamage(withActualizer, { floor: { physical: 121, magic: 72 } }, '10B-8 AA (Actualizer active)');
+	});
+});
+
+test('dmg mults block M7 | Kassadin passive (-10% magic damage taken)', async (t) => {
+	const neekoBase: IOverrides<'Neeko'> = {
+		level: 18,
+		abilityLevels: { e: 5 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: undefined,
+			},
+		},
+	};
+
+	const kassadinLvl18: IOverrides<'Kassadin'> = {
+		level: 18,
+	};
+
+	await t.test('M7-0 | Kassadin lvl 1 baseline (AA and E)', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Neeko', neekoBase, 'Kassadin', { level: 1 });
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 74 } }, 'M7-0 AA');
+		assertAbilityDamage(damageSource, 'e', 'BaseDamage', { floor: 160 }, 'M7-0 E');
+	});
+
+	await t.test('M7-1 | Kassadin lvl 18 + Celestial Opposition', async () => {
+		const { damageSource } = await setupDamagePair(fixture, 'Neeko', neekoBase, 'Kassadin', {
+			...kassadinLvl18,
+			roleQuest: 'support',
+			items: [ITEMS_BY_NAME.celestialOpposition],
+			internalItemData: { mbReduction: 1, mbSlow: 0 } satisfies IInternalItemDataOf<'celestialOpposition'>,
+		});
+
+		assertAbilityDamage(damageSource, 'e', 'BaseDamage', { floor: 89 }, 'M7-1 E');
+	});
+
+	await t.test('M7-2 | Kassadin lvl 18 + Abyssal Mask (on attacker)', async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neekoBase,
+				items: [ITEMS_BY_NAME.abyssalMask],
+				internalItemData: { unmake: 1 } satisfies IInternalItemDataOf<'abyssalMask'>,
+			},
+			'Kassadin',
+			kassadinLvl18,
+		);
+
+		assertAbilityDamage(damageSource, 'e', 'BaseDamage', { floor: 153 }, 'M7-2 E');
+	});
+
+	await t.test('M7-3 / M7-4 | Kassadin lvl 18 (< 40% HP) + Shadowflame (+ Abyssal Mask)', async () => {
+		const kassadinLowHp: IOverrides<'Kassadin'> = {
+			...kassadinLvl18,
+			currentHealth: 500,
+		};
+
+		const { damageSource: withSf } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neekoBase,
+				items: [ITEMS_BY_NAME.shadowflame],
+			},
+			'Kassadin',
+			kassadinLowHp,
+		);
+		assertAbilityDamage(withSf, 'e', 'BaseDamage', { round: 239 }, 'M7-3 E');
+
+		const { damageSource: withSfAbyssal } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neekoBase,
+				items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.abyssalMask],
+				internalItemData: { unmake: 1 } satisfies IInternalItemDataOf<'abyssalMask'>,
+			},
+			'Kassadin',
+			kassadinLowHp,
+		);
+		assertAbilityDamage(withSfAbyssal, 'e', 'BaseDamage', { round: 268 }, 'M7-4 E');
+	});
+
+	await t.test("M7-5 | Kassadin lvl 18 + Wit's End on-hit magic", async () => {
+		const { damageSource } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neekoBase,
+				items: [ITEMS_BY_NAME.witsEnd],
+			},
+			'Kassadin',
+			kassadinLvl18,
+		);
+
+		assertBasicAttackDamage(damageSource, { floor: { physical: 47, magic: 26 } }, 'M7-5 AA');
+	});
+});

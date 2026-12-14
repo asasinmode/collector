@@ -523,6 +523,76 @@
 				}
 			}
 		},
+		"KSante": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 625,
+				"hpperlevel": 120,
+				"mp": 320,
+				"mpperlevel": 60,
+				"movespeed": 330,
+				"armor": 36,
+				"armorperlevel": 5.2,
+				"spellblock": 30,
+				"spellblockperlevel": 2.1,
+				"attackrange": 150,
+				"hpregen": 9.5,
+				"hpregenperlevel": 1,
+				"mpregen": 7,
+				"mpregenperlevel": 1,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 64,
+				"attackdamageperlevel": 3.5,
+				"attackspeedperlevel": 2.5,
+				"attackspeed": 0.688,
+				"attackspeedratio": 0.625
+			}
+		},
+		"Kassadin": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 646,
+				"hpperlevel": 113,
+				"mp": 400,
+				"mpperlevel": 87,
+				"movespeed": 335,
+				"armor": 21,
+				"armorperlevel": 4,
+				"spellblock": 30,
+				"spellblockperlevel": 1.3,
+				"attackrange": 150,
+				"hpregen": 6,
+				"hpregenperlevel": 0.5,
+				"mpregen": 6,
+				"mpregenperlevel": 0.8,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 59,
+				"attackdamageperlevel": 3.9,
+				"attackspeedperlevel": 3.7,
+				"attackspeed": 0.64,
+				"attackspeedratio": 0.64
+			},
+			"abilities": {
+				"passive": {
+					"maxLevel": 0,
+					"variants": [
+						{
+							"name": "Void Stone",
+							"objectName": "VoidStone",
+							"dataKey": "Characters/Kassadin/Spells/VoidStoneAbility/VoidStone",
+							"image": "assets/characters/kassadin/hud/icons2d/kassadin_passive.png",
+							"tooltip": "{{Spell_VoidStone_Tooltip}}",
+							"tooltipExtended": "{{ Spell_VoidStone_Tooltip }}<br><rules>{{Reminder_Ghosted}}</rules>",
+							"dataValues": {
+								"DamageReductionPercent": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+							}
+						}
+					]
+				}
+			}
+		},
 		"Nami": {
 			"partype": "Mana",
 			"stats": {
@@ -657,6 +727,64 @@
 				"attackspeedperlevel": 3.5,
 				"attackspeed": 0.625,
 				"attackspeedratio": 0.7
+			},
+			"abilities": {
+				"e": {
+					"maxLevel": 5,
+					"variants": [
+						{
+							"name": "Tangle-Barbs",
+							"objectName": "NeekoE",
+							"dataKey": "Characters/Neeko/Spells/NeekoEAbility/NeekoE",
+							"image": "assets/characters/neeko/hud/icons2d/neeko_e.png",
+							"mana": [60, 65, 70, 75, 80, 60],
+							"cooldownTime": [12, 12, 11.5, 11, 10.5, 10, 10],
+							"tooltip": "Neeko slings a tangle that deals <magicDamage>@BaseDamage@ magic damage</magicDamage> and <status>Roots</status> for @MinRootDuration@ seconds.<br><br>The tangle becomes empowered after hitting an enemy, growing larger, moving faster, and <status>Rooting</status> for @MaxRootDuration@ seconds.",
+							"abilityLevelVars": [
+								{
+									"name": "Damage",
+									"nameOverride": "spell_listtype_damage"
+								},
+								{
+									"name": "MinRootDuration",
+									"nameOverride": "spell_neekoe_lasttargetroot"
+								},
+								{
+									"name": "MaxRootDuration",
+									"nameOverride": "spell_neekoe_maxrootduration"
+								},
+								{
+									"name": "Cost"
+								}
+							],
+							"dataValues": {
+								"Damage": [45, 80, 115, 150, 185, 220, 255],
+								"BaseRootDuration": [0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"MinRootDuration": [0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9],
+								"TargetsRequiredForMaxValue": [0, 2, 2, 2, 2, 2, 2],
+								"MaxRootDuration": [1.75, 2, 2.25, 2.5, 2.75, 3, 3.25],
+								"EmpoweredWidth": [100, 100, 100, 100, 100, 100, 100],
+								"EmpoweredSpeed": [200, 200, 200, 200, 200, 200, 200]
+							},
+							"spellCalculations": {
+								"BaseDamage": {
+									"mFormulaParts": [
+										{
+											"mDataValue": "Damage",
+											"__type": "NamedDataValueCalculationPart"
+										},
+										{
+											"mCoefficient": 0.65,
+											"__type": "StatByCoefficientCalculationPart"
+										}
+									]
+								}
+							},
+							"castRange": [1000, 1000, 1000, 1000, 1000, 1000, 1000],
+							"isImmobilizing": true
+						}
+					]
+				}
 			}
 		},
 		"Vladimir": {
@@ -954,6 +1082,78 @@
 					]
 				}
 			}
+		},
+		"Warwick": {
+			"partype": "Mana",
+			"stats": {
+				"hp": 620,
+				"hpperlevel": 99,
+				"mp": 280,
+				"mpperlevel": 35,
+				"movespeed": 335,
+				"armor": 33,
+				"armorperlevel": 4.4,
+				"spellblock": 32,
+				"spellblockperlevel": 2.05,
+				"attackrange": 125,
+				"hpregen": 4,
+				"hpregenperlevel": 0.75,
+				"mpregen": 7.45,
+				"mpregenperlevel": 0.6,
+				"crit": 0,
+				"critperlevel": 0,
+				"attackdamage": 65,
+				"attackdamageperlevel": 2.5,
+				"attackspeedperlevel": 2,
+				"attackspeed": 0.638,
+				"attackspeedratio": 0.638
+			},
+			"abilities": {
+				"passive": {
+					"maxLevel": 0,
+					"variants": [
+						{
+							"name": "Eternal Hunger",
+							"objectName": "WarwickP",
+							"dataKey": "Characters/Warwick/Spells/WarwickPAbility/WarwickP",
+							"image": "assets/characters/warwick/hud/icons2d/warwickp.png",
+							"tooltip": "Warwick's Attacks deal an additional <magicDamage>@OnHitDamage@ magic damage</magicDamage> On-Hit.<br><br>If Warwick is below @HealingThreshold*100@% Health, he also heals for <healing>@HealingRatio*100@% of the damage dealt by <keywordMajor>Eternal Hunger</keywordMajor></healing>. If Warwick is below @EmpoweredHealingThreshold*100@% health, the healing is increased to <healing>@EmpoweredHealingRatio*100@% of the damage dealt</healing>.",
+							"dataValues": {
+								"HealingThreshold": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+								"EmpoweredHealingThreshold": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+								"HealingRatio": [1, 1, 1, 1, 1, 1, 1],
+								"EmpoweredHealingRatio": [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5],
+								"HealthRestoreSlushTime": [1.55, 1.55, 1.55, 1.55, 1.55, 1.55, 1.55],
+								"ADRatio": [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
+								"APRatio": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+							},
+							"spellCalculations": {
+								"OnHitDamage": {
+									"mSimpleTooltipCalculationDisplay": 6,
+									"DamageType": 1,
+									"mFormulaParts": [
+										{
+											"mStartValue": 6,
+											"mEndValue": 55,
+											"__type": "ByCharLevelInterpolationCalculationPart"
+										},
+										{
+											"mStat": 2,
+											"mStatFormula": 2,
+											"mDataValue": "ADRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										},
+										{
+											"mDataValue": "APRatio",
+											"__type": "StatByNamedDataValueCalculationPart"
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			}
 		}
 	},
 	"items": {
@@ -1113,6 +1313,19 @@
 						}
 					]
 				}
+			}
+		},
+		"3147": {
+			"searchString": "hauntingguise;health;spelldamage;abilitypower",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"FlatMagicDamageMod": 30
+			},
+			"dataValues": {
+				"BuffCounterDuration": 3,
+				"SecondsInCombat": 3,
+				"DamageIncreasePerSecond": 0.02,
+				"DamageIncreaseMax": 0.06
 			}
 		},
 		"3153": {
@@ -1292,6 +1505,68 @@
 				"HealingMod": 0.12
 			}
 		},
+		"3222": {
+			"searchString": "mikaelsblessing;crucible;michael;mikael;health;manaregen;active;cooldownreduction;tenacity;abilityhaste",
+			"stats": {
+				"FlatHPPoolMod": 250,
+				"AbilityHasteMod": 15,
+				"PercentBaseMPRegenMod": 1,
+				"PercentHealingAmountMod": 0.12
+			},
+			"dataValues": {
+				"CleanseCooldown": 120,
+				"HealAmountMin": 100,
+				"HealAmountMax": 250,
+				"Cooldown": 120
+			},
+			"itemCalculations": {
+				"AmountToHeal": {
+					"mFormulaParts": [
+						{
+							"mSubparts": [
+								{
+									"mDataValue": "HealAmountMin",
+									"__type": "NamedDataValueCalculationPart"
+								},
+								{
+									"mPart1": {
+										"mEndValue": 1,
+										"__type": "ByCharLevelInterpolationCalculationPart"
+									},
+									"mPart2": {
+										"mSubparts": [
+											{
+												"mSubparts": [
+													{
+														"mPart1": {
+															"mDataValue": "HealAmountMin",
+															"__type": "NamedDataValueCalculationPart"
+														},
+														"mPart2": {
+															"mNumber": -1,
+															"__type": "NumberCalculationPart"
+														},
+														"__type": "ProductOfSubPartsCalculationPart"
+													},
+													{
+														"mDataValue": "HealAmountMax",
+														"__type": "NamedDataValueCalculationPart"
+													}
+												],
+												"__type": "SumOfSubPartsCalculationPart"
+											}
+										],
+										"__type": "SumOfSubPartsCalculationPart"
+									},
+									"__type": "ProductOfSubPartsCalculationPart"
+								}
+							],
+							"__type": "SumOfSubPartsCalculationPart"
+						}
+					]
+				}
+			}
+		},
 		"3302": {
 			"searchString": "terminus;bow;sentinel;damage;attackspeed;onhit;magicpenetration;armorpenetration;attackdamage",
 			"stats": {
@@ -1360,6 +1635,27 @@
 				}
 			}
 		},
+		"3869": {
+			"searchString": "celestialopposition;health;healthregen;manaregen;vision;goldper",
+			"stats": {
+				"FlatHPPoolMod": 200,
+				"PercentBaseHPRegenMod": 0.75,
+				"PercentBaseMPRegenMod": 0.75
+			},
+			"dataValues": {
+				"StealthWardCap": 4,
+				"IncreasedWardRange": 300,
+				"GP10": 9,
+				"Cooldown": 18,
+				"MeleeShieldDRPercentage": 0.35,
+				"RangedShieldDRPercentage": 0.25,
+				"ShieldLingerAfterInitiallyPopped": 2,
+				"Radius": 500,
+				"SlowDuration": 1.5,
+				"SlowAmount": 0.5
+			},
+			"effectAmount": [9]
+		},
 		"4005": {
 			"searchString": "imperialmandate;bannerofcommand;flag;spelldamage;manaregen;cooldownreduction;abilityhaste;abilitypower",
 			"stats": {
@@ -1388,6 +1684,66 @@
 				"SecondaryBuffDuration": 3,
 				"Cooldown": 30,
 				"DamageAmp": 0.1
+			}
+		},
+		"4633": {
+			"searchString": "riftmaker;velkoz;health;spelldamage;cooldownreduction;spellvamp;abilitypower",
+			"stats": {
+				"FlatHPPoolMod": 350,
+				"FlatMagicDamageMod": 70,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"SecondsInCombat": 4,
+				"EternityDamageIncreasePerSecond": 0.02,
+				"EternityDamageIncreaseMax": 0.08,
+				"BuffCounterDuration": 4,
+				"HealthToAPConversionPercent": 0.02,
+				"MaxAPMultiplier": 0.05,
+				"VampAmountMelee": 0.1,
+				"VampAmountRanged": 0.06
+			},
+			"itemCalculations": {
+				"{1247259a}": {
+					"mFormulaParts": [
+						{
+							"mStat": 12,
+							"mStatFormula": 2,
+							"mDataValue": "HealthToAPConversionPercent",
+							"__type": "StatByNamedDataValueCalculationPart"
+						}
+					]
+				},
+				"MeleeItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "VampAmountMelee",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				},
+				"RangedItemCalcValue": {
+					"mFormulaParts": [
+						{
+							"mDataValue": "VampAmountRanged",
+							"__type": "NamedDataValueCalculationPart"
+						}
+					],
+					"mDisplayAsPercent": true
+				}
+			}
+		},
+		"4645": {
+			"searchString": "shadowflame;spelldamage;magicpenetration;abilitypower",
+			"stats": {
+				"FlatMagicDamageMod": 110,
+				"FlatMagicPenetrationMod": 15
+			},
+			"dataValues": {
+				"HealthThreshold": 0.4,
+				"SpellItemDamageAmp": 0.2,
+				"DamageOverTimeAmp": 0.2
 			}
 		},
 		"6672": {
@@ -1431,9 +1787,34 @@
 					"__type": "GameCalculationModified"
 				}
 			}
+		},
+		"8020": {
+			"searchString": "abyssalmask;health;magicresist;cooldownreduction;abilityhaste",
+			"stats": {
+				"FlatSpellBlockMod": 45,
+				"FlatHPPoolMod": 350,
+				"AbilityHasteMod": 15
+			},
+			"dataValues": {
+				"Radius": 700,
+				"DamageAmp": 0.12
+			}
 		}
 	},
 	"misc": {
+		"dragons": {
+			"Chemtech": {
+				"soul": {
+					"objectName": "SRX_DragonSoulBuffChemTech",
+					"dataKey": "Shared/Spells/SRX_DragonSoulBuffChemTech",
+					"dataValues": {
+						"TriggerThreshold": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+						"DR": [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13],
+						"DamageAmp": [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+					}
+				}
+			}
+		},
 		"roleQuests": {
 			"mid": {
 				"dataValues": {
@@ -1508,6 +1889,14 @@
 					}
 				}
 			}
+		}
+	},
+	"effects": {
+		"lolcalcGrievousWounds": {
+			"dataKey": "lolcalcGrievousWounds",
+			"sharedSpellObjectKey": "Shared/Spells/GrievousWound",
+			"objectName": "GrievousWound",
+			"description": "This unit receives reduced healing."
 		}
 	}
 }
