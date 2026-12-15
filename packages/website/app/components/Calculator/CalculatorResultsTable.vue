@@ -1029,8 +1029,8 @@ function moveResultColumn(fromIndex: number, toIndex: number, copy: boolean) {
 	const column: IDamageResultTableColumn = copy
 		? {
 				id: crypto.randomUUID(),
-				source: resultColumns[fromIndex]!.source,
-				target: resultColumns[fromIndex]!.target,
+				source: shallowRef(resultColumns[fromIndex]!.source.value),
+				target: shallowRef(resultColumns[fromIndex]!.target.value),
 			}
 		: resultColumns.splice(fromIndex, 1)[0]!;
 
