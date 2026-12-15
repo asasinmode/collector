@@ -35,7 +35,7 @@ const discrepancy = {
 	),
 	testingHealValues: useSimpleDescription(
 		'about-discrepancy-testing-heal-values',
-		`Not necessarily a discrepancy, but when testing any <healing>healing</healing> values in game, if a <scalehealth>HP regen</scalehealth> tick happens at the same time a <healing>heal</healing> is received, <span class="error-margin">it will be included in the floating <healing>heal</healing> number</span>. This means that, on the same ability, you can see different <healing>green</healing> floating numbers, despite no stats or effects changing. <strong>Always test things <u>at least</u> twice and record yourself doing it.</strong>`,
+		`Not necessarily a discrepancy, but when testing any <healing>healing</healing> values in game, if a <scalehealth>HP regen</scalehealth> tick happens at the same time a <healing>heal</healing> is received, <span class="error-margin">it will be included in the floating <healing>heal</healing> number</span>. This means that, on the same ability, you can see different <healing>green</healing> floating numbers, despite no stats or effects changing. <strong>Always test things <u>at least</u> twice and record it</strong>. <rules>If I can't reproduce something, I can't fix it.</rules>`,
 	),
 };
 
