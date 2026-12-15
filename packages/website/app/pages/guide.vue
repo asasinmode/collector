@@ -214,6 +214,15 @@ const example = {
 		'example-ivern-w-on-hit-mults',
 		`basic attack damage with on-hit effects from: ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Brushmaker</b>; affected by various damage dealt and taken modifiers.`,
 	),
+	corkiFullCrit: useSimpleDescription(
+		'example-corki-full-crit',
+		`damage comparison between the ${linkedFormattedItemImage('trinity')} and ${linkedFormattedItemImage('manamune')} ${linkedFormattedChampionImage('Corki')} build from [Worlds 2026 BLG vs Gen.G game 1](https://gol.gg/game/stats/83722/page-game/) ([vod](https://youtu.be/fFlOTEiQ9x0?t=15296)), vs a full crit build I think makes sense. No rune paths, as they currently aren't implemented.`,
+	),
+};
+
+const corkiExampleConfigLinks = {
+	fourItems:
+		'/?v=1&src=42_18_3031-3078-3036-3042-3094-3047_0___2643_2030_5553_00000___0____3&src=42_18_3031-6676-3042-3036-3085-3047_0___2310_2030_5553_00000___0____3&tgt=897_18_6665-3143-3075-3047-1033_0__100_3580_1340_0000_00000_3455_5_____0&tgt=59_16_6333-3026-3071-3111_0__100_2611_1096_0000_00000_3455_5_____0&tgt=805_18_3157-3135-3100-4646-3173_0__010_2538_1300_0000_00000_3455_5_0____2&tgt=429_16_6665-3302-3124-3087-1086-3008_0__100_2626_951_0000_00000_3455_5__slay-2__0e*1_3&tgt=888_13_3109-3190-3111-3067-3869_0__110_2440_897_0000_00000_3455_5__aLevel-13___4&tblCol=0-0&tblCol=1-0&tblCol=0-1&tblCol=1-1&tblCol=0-2&tblCol=1-2&tblCol=0-3&tblCol=1-3&tblCol=0-4&tblCol=1-4&tblSct=a-cTtl_1&tblSct=1-3085_&tblSct=1-3078_&tblSct=1-3042_&tblSct=a-ba_&tblSct=0-42-1-0_&tblSct=0-42-2-0_&tblSct=0-42-3-0_&tblSct=0-42-4-0_&tblSct=0-42-0-0_1&tblCTtl=4-5*5-0*6-1*7-0*8-0*8-1*2-0*3-1*3-2*1-0',
 };
 
 const qaItemsScalingWithLevels = useSimpleDescription(
@@ -777,6 +786,22 @@ function nextHint() {
 					alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc"
 					class="content"
 				/>
+			</li>
+			<li>
+				<NuxtLink :to="corkiExampleConfigLinks.fourItems" target="_blank"> bruiser vs crit Corki</NuxtLink>
+				- <span class="game-description" v-html="example.corkiFullCrit.value" />
+				<ol>
+					<li>
+						<NuxtLink :to="corkiExampleConfigLinks.fourItems" target="_blank">comparison at 4 items</NuxtLink>
+						-
+						<NuxtLink to="https://youtu.be/fFlOTEiQ9x0?t=17988" target="_blank">minute 36 in game</NuxtLink>
+					</li>
+				</ol>
+				<!-- <img -->
+				<!-- 	src="~/assets/guide_image/example_rell_rammus.webp" -->
+				<!-- 	alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc" -->
+				<!-- 	class="content" -->
+				<!-- /> -->
 			</li>
 		</ul>
 

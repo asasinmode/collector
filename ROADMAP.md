@@ -8,7 +8,6 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ### before submitting to riot
 
-- [ ] lulu passive, dmg mults. Update the about page section about them (pen, lulu showing values for both).
 - [ ] guide/about page
   - [ ] read all of guide/about
   - [ ] nuxt images, lazy loading
