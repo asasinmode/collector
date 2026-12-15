@@ -1,3 +1,4 @@
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ILulu from '@lolcalc/data/files/champion/Lulu.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
@@ -9,8 +10,13 @@ export default {
 			meta: {
 				CombinedDamage: {
 					type: VariableType.magic,
-					modifyMeta: {
-						ticks: 3,
+					modifyMeta(params) {
+						const bolts = championAbilityVariableValue('NumberOfBolts', params);
+						if (typeof bolts.value === 'number') {
+							return { ticks: bolts.value };
+						}
+						console.warn('[CHAMPION_SPECIFICS lulu] failed to resolve passive ticks', bolts);
+						return {};
 					},
 				},
 			},

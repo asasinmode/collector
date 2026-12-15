@@ -442,7 +442,7 @@ export const ITEM_SPECIFICS = {
 					type: VariableType.magic,
 					isCustom: true,
 					modifyMeta: {
-						ticks: 2,
+						ticks: 1 / ITEMS_BY_NAME.liandry?.dataValues.TickFrequency,
 					},
 				},
 			},

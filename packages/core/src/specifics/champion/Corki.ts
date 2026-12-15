@@ -45,6 +45,14 @@ export default {
 			meta: {
 				MaximumDamage: {
 					type: VariableType.magic,
+					modifyMeta(params) {
+						const maxTicks = championAbilityVariableValue('MaximumTicks', params);
+						if (typeof maxTicks.value === 'number') {
+							return { ticks: maxTicks.value };
+						}
+						console.warn('[CHAMPION_SPECIFICS corki] failed to resolve w ticks', maxTicks);
+						return {};
+					},
 				},
 			},
 			uninteresting: ['TrailDuration'],
@@ -65,6 +73,15 @@ export default {
 				TotalDamage: {
 					type: VariableType.physical,
 					additionalInfo: "Doesn't factor in the target's resists going down over the duration. The value is for the <scalearmor>armor</scalearmor> the target has at this moment",
+					modifyMeta(params) {
+						const sprayDuration = championAbilityVariableValue('SprayDuration', params);
+						const ticksPerSecond = championAbilityVariableValue('TicksPerSecond', params);
+						if (typeof sprayDuration.value === 'number' && typeof ticksPerSecond.value === 'number') {
+							return { ticks: sprayDuration.value * ticksPerSecond.value };
+						}
+						console.warn('[CHAMPION_SPECIFICS corki] failed to resolve e ticks', sprayDuration, ticksPerSecond);
+						return {};
+					},
 				},
 			},
 			uninteresting: ['SprayDuration', 'ShredDuration'],

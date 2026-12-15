@@ -77,8 +77,11 @@ export interface IVariableMeta<T = any> {
 	/** if present, a tooltip will be added to results with the value shown inside it */
 	additionalInfo?: string;
 	type?: VariableType;
-	/** optional variable modify metadata overrides (e.g. `isNativeCrit: true` or `ticks: 2`) */
-	modifyMeta?: IVariableModifyMeta;
+	/**
+	 * optional variable modify metadata overrides (e.g. `isNativeCrit: true` or `ticks: 2`)
+	 * if it's a function, it will be passed the same arguments the variable value function receives (see `extendedEquals`)
+	 */
+	modifyMeta?: IVariableModifyMeta | ((params: T) => IVariableModifyMeta);
 	/** whether the variable is a custom one, not found in description but computed by lolcalc and wanted in results */
 	isCustom?: boolean;
 	affectedByTenacity?: boolean;
@@ -689,6 +692,16 @@ export interface IReplaceGameVariablesOptions {
 export type IModifyVariableFunction = (value: number, meta: IVariableModifyMeta) => number;
 export type IModifyVariableFunctions = Partial<Record<VariableType, IModifyVariableFunction[]>>;
 
+function resolveModifyMeta(defaultSource: IDamageSourceKind, metaModifyMeta: IVariableMeta['modifyMeta'], params: IItemVariableParams | IRuneVariableParams | IChampionAbilityVariableParams): IVariableModifyMeta {
+	if (!metaModifyMeta) {
+		return { source: defaultSource };
+	}
+	return {
+		source: defaultSource,
+		...(typeof metaModifyMeta === 'function' ? metaModifyMeta(params) : metaModifyMeta),
+	};
+}
+
 function pushUnknownVariable(unknownVariables: IReplaceGameVariablesRV['unknownVariables'], deduplicate: boolean, name: string, actualVariableName?: string, accessedVariables?: Set<string>): void {
 	if (!deduplicate || !unknownVariables.some((v) => v[0] === name)) {
 		unknownVariables.push([name, actualVariableName]);
@@ -801,14 +814,7 @@ export function replaceGameVariables(
 				}
 
 				const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
-				const modifyMeta: IVariableModifyMeta = meta?.modifyMeta
-					? {
-							source: defaultDamageSourceKind,
-							...meta.modifyMeta,
-						}
-					: {
-							source: defaultDamageSourceKind,
-						};
+				const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta?.modifyMeta, variableValueFunctionParams);
 
 				if (Array.isArray(variable)) {
 					if (variable[0] === undefined || variable[1] === undefined) {
@@ -957,14 +963,7 @@ export function replaceGameVariables(
 
 					const varValueSuffix = isPercentage ? '%' : (optionalPercent ?? '');
 					const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
-					const modifyMeta: IVariableModifyMeta = meta?.modifyMeta
-						? {
-								source: defaultDamageSourceKind,
-								...meta.modifyMeta,
-							}
-						: {
-								source: defaultDamageSourceKind,
-							};
+					const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta?.modifyMeta, variableValueFunctionParams);
 
 					if (Array.isArray(variable)) {
 						if (variable[0] === undefined || variable[1] === undefined) {
@@ -1078,14 +1077,7 @@ export function replaceGameVariables(
 					value = variableValueFunctionParams.isRanged ? (value as number[])[1] : (value as number[])[0];
 				}
 
-				const modifyMeta: IVariableModifyMeta = meta.modifyMeta
-					? {
-							source: defaultDamageSourceKind,
-							...meta.modifyMeta,
-						}
-					: {
-							source: defaultDamageSourceKind,
-						};
+				const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta.modifyMeta, variableValueFunctionParams);
 				const modifyVariableFns = meta.type && modifyVariableFunctions[meta.type];
 				if (modifyVariableFns) {
 					if (Array.isArray(value)) {

@@ -2877,9 +2877,10 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 		vars?.values
 			? (Object.entries(vars.values).map(([variableName, value]) => {
 					let baseValue: IVariableValueResult['value'];
+					const rawModifyMeta = specific.variables!.meta?.[variableName]?.modifyMeta;
 					const modifyMeta: IVariableModifyMeta = {
 						source: 'custom',
-						...specific.variables!.meta?.[variableName]?.modifyMeta,
+						...(typeof rawModifyMeta === 'function' ? rawModifyMeta({ damageSource: self } as any) : rawModifyMeta),
 					};
 					const varType = specific.variables!.meta?.[variableName]?.type;
 					let modifyVariableFunctions = varType && self.effectVariablesModifyFunctions.value[varType];

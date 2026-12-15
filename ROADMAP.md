@@ -8,12 +8,11 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ### before submitting to riot
 
-- [ ] lulu passive, dmg mults. Update the about page section about them.
+- [ ] lulu passive, dmg mults. Update the about page section about them (pen, lulu showing values for both).
 - [ ] guide/about page
-  - [ ] finish ui guide
-  - [ ] more examples (corki crit/bruiser); example screenshots of in-game + lolcalc results
-  - [ ] add screenshots
-- [ ] about about page known discrepancies disclaimer about damage mults with pen/lulu showing values for both
+  - [ ] read all of guide/about
+  - [ ] nuxt images, lazy loading
+  - [ ] corki crit/bruiser example with screenshots
 - [ ] cleanup git history
 - [ ] check if .md links work, replace lolcalc.app ones with github pages.
 
@@ -25,15 +24,12 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
   - [ ] github issue template
   - [ ] champion stats/damage is off (make sure to check no passives, runes, and so on...)
   - [ ] update contributing.md with rust package
-- [ ] lulu passive shojin
 - [ ] rest of auto attack modifiers (on hit, passives, etc.)
-- [ ] update about page roadmap removing the alpha things
 - [ ] service worker cache lolcalc files too
 - [ ] PWA
 - [ ] move to lolcalc.app, replace readme and other links
 - [ ] build github actions CI/CD
 - [ ] crit modifying passives (senna jhin) damage mults doc
-- [ ] example images
 - [ ] vladimir hemoplague effect
 - [ ] kayn passive
 - [ ] gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
@@ -42,6 +38,7 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] update [wiki damage modifier article](https://wiki.leagueoflegends.com/en-us/Damage_modifier/)
 - [ ] rework effect specifics static champion specifics imports to avoid having to list them in `championLoader`
 - [ ] do performance improvements on website and cleanup the ones done for core. "public" facing api can be changed, do not do unintuitive stuff like `_buildLazyConfig`, it's okay to move stuff around
+- [ ] cleanup any alpha mentions on the website/roadmap
 
 ## finish beta (first release)
 
