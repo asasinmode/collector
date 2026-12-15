@@ -210,4 +210,16 @@ export const EFFECTS_META: Record<
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 		label: 'Brushmaker',
 	},
+	[EffectObjectName.luluWBuff]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'w', 0),
+		label: "Lulu's Assistance",
+	},
+	[EffectObjectName.luluEPixsAssistance]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'e', 0),
+		label: "Pix's Assistance",
+	},
+	[EffectObjectName.luluRWildGrowth]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'r', 0),
+		label: 'Wild Growth',
+	},
 };

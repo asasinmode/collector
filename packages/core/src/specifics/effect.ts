@@ -16,6 +16,7 @@ import Corki from './champion/Corki.ts';
 import Ivern from './champion/Ivern.ts';
 import Jayce from './champion/Jayce.ts';
 import Lissandra from './champion/Lissandra.ts';
+import Lulu from './champion/Lulu.ts';
 import Nami from './champion/Nami.ts';
 import Nasus from './champion/Nasus.ts';
 import Nunu from './champion/Nunu.ts';
@@ -29,7 +30,7 @@ import type { IDeriveProgressFn, IEffectControlsProps, IExtraOnValueUpdate, IInt
 import { defineVariables, HOOK_PRIORITIES } from './index.ts';
 import { ITEM_SPECIFICS } from './item.ts';
 
-registerLoadedChampionSpecifics({ Aphelios, Ashe, Corki, Ivern, Jayce, Lissandra, Nami, Nasus, Nunu, Orianna, Rell, Vi });
+registerLoadedChampionSpecifics({ Aphelios, Ashe, Corki, Ivern, Jayce, Lissandra, Lulu, Nami, Nasus, Nunu, Orianna, Rell, Vi });
 
 const MeleeRangedEnumOptions = {
 	none: 0,
@@ -1273,8 +1274,8 @@ export const EFFECT_SPECIFICS = {
 			return self?.stats.value.effectVars.namiPassiveBonusMS ?? 0;
 		},
 		onValueUpdate(value, self) {
-			if (value && (self.internalData.value as IInternalDataOf<'Nami'>).passiveMSTotalAP !== undefined) {
-				(self.internalData.value as IInternalDataOf<'Nami'>).passiveMSTotalAP = undefined;
+			if (value && (self.internalData.value as IInternalDataOf<'Nami'>).passiveSnapshotAP !== undefined) {
+				(self.internalData.value as IInternalDataOf<'Nami'>).passiveSnapshotAP = undefined;
 			}
 		},
 		progressComponentSymbol: '',
@@ -1318,8 +1319,8 @@ export const EFFECT_SPECIFICS = {
 					if (effect?.champion.value?.id === 'Nami') {
 						const [progress, totalAP] = effect.data.value;
 						effectVars.namiPassiveBonusMS = Nami.passive.calculateMS(effect.champion.value as IChampion, progress, totalAP ?? 0);
-						const { passiveMSTotalAP } = self.internalData.value as IInternalDataOf<'Nami'>;
-						if (passiveMSTotalAP === undefined) {
+						const { passiveSnapshotAP } = self.internalData.value as IInternalDataOf<'Nami'>;
+						if (passiveSnapshotAP === undefined) {
 							effectStats.moveSpeed += effectVars.namiPassiveBonusMS;
 						}
 					}
@@ -1613,6 +1614,189 @@ export const EFFECT_SPECIFICS = {
 					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit' }, source: effect.source.value });
 				}
 			}
+		},
+	}),
+	[EffectObjectName.luluWBuff]: defineEffectSpecific<[whimsy: number, totalAP?: number]>({
+		setupData(data) {
+			return [clamp(0, data?.[0] ?? 0, 1), Math.max(0, data?.[1] ?? 0)];
+		},
+		onValueUpdate(value, self) {
+			if (value && (self.internalData.value as IInternalDataOf<'Lulu'>).wSnapshotAP !== undefined) {
+				(self.internalData.value as IInternalDataOf<'Lulu'>).wSnapshotAP = undefined;
+			}
+		},
+		sourceControls: {
+			invalidMessage: (source) => {
+				if (source.listedChampion.value?.id !== ('Lulu' satisfies IChampionId)) {
+					return "it's not Lulu";
+				}
+			},
+		},
+		effectControls: {
+			refresh(source) {
+				const effect = source.getEffect(EffectObjectName.luluWBuff)?.[0] ?? source.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluWBuff), [1]);
+				effect.data.value[1] = effect.source.value?.stats.value.total.abilityPower ?? 0;
+			},
+			currentlySnapshot(effectData) {
+				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(effectData?.[1] ?? 0, 3)}</scaleap>`;
+			},
+		},
+		watch(effect) {
+			return effect.source.value?.abilityLevels.value.w;
+		},
+		calculateHooks: {
+			postInit: {
+				handler(self, { effectStats }, { calculatedVariables }) {
+					if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).wSnapshotAP !== undefined) {
+						return;
+					}
+
+					const effect = self.getEffect(EffectObjectName.luluWBuff)?.[0];
+					if (effect?.champion.value?.id === 'Lulu') {
+						const [, totalAP] = effect.data.value;
+						const [bonusMS, bonusAS] = Lulu.w.calculateBuff(effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.w ?? 1, totalAP ?? 0);
+						if (!Number.isNaN(bonusMS)) {
+							calculatedVariables.totalBonusPercentMoveSpeed += bonusMS;
+						}
+						if (!Number.isNaN(bonusAS)) {
+							effectStats.bonusAttackSpeedPercent += bonusAS;
+						}
+					}
+				},
+			},
+		},
+	}),
+	[EffectObjectName.luluEPixsAssistance]: defineEffectSpecific<[pixsAssistance: number]>({
+		setupData(data) {
+			return [clamp(0, data?.[0] ?? 0, 1)];
+		},
+		onValueUpdate(value, self) {
+			if (value && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE) {
+				(self.internalData.value as IInternalDataOf<'Lulu'>).applyE = 0;
+			}
+		},
+		sourceControls: {
+			invalidMessage: (source) => {
+				if (source.listedChampion.value?.id !== ('Lulu' satisfies IChampionId)) {
+					return "it's not Lulu";
+				}
+			},
+		},
+		watch(effect) {
+			const source = effect.source.value;
+			if (!source) {
+				return '';
+			}
+			const { total } = source.stats.value;
+			const { dealt } = source.damageIOVars.value;
+			return `${source.level.value}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}`;
+		},
+		isAppliedBySelf(self) {
+			return self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE;
+		},
+		variables: defineVariables({
+			known: {
+				OnHitDamage: [],
+			},
+			calculate(self) {
+				if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE) {
+					return {
+						OnHitDamage: {
+							value: Lulu.e.calculateOnHitDamage(self.champion.value, self)[0],
+						},
+					};
+				}
+
+				const effect = self.getEffect(EffectObjectName.luluEPixsAssistance)?.[0];
+				const onHitDamage = effect?.champion.value?.id === 'Lulu' ? Lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value)[0] : 0;
+				return {
+					OnHitDamage: {
+						value: onHitDamage,
+					},
+				};
+			},
+			meta: {
+				OnHitDamage: {
+					isCustom: true,
+					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+						ticks: 3,
+					},
+				},
+			},
+		}),
+		basicAttackVars(self, { onHit }, _effectData, effect) {
+			if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE) {
+				return;
+			}
+
+			if (effect.champion.value?.id === 'Lulu') {
+				const [onHitDamage, ticks] = Lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value);
+				if (!Number.isNaN(onHitDamage)) {
+					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks }, source: effect.source.value });
+				}
+			}
+		},
+	}),
+	[EffectObjectName.luluRWildGrowth]: defineEffectSpecific<[wildGrowth: number, totalAP?: number]>({
+		setupData(data) {
+			return [clamp(0, data?.[0] ?? 0, 1), Math.max(0, data?.[1] ?? 0)];
+		},
+		onValueUpdate(value, self) {
+			if (value && (self.internalData.value as IInternalDataOf<'Lulu'>).rSnapshotAP !== undefined) {
+				(self.internalData.value as IInternalDataOf<'Lulu'>).rSnapshotAP = undefined;
+			}
+		},
+		sourceControls: {
+			invalidMessage: (source) => {
+				if (source.listedChampion.value?.id !== ('Lulu' satisfies IChampionId)) {
+					return "it's not Lulu";
+				}
+			},
+		},
+		effectControls: {
+			refresh(source) {
+				const effect = source.getEffect(EffectObjectName.luluRWildGrowth)?.[0] ?? source.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluRWildGrowth), [1]);
+				effect.data.value[1] = effect.source.value?.stats.value.total.abilityPower ?? 0;
+			},
+			currentlySnapshot(effectData) {
+				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(effectData?.[1] ?? 0, 3)}</scaleap>`;
+			},
+		},
+		watch(effect) {
+			return effect.source.value?.abilityLevels.value.r;
+		},
+		calculateHooks: {
+			postInit: {
+				handler(self, { effectStats }, { effectVars }) {
+					if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).rSnapshotAP !== undefined) {
+						return;
+					}
+
+					const effect = self.getEffect(EffectObjectName.luluRWildGrowth)?.[0];
+					if (effect?.champion.value?.id === 'Lulu') {
+						const [, totalAP] = effect.data.value;
+						const bonusHP = Lulu.r.calculateBonusHP(effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.r ?? 1, totalAP ?? 0);
+						if (!Number.isNaN(bonusHP)) {
+							effectVars.luluRBonusHP = bonusHP;
+							effectStats.hp += bonusHP;
+						}
+					}
+				},
+			},
+			preBonus: {
+				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables, effectVars, miscDebug }) {
+					if (effectVars.luluRBonusHP && calculatedVariables.riftmakerBonusHPToAP) {
+						const ap = effectVars.luluRBonusHP * calculatedVariables.riftmakerBonusHPToAP;
+						itemPassivesStats.abilityPower += ap;
+						itemTotalStats.abilityPower += ap;
+						calculatedVariables.riftmakerVoidInfusion! += ap;
+						calculatedVariables.apMultipliersBase += ap;
+						miscDebug.riftmakerBonusHp! += effectVars.luluRBonusHP;
+					}
+				},
+			},
 		},
 	}),
 } satisfies IHypotheticalEffectSpecifics;

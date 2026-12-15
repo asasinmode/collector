@@ -298,6 +298,18 @@
 			"description": "This unit has bonus damage on their attacks.",
 			"dataKey": "Characters/Ivern/Spells/IvernWAbility/IvernW"
 		},
+		"LuluWBuff": {
+			"description": "This unit's attack and Move Speed is increased.",
+			"dataKey": "Characters/Lulu/Spells/LuluWAbility/LuluWBuff"
+		},
+		"LuluEShield": {
+			"description": "Pix is following this unit and shielding it from incoming damage. When this unit attacks, Pix will aid this unit instead of Lulu.",
+			"dataKey": "Characters/Lulu/Spells/LuluEAbility/LuluEShield"
+		},
+		"LuluR": {
+			"description": "This unit's health is increased and they will periodically slow nearby enemies.",
+			"dataKey": "Characters/Lulu/Spells/LuluRAbility/LuluR"
+		},
 		"lolcalc6694BitterCold": {
 			"description": "This unit is slowed.",
 			"dataKey": "lolcalc6694BitterCold"

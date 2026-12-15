@@ -249,6 +249,19 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 	Lucian: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Lucian', 'w', 0), 'isWMSActive', 'Vigilance (attacked W target)'),
 	},
+	Lulu: {
+		config: lazyChampionConfig('Lulu', (Lulu) => [
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Lulu', 'w', 0), 'wSnapshotAP', "Lulu's Assistance", true, undefined, undefined, {
+				effectControlsProps: Lulu.w.effectControls,
+			}),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Lulu', 'e', 0), 'applyE', "Pix's Assistance", true, undefined, undefined, {
+				onUpdate: Lulu.e.onComponentUpdateValue,
+			}),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Lulu', 'r', 0), 'rSnapshotAP', 'Wild Growth', true, undefined, undefined, {
+				effectControlsProps: Lulu.r.effectControls,
+			}),
+		]),
+	},
 	Malphite: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Malphite', 'passive', 0), 'isPassiveActive', 'Granite Shield (used for W calc)'),
 	},

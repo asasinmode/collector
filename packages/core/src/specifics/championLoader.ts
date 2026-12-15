@@ -30,6 +30,7 @@ export const IMPLEMENTED_CHAMPION_IDS: IChampionId[] = [
 	'Draven',
 	'Neeko',
 	'Corki',
+	'Lulu',
 ];
 IMPLEMENTED_CHAMPION_IDS.sort((a, b) => CHAMPIONS[a].name.localeCompare(CHAMPIONS[b].name));
 
@@ -37,7 +38,7 @@ const championSpecificCache = new Map<IChampionId, Promise<IChampionSpecific<any
 const loadedChampionSpecificCache = new Map<IChampionId, IChampionSpecific<any> | undefined>();
 const loadedChampionSpecificVersion = ref(0);
 
-/* In Vite/browser builds, exclude non-champion helpers and the 12 specifics statically imported by `effect.ts` (which register themselves via `registerLoadedChampionSpecifics`) so Rolldown splits the remaining champion specifics cleanly without ineffective dynamic import warnings. In Node.js, `import.meta.env` is undefined and falls back to native dynamic `import()`. */
+/* In Vite/browser builds, exclude non-champion helpers and the specifics statically imported by `effect.ts` (which register themselves via `registerLoadedChampionSpecifics`) so Rolldown splits the remaining champion specifics cleanly without ineffective dynamic import warnings. In Node.js, `import.meta.env` is undefined and falls back to native dynamic `import()`. */
 const viteChampionModules: Record<string, () => Promise<{ default?: IChampionSpecific<any> }>> | undefined = (import.meta as { env?: unknown }).env
 	? // @ts-ignore Vite build-time glob macro (typed by vite/client in website, absent in root Node tsconfig)
 		import.meta.glob<{ default?: IChampionSpecific<any> }>([
@@ -50,6 +51,7 @@ const viteChampionModules: Record<string, () => Promise<{ default?: IChampionSpe
 			'!./champion/Ivern.ts',
 			'!./champion/Jayce.ts',
 			'!./champion/Lissandra.ts',
+			'!./champion/Lulu.ts',
 			'!./champion/Nami.ts',
 			'!./champion/Nasus.ts',
 			'!./champion/Nunu.ts',

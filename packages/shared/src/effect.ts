@@ -55,6 +55,8 @@ export interface IStatsCalculationEffectVars extends Pick<
 	jayceRShreddedMR?: number;
 	/** bonus ms % from Orianna' w */
 	oriannaWBonusMS?: number;
+	/** bonus hp from Lulu's r */
+	luluRBonusHP?: number;
 }
 
 /**
@@ -128,6 +130,9 @@ export const EffectObjectName = {
 	vladimirRHemoplague: 'VladimirHemoplagueDebuff',
 	corkiEGatlingGun: 'Gatling_Gun',
 	ivernWBrushmaker: 'IvernW',
+	luluWBuff: 'LuluWBuff',
+	luluEPixsAssistance: 'LuluEShield',
+	luluRWildGrowth: 'LuluR',
 } as const;
 
 export type EffectObjectName = (typeof EffectObjectName)[keyof typeof EffectObjectName];
@@ -145,7 +150,7 @@ export const RETIRED_EFFECT_STRINGIFY_IDS: readonly string[] = [
 ];
 
 /**
- * manually assigned permanent stringification IDs for every effect in `EffectObjectName` (next free: `0Q`)
+ * manually assigned permanent stringification IDs for every effect in `EffectObjectName` (next free: `0T`)
  * when removing an effect, move its ID into `RETIRED_EFFECT_STRINGIFY_IDS` instead of reusing it
  */
 export const EFFECT_STRINGIFY_IDS = {
@@ -199,6 +204,9 @@ export const EFFECT_STRINGIFY_IDS = {
 	[EffectObjectName.vladimirRHemoplague]: '0N',
 	[EffectObjectName.corkiEGatlingGun]: '0O',
 	[EffectObjectName.ivernWBrushmaker]: '0P',
+	[EffectObjectName.luluWBuff]: '0Q',
+	[EffectObjectName.luluEPixsAssistance]: '0R',
+	[EffectObjectName.luluRWildGrowth]: '0S',
 } satisfies Record<EffectObjectName, string>;
 
 export const EFFECT_STRINGIFY_ID_TO_OBJECT_NAME: Record<string, EffectObjectName> = {};
