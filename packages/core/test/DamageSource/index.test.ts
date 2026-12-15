@@ -653,7 +653,7 @@ test('isResultsCopy uses non-reactive holders and invalidates cached getters on 
 	assert.equal(isRef(sourceCopy.stats), true);
 	assert.equal(isRef(sourceCopy.champion), true);
 
-	// Reading before champion is assigned should invalidate once champion is set
+	/* Reading before champion is assigned should invalidate once champion is set */
 	const statsWithoutChampion = targetCopy.stats.value;
 	targetCopy.champion.value = target.champion.value;
 	sourceCopy.champion.value = source.champion.value;
@@ -661,24 +661,24 @@ test('isResultsCopy uses non-reactive holders and invalidates cached getters on 
 	assert.notEqual(statsBeforeEffects, statsWithoutChampion);
 	assert.equal(targetCopy.stats.value, statsBeforeEffects);
 
-	// applyEffectsFromTo reads targetCopy.stats (Rell passive) before adding effects, then subsequent reads must reflect the new shred
+	/* applyEffectsFromTo reads targetCopy.stats (Rell passive) before adding effects, then subsequent reads must reflect the new shred */
 	applyEffectsFromTo(source, targetCopy);
 	const statsAfterEffects = targetCopy.stats.value;
 	assert.notEqual(statsAfterEffects, statsBeforeEffects);
 	assert.ok(statsAfterEffects.total.armor < statsBeforeEffects.total.armor);
 
-	// Unwrapped isActive and resultVariables on computed.effects without Vue reactive proxy unwrapping
+	/* Unwrapped isActive and resultVariables on computed.effects without Vue reactive proxy unwrapping */
 	const copiedSlowEffect = targetCopy.computed.effects.value.find((effect) => effect.abilityId.id === EffectObjectName.slowPercent);
 	assert.ok(copiedSlowEffect);
 	assert.equal(copiedSlowEffect.isActive, 30);
 	assert.ok(copiedSlowEffect.resultVariables instanceof Map);
 	assert.ok(copiedSlowEffect.resultVariables.has('Slow'));
 
-	// Replacing effect data invalidates isActive and stats
+	/* Replacing effect data invalidates isActive and stats */
 	targetCopy.getEffect(EffectObjectName.slowPercent)![0].data.value = [0];
 	assert.equal(copiedSlowEffect.isActive, 0);
 
-	// Setting calculationDamageTarget and mutating target invalidates sourceCopy cached getters
+	/* Setting calculationDamageTarget and mutating target invalidates sourceCopy cached getters */
 	const basicAttackWithoutTarget = sourceCopy.basicAttackVars.value;
 	targetCopy.calculationDamageTarget.value = source;
 	sourceCopy.calculationDamageTarget.value = targetCopy;
