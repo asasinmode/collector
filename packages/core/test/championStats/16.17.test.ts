@@ -159,7 +159,7 @@ test('16.17 adaptive force', async (t) => {
 
 	await t.test('staff of flowing water', async () => {
 		const damageSource = await setupDamageSource(fixture, 'Lulu', {
-			...sourceCommon,
+			runes: sourceCommon.runes,
 			items: [ITEMS_BY_NAME.staffOfFlowingWater, ITEMS_BY_NAME.hearthboundAxe, ITEMS_BY_NAME.hearthboundAxe],
 			internalItemData: { rapids: 1 } satisfies IInternalItemDataOf<'staffOfFlowingWater'>,
 		});
@@ -176,7 +176,7 @@ test('16.17 adaptive force', async (t) => {
 	/* passive doesn't count but rabadon passive from it does */
 	await t.test('staff of flowing water, rabadon', async () => {
 		const damageSource = await setupDamageSource(fixture, 'Lulu', {
-			...sourceCommon,
+			runes: sourceCommon.runes,
 			items: [ITEMS_BY_NAME.rabadon, ITEMS_BY_NAME.staffOfFlowingWater, ITEMS_BY_NAME.bloodthirster, ITEMS_BY_NAME.trinity, ITEMS_BY_NAME.deathsDance, ITEMS_BY_NAME.experimentalHexplate],
 			internalItemData: { rapids: 1 } satisfies IInternalItemDataOf<'staffOfFlowingWater'>,
 		});

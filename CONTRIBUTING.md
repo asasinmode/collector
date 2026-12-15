@@ -128,6 +128,14 @@ There is an additional stringification constraint - some effects/abilities point
 
 Making breaking changes to order parsing is not necessarily forbidden, but definitely advised against. Not sure what to do if an effect gets removed yet, or if bumping `useCalculatorState.ts`' `STATE_VERSION` should keep support for parsing old ones.
 
+#### stat snapshots
+
+Some abilities and effects scale with a stat that can feed back into itself when applied (for example AP -> MS -> Swiftmarch -> AP on Nami passive, Mel W, and Lulu W, or AP -> HP -> Riftmaker -> AP on Lulu R), or snapshot a stat at the moment of activation (like Akali passive attack range). Because calculating them dynamically would create a circular dependency or fail to model reapplication in game, their scaling input is snapshotted instead:
+
+- In `IChampionInternalDataMap` (`packages/core/src/specifics/champion.ts`), the fields are typed with `IStatSnapshot`. `undefined` means inactive; a number holds the snapshotted stat value used in calculation.
+- In `setupData`, preserve `undefined` when inactive and clamp to `Math.max(0, ...)` when set.
+- Wire `effectControls` (`model`, `refresh`, `currentlySnapshot`) on the ability/effect specific so toggling it on snapshots the current stat and clicking refresh re-snapshots it with any newly gained stats (re-applies it with current stats).
+
 ### tests
 
 There are tests. One small one in **@lolcalc/shared** and a lot more robust ones in **@lolcalc/core**. They are made with node's [builtin test runner](https://nodejs.org/api/test.html) and should keep using it, unless a good reason to use something like [vitest](https://vitest.dev/) arises.

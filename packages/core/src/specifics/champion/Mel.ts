@@ -12,7 +12,7 @@ import { defineChampionVariables } from './shared.ts';
 export default {
 	setupData(self) {
 		return {
-			wMSTotalAP: self.internalData.value.wMSTotalAP !== undefined ? Math.max(0, self.internalData.value.wMSTotalAP) : undefined,
+			wSnapshotAP: self.internalData.value.wSnapshotAP !== undefined ? Math.max(0, self.internalData.value.wSnapshotAP) : undefined,
 		};
 	},
 	passive: {
@@ -66,21 +66,21 @@ export default {
 			model: (self) =>
 				computed({
 					get() {
-						return self.internalData.value.wMSTotalAP === undefined ? 0 : 1;
+						return self.internalData.value.wSnapshotAP === undefined ? 0 : 1;
 					},
 					set(value) {
 						if (value) {
-							self.internalData.value.wMSTotalAP = self.stats.value.total.abilityPower;
+							self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
 						} else {
-							self.internalData.value.wMSTotalAP = undefined;
+							self.internalData.value.wSnapshotAP = undefined;
 						}
 					},
 				}),
 			refresh(self) {
-				self.internalData.value.wMSTotalAP = self.stats.value.total.abilityPower;
+				self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
 			},
 			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${self.stats.value.championPassive.moveSpeed === undefined ? self.stats.value.total.abilityPower : roundNumber(self.internalData.value.wMSTotalAP ?? 0, 3)}</scaleap>`;
+				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${self.stats.value.championPassive.moveSpeed === undefined ? self.stats.value.total.abilityPower : roundNumber(self.internalData.value.wSnapshotAP ?? 0, 3)}</scaleap>`;
 			},
 		} satisfies IEffectControlsProps<[], 'Mel'>,
 		variables: defineChampionVariables<'Mel', typeof IMel, 'w'>()({
@@ -141,15 +141,15 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, _stats, { calculatedVariables }) {
-				const { wMSTotalAP } = self.internalData.value;
-				if (wMSTotalAP === undefined) return;
+				const { wSnapshotAP } = self.internalData.value;
+				if (wSnapshotAP === undefined) return;
 
 				const ms = championAbilityVariableValue('TotalMS', {
 					abilityKey: 'w',
 					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
 					allAbilitiesVariants: self.allAbilityVariants.value,
 					abilityLevel: self.abilityLevels.value.w,
-					damageSource: { level: { value: self.level.value }, stats: { value: { total: { abilityPower: wMSTotalAP } } } } as DamageSource,
+					damageSource: { level: { value: self.level.value }, stats: { value: { total: { abilityPower: wSnapshotAP } } } } as DamageSource,
 				});
 				if (typeof ms.value === 'number') {
 					calculatedVariables.totalBonusPercentMoveSpeed += ms.value;

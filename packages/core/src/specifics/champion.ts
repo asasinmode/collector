@@ -78,12 +78,20 @@ export interface IChampionAbilityVariantDataOverrides {
 	isImmobilizing?: boolean;
 }
 
+/**
+ * stat value snapshotted on apply/refresh via `effectControls`
+ * used when an effect scales with a stat that can feed back into itself (e.g. AP -> MS -> Swiftmarch -> AP, AP -> HP -> Riftmaker -> AP) or snapshots a stat at the moment of application (e.g. Akali passive attack range)
+ * `undefined` when inactive; a number holds the snapshotted value used in calculation.
+ * see `CONTRIBUTING.md#stat-snapshots`.
+ */
+export type IStatSnapshot = number;
+
 export interface IChampionInternalDataMap {
 	TargetDummy: IChampionStats & {
 		/** hp/armor/mr will be counted as bonus. Check the checkbox that manages this in the dummy config element for more info */
 		imitateInGame: number;
 	};
-	Akali: { isPassiveMSActive: number; passiveRangeSnapshot?: number; wMSProgress: number };
+	Akali: { isPassiveMSActive: number; passiveSnapshotRange?: IStatSnapshot; wMSProgress: number };
 	Akshan: { passiveMSProgress: number };
 	Ambessa: { hasPassiveStack: number };
 	Amumu: { applyPassive: number };
@@ -127,22 +135,13 @@ export interface IChampionInternalDataMap {
 	Lissandra: { applyZombieSlow: number };
 	Locke: { rStacks: number };
 	Lucian: { isWMSActive: number };
+	Lulu: { wSnapshotAP?: IStatSnapshot; applyE: number; rSnapshotAP?: IStatSnapshot };
 	Malphite: { isPassiveActive: number };
-	Mel: {
-		/** same as Nami `passiveMSTotalAP` */
-		wMSTotalAP?: number;
-	};
+	Mel: { wSnapshotAP?: IStatSnapshot };
 	Milio: { passiveAllySourceId: string; _passiveAllyAD: ComputedRef<number> };
 	Mordekaiser: { isPassiveMSActive: number };
 	Naafiri: { passiveStacks: number };
-	Nami: {
-		passiveMSProgress: number;
-		/**
-		 * passive MS needs total AP. Snapshot it on the config element's `calculate/recalculate` press, then use it in calculation
-		 * basically lets you do something like: apply passive -> you gain stats -> apply passive again with the stats you have from the previous application
-		 */
-		passiveMSTotalAP?: number;
-	};
+	Nami: { passiveMSProgress: number; passiveSnapshotAP?: IStatSnapshot };
 	MonkeyKing: { passiveStacks: number };
 	Nasus: { wProgress: number };
 	Neeko: { wMSActive: number };

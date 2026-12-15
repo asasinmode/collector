@@ -29,7 +29,7 @@ export default {
 	setupData(self) {
 		return {
 			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
-			passiveMSTotalAP: self.internalData.value.passiveMSTotalAP !== undefined ? Math.max(0, self.internalData.value.passiveMSTotalAP) : undefined,
+			passiveSnapshotAP: self.internalData.value.passiveSnapshotAP !== undefined ? Math.max(0, self.internalData.value.passiveSnapshotAP) : undefined,
 		};
 	},
 	w: {
@@ -50,17 +50,17 @@ export default {
 			model: (self) =>
 				computed({
 					get() {
-						return self.internalData.value.passiveMSTotalAP !== undefined;
+						return self.internalData.value.passiveSnapshotAP !== undefined;
 					},
 					set(value) {
 						if (value) {
-							self.internalData.value.passiveMSTotalAP = self.stats.value.total.abilityPower;
+							self.internalData.value.passiveSnapshotAP = self.stats.value.total.abilityPower;
 							const effect = self.getEffect(EffectObjectName.namiPSurgingTides)?.[0];
 							if (effect) {
 								effect.data.value[0] = 0;
 							}
 						} else {
-							self.internalData.value.passiveMSTotalAP = undefined;
+							self.internalData.value.passiveSnapshotAP = undefined;
 						}
 					},
 				}),
@@ -69,10 +69,10 @@ export default {
 				if (effect) {
 					effect.data.value[0] = 0;
 				}
-				self.internalData.value.passiveMSTotalAP = self.stats.value.total.abilityPower;
+				self.internalData.value.passiveSnapshotAP = self.stats.value.total.abilityPower;
 			},
 			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${self.stats.value.championPassive.moveSpeed === undefined ? self.stats.value.total.abilityPower : roundNumber(self.internalData.value.passiveMSTotalAP ?? 0, 3)}</scaleap>`;
+				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${self.stats.value.championPassive.moveSpeed === undefined ? self.stats.value.total.abilityPower : roundNumber(self.internalData.value.passiveSnapshotAP ?? 0, 3)}</scaleap>`;
 			},
 		},
 		derivedMS: ((progress, self) => self?.stats.value.championPassive.moveSpeed ?? passiveCalculateMS(self.champion.value!, progress, self.stats.value.total.abilityPower)) satisfies IDeriveProgressFn,
@@ -99,12 +99,12 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const { passiveMSProgress, passiveMSTotalAP } = self.internalData.value;
-				if (passiveMSTotalAP === undefined) {
+				const { passiveMSProgress, passiveSnapshotAP } = self.internalData.value;
+				if (passiveSnapshotAP === undefined) {
 					return;
 				}
 
-				const bonusMS = passiveCalculateMS(self.champion.value!, passiveMSProgress, passiveMSTotalAP);
+				const bonusMS = passiveCalculateMS(self.champion.value!, passiveMSProgress, passiveSnapshotAP);
 
 				if (!Number.isNaN(bonusMS)) {
 					championPassiveStats.moveSpeed = bonusMS;

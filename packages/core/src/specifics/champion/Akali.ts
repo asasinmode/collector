@@ -12,7 +12,7 @@ import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf } fro
 import { defineChampionVariables } from './shared.ts';
 
 function passivePreSnapshotRange(self: DamageSource<'Akali'>): number {
-	const preMultipliersNoPassive = self.stats.value.totalPreMultipliers.attackRange - (self.internalData.value.passiveRangeSnapshot ?? 0);
+	const preMultipliersNoPassive = self.stats.value.totalPreMultipliers.attackRange - (self.internalData.value.passiveSnapshotRange ?? 0);
 
 	let rfcWithoutPassive = 0;
 	if ((self.internalItemData.value as IInternalItemDataOf<'rfc'>)?.sharpshooter) {
@@ -41,7 +41,7 @@ export default {
 	setupData(self) {
 		return {
 			isPassiveMSActive: clamp(0, Math.round(self.internalData.value.isPassiveMSActive ?? 0), 1),
-			passiveRangeSnapshot: Math.max(0, Math.round(self.internalData.value.passiveRangeSnapshot ?? 0)),
+			passiveSnapshotRange: Math.max(0, Math.round(self.internalData.value.passiveSnapshotRange ?? 0)),
 			wMSProgress: clamp(0, Math.round(self.internalData.value.wMSProgress ?? 0), 100),
 		};
 	},
@@ -57,21 +57,21 @@ export default {
 			model: (self) =>
 				computed({
 					get() {
-						return self.internalData.value.passiveRangeSnapshot ? 1 : 0;
+						return self.internalData.value.passiveSnapshotRange ? 1 : 0;
 					},
 					set(value) {
 						if (value) {
-							self.internalData.value.passiveRangeSnapshot = passivePreSnapshotRange(self);
+							self.internalData.value.passiveSnapshotRange = passivePreSnapshotRange(self);
 						} else {
-							self.internalData.value.passiveRangeSnapshot = undefined;
+							self.internalData.value.passiveSnapshotRange = undefined;
 						}
 					},
 				}),
 			refresh(self) {
-				self.internalData.value.passiveRangeSnapshot = passivePreSnapshotRange(self);
+				self.internalData.value.passiveSnapshotRange = passivePreSnapshotRange(self);
 			},
 			currentlySnapshot(_effectData, self) {
-				return `currently snapshot: <const>%i:${STAT_ICON.attackRange}% ${Math.floor(self.internalData.value.passiveRangeSnapshot ?? 0)}</const>`;
+				return `currently snapshot: <const>%i:${STAT_ICON.attackRange}% ${Math.floor(self.internalData.value.passiveSnapshotRange ?? 0)}</const>`;
 			},
 		} satisfies IEffectControlsProps<[], 'Akali'>,
 	},
@@ -175,7 +175,7 @@ export default {
 	calculateHooks: {
 		postInit: {
 			handler(self, { championPassiveStats }) {
-				championPassiveStats.attackRange = self.internalData.value.passiveRangeSnapshot;
+				championPassiveStats.attackRange = self.internalData.value.passiveSnapshotRange;
 			},
 		},
 		onChampionPassive: {

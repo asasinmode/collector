@@ -57,7 +57,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Akali', 'passive', 0), 'isPassiveMSActive', 'MS active (towards/after crossing the ring)'),
 			booleanConfigEl(
 				GameAbilityId.build(AbilityType.champion, 'Akali', 'passive', 0),
-				'passiveRangeSnapshot',
+				'passiveSnapshotRange',
 				'attack range active (after crossing the ring)',
 				false,
 				undefined,
@@ -254,7 +254,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 	},
 	Mel: {
 		config: lazyChampionConfig('Mel', (Mel) =>
-			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mel', 'w', 0), 'wMSTotalAP', 'Rebuttal move speed', true, undefined, undefined, {
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mel', 'w', 0), 'wSnapshotAP', 'Rebuttal move speed', true, undefined, undefined, {
 				effectControlsProps: Mel.w.extraControls,
 			}),
 		),
@@ -501,7 +501,11 @@ for (const [effectObjectName, effectSpecific] of EFFECT_SPECIFICS_OBJECT_ENTRIES
 							effectControlsProps: effectSpecific.effectControls,
 							selectEffectSourceProps: effectSpecific.sourceControls,
 						})
-					: booleanConfigEl(abilityId, 0, label, false, undefined, effectSpecific.componentTooltip, { onUpdate: effectSpecific.onValueUpdate, selectEffectSourceProps: effectSpecific.sourceControls });
+					: booleanConfigEl(abilityId, 0, label, false, undefined, effectSpecific.componentTooltip, {
+							onUpdate: effectSpecific.onValueUpdate,
+							effectControlsProps: effectSpecific.effectControls,
+							selectEffectSourceProps: effectSpecific.sourceControls,
+						});
 	}
 }
 
