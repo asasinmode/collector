@@ -24,8 +24,8 @@ export function modifyByResists(value: number, flatPen: number, percentPen: numb
 }
 
 export interface IModifiedDamageOptions {
-	/** populated with damage after Stage 2 & Stage 3 (pre-flat-reduction, pre-resists); used for Amumu's Curse */
-	out?: { preResistDamage?: number };
+	/** populated with intermediate damage values: `stage2Damage` after Stage 2 (used for Corki passive) and `preResistDamage` after Stage 2 & Stage 3 (used for Amumu's Curse) */
+	out?: { preResistDamage?: number; stage2Damage?: number };
 	/** skip Stage 3 target damage amplifiers (`taken.ampMult`); used for Amumu's Curse true damage which already inherited them from its triggering magic hit */
 	skipTargetAmps?: boolean;
 }
@@ -45,16 +45,22 @@ export function calculateModifiedDamage(
 	const out = options?.out;
 	if (rawValue <= 0 || !Number.isFinite(rawValue)) {
 		if (out) {
+			out.stage2Damage = rawValue;
 			out.preResistDamage = rawValue;
 		}
 		return rawValue;
 	}
 
 	if (modifyMeta.ticks && modifyMeta.ticks > 1) {
-		const tickOut: { preResistDamage?: number } | undefined = out ? {} : undefined;
+		const tickOut: { preResistDamage?: number; stage2Damage?: number } | undefined = out ? {} : undefined;
 		const singleTick = calculateModifiedDamage(rawValue / modifyMeta.ticks, damageType, source, target, { ...modifyMeta, ticks: 1 }, { ...options, out: tickOut });
-		if (out && tickOut?.preResistDamage !== undefined) {
-			out.preResistDamage = tickOut.preResistDamage * modifyMeta.ticks;
+		if (out) {
+			if (tickOut?.stage2Damage !== undefined) {
+				out.stage2Damage = tickOut.stage2Damage * modifyMeta.ticks;
+			}
+			if (tickOut?.preResistDamage !== undefined) {
+				out.preResistDamage = tickOut.preResistDamage * modifyMeta.ticks;
+			}
 		}
 		return singleTick * modifyMeta.ticks;
 	}
@@ -74,6 +80,15 @@ export function calculateModifiedDamage(
 						? dealt.additiveAmp.itemActive
 						: 0;
 
+	if (modifyMeta.fromBasicAttackStage2) {
+		const damage = rawValue * (1 + dealt.additiveAmp.all + (taken?.attackerAdditiveAmp ?? 0)) * dealt.physicalBasicAttackMult;
+		if (out) {
+			out.stage2Damage = damage;
+			out.preResistDamage = damage;
+		}
+		return damage;
+	}
+
 	// Stage 2: Attacker boosts (applies to physical, magic, and true)
 	let damage = rawValue * (1 + dealt.additiveAmp.all + (taken?.attackerAdditiveAmp ?? 0) + sourceAdditiveAmp);
 
@@ -83,6 +98,10 @@ export function calculateModifiedDamage(
 
 	if ((resolvedType === VariableType.magic || resolvedType === VariableType.true) && dealt.shadowflameCrit) {
 		damage *= 1 + dealt.shadowflameCritBonus * (1 - (taken?.critDamageReduction ?? 0));
+	}
+
+	if (out) {
+		out.stage2Damage = damage;
 	}
 
 	// Stage 3: Pre-resist percentage multipliers (target amps apply to direct true damage too; reductions are non-true only)
@@ -159,6 +178,7 @@ export function sourceDamageIOVars(self: DamageSource, target: DamageSource | un
 			shadowflameCrit: false,
 			shadowflameCritBonus: 0,
 			reductionMult: 1,
+			attackBonusTrueDamageRatio: 0,
 		},
 		taken: {
 			attackerAdditiveAmp: 0,
@@ -202,7 +222,7 @@ export interface IBasicAttackVarsOptions {
 //   ardent censer, fiendhunter bolts, guinsoo, recurve bow
 //   check tiamat items damage
 // champions
-//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
+//   sion passive, ashe passive, akshan passive, braum passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
 //   jhin passive, senna passive
 //   kayn passive assassin at the start of combat
 /** everything needed for basic attacks results section */
@@ -274,14 +294,23 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		}
 	}
 
+	const attackBonusTrueRatio = self.damageIOVars.value.dealt.attackBonusTrueDamageRatio;
+	if (attackBonusTrueRatio > 0) {
+		raw.true += attack.physical * attackBonusTrueRatio;
+	}
+
 	raw.total = raw.physical + raw.magic + raw.true;
 	raw.dps = (raw.total + periodicRawPerAttack) * totalStats.attackSpeed;
 
+	const attackNormalPhysicalOut: { stage2Damage?: number } = {};
+	const attackCritPhysicalOut: { stage2Damage?: number } = {};
 	const attackMagicOut: { preResistDamage?: number } = {};
-	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' });
-	const attackCritPhysical = calculateModifiedDamage(attack.physical * totalStats.critDamageMultiplier, VariableType.physical, self, target, { source: 'basicAttack', isNativeCrit: true });
+	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' }, { out: attackNormalPhysicalOut });
+	const attackCritPhysical = calculateModifiedDamage(attack.physical * totalStats.critDamageMultiplier, VariableType.physical, self, target, { source: 'basicAttack', isNativeCrit: true }, { out: attackCritPhysicalOut });
 	const attackMagic = calculateModifiedDamage(attack.magic, VariableType.magic, self, target, { source: 'basicAttack' }, { out: attackMagicOut });
 	const attackTrue = calculateModifiedDamage(attack.true, VariableType.true, self, target, { source: 'basicAttack' });
+	const attackNormalBonusTrue = attackBonusTrueRatio > 0 ? (attackNormalPhysicalOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
+	const attackCritBonusTrue = attackBonusTrueRatio > 0 ? (attackCritPhysicalOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
 
 	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
 	const selfTotalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + selfOnHitPreResistMagic;
@@ -292,7 +321,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const normal: IBasicAttackVars['normal'] = {
 		physical: attackNormalPhysical + onHit.physical,
 		magic: attackMagic + onHit.magic,
-		true: attackTrue + onHit.true + amumuCurseTrueDamage,
+		true: attackTrue + attackNormalBonusTrue + onHit.true + amumuCurseTrueDamage,
 		total: 0,
 		dps: 0,
 	};
@@ -300,7 +329,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const crit: IBasicAttackVars['crit'] = {
 		physical: attackCritPhysical + onHit.physical,
 		magic: normal.magic,
-		true: normal.true,
+		true: attackTrue + attackCritBonusTrue + onHit.true + amumuCurseTrueDamage,
 		total: 0,
 		dps: 0,
 	};
@@ -308,7 +337,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const average: IBasicAttackVars['average'] = {
 		physical: normal.physical * (1 - totalStats.critChance) + crit.physical * totalStats.critChance,
 		magic: normal.magic,
-		true: normal.true,
+		true: normal.true * (1 - totalStats.critChance) + crit.true * totalStats.critChance,
 		total: 0,
 		dps: 0,
 	};
@@ -331,6 +360,7 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 	GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),
+	GameAbilityId.build(AbilityType.champion, 'Corki', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Fizz', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Kassadin', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Warwick', 'passive', 0),

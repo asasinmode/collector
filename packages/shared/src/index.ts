@@ -421,6 +421,8 @@ export interface IVariableModifyMeta {
 	/** for when the damage is over time or is dealt in multiple instances (like Liandry burn).
 	 * With that Liandry example, its damage variable of % health burn is shown per second, but Fizz's passive reduces every tick of it (and it ticks twice a second) so the `ticks: 2` indicates how many times Fizz's passive flat damage reduction needs to apply to the variable value displayed to the users */
 	ticks?: number;
+	/** for derived bonus true damage from a physical basic attack's Stage 2 damage (Corki passive): applies Stage 2 additive amps and `physicalBasicAttackMult` (Hexoptics), skipping Shadowflame and Stage 3 target amps */
+	fromBasicAttackStage2?: boolean;
 }
 
 export interface IDamageIOVars {
@@ -441,6 +443,8 @@ export interface IDamageIOVars {
 		shadowflameCritBonus: number;
 		/** outgoing damage reduction multiplier (e.g. Exhaust 0.65), non-true only */
 		reductionMult: number;
+		/** bonus true damage ratio derived from Stage 2 physical basic attack damage (Corki passive 0.20) */
+		attackBonusTrueDamageRatio: number;
 	};
 	/** incoming damage modifiers computed strictly from this source (never reads calculationDamageTarget to avoid circular ref dependencies) */
 	taken: {

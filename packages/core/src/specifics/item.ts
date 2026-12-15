@@ -3032,6 +3032,9 @@ export const ITEM_SPECIFICS = {
 			meta: {
 				BoltDamage: {
 					type: VariableType.physical,
+					modifyMeta: {
+						source: 'basicAttack',
+					},
 				},
 			},
 			uninteresting: ['Effect3Amount' as any],
@@ -4227,7 +4230,7 @@ export const ITEM_SPECIFICS = {
 		variables: defineVariables({
 			meta: {
 				SpellbladeDamage: {
-					type: VariableType.magic,
+					type: VariableType.physical,
 				},
 			},
 		}),

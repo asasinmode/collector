@@ -35,6 +35,8 @@ When you hit a target, damage is calculated in this order:
 - **Knight's Vow:** Splits the final damage `86%` to the partnered ally and `14%` to the Vow holder. That `14%` arrives as a fresh hit on the holder, so the holder's own armor/MR and nearby amplifiers (like Abyssal Mask) apply to it. Exhaust does not apply a second time.
 - **Damage over time (Liandry's burn):** Nothing is locked in when the burn starts. Every tick recalculates live using whatever boosts, debuffs, or damage reductions are active at that moment. General damage boosts (tested with Liandry, Horizon Focus, and LDR) add together on the burn just like on normal hits, and Shadowflame crits burn ticks using the exact same `+20%` formula (scaled identically by IE and Randuin's).
 - **Amumu's Curse (and true damage):** Deals bonus true damage equal to `10%` of the triggering magic damage **before MR**, but **after** attacker boosts, target amplifiers (Abyssal, Mandate), Celestial Opposition, and Shadowflame (including Randuin's cut on Shadowflame). Works on magic on-hit (Wit's End) as well as abilities. On that true damage hit itself, attacker-side boosts (Horizon Focus) and Shadowflame apply a second time (double-dipping, with Randuin's cutting Shadowflame's bonus again), while target-side modifiers (MR, Mandate, Celestial) do not apply a second time.
+- **Corki's Hextech Munitions (passive, Patch 26.24):** Deals bonus true damage equal to `20%` of the triggering basic attack's or Spellblade's **Stage 2** damage (after base AD / Runaan's `60%`, crit / IE, general attacker additive boosts like Horizon Focus, Hexoptics on physical AAs, and Shadowflame including Randuin's cut on magic Spellblades such as Lich Bane). It ignores non-Spellblade on-hit effects (Wit's End, Muramana Shock), Spear of Shojin, Actualizer, resists, target damage reductions (Celestial Opposition, Steelcaps, Warden's Mail, Randuin's crit cut on AAs), and magic-only target amplifiers (Abyssal Mask). It never double-dips attacker boosts or Shadowflame on the true damage hit. Universal target amplifiers (Bloodsong) apply `0x` to the basic attack's bonus true damage, but `1x` to a Spellblade proc's bonus true damage (and Bloodsong applies its debuff before its own Spellblade + AA damage resolves).
+- **Runaan's Hurricane bolts and physical Spellblades (Patch 26.24):** Runaan's bolts (`60%` AD physical) count as physical basic attacks for Hexoptics (`+10%`), Plated Steelcaps (`-10%`), Warden's Mail, Randuin's Omen (on bolt crits), and Corki's passive, and apply normal on-hit effects (Wit's End, Muramana) but not Spellblade. Physical Spellblade procs (tested on Trinity Force) count as item damage rather than basic attacks: they do **not** benefit from Hexoptics (`+10%`) and are **not** reduced by Plated Steelcaps (`-10%`).
 - **Dragon soul damage procs (Infernal and Hextech):** Both are boosted by Spear of Shojin when triggered by an ability (not when triggered by a basic attack), and neither is boosted by Actualizer. General attacker boosts (such as Horizon Focus, Riftmaker, Liandry, and Haunting Guise) and universal target amps (Mandate) apply normally to Hextech Soul true damage.
 - **Ability-based on-hit effects (Ivern W Brushmaker and Lulu Passive Pix, Patch 26.24):** Count as ability damage for Spear of Shojin (unlike item on-hit effects such as Nashor's Tooth), but are **not** boosted by Actualizer (neither solo nor when granted to an ally). When granted to an ally, raw base damage always scales live from the caster's rank/level and AP (Lulu E does not snapshot amps or AP on cast), while **both** damage multipliers and magic penetration are owned by a **single** champion per hit and never mix between both:
   - **Normal (non-killing) hits:** The caster (Ivern or Lulu) always owns `100%` of the proc's damage multipliers and magic penetration (the attacking ally's amps and penetration are ignored).
@@ -50,7 +52,7 @@ When you hit a target, damage is calculated in this order:
 ### Display and Rounding Quirks
 
 - **Normal hits:** Floating numbers on screen round **down**. The practice dummy's "last hit" readout rounds to the **nearest** whole number (occasionally off by 1 near `.5` to `.8`).
-- **Crit hits:** Floating numbers for normal crits, native ability crits, and Shadowflame crits (including Shadowflame-critted burn ticks and true damage) round to the **nearest** whole number instead of rounding down.
+- **Crit hits:** Floating numbers for normal crits, native ability crits, and Shadowflame crits (including Shadowflame-critted burn ticks and true damage) round to the **nearest** whole number instead of rounding down. Corki's passive true damage inherits crit rounding when triggered by an AA crit or a Shadowflame-critted magic Spellblade (and merges AA + Spellblade true damage into one white popup); Muramana's physical on-hit also merges into a physical AA crit popup and rounds to nearest.
 - **HP lost is slightly unreliable:** On dummies, `HP lost` was off by 1 in several tests (`2-2 AA`, `M1-0 Ab`, `M2-1 Ab`) while `Screen` and `Last hit` matched the true value.
 - **Dummy "last hit" with Randuin's:** On normal attack crits and native ability crits, the dummy's "last hit" readout ignores Randuin's `30%` cut and shows the pre-Randuin damage. On Shadowflame crits, "last hit" includes Randuin's cut normally.
 - **White and yellow popups:** Negative white numbers show damage blocked by Exhaust, Celestial, or Warden's Mail. Warden's Mail and Exhaust round to nearest; Celestial rounds up (`3-3` was 1 higher still) and calculates its popup before Chemtech Soul, Kassadin's passive, Fizz's passive, and Amumu's E. With two reductions, the larger white absorbs the rounding so that screen + both whites equals the rounded pre-reduction damage. Bloodsong's yellow number shows its own damage share (already included in the main number).
@@ -745,3 +747,74 @@ Notice `M8-15B`, `M8-16B`, and `M8-19B`: on a killing blow (`0 HP` dummy), owner
 | M8-19  | Shojin (`0` stacks)           | Immortal Path + Shojin (`4` stacks)            | Lulu (non-killing)  | `146` phys + (`45` + `90`) magic | `282`         |
 | M8-19B | Shojin (`0` stacks)           | Immortal Path + Shojin (`4` stacks)            | Ally (killing blow) | `146` phys + (`78` + `39`) magic |               |
 | M8-20  | Actualizer (active, `+16.5%`) | Immortal Path + Actualizer (inactive)          | Ally (killing blow) | `90` phys + (`44` + `89`) magic  |               |
+
+---
+
+### Block 17: Corki Passive (Hextech Munitions), Runaan's Hurricane Bolts, and Spellblades (Patch 26.24)
+
+Level 18 Corki (`94.5` base AD, `1030` base mana, rank 5 E shredding `-20` armor & `-20` MR at `4` stacks) with non-adaptive rune shards (`attack speed + move speed + flat HP`). Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted. Rows suffixed `-R` record the secondary target dummy hit by a Runaan's Hurricane bolt (`60%` AD = `56.7` raw at base AD).
+
+#### 17A: Resists, Crits, and Target Reductions
+
+| Step   | Attacker items            | Dummy                           | Hit     | Screen (phys / true) | Last hit | HP lost |
+| ------ | ------------------------- | ------------------------------- | ------- | -------------------- | -------- | ------- |
+| 17-0   | (none)                    | plain                           | AA      | 94 / 18              | 113      | 113     |
+| 17-0-R | Runaan                    | plain                           | AA      | 56 / 11              | 68       | 68      |
+| 17-0-R | Runaan                    | plain                           | AA crit | 113 / 23             | 136      | 136     |
+| 17-1   | (none)                    | `100` armor                     | AA      | 47 / 18              | 66       | 66      |
+| 17-1-R | Runaan                    | `100` armor                     | AA      | 28 / 11              | 40       | 39      |
+| 17-1-R | Runaan                    | `100` armor                     | AA crit | 57 / 23              | 79       | 79      |
+| 17-2   | (none)                    | Celestial (`-35%`, active)      | AA      | 61 / 18 (-34)        | 80       | 80      |
+| 17-2-R | Runaan                    | Celestial (`-35%`, active)      | AA      | 36 / 11 (-20)        | 48       | 48      |
+| 17-3   | (none)                    | Steelcaps + Warden (`65` armor) | AA      | 41 / 18 (-10)        | 60       | 60      |
+| 17-3-R | Runaan                    | Steelcaps + Warden (`65` armor) | AA      | 24 / 11 (-6)         | 36       | 36      |
+| 17-4   | IE + `100%` crit (cloaks) | plain                           | AA crit | 390 / 78             | 468      | 467     |
+| 17-4-R | IE + Runaan + `100%` crit | plain                           | AA crit | 234 / 47             | 281      | 280     |
+| 17-5   | IE + `100%` crit (cloaks) | Randuin (`75` armor)            | AA crit | 156 / 78             | 301      | 233     |
+| 17-5-R | IE + Runaan + `100%` crit | Randuin (`75` armor)            | AA crit | 94 / 47              | 180      | 140     |
+
+#### 17B: Attacker Multipliers, Shadowflame, and Bloodsong
+
+| Step    | Attacker items                              | Dummy              | Hit           | Screen (phys / true) | Last hit | HP lost             |
+| ------- | ------------------------------------------- | ------------------ | ------------- | -------------------- | -------- | ------------------- |
+| 17-6    | Horizon Focus (triggered, `+10%`)           | plain              | AA            | 103 / 20             | 125      | 124                 |
+| 17-6-R  | Horizon Focus + Runaan                      | plain              | AA            | 62 / 12              | 75       | 74                  |
+| 17-6-R  | Horizon Focus + Runaan                      | plain              | AA crit       | 125 / 25             | 150      | 149                 |
+| 17-7    | Hexoptics (`500+` range, non-crit)          | plain              | AA            | 164 / 32             | 197      | 197                 |
+| 17-7-R  | Hexoptics + Runaan (`500+` range, non-crit) | plain              | AA            | 98 / 19              | 118      | 118                 |
+| 17-8    | Shojin (`4` stacks, `+12%`)                 | plain              | AA            | 139 / 27             | 167      | 167                 |
+| 17-8-R  | Shojin + Runaan (`4` stacks)                | plain              | AA            | 83 / 16              | 100      | 100                 |
+| 17-9    | Actualizer (active, `+16.5%`)               | plain              | AA            | 94 / 18              | 113      | 113                 |
+| 17-9-R  | Actualizer + Runaan (active)                | plain              | AA            | 56 / 11              | 68       | 68                  |
+| 17-10   | Shadowflame                                 | plain (`< 40%` HP) | AA            | 94 / 18              | 113      |                     |
+| 17-12   | Bloodsong (1st hit, Spellblade + debuff)    | plain              | Spellblade AA | 198 / 38             | 237      | 237 (`1000 -> 763`) |
+| 17-12   | Bloodsong (2nd AA, debuff active)           | plain              | AA            | 99 / 18              | 118      | 118 (`763 -> 645`)  |
+| 17-12   | Bloodsong (2nd AA, debuff active)           | plain              | AA crit       | 198 / 38 (`9` yel)   | 236      | 236 (`287 -> 51`)   |
+| 17-12-R | Bloodsong + Runaan (bolt on debuffed dummy) | plain              | AA            | 59 / 11              | 71       |                     |
+| 17-12-R | Bloodsong + Runaan (bolt on debuffed dummy) | plain              | AA crit       | 119 / 23 (`5` yel)   | 142      |                     |
+| 17-12-R | Bloodsong + Runaan (bolt on debuffed dummy) | `100` resists      | AA            | 29 / 11              | 41       |                     |
+
+#### 17C: Spellblades and Non-Spellblade On-Hit (Wit's End and Muramana)
+
+In `17-16` and `17-16-R`, the dummy had `100` armor and `100` MR. In `17-22`, Corki cast E (`4` stacks = `-20` armor / `-20` MR) to proc Lich Bane, bringing Randuin's dummy to `55` armor and `-20` MR.
+
+| Step    | Attacker items                                  | Dummy                                    | Hit           | Screen (phys / magic / true) | Last hit | HP lost             |
+| ------- | ----------------------------------------------- | ---------------------------------------- | ------------- | ---------------------------- | -------- | ------------------- |
+| 17-13   | Wit's End (`45` magic on-hit)                   | plain                                    | AA            | 94 / 45 / 18                 | 158      | 158                 |
+| 17-13-R | Wit's End + Runaan                              | plain                                    | AA            | 56 / 45 / 11                 | 113      | 113                 |
+| 17-14   | Trinity Force (`130.5` AD, `189` SB)            | plain                                    | Spellblade AA | 319 / 0 / 63                 | 383      | 383                 |
+| 17-14-R | Trinity Force + Runaan                          | plain                                    | Spellblade AA | 78 / 0 / 15                  | 94       | 93                  |
+| 17-15   | Trinity Force                                   | `100` armor                              | Spellblade AA | 159 / 0 / 63                 | 224      | 223                 |
+| 17-16   | Lich Bane + Shadowflame (`210` AP)              | `100` armor & MR (`< 40%` HP)            | Spellblade AA | 47 / 107 / 59                | 213      | 213 (`273 -> 60`)   |
+| 17-16-R | Lich Bane + Shadowflame + Runaan                | `100` armor & MR (`< 40%` HP)            | Spellblade AA | 28 / 0 / 11                  | 40       |                     |
+| 17-17   | Lich Bane + Shadowflame                         | plain (`< 40%` HP)                       | Spellblade AA | 94 / 198 / 59                | 352      |                     |
+| 17-18   | Muramana (`170.1` AD, `24.36` phys on-hit)      | plain                                    | AA            | 194 / 0 / 34                 | 228      | 228                 |
+| 17-18-R | Muramana + Runaan                               | plain                                    | AA            | 126 / 0 / 20                 | 147      | 146                 |
+| 17-19   | Muramana                                        | plain                                    | AA crit       | 365 / 0 / 68                 | 433      | 432                 |
+| 17-19-R | Muramana + Runaan                               | plain                                    | AA crit       | 228 / 0 / 41                 | 269      | 269                 |
+| 17-20   | Trinity Force                                   | Celestial (`-35%`, active)               | Spellblade AA | 207 / 0 / 63 (-46)           | 272      | 271 (`1200 -> 929`) |
+| 17-21   | Lich Bane + Abyssal (`100` AP, `+12%` magic)    | plain                                    | Spellblade AA | 94 / 129 / 42                | 266*     | 266 (`1000 -> 734`) |
+| 17-22   | Lich Bane + Shadowflame (+ Corki E `4` stacks)  | Randuin (`75` armor, `0` MR, `< 40%` HP) | Spellblade AA | 60 / 220 / 57                | 338      | 337 (`427 -> 90`)   |
+| 17-23   | Hexoptics (`500+` range) + Trinity (`185.5` AD) | Steelcaps + Warden (`65` armor)          | Spellblade AA | 210 / 0 / 78 (-15)           | 289      | 289 (`1000 -> 711`) |
+
+_\*`17-21` raw Last hit was initially noted as `256` (typo for `266`, confirmed by HP lost `1000 -> 734 = 266` and `94.5 + 129.78 + 42.075 = 266.355`)._
