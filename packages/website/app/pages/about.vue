@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { linkedFormattedChampionImage, linkedFormattedItemImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
+import { linkedFormattedChampionImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import { STAT_ICON, CHAMPIONS, CHAMPION_IMAGES } from '@lolcalc/data/index';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
@@ -11,7 +11,6 @@ const { championImageSize, championImage } = CHAMPION_IMAGES;
 const { reportAnIssue } = useReportIssueDialog();
 
 const formattedImg = {
-	lulu: linkedFormattedChampionImage('Lulu'),
 	lulus: linkedFormattedChampionImage('Lulu', "Lulu's"),
 	iverns: linkedFormattedChampionImage('Ivern', "Ivern's"),
 	ivernW: simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0)),
@@ -32,11 +31,11 @@ const discrepancy = {
 	),
 	damageMults: useSimpleDescription(
 		'about-discrepancy-damage-mults',
-		`For effects like ${formattedImg.iverns} ${formattedImg.ivernW}<b>Brushmaker</b> or ${formattedImg.lulus} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0))}<b>Pix, Faerie Companion</b>, the <span class="error-margin">[damage modifiers](https://wiki.leagueoflegends.com/en-us/Damage_modifier) are either the effect's source's or its recipient's</span> and <strong>lolcalc chooses the strongest one</strong>. In short, if ${formattedImg.lulu} <i>(TODO pending test, Ivern is confirmed)</i> has 4 stacks of ${linkedFormattedItemImage('shojin', "Spear of Shojin's")} <b>Focused Will</b> and the ally she gave the <b>Pix</b> to has ${linkedFormattedItemImage('immortalPath')} (4% bonus damage above 50% <scalehealth>health</scalehealth>), either the damage multiplier from ${linkedFormattedItemImage('shojin')}, or ${linkedFormattedItemImage('immortalPath')} will be applied. <span class="error-margin">Not both</span>. <rules>I haven't figured out when and based on what exactly the game decides which modifiers will be given. Also, only the champion who's damage amplifiers are used is shown the floating damage numbers in their client.</rules>`,
+		`Ally on-hit damage buffs like ${formattedImg.iverns} ${formattedImg.ivernW}<b>Brushmaker</b> or ${formattedImg.lulus} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0))}<b>Pix, Faerie Companion</b> normally use the <strong>buff caster's</strong> [damage modifiers](https://wiki.leagueoflegends.com/en-us/Damage_modifier) and [penetration](https://wiki.leagueoflegends.com/en-us/Penetration) (never both champions' at once). However, <span class="error-margin">on a killing blow the game switches to the attacking ally's modifiers and penetration</span> to credit them the kill. <strong>lolcalc always calculates using the caster's stats</strong> (as on normal non-killing hits). <rules>In practice tool a target dummy at 0 <scalehealth>HP</scalehealth> counts every hit as a killing blow. It will use the attacking ally's modifiers and penetration instead of the caster's.</rules>`,
 	),
 	testingHealValues: useSimpleDescription(
 		'about-discrepancy-testing-heal-values',
-		`Not necessarily a discrepancy, but when testing any <healing>healing</healing> values in game, if a <scalehealth>HP regen</scalehealth> tick happens at the same time a <healing>heal</healing> is received, <span class="error-margin">it will be included in the floating <healing>heal</healing> number</span>. This means that, on the same ability, you can see different <healing>green</healing> floating numbers, despite no stats or effects changing. <strong>Always test things <u>at least</u> twice and record it.</strong>`,
+		`Not necessarily a discrepancy, but when testing any <healing>healing</healing> values in game, if a <scalehealth>HP regen</scalehealth> tick happens at the same time a <healing>heal</healing> is received, <span class="error-margin">it will be included in the floating <healing>heal</healing> number</span>. This means that, on the same ability, you can see different <healing>green</healing> floating numbers, despite no stats or effects changing. <strong>Always test things <u>at least</u> twice and record yourself doing it.</strong>`,
 	),
 };
 
