@@ -1,4 +1,5 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
+import type { IChampionAbilityVariableParams } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ICorki from '@lolcalc/data/files/champion/Corki.json';
 import type { IChampion } from '@lolcalc/data/types.js';
@@ -9,6 +10,25 @@ import { defineChampionVariables } from './shared.ts';
 
 function eMaxStacks(self: DamageSource<'Corki'>): number {
 	return (self.champion.value as typeof ICorki)?.abilities?.e.variants[0]!.dataValues.ShredCap[1] ?? 4;
+}
+
+function wTicks(params: IChampionAbilityVariableParams): number | undefined {
+	const maxTicks = championAbilityVariableValue('MaximumTicks', params);
+	if (typeof maxTicks.value === 'number') {
+		return maxTicks.value;
+	}
+	console.warn('[CHAMPION_SPECIFICS corki] failed to resolve w ticks', maxTicks);
+	return undefined;
+}
+
+function eTicks(params: IChampionAbilityVariableParams): number | undefined {
+	const sprayDuration = championAbilityVariableValue('SprayDuration', params);
+	const ticksPerSecond = championAbilityVariableValue('TicksPerSecond', params);
+	if (typeof sprayDuration.value === 'number' && typeof ticksPerSecond.value === 'number') {
+		return sprayDuration.value * ticksPerSecond.value;
+	}
+	console.warn('[CHAMPION_SPECIFICS corki] failed to resolve e ticks', sprayDuration, ticksPerSecond);
+	return undefined;
 }
 
 export default {
@@ -42,17 +62,39 @@ export default {
 	},
 	w: {
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'w'>()({
+			known: {
+				TickDamage: [],
+			},
+			calculate(self) {
+				let TickDamage = Number.NaN;
+				const wParams: IChampionAbilityVariableParams = {
+					abilityKey: 'w',
+					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
+					damageSource: self,
+				};
+				const maxDamage = championAbilityVariableValue('MaximumDamage', wParams);
+				const ticks = wTicks(wParams);
+				if (typeof maxDamage.value === 'number' && ticks !== undefined) {
+					TickDamage = maxDamage.value / ticks;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS corki] failed to calculate w tick damage', maxDamage, ticks);
+				}
+				return {
+					TickDamage: {
+						value: TickDamage,
+					},
+				};
+			},
 			meta: {
 				MaximumDamage: {
 					type: VariableType.magic,
 					modifyMeta(params) {
-						const maxTicks = championAbilityVariableValue('MaximumTicks', params);
-						if (typeof maxTicks.value === 'number') {
-							return { ticks: maxTicks.value };
-						}
-						console.warn('[CHAMPION_SPECIFICS corki] failed to resolve w ticks', maxTicks);
-						return {};
+						return { ticks: wTicks(params) };
 					},
+				},
+				TickDamage: {
+					isCustom: true,
+					type: VariableType.magic,
 				},
 			},
 			uninteresting: ['TrailDuration'],
@@ -69,19 +111,40 @@ export default {
 			}
 		},
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'e'>()({
+			known: {
+				TickDamage: [],
+			},
+			calculate(self) {
+				let TickDamage = Number.NaN;
+				const eParams: IChampionAbilityVariableParams = {
+					abilityKey: 'e',
+					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
+					damageSource: self,
+				};
+				const totalDamage = championAbilityVariableValue('TotalDamage', eParams);
+				const ticks = eTicks(eParams);
+				if (typeof totalDamage.value === 'number' && ticks !== undefined) {
+					TickDamage = totalDamage.value / ticks;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS corki] failed to calculate e tick damage', totalDamage, ticks);
+				}
+				return {
+					TickDamage: {
+						value: TickDamage,
+					},
+				};
+			},
 			meta: {
 				TotalDamage: {
 					type: VariableType.physical,
 					additionalInfo: "Doesn't factor in the target's resists going down over the duration. The value is for the <scalearmor>armor</scalearmor> the target has at this moment",
 					modifyMeta(params) {
-						const sprayDuration = championAbilityVariableValue('SprayDuration', params);
-						const ticksPerSecond = championAbilityVariableValue('TicksPerSecond', params);
-						if (typeof sprayDuration.value === 'number' && typeof ticksPerSecond.value === 'number') {
-							return { ticks: sprayDuration.value * ticksPerSecond.value };
-						}
-						console.warn('[CHAMPION_SPECIFICS corki] failed to resolve e ticks', sprayDuration, ticksPerSecond);
-						return {};
+						return { ticks: eTicks(params) };
 					},
+				},
+				TickDamage: {
+					isCustom: true,
+					type: VariableType.physical,
 				},
 			},
 			uninteresting: ['SprayDuration', 'ShredDuration'],

@@ -7,6 +7,18 @@ import { defineChampionVariables } from './shared.ts';
 export default {
 	passive: {
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'passive'>()({
+			known: {
+				BoltDamage: [],
+			},
+			calculate(self) {
+				return {
+					BoltDamage: championAbilityVariableValue('TotalDamage', {
+						abilityKey: 'passive',
+						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
+						damageSource: self,
+					}),
+				};
+			},
 			meta: {
 				CombinedDamage: {
 					type: VariableType.magic,
@@ -18,6 +30,10 @@ export default {
 						console.warn('[CHAMPION_SPECIFICS lulu] failed to resolve passive ticks', bolts);
 						return {};
 					},
+				},
+				BoltDamage: {
+					isCustom: true,
+					type: VariableType.magic,
 				},
 			},
 		}),
