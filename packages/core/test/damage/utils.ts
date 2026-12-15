@@ -1,5 +1,7 @@
 import assert from 'node:assert';
-import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
+import type { IBasicAttackVarsOptions } from '@lolcalc/core/calculate/damage.ts';
+import { sourceDamageBasicAttackVars } from '@lolcalc/core/calculate/damage.ts';
+import type { DamageSource, IComputeEffectResultVariablesOptions, IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { computeEffectResultVariables } from '@lolcalc/core/DamageSource.ts';
 import { applyEffectsFromTo } from '@lolcalc/core/specifics/effect.ts';
 import type { IChampionId } from '@lolcalc/data/types';
@@ -81,9 +83,10 @@ export function assertDragonSoulDamage(damageSource: DamageSource, variable: str
 	assertRoundedHit(entry?.value as number, expected, damageSource, message || `dragonSoul.${variable}`);
 }
 
-export function assertEffectDamage(damageSource: DamageSource, effectObjectName: EffectObjectName, variable: string, expected: IDamageHitExpectation, message = '') {
-	const computedEffect = damageSource.computed.effects.value.find((effect) => effect.abilityId.id === effectObjectName);
-	const resultVariables = toValue(computedEffect?.resultVariables) ?? computeEffectResultVariables(damageSource, effectObjectName);
+export function assertEffectDamage(damageSource: DamageSource, effectObjectName: EffectObjectName, variable: string, expected: IDamageHitExpectation, message = '', options?: IComputeEffectResultVariablesOptions) {
+	const resultVariables = options?.killingBlow
+		? computeEffectResultVariables(damageSource, effectObjectName, options)
+		: (toValue(damageSource.computed.effects.value.find((effect) => effect.abilityId.id === effectObjectName)?.resultVariables) ?? computeEffectResultVariables(damageSource, effectObjectName));
 	assertRoundedHit(resultVariables?.get(variable)?.value as number, expected, damageSource, message || `${effectObjectName}.${variable}`);
 }
 
@@ -96,8 +99,8 @@ function mapBasicAttackParts(vars: IBasicAttackVars[IBasicAttackProperty], fn: (
 	};
 }
 
-export function assertBasicAttackDamage(damageSource: DamageSource, expected: IDamageHitExpectation<IBasicAttackRoundedParts>, message = '', property: IBasicAttackProperty = 'normal') {
-	const vars = damageSource.basicAttackVars.value[property];
+export function assertBasicAttackDamage(damageSource: DamageSource, expected: IDamageHitExpectation<IBasicAttackRoundedParts>, message = '', property: IBasicAttackProperty = 'normal', options?: IBasicAttackVarsOptions) {
+	const vars = options?.killingBlow ? sourceDamageBasicAttackVars(damageSource, options)[property] : damageSource.basicAttackVars.value[property];
 	try {
 		if (expected.floor) {
 			assert.partialDeepStrictEqual(mapBasicAttackParts(vars, Math.floor), expected.floor, `${message ? `${message} ` : ''}(${property} floor)`);

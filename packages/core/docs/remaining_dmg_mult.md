@@ -155,74 +155,11 @@ Jhin level: ______. Base AD: ______. 4th shot missing HP % (tooltip): ______.
 
 #### 16B: Jhin 4th Shot (Full HP and Damaged Dummy)
 
-For `16-6` to `16-8`, set the dummy to **`5000` max HP** (note if Randuin adds `+350` -> `5350` in `16-8`) and bring it down to roughly `1000` HP before shooting so the missing-HP execute damage is huge (`~1000` dmg) and easy to distinguish. Record dummy HP right before and right after the 4th shot.
-
 | Step | Attacker items       | Dummy (max HP / armor)                  | Dummy HP before -> after | Raw (AD) | Screen | Last hit | HP lost |
 | ---- | -------------------- | --------------------------------------- | ------------------------ | -------- | ------ | -------- | ------- |
 | 16-5 | No items (`0%` crit) | plain (`1000` HP, full HP)              | 1000 ->                  |          |        |          |         |
 | 16-6 | No items (`0%` crit) | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
 | 16-7 | IE                   | plain (`5000` HP, low HP)               | ->                       |          |        |          |         |
 | 16-8 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | ->                       |          |        |          |         |
-
-Notes:
-
----
-
-## Part 2: Multiplayer
-
-### Block M8: Lulu Passive (Pix, Faerie Companion) on Ally
-
-Tests how damage multipliers, ownership, and snapshotting work on an ally-granted on-hit effect that is applied cleanly on demand via **Lulu E** (`6s` duration). Lulu's passive fires `3` bolts per basic attack, each dealing `5-39` (by level) `+ 5% AP` magic damage (`15-117 + 15% AP` combined).
-
-**Setup tips:**
-
-- Spawn **2 plain dummies** (`0` armor, `0` MR, `1000` HP): use Dummy 1 to pre-stack Riftmaker (`+8%`) / Shojin (`+12%`), and Dummy 2 (reset to full HP before each hit) to record the test hit.
-- Keep **Ally** (e.g. Neeko, no passive on-hit on hit 1) and **Lulu** at **different levels** (e.g. Ally level 18, Lulu level 9) and note both champions' levels, rune shards, AD, and AP so it is obvious whose level/AP Pix scales from.
-- **Record all three on the same hit:** `Who sees blue popup` (Ally or Lulu), `Screen` (phys / magic; note whether Pix shows 3 separate numbers or 1 combined), and `Dummy HP lost` (`1000 - remaining HP`).
-- Because only one champion per team can complete the mid quest for **Immortal Path** (`+4%` damage above 50% HP), split into **Session 1** (Ally has mid quest + Immortal Path) and **Session 2** (Lulu has mid quest + Immortal Path).
-
-#### M8-Solo: Lulu Baseline (Solo, Same Lobby Before Session 1)
-
-Confirms whether Shojin and Actualizer affect Pix at all on Lulu herself.
-
-Lulu level & shards: ______. Lulu AP (per row): ______.
-
-| Step | Lulu items / state            | Raw Pix (3x bolt) | Screen (phys / magic) | Dummy HP lost |
-| ---- | ----------------------------- | ----------------- | --------------------- | ------------- |
-| M8-0 | No dmg amp items (or bare)    |                   |                       |               |
-| M8-1 | Shojin (4 stacks, `+12%`)     |                   |                       |               |
-| M8-2 | Actualizer (active, `+16.5%`) |                   |                       |               |
-
-#### M8A: Session 1 (Ally Has Mid Quest + Immortal Path, Lulu Does Not)
-
-Ally champion, level & shards: ______. Lulu level & shards: ______.
-
-| Step  | Ally (attacker, has Immortal Path `+4%`)        | Lulu (caster, no Immortal Path)                      | Who sees magic popup | Screen (phys / magic) | Dummy HP lost |
-| ----- | ----------------------------------------------- | ---------------------------------------------------- | -------------------- | --------------------- | ------------- |
-| M8-3  | Immortal Path only                              | (none)                                               |                      |                       |               |
-| M8-4  | Immortal Path + Riftmaker (stacked `+8%`)       | (none)                                               |                      |                       |               |
-| M8-5  | Immortal Path only                              | Riftmaker (pre-stacked `+8%` before casting E)       |                      |                       |               |
-| M8-6  | Immortal Path + Riftmaker (stacked `+8%`)       | Riftmaker (pre-stacked `+8%` before casting E)       |                      |                       |               |
-| M8-7  | Immortal Path + Shojin (`0` stacks)             | Shojin (pre-stacked `4` stacks before E)             |                      |                       |               |
-| M8-8  | Immortal Path + Shojin (`4` stacks)             | Shojin (`0` stacks)                                  |                      |                       |               |
-| M8-9  | Immortal Path + Shojin (`4` stacks)             | Shojin (pre-stacked `4` stacks before E)             |                      |                       |               |
-| M8-10 | Immortal Path only (hit after Lulu drops/gains) | Riftmaker: cast E at `0` stacks, then stack to `+8%` |                      |                       |               |
-| M8-11 | (optional, Dummy 2 at `100` MR) Void Staff only | (none), then swap Void Staff to Lulu only            |                      |                       |               |
-
-_Skip `M8-7` to `M8-9` if `M8-1` shows Shojin does not affect Pix at all._
-
-#### M8B: Session 2 (New Lobby: Lulu Has Mid Quest + Immortal Path, Ally Does Not)
-
-Mirrors the mixed-amp rows with Immortal Path on Lulu instead of Ally.
-
-Ally champion, level & shards: ______. Lulu level & shards: ______.
-
-| Step  | Ally (attacker, no Immortal Path)                       | Lulu (caster, has Immortal Path `+4%`)    | Who sees magic popup | Screen (phys / magic) | Dummy HP lost |
-| ----- | ------------------------------------------------------- | ----------------------------------------- | -------------------- | --------------------- | ------------- |
-| M8-12 | (none)                                                  | Immortal Path only                        |                      |                       |               |
-| M8-13 | (none)                                                  | Immortal Path + Riftmaker (stacked `+8%`) |                      |                       |               |
-| M8-14 | Riftmaker (stacked `+8%`)                               | Immortal Path only                        |                      |                       |               |
-| M8-15 | Shojin (`4` stacks)                                     | Immortal Path + Shojin (`0` stacks)       |                      |                       |               |
-| M8-16 | (only if `M8-2` worked) Actualizer (inactive -> active) | Actualizer (active -> inactive)           |                      |                       |               |
 
 Notes:

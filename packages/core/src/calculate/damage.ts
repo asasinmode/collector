@@ -61,7 +61,7 @@ export function calculateModifiedDamage(
 
 	const resolvedType = damageType === VariableType.adaptive ? (source.stats.value.meta.adaptiveDamageType as typeof VariableType.physical | typeof VariableType.magic) : damageType;
 
-	const dealt = source.damageIOVars.value.dealt;
+	const dealt = (source.calculationDamageTarget.value === target ? source.damageIOVars.value : sourceDamageIOVars(source, target)).dealt;
 	const taken = target?.damageIOVars.value.taken;
 	const sourceAdditiveAmp =
 		modifyMeta.source === 'ability' || modifyMeta.source === 'passive'
@@ -145,7 +145,7 @@ export function calculateModifiedDamage(
 }
 
 /** everything related to source damage output and incoming damage modifiers */
-export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
+export function sourceDamageIOVars(self: DamageSource, target: DamageSource | undefined = self.calculationDamageTarget.value): IDamageIOVars {
 	const rv: IDamageIOVars = {
 		dealt: {
 			additiveAmp: {
@@ -187,22 +187,26 @@ export function sourceDamageIOVars(self: DamageSource): IDamageIOVars {
 	};
 
 	for (const hook of self.damageIOVarsHooks.all.value) {
-		hook(self, rv, self.calculationDamageTarget.value);
+		hook(self, rv, target);
 	}
 
 	return rv;
 }
 
-// stuff from calculateDamageIOVars
+export interface IBasicAttackVarsOptions {
+	/** when `true`, externally granted on-hit effects (e.g. Lulu Pix, Ivern W) use the attacking ally's (`self`) damage multipliers and penetration instead of the effect caster's (`entry.source`), matching in-game killing-blow credit redirection. Defaults to `false` (caster-owned, matching all non-killing hits). */
+	killingBlow?: boolean;
+}
+
 // item on hit
 //   ardent censer, fiendhunter bolts, guinsoo, recurve bow
 //   check tiamat items damage
 // champions
-//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive, lulu passive
+//   sion passive, ashe passive, akshan passive, braum passive, corki passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
 //   jhin passive, senna passive
 //   kayn passive assassin at the start of combat
 /** everything needed for basic attacks results section */
-export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVars {
+export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasicAttackVarsOptions): IBasicAttackVars {
 	const target = self.calculationDamageTarget.value;
 	const { total: totalStats } = self.stats.value;
 
@@ -225,7 +229,9 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 		dps: 0,
 	};
 
-	let onHitPreResistMagic = 0;
+	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
+	let selfOnHitPreResistMagic = 0;
+	let externalAmumuCurseTrueDamage = 0;
 	let periodicRawPerAttack = 0;
 	let periodicOnHitPerAttack = 0;
 	const onHit: IBasicAttackVars['onHit'] = {
@@ -239,32 +245,25 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	for (const entry of onHitEntries) {
 		const everyN = entry.everyNAttacks;
 		const modifyMeta: IVariableModifyMeta = { source: 'onHit', ...entry.modifyMeta };
-		const entrySource = entry.source ?? self;
-		const hasExternalSource = entrySource !== self;
+		const entrySource = options?.killingBlow ? self : (entry.source ?? self);
 		if (entry.type === VariableType.magic) {
 			const entryOut: { preResistDamage?: number } = {};
-			let magicDamage = calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
-			if (hasExternalSource) {
-				const selfOut: { preResistDamage?: number } = {};
-				const selfMagicDamage = calculateModifiedDamage(entry.value, VariableType.magic, self, target, modifyMeta, { out: selfOut });
-				if (selfMagicDamage > magicDamage) {
-					magicDamage = selfMagicDamage;
-					entryOut.preResistDamage = selfOut.preResistDamage;
-				}
-			}
+			const magicDamage = calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
 			if (everyN && everyN > 1) {
 				periodicRawPerAttack += entry.value / everyN;
 				periodicOnHitPerAttack += magicDamage / everyN;
 			} else {
 				raw.magic += entry.value;
 				onHit.magic += magicDamage;
-				onHitPreResistMagic += entryOut.preResistDamage ?? 0;
+				const preResist = entryOut.preResistDamage ?? 0;
+				if (entrySource === self) {
+					selfOnHitPreResistMagic += preResist;
+				} else if (amumuCurseRatio > 0 && preResist > 0) {
+					externalAmumuCurseTrueDamage += calculateModifiedDamage(preResist * amumuCurseRatio, VariableType.true, entrySource, target, { source: 'onHit' }, { skipTargetAmps: true });
+				}
 			}
 		} else {
-			let entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
-			if (hasExternalSource) {
-				entryDamage = Math.max(entryDamage, calculateModifiedDamage(entry.value, entry.type, self, target, modifyMeta));
-			}
+			const entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
 			if (everyN && everyN > 1) {
 				periodicRawPerAttack += entry.value / everyN;
 				periodicOnHitPerAttack += entryDamage / everyN;
@@ -285,9 +284,10 @@ export function sourceDamageBasicAttackVars(self: DamageSource): IBasicAttackVar
 	const attackTrue = calculateModifiedDamage(attack.true, VariableType.true, self, target, { source: 'basicAttack' });
 
 	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
-	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
-	const totalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + onHitPreResistMagic;
-	const amumuCurseTrueDamage = amumuCurseRatio > 0 && totalPreResistMagic > 0 ? calculateModifiedDamage(totalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0;
+	const selfTotalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + selfOnHitPreResistMagic;
+	const amumuCurseTrueDamage =
+		(amumuCurseRatio > 0 && selfTotalPreResistMagic > 0 ? calculateModifiedDamage(selfTotalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0) +
+		externalAmumuCurseTrueDamage;
 
 	const normal: IBasicAttackVars['normal'] = {
 		physical: attackNormalPhysical + onHit.physical,
@@ -329,6 +329,7 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.krakenSlayer),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.terminus),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
+	GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),
 	GameAbilityId.build(AbilityType.champion, 'Fizz', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Kassadin', 'passive', 0),

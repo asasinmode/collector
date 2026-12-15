@@ -1567,7 +1567,8 @@ export const EFFECT_SPECIFICS = {
 			}
 			const { total } = source.stats.value;
 			const { dealt } = source.damageIOVars.value;
-			return `${source.abilityLevels.value.w}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}`;
+			const hasLdr = source.items.value.some((item) => item?.id === ITEM_NAME_TO_ID.ldr);
+			return `${source.abilityLevels.value.w}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}-${hasLdr}`;
 		},
 		isAppliedBySelf(self) {
 			return self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW;
@@ -1689,7 +1690,8 @@ export const EFFECT_SPECIFICS = {
 			}
 			const { total } = source.stats.value;
 			const { dealt } = source.damageIOVars.value;
-			return `${source.level.value}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}`;
+			const hasLdr = source.items.value.some((item) => item?.id === ITEM_NAME_TO_ID.ldr);
+			return `${source.level.value}-${total.abilityPower}-${total.flatMagicPen}-${total.percentMagicPen}-${dealt.additiveAmp.all}-${dealt.additiveAmp.abilityOnHit}-${dealt.shadowflameCrit}-${dealt.shadowflameCritBonus}-${dealt.reductionMult}-${hasLdr}`;
 		},
 		isAppliedBySelf(self) {
 			return self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE;

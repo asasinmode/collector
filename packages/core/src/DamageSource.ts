@@ -2865,13 +2865,18 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 
 const EFFECT_VARIABLE_SELF_TARGET_TYPES = new Set<VariableType>([VariableType.affectedByTenacity, VariableType.affectedBySlowResist]);
 
-export function computeEffectResultVariables(self: DamageSource, effectObjectName: EffectObjectName): IReplaceGameVariablesRV['variables'] | undefined {
+export interface IComputeEffectResultVariablesOptions {
+	/** when `true`, externally granted damage effects (e.g. Lulu Pix, Ivern W) use the recipient's (`self`) damage multipliers and penetration instead of the effect caster's (`effect.source`), matching in-game killing-blow credit redirection. Defaults to `false` (caster-owned, matching all non-killing hits). */
+	killingBlow?: boolean;
+}
+
+export function computeEffectResultVariables(self: DamageSource, effectObjectName: EffectObjectName, options?: IComputeEffectResultVariablesOptions): IReplaceGameVariablesRV['variables'] | undefined {
 	const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effectObjectName];
 	if (!specific?.variables) {
 		return;
 	}
 
-	const effectSource = !specific.isAppliedBySelf?.(self) ? self.getEffect(effectObjectName)?.[0]?.source.value : undefined;
+	const effectSource = !options?.killingBlow && !specific.isAppliedBySelf?.(self) ? self.getEffect(effectObjectName)?.[0]?.source.value : undefined;
 	const vars = calculateDynamicVariables(self, self.calculationDamageTarget.value, specific.variables);
 	return new Map(
 		vars?.values
@@ -2888,8 +2893,8 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 						const globalFn = GLOBAL_MODIFY_VARIABLE_FNS[varType];
 						if (globalFn) {
 							const rest = modifyVariableFunctions ? modifyVariableFunctions.slice(1) : [];
-							/* choose the damage highest dmg amps between the effect source and its recipient. In the game it depends on when the effect is applied, whether the recipient triggers a recalculation somehow and other mysterious factors. Lolcalc chooses the most favourable mult. */
-							modifyVariableFunctions = [(val, meta) => Math.max(globalFn(val, meta, effectSource, self.calculationDamageTarget.value), globalFn(val, meta, self, self.calculationDamageTarget.value)), ...rest];
+							/* on non-killing hits (default in lolcalc), ally-granted damage buffs use the effect caster's multipliers and penetration. */
+							modifyVariableFunctions = [(val, meta) => globalFn(val, meta, effectSource, self.calculationDamageTarget.value), ...rest];
 						}
 					}
 

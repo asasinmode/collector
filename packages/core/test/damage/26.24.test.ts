@@ -1,5 +1,7 @@
 import assert from 'node:assert';
 import test from 'node:test';
+import type { IBasicAttackVarsOptions } from '@lolcalc/core/calculate/damage.ts';
+import { sourceDamageBasicAttackVars } from '@lolcalc/core/calculate/damage.ts';
 import { computeEffectResultVariables } from '@lolcalc/core/DamageSource.ts';
 import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
@@ -146,8 +148,8 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 	});
 
 	/*
-	 * In-game, ally Brushmaker ownership can flip between Ivern and the attacking ally (whichever client sees the blue magic number owns 100% of its damage amps).
-	 * lolcalc picks whichever single owner yields higher damage (max(ally, ivern)).
+	 * in-game, ally Brushmaker uses Ivern's multipliers and magic penetration on all non-killing hits (default in lolcalc)
+	 * on a killing blow (or against a 0 HP practice dummy), kill-credit redirection transfers multipliers and penetration to the attacking ally (`killingBlow: true`)
 	 */
 	await t.test('externally applied brushmaker damage amps', async (t) => {
 		const shards: NonNullable<IOverrides['runes']>['shards'] = {
@@ -177,35 +179,37 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 			await ivernWEffect.newDataPromise;
 
-			/* 0 stacks on both: neeko owns -> 31 magic (+4% immortal path); ivern owns -> 30 magic, 186 total */
-			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 31 } }, 'basic attack + brushmaker (neeko owns)');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 31 }, 'brushmaker (neeko owns)');
+			/* 0 stacks on both: non-killing (ivern owns) -> 30 magic, 186 total; killing blow (neeko owns) -> 31 magic (+4% immortal path) */
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 30, total: 186 } }, 'basic attack + brushmaker (ivern owns)');
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 30 }, 'brushmaker (ivern owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 31 } }, 'basic attack + brushmaker (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 31 }, 'brushmaker (killing blow, neeko owns)', { killingBlow: true });
 
-			/* ivern 4 stacks, neeko 0: ivern owns -> 33 magic (+12% shojin), 190 total */
+			/* ivern 4 stacks, neeko 0: non-killing (ivern owns) -> 33 magic (+12% shojin), 190 total */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
 			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 33, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin (ivern owns)');
 			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 33 }, 'brushmaker + ivern 4 shojin (ivern owns)');
 
-			/* ivern 4 stacks, neeko 2: neeko owns -> 33 magic (+4% IP + 6% shojin); ivern owns -> 33 magic (+12% shojin) */
+			/* ivern 4 stacks, neeko 2: killing blow (neeko owns) -> 33 magic (+4% IP + 6% shojin) */
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 2;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 33 } }, 'basic attack + brushmaker + ivern 4, neeko 2 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 33 }, 'brushmaker + ivern 4, neeko 2 shojin');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 33 } }, 'basic attack + brushmaker + ivern 4, neeko 2 shojin (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 33 }, 'brushmaker + ivern 4, neeko 2 shojin (killing blow, neeko owns)', { killingBlow: true });
 
-			/* ivern 0 stacks, neeko 4: neeko owns -> 34 magic (+4% IP + 12% shojin) */
+			/* ivern 0 stacks, neeko 4: killing blow (neeko owns) -> 34 magic (+4% IP + 12% shojin) */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + self 4 shojin (neeko owns)');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + self 4 shojin (neeko owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + self 4 shojin (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + self 4 shojin (killing blow, neeko owns)', { killingBlow: true });
 
-			/* both 4 stacks: only 1 shojin amp applies (neeko owns -> 34 magic) */
+			/* both 4 stacks: only 1 shojin amp applies (killing blow, neeko owns -> 34 magic) */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + both 4 shojin');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + both 4 shojin');
+			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 34 } }, 'basic attack + brushmaker + both 4 shojin (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 34 }, 'brushmaker + both 4 shojin (killing blow, neeko owns)', { killingBlow: true });
 		});
 
 		await t.test('actualizer', async () => {
@@ -217,35 +221,305 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 			await ivernWEffect.newDataPromise;
 
-			/* 0 stacks on both: neeko owns -> 42 magic (+4% IP); ivern owns -> 40.8 magic, 185 total */
-			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker (neeko owns)');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker (neeko owns)');
+			/* 0 stacks on both: non-killing (ivern owns) -> 185 total; killing blow (neeko owns) -> 42 magic (+4% IP) */
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, total: 185 } }, 'basic attack + brushmaker (ivern owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker (killing blow, neeko owns)', { killingBlow: true });
 
-			/* ivern 4 stacks, neeko 0: ivern owns -> 45.7 magic (+12% shojin), 190 total */
+			/* ivern 4 stacks, neeko 0: non-killing (ivern owns) -> 190 total; killing blow (neeko owns) -> 42 magic (+4% IP) */
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
 
 			assertBasicAttackDamage(neeko, { floor: { physical: 144, total: 190 } }, 'basic attack + brushmaker + ivern 4 shojin (ivern owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker + ivern 4 shojin (killing blow, neeko owns)', 'normal', { killingBlow: true });
 
-			/* both 4 stacks: neeko owns -> 47 magic (+4% IP + 12% shojin; shojin not applied twice) */
+			/* both 4 stacks: killing blow (neeko owns) -> 47 magic (+4% IP + 12% shojin; shojin not applied twice) */
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin (neeko owns)');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin (neeko owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin (killing blow, neeko owns)', { killingBlow: true });
 
 			/* actualizer on either does nothing (with 4 shojin and with 0 shojin) */
 			(neeko.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
 			(ivern.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin + both actualizer');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin + both actualizer');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 47 } }, 'basic attack + brushmaker + both 4 shojin + both actualizer (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 47 }, 'brushmaker + both 4 shojin + both actualizer (killing blow, neeko owns)', { killingBlow: true });
 
 			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
 			(ivern.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
 
-			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker + 0 shojin + both actualizer');
-			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker + 0 shojin + both actualizer');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, total: 185 } }, 'basic attack + brushmaker + 0 shojin + both actualizer (ivern owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 144, magic: 42 } }, 'basic attack + brushmaker + 0 shojin + both actualizer (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 42 }, 'brushmaker + 0 shojin + both actualizer (killing blow, neeko owns)', { killingBlow: true });
 		});
+
+		await t.test('void staff + shojin vs 100 resists dummy (killing blow vs non-killing)', async () => {
+			const ivernLvl18 = await setupDamageSource(fixture, 'Ivern', {
+				level: 18,
+				abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+				runes: { shards },
+			});
+			const dummy100Resists: IOverrides<'TargetDummy'> = {
+				internalData: { armor: 100, magicResist: 100 } as IOverrides<'TargetDummy'>['internalData'],
+			};
+			const { damageSource: neeko, damageTarget: dummy } = await setupDamagePair(
+				fixture,
+				'Neeko',
+				{
+					level: 18,
+					abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+					runes: { shards },
+					items: [ITEMS_BY_NAME.voidStaff],
+				},
+				'TargetDummy',
+				dummy100Resists,
+			);
+			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivernLvl18, ivernLvl18.champion.value!);
+			await ivernWEffect.newDataPromise;
+
+			/* point 1: Void Staff only on Neeko, 100 resists -> 45 phys, dummy lost 61 hp (ivern owns) */
+			assertBasicAttackDamage(neeko, { floor: { physical: 45, total: 61 } }, 'void staff, 100 resists (ivern owns)');
+
+			/* points 2-4 & 6: Void Staff + Shojin 4 on Neeko, 100 resists -> non-killing (ivern owns): 67 phys, dummy lost 83 hp; killing blow (neeko owns): 67 phys + 22 magic */
+			neeko.items.value = [ITEMS_BY_NAME.voidStaff, ITEMS_BY_NAME.shojin];
+			(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 67, total: 83 } }, 'void staff + shojin 4, 100 resists (ivern owns)');
+			assertBasicAttackDamage(neeko, { floor: { physical: 67, magic: 22 } }, 'void staff + shojin 4, 100 resists (killing blow, neeko owns)', 'normal', { killingBlow: true });
+			assertEffectDamage(neeko, EffectObjectName.ivernWBrushmaker, 'OnHitDamage', { floor: 22 }, 'brushmaker void + shojin 4, 100 resists (killing blow, neeko owns)', { killingBlow: true });
+
+			/* point 5: same setup vs 0 resists dummy (killing blow, neeko owns) -> 135 phys + 35 magic */
+			dummy.internalData.value.armor = 0;
+			dummy.internalData.value.magicResist = 0;
+
+			assertBasicAttackDamage(neeko, { floor: { physical: 135, magic: 35 } }, 'void staff + shojin 4, 0 resists (killing blow, neeko owns)', 'normal', { killingBlow: true });
+		});
+	});
+});
+
+test('dmg mults block M8 | Lulu passive (Pix, Faerie Companion)', async (t) => {
+	const shards: NonNullable<IOverrides['runes']>['shards'] = {
+		offensive: 'adaptive',
+		flex: 'adaptive',
+		defensive: 'health',
+	};
+
+	function assertPixBolts(damageSource: DamageSource, oneBolt: number, twoBolts: number, message: string, options?: IBasicAttackVarsOptions) {
+		const magic = (options?.killingBlow ? sourceDamageBasicAttackVars(damageSource, options) : damageSource.basicAttackVars.value).normal.magic;
+		assert.strictEqual(Math.floor(magic / 3), oneBolt, `${message} 1-bolt (${magic / 3})`);
+		assert.strictEqual(Math.floor((magic * 2) / 3), twoBolts, `${message} 2-bolts (${(magic * 2) / 3})`);
+	}
+
+	await t.test('M8-Solo | Lulu baseline, Shojin, Actualizer', async () => {
+		const { damageSource: lulu } = await setupDamagePair(
+			fixture,
+			'Lulu',
+			{
+				level: 18,
+				abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+				runes: { shards },
+				internalData: { applyE: 1 },
+			},
+			'TargetDummy',
+		);
+
+		/* M8-0: bare -> 91 phys + (79 + 39) magic, 210 total */
+		assertBasicAttackDamage(lulu, { floor: { physical: 91, total: 210 } }, 'M8-0 AA');
+		assertPixBolts(lulu, 39, 79, 'M8-0 Pix');
+		assertAbilityDamage(lulu, 'passive', 'CombinedDamage', { round: 120 }, 'M8-0 passive CombinedDamage');
+		assertAbilityDamage(lulu, 'passive', 'BoltDamage', { floor: 39 }, 'M8-0 passive BoltDamage');
+
+		/* M8-1: Shojin 4 stacks (+12%) -> 147 phys + (87 + 43) magic, 278 total */
+		lulu.items.value = [ITEMS_BY_NAME.shojin];
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertBasicAttackDamage(lulu, { floor: { physical: 147, total: 278 } }, 'M8-1 AA');
+		assertPixBolts(lulu, 43, 87, 'M8-1 Pix');
+		assertAbilityDamage(lulu, 'passive', 'BoltDamage', { floor: 43 }, 'M8-1 passive BoltDamage');
+
+		/* M8-2 / M8-3: Actualizer inactive & active -> 91 phys + (88 + 44) magic, 224 total (Actualizer does NOT boost Pix) */
+		lulu.items.value = [ITEMS_BY_NAME.actualizer];
+		(lulu.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 0;
+
+		assertBasicAttackDamage(lulu, { floor: { physical: 91, total: 224 } }, 'M8-2 AA (Actualizer inactive)');
+		assertPixBolts(lulu, 44, 88, 'M8-2 Pix');
+		assertAbilityDamage(lulu, 'passive', 'CombinedDamage', { round: 133 }, 'M8-2 passive CombinedDamage');
+		assertAbilityDamage(lulu, 'passive', 'BoltDamage', { floor: 44 }, 'M8-2 passive BoltDamage');
+
+		(lulu.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
+
+		assertBasicAttackDamage(lulu, { floor: { physical: 91, total: 224 } }, 'M8-3 AA (Actualizer active)');
+		assertPixBolts(lulu, 44, 88, 'M8-3 Pix');
+		assertAbilityDamage(lulu, 'passive', 'CombinedDamage', { round: 133 }, 'M8-3 passive CombinedDamage');
+		assertAbilityDamage(lulu, 'passive', 'BoltDamage', { floor: 44 }, 'M8-3 passive BoltDamage');
+	});
+
+	await t.test('M8A | Session 1 (Ally has mid quest + Immortal Path)', async () => {
+		const { damageSource: neeko, damageTarget: dummy } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				level: 18,
+				abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+				runes: { shards },
+				roleQuest: 'mid',
+				items: [ITEMS_BY_NAME.immortalPath],
+			},
+			'TargetDummy',
+		);
+		const lulu = await setupDamageSource(fixture, 'Lulu', {
+			level: 18,
+			abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+			runes: { shards },
+		});
+		const pixEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
+		await pixEffect.newDataPromise;
+
+		/* M8-4: Ally IP only, Lulu bare -> 94 phys + (79 + 39) magic, 213 total */
+		assertBasicAttackDamage(neeko, { floor: { physical: 94, total: 213 } }, 'M8-4 AA');
+		assertPixBolts(neeko, 39, 79, 'M8-4 Pix');
+
+		/* M8-5: Ally IP + Riftmaker (+8%), Lulu bare -> 101 phys + (39 + 79) magic, 221 total */
+		neeko.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.riftmaker];
+		(neeko.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 101, total: 221 } }, 'M8-5 AA');
+		assertPixBolts(neeko, 39, 79, 'M8-5 Pix');
+
+		/* M8-6 & M8-11: Ally IP only, Lulu Riftmaker (+8%, live-updating) -> 94 phys + (94 + 47) magic, 236 total */
+		neeko.items.value = [ITEMS_BY_NAME.immortalPath];
+		lulu.items.value = [ITEMS_BY_NAME.riftmaker];
+		(lulu.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 94, total: 236 } }, 'M8-6 / M8-11 AA');
+		assertPixBolts(neeko, 47, 94, 'M8-6 / M8-11 Pix');
+
+		/* M8-7: Both Riftmaker (+8%), Ally IP -> 101 phys + (94 + 47) magic, 243 total (Lulu owns, amps do not mix) */
+		neeko.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.riftmaker];
+		(neeko.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 101, total: 243 } }, 'M8-7 AA');
+		assertPixBolts(neeko, 47, 94, 'M8-7 Pix');
+
+		/* M8-8: Ally IP + Shojin 0, Lulu Shojin 4 -> 156 phys + (43 + 87) magic, 287 total */
+		neeko.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.shojin];
+		(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+		lulu.items.value = [ITEMS_BY_NAME.shojin];
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 156, total: 287 } }, 'M8-8 AA');
+		assertPixBolts(neeko, 43, 87, 'M8-8 Pix');
+
+		/* M8-9 / M8-9B: Ally IP + Shojin 4, Lulu Shojin 0 -> non-killing: (78 + 39), 273 total; killing blow: (90 + 45) */
+		(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 156, total: 273 } }, 'M8-9 AA');
+		assertPixBolts(neeko, 39, 78, 'M8-9 Pix');
+		assertPixBolts(neeko, 45, 90, 'M8-9B Pix (killing blow)', { killingBlow: true });
+
+		/* M8-10: Ally IP + Shojin 4, Lulu Shojin 4 -> non-killing: (43 + 87) (Lulu owns, amps do not mix) */
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 156 } }, 'M8-10 AA');
+		assertPixBolts(neeko, 43, 87, 'M8-10 Pix');
+
+		/* M8-12 to M8-14: 100 armor/MR dummy, Ally sold Immortal Path boots (still has mid quest) */
+		dummy.internalData.value.armor = 100;
+		dummy.internalData.value.magicResist = 100;
+
+		/* M8-12: Ally Void Staff only, Lulu bare -> 45 phys + (19 + 39) magic, 105 total */
+		neeko.items.value = [ITEMS_BY_NAME.voidStaff];
+		lulu.items.value = [];
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 45, total: 105 } }, 'M8-12 AA');
+		assertPixBolts(neeko, 19, 39, 'M8-12 Pix');
+
+		/* M8-13: Ally bare, Lulu Void Staff only -> 45 phys + (27 + 55) magic, 128 total */
+		neeko.items.value = [];
+		lulu.items.value = [ITEMS_BY_NAME.voidStaff];
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 45, total: 128 } }, 'M8-13 AA');
+		assertPixBolts(neeko, 27, 55, 'M8-13 Pix');
+
+		/* M8-14: Ally Void Staff + Shojin 4, Lulu bare -> killing blow: 69 phys + (55 + 27) magic */
+		neeko.items.value = [ITEMS_BY_NAME.voidStaff, ITEMS_BY_NAME.shojin];
+		(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+		lulu.items.value = [];
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 69 } }, 'M8-14 AA');
+		assertPixBolts(neeko, 27, 55, 'M8-14 Pix (killing blow)', { killingBlow: true });
+	});
+
+	await t.test('M8B | Session 2 (Lulu has mid quest + Immortal Path)', async () => {
+		const { damageSource: neeko } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				level: 18,
+				abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+				runes: { shards },
+			},
+			'TargetDummy',
+		);
+		const lulu = await setupDamageSource(fixture, 'Lulu', {
+			level: 18,
+			abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+			runes: { shards },
+			roleQuest: 'mid',
+			items: [ITEMS_BY_NAME.immortalPath],
+		});
+		const pixEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
+		await pixEffect.newDataPromise;
+
+		/* M8-15 / M8-15B: Ally bare, Lulu IP -> non-killing: 90 phys + (41 + 83), 215 total; killing blow: (79 + 39) */
+		assertBasicAttackDamage(neeko, { floor: { physical: 90, total: 215 } }, 'M8-15 AA');
+		assertPixBolts(neeko, 41, 83, 'M8-15 Pix');
+		assertPixBolts(neeko, 39, 79, 'M8-15B Pix (killing blow)', { killingBlow: true });
+
+		/* M8-16 / M8-16B: Ally bare, Lulu IP + Riftmaker (+8%) -> non-killing: (49 + 99), 239 total; killing blow: (88 + 44) */
+		lulu.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.riftmaker];
+		(lulu.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 90, total: 239 } }, 'M8-16 AA');
+		assertPixBolts(neeko, 49, 99, 'M8-16 Pix');
+		assertPixBolts(neeko, 44, 88, 'M8-16B Pix (killing blow)', { killingBlow: true });
+
+		/* M8-17 / M8-17B: Ally Riftmaker (+8%), Lulu IP -> non-killing: 97 phys + (41 + 83), 222 total; killing blow: (43 + 86) */
+		neeko.items.value = [ITEMS_BY_NAME.riftmaker];
+		(neeko.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption = 4;
+		lulu.items.value = [ITEMS_BY_NAME.immortalPath];
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 97, total: 222 } }, 'M8-17 AA');
+		assertPixBolts(neeko, 41, 83, 'M8-17 Pix');
+		assertPixBolts(neeko, 43, 86, 'M8-17B Pix (killing blow)', { killingBlow: true });
+
+		/* M8-18: Ally Shojin 4, Lulu IP + Shojin 0 -> killing blow: 146 phys + (87 + 43) */
+		neeko.items.value = [ITEMS_BY_NAME.shojin];
+		(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+		lulu.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.shojin];
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 146 } }, 'M8-18 AA');
+		assertPixBolts(neeko, 43, 87, 'M8-18 Pix (killing blow)', { killingBlow: true });
+
+		/* M8-19 / M8-19B: Ally Shojin 0, Lulu IP + Shojin 4 -> non-killing: 146 phys + (45 + 90), 282 total; killing blow: (78 + 39) */
+		(neeko.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 0;
+		(lulu.internalItemData.value as IInternalItemDataOf<'shojin'>).fWill = 4;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 146, total: 282 } }, 'M8-19 AA');
+		assertPixBolts(neeko, 45, 90, 'M8-19 Pix');
+		assertPixBolts(neeko, 39, 78, 'M8-19B Pix (killing blow)', { killingBlow: true });
+
+		/* M8-20: Ally Actualizer active, Lulu IP + Actualizer inactive -> killing blow: 90 phys + (44 + 89) (Actualizer does not apply, raw uses Lulu AP) */
+		neeko.items.value = [ITEMS_BY_NAME.actualizer];
+		(neeko.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 1;
+		lulu.items.value = [ITEMS_BY_NAME.immortalPath, ITEMS_BY_NAME.actualizer];
+		(lulu.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered = 0;
+
+		assertBasicAttackDamage(neeko, { floor: { physical: 90 } }, 'M8-20 AA');
+		assertPixBolts(neeko, 44, 89, 'M8-20 Pix (killing blow)', { killingBlow: true });
 	});
 });
 

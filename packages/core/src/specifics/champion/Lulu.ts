@@ -96,15 +96,18 @@ export default {
 					modifyMeta(params) {
 						const bolts = championAbilityVariableValue('NumberOfBolts', params);
 						if (typeof bolts.value === 'number') {
-							return { ticks: bolts.value };
+							return { source: 'abilityOnHit', ticks: bolts.value };
 						}
 						console.warn('[CHAMPION_SPECIFICS lulu] failed to resolve passive ticks', bolts);
-						return {};
+						return { source: 'abilityOnHit' };
 					},
 				},
 				BoltDamage: {
 					isCustom: true,
 					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
 				},
 			},
 		}),
