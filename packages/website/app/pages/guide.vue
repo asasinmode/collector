@@ -81,7 +81,7 @@ const tutorialExternalEffect = {
 	),
 	extraExample: useSimpleDescription(
 		'tutorial-external-effect-extra-example',
-		`For example, if you give a champion ${linkedFormattedChampionImage('Ornn', "Ornn's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0))}<b>Masterwork item slot</b> and set the value to <span class="code-like">1</span>, but then make the champion ${linkedFormattedChampionImage('Ornn')} themselves, changing the slot on his dedicated <i>config element</i> will override the one set from the external effect. If the result values don't look right, make sure no unwanted effect is being applied.`,
+		`For example, if you give a champion ${linkedFormattedChampionImage('Ornn', "Ornn's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0))}<b>Masterwork item slot</b> and set the value to <span class="code-like">5</span>, but then make the champion ${linkedFormattedChampionImage('Ornn')} themselves, changing the slot on his dedicated <i>config element</i> will override the one set from the external effect. If the result values don't look right, make sure no unwanted effect is being applied.`,
 	),
 };
 
@@ -471,7 +471,15 @@ function nextHint() {
 										<Icon class="i-ph:warning" />
 									</p>
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
-									<img src="~/assets/guide_image/basic_attack_total_double_count.webp" width="1460" height="1136" loading="lazy" decoding="async" alt="lolcalc's results custom basic attack section" class="content" />
+									<img
+										src="~/assets/guide_image/basic_attack_total_double_count.webp"
+										width="1460"
+										height="1136"
+										loading="lazy"
+										decoding="async"
+										alt="results table showing double-counting in the custom total section. basic attack total (104, which already includes 59 physical and 45 magic) plus Wit's End's OnHitDamage variable (45) summing to 149."
+										class="content"
+									/>
 									<p class="game-description" v-html="definitions.results.averageSetting.value" />
 								</dd>
 								<dt>custom total</dt>
@@ -500,7 +508,7 @@ function nextHint() {
 										height="1630"
 										loading="lazy"
 										decoding="async"
-										alt="At the top there are 4 lolcalc damage sources. Lulu with Mikael's blessing, then 3 Amumus. First one with no items, second with Immortal Path, third with Spirit Visage. Below that is the results table with a custom value section with an added row. Custom row has 215.29 heal value. That value is shown for the next 4 columns, one for each source (Lulu + 3 Amumus). There is another section below, for Mikael's Blessing, showing the heal Lulu using it on an ally would give. The same 215.29 number that's in the custom row is highlighted and a line pointing from it towards the custom value one is drawn. Back to that custom value row, it shows the biggest heal for the last column with third Amumu (spirit visage one). Each other column's value is red, with a smaller red number comparing it to that largest one. Finally, all of the 3 Amumu columns' heal values are highlighted and a line is drawn between each of them, to the items the respective Amumus hold."
+										alt="Results table comparing a 215.29 Mikael's Blessing heal (from Lulu with Forbidden Idol and Mikael's Blessing) in a custom value section row with the same value and its type set to heal across 3 Amumus: 215.29 with no items, 241.12 with Immortal Path, and 269.11 with Spirit Visage."
 										class="content"
 									/>
 									<p v-html="definitions.results.customValueTypeForUnimplementedVar.value" class="game-description" />
@@ -511,7 +519,7 @@ function nextHint() {
 										height="1270"
 										loading="lazy"
 										decoding="async"
-										alt="At the top a Fizz damage source with Dark Seal and Shadowflame, and a Galio damage target with Doran's Ring and Hollow Radiance. Below is the results table with custom value section and a row 215.85 magic damage. There's 1 more results section, Fizz E - Playful / Trickster. There is a line going from Fizz damage source, to his E ability section 'EDamage' variable's value - 215.85. This value then has a line pointing to the custom row value with the same number, from which there's another line pointing to this 215 magic damage becoming 121.82 for the Fizz vs Galio column. From the other side of that 128.82 number, there's a line pointing to the target Galio's items. Everything but the scoreboard items at the top, the lines and the values they point to is dimmed."
+										alt="Fizz damage source with Dark Seal and Shadowflame vs Galio target with Doran's Ring and Hollow Radiance. Results section with Fizz's E 'EDamage' variable of 215.85, then that same value entered in a custom value section row, its type set to magic. This custom value is calculated as 121.82 against Galio."
 										class="content"
 									/>
 								</dd>
@@ -584,7 +592,7 @@ function nextHint() {
 						height="1034"
 						loading="lazy"
 						decoding="async"
-						alt="the result sections with Winter Caress and Carve effects. Winter Caress shows '0.13' attack speed reduced on the source Cho'Gath. Carve shows 12% shred and '4.56' armor shredded."
+						alt="the result sections with Winter's Caress and Carve effects. Winter's Caress shows '0.13' attack speed reduced on the source Cho'Gath. Carve shows 12% shred and '4.56' armor shredded."
 						class="content"
 					/>
 				</li>
@@ -600,7 +608,7 @@ function nextHint() {
 				height="877"
 				loading="lazy"
 				decoding="async"
-				alt="Ornn scoreboard item with his masterwork passive set to slot 2 and an external effect set to 5. His inventory and the config element setting it to 2 are highlighted and there's a line connecting them. The masterwork is on the second slot. The external effect slot 5 is circled with a red border."
+				alt="Ornn scoreboard item with his Masterwork passive set to slot 2 overriding an external Masterwork effect set to slot 5. The second inventory slot is upgraded."
 				class="content"
 			/>
 		</details>
@@ -666,7 +674,7 @@ function nextHint() {
 						height="731"
 						loading="lazy"
 						decoding="async"
-						alt="results section of the source attack speed with the fragment of source stats panel next to it. Both results and stats panel attack speed is the same and they are highlighted."
+						alt="results section of the source attack speed with the fragment of source stats panel next to it. Both results and stats panel attack speed are the same and they are highlighted."
 						class="content"
 					/>
 				</li>
@@ -731,7 +739,7 @@ function nextHint() {
 						height="1123"
 						loading="lazy"
 						decoding="async"
-						alt="the results table with the Rell Break the Mold effect and the stats section. The results are flipped, showing Rammus' stats. The effect armor and magic resist stolen values; stats attack damage, armor and magic resist rows are highlighted. Magic resist row is being hovered, showing -30.28 magic resist red comparison number next to it. This number and the same one shown in Rell passive effect stolen armor row are circled, and there's a line connecting them."
+						alt="flipped results table showing Rammus's reduced stats from Rell's Break the Mold effect: 34.73 armor and 30.28 magic resist stolen, matching the -30.28 magic resist difference (172 vs 202) in the stats section."
 						class="content"
 					/>
 					<p v-html="tutorialRellPassive.flippedInitDescription.value" class="game-description" />
@@ -766,7 +774,7 @@ function nextHint() {
 						height="564"
 						loading="lazy"
 						decoding="async"
-						alt="the effects dialog showing Rell passive effect config element being hovered. Its hover tooltip is shown with its text saying 'stealing from: 231.5 armor icon | 201.85 magic resist icon'"
+						alt="the effects dialog showing Rell passive effect config element's refresh button being hovered. A hover tooltip is shown, with its text saying 'stealing from: 231.5 armor | 201.85 magic resist'"
 						class="content"
 					/>
 					<p>
@@ -782,7 +790,7 @@ function nextHint() {
 						height="1102"
 						loading="lazy"
 						decoding="async"
-						alt="the results section with 2 columns. Both have Rell set as their source, but different Rammus set as the target. The shown section's (Rell's passive Break the Mold) values are the same in both columns."
+						alt="the results section with 2 columns. Both have Rell set as their source, but a different Rammus set as the target. The shown section's (Rell's passive Break the Mold) values are the same in both columns."
 						class="content"
 					/>
 				</li>
@@ -845,7 +853,7 @@ function nextHint() {
 					height="951"
 					loading="lazy"
 					decoding="async"
-					alt="top half showing screenshot from practice tool and Vladimir Q damage on a dummy. Bottom half showing the lolcalc results table with that same number highlighted"
+					alt="Top: lolcalc results table showing Vladimir Q BaseDamageTooltip of 186.87 in the fourth column. Bottom: practice tool screenshot showing Vladimir's Q dealing the matching 187 damage to a target dummy. There are other columns from the linked config but they are dimmed."
 					class="content"
 				/>
 			</li>
@@ -863,7 +871,7 @@ function nextHint() {
 					height="1039"
 					loading="lazy"
 					decoding="async"
-					alt="top half showing the scoreboard from the BLG vs GenG game 4 at the moment Chovy buys void staff. Bottom half showing the lolcalc results table with the total damage of 2 Akali builds - one with Void Staff, the other with Rabadon; vs all BLG champions"
+					alt="top half showing the scoreboard from the BLG vs GenG game 4 at the moment Chovy buys Void Staff. Bottom half showing the lolcalc results table with the total damage of 2 Akali builds - one with Void Staff, the other with Rabadon; vs all BLG champions"
 					class="content"
 				/>
 			</li>
@@ -881,7 +889,7 @@ function nextHint() {
 					height="913"
 					loading="lazy"
 					decoding="async"
-					alt="left side showing the lolcalc results table basic attack sections for the linked Ivern configuration. Right side showing a practice tool screenshot of that same Ivern hitting a target dummy. The right side floating damage numbers and the left side result column values are highlighted to draw attention to them being the same."
+					alt="left side showing the lolcalc results table basic attack sections for the linked Ivern configuration. Right side showing a practice tool screenshot of that same Ivern hitting a target dummy. The game's floating damage numbers and the lolcalc's result columns' values match."
 					class="content"
 				/>
 			</li>
@@ -900,7 +908,7 @@ function nextHint() {
 					height="767"
 					loading="lazy"
 					decoding="async"
-					alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc"
+					alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlaid on top of it, showcasing the same resist values shown in both the game and lolcalc"
 					class="content"
 				/>
 			</li>
@@ -917,7 +925,7 @@ function nextHint() {
 					height="2036"
 					loading="lazy"
 					decoding="async"
-					alt="top part having 3 separate screenshots from practice tool, each of them of Corki hitting a target dummy. Next to each dummy is a small floating lolcalc screenshot of the target dummy inventory that's being hit. From left to right, dummy with: Celestial Opposition, Plated Steelcaps and Warden's Mail, no items. All of the screenshots are dimmed - only small rectangles around dummy damage numbers are highlighted. Bottom part is the lolcalc results table with 3 columns - one corresponding to each Corki-dummy configuration. Custom total and Runaan's Hurricane sections are visible. All of them are dimmed, with 3 values, one in each column, highlighted. The first dummy's column is has 271.58 custom total's total row highlighted. Second column, same row highlighted with value 289.46. Finally, the last column has Runaan's Hurrican section's total bolt damage row value highlighted: 113.04. These numbers and the corresponding highlighted parts in the practice tool screenshots above are connected with colored lines."
+					alt="side by side of three practice tool screenshots of Corki hitting target dummies, compared to the lolcalc results table below: 271.58 vs 272 in-game (Celestial Opposition dummy), 289.46 vs 289 (Plated Steelcaps and Warden's Mail), and 113.04 vs 113 Runaan's Hurricane total bolt damage (no items dummy)."
 					class="content"
 				/>
 				<p>
