@@ -6,10 +6,6 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ## finish alpha
 
-### before submitting to riot
-
-- [ ] cleanup git history
-
 ### after submitting
 
 - [ ] start doing releases, settle on versioning scheme
