@@ -2,8 +2,6 @@
 
 Monorepo for [lolcalc.app](https://lolcalc.app), a League of Legends build-comparison calculator and game data explorer. The core goal is matching the exact numbers the game shows for champions, items, runes, dragons, role quests, and buffs/debuffs across arbitrary combinations.
 
-`feat/v2` is the active main development branch (a from-scratch rewrite that will replace `main`).
-
 ## Scope and core principles
 
 - **In-game accuracy first.** Formulas model what League actually calculates, verified against live practice-tool/in-game observations. When existing game data or docs are insufficient to be sure how a mechanic or edge case behaves, do your best with what is known and ask the user to verify or gather concrete values in-game. Known margins of error (documented in [about.vue](packages/website/app/pages/about.vue)): max HP/mana (`+/- 1`, from in-game HP ceiling / mana flooring and float precision), Rapid Firecannon attack range (`+/- 1`), and Overlord's Bloodmail Retribution AD (`+/- 1` within `+/- 0.5%` current HP).
