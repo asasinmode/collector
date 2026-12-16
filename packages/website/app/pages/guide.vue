@@ -133,11 +133,11 @@ const rellTutorialImg = {
 const tutorialRellPassive = {
 	intro: useSimpleDescription(
 		'tutorial-rell-passive-intro',
-		`${rellTutorialImg.rell} Rell's passive, ${rellTutorialImg.rellP}<b>Break the Mold</b>, <u>snapshots the target's resists at the moment of first application</u>. From this point, the snapshot values are used to calculate how much <scalearmor>%i:${STAT_ICON.armor}%armor</scalearmor> and <scalemr>%i:${STAT_ICON.magicResist}%magic resist</scalemr> ${rellTutorialImg.rell} Rell steals from her target and gains herself.`,
+		`In game, ${rellTutorialImg.rells} passive - ${rellTutorialImg.rellP}<b>Break the Mold</b>, <u>snapshots the target's resists at the moment of first application</u>. From this point, the snapshot values are used to calculate how much <scalearmor>%i:${STAT_ICON.armor}%armor</scalearmor> and <scalemr>%i:${STAT_ICON.magicResist}%magic resist</scalemr> ${rellTutorialImg.rell} Rell steals from her target and gains herself.`,
 	),
 	tutorialDescription: useSimpleDescription(
 		'tutorial-rell-passive-simple-description',
-		`Step-by-step instructions on how to check how much resists ${rellTutorialImg.rell} steals from ${linkedFormattedChampionImage('Rammus')} if she hits him <u>before</u> he uses his ${rellTutorialImg.rammusW}<b>W</b>, <b>Defensive Ball Curl</b>, vs <u>after</u>:`,
+		`This guide shows how to check how much resists ${rellTutorialImg.rell} steals from ${linkedFormattedChampionImage('Rammus')} if she hits him <u>before</u> he uses his ${rellTutorialImg.rammusW}<b>W</b>, <b>Defensive Ball Curl</b>, vs <u>after</u>:`,
 	),
 	configureRellRammus: useSimpleDescription(
 		'tutorial-rell-passive-configure-rell-rammus',
@@ -149,11 +149,11 @@ const tutorialRellPassive = {
 	),
 	initResults: useSimpleDescription(
 		'tutorial-rell-passive-init-results',
-		`In the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> section, the <var>StolenArmor</var> and <var>StolenMagicResist</var> show how much resists she is stealing from the target ${rellTutorialImg.rammus}. Furthermore, by comparing ${rellTutorialImg.rells} <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> values in the <i>stats section</i> section with those in her <i>stats panel</i>, you can see she gains exactly the amount stolen. The <i>effect's section rows</i> show <span class="code-like">n/a</span>, as the results are for ${rellTutorialImg.rell} and she is not being affected by her own passive's effect.`,
+		`In the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> section, the <var>StolenArmor</var> and <var>StolenMagicResist</var> rows show how much resists she is stealing from the target ${rellTutorialImg.rammus}. Furthermore, by comparing ${rellTutorialImg.rells} <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr> values in the <i>stats section</i> section with those in her <i>stats panel</i>, you can see she gains exactly the amount stolen. The <i>effect's section rows</i> show <span class="code-like">n/a</span>, as the results are for ${rellTutorialImg.rell} and she is not being affected by her own passive's effect.`,
 	),
 	resultsTipRellOnlyCol: useSimpleDescription(
 		'tutorial-rell-passive-results-tip-rell-only-col',
-		`To make comparison with the base ${rellTutorialImg.rell} easier, add a second <i class="raw">column</i> and set only its <i class="raw">source</i> to ${rellTutorialImg.rell}. Then you will have the base stats right next to the modified ones.`,
+		`To make comparison with the base ${rellTutorialImg.rell} easier, add a second <i>column</i> and set only its <i>source</i> to ${rellTutorialImg.rell}. This lets you compare the base stats to the modified ones right there, next to each other.`,
 	),
 	initFlip: useSimpleDescription(
 		'tutorial-rell-passive-init-flip',
@@ -169,7 +169,7 @@ const tutorialRellPassive = {
 	),
 	emptyRellEffectToFirst: useSimpleDescription(
 		'tutorial-rell-empty-rell-effect-to-first',
-		`Open the <u>first</u> ${rellTutorialImg.rammuss} <i>effects dialog</i>, then find and add ${rellTutorialImg.rells} ${rellTutorialImg.rellP}<b>Break the Mold</b> effect. Whether you add it by using the <span title="refresh" class="pretend-ui-btn"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button, or by changing its value, once its at the top of the dialog, <b>set its value to 0</b>. Again, the effect should be, without any stacks, <i>added</i> to the first ${rellTutorialImg.rammus}.`,
+		`Open the <u>first</u> ${rellTutorialImg.rammuss} <i>effects dialog</i>, then find and add ${rellTutorialImg.rells} ${rellTutorialImg.rellP}<b>Break the Mold</b> effect. Add it either with the <span title="refresh" class="pretend-ui-btn"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button, or by changing its value. Once its at the top of the dialog, <b>set its value to 0</b>. Again, the effect should be, without any stacks, <i>added</i> to the first ${rellTutorialImg.rammus}.`,
 	),
 	emptyEffectExplanation: useSimpleDescription(
 		'tutorial-rell-empty-effect-explanation',
@@ -177,21 +177,27 @@ const tutorialRellPassive = {
 	),
 	configure2ndCol: useSimpleDescription(
 		'tutorial-rell-configure-2nd-col',
-		`Go down to the <i>results table</i> and configure a second <i>result column</i>. Set its <i>source</i> to ${rellTutorialImg.rell} and its target to <u>the second</u> ${rellTutorialImg.rammus}. The values in both columns shoul be the same.`,
+		`Go down to the <i>results table</i> and configure a second <i>result column</i>. Set its <i>source</i> to ${rellTutorialImg.rell} and its target to <u>the second</u> ${rellTutorialImg.rammus}. The values in both columns should be the same.`,
 	),
 	toggleRammusW: useSimpleDescription(
 		'tutorial-rell-toggle-rammus-w',
 		`Finally, in the <i>scoreboard</i>, toggle either ${rellTutorialImg.rammuss} ${rellTutorialImg.rammusW}<b>[W] apply Defensive Curl</b> and watch the changes in result values. If you <i>flip the results</i> again (so that they are checked), you can see the <i>effect's section</i> stolen resists and the ${rellTutorialImg.rammuss} stats changing next to each other.`,
 	),
-	firstRammusToggleExplanation: useSimpleDescription('tutorial-rell-first-rammus-toggle-explanation', `Applying the first ${rellTutorialImg.rammuss} <b>W</b> (image above):`),
+	firstRammusToggleExplanation: useSimpleDescription(
+		'tutorial-rell-first-rammus-toggle-explanation',
+		`Applying the first ${rellTutorialImg.rammuss} <b>W</b> (image above, he is the one whos resists ${rellTutorialImg.rell} has snapshot <u>before</u> he uses W):`,
+	),
 	firstToggleList: useSimpleDescription(
 		'tutorial-rell-first-toggle-list',
 		`<li class="game-description"><span class="cmp">lowers</span> the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> <i>ability section's</i> <var>OnHitDamage</var> row's value because the ${rellTutorialImg.rammus} gains more resists.</li>
-<li class="game-description"><span class="cmp">doesn't change</span> the <var>StolenArmor</var> and <var>StolenMagicResist</var> rows in both the <i>ability</i> and <i>effect sections</i>. This ${rellTutorialImg.rammus} has his resists snapshot with pre-W values. To update them, you must open the <i>effects dialog</i> and use the <span title="refresh" class="pretend-ui-btn"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button.</li>
-<li class="game-description"><span class="cmp">doesn't change</span> ${rellTutorialImg.rells} resists. The steal base is snapshot.</li>
+<li class="game-description"><span class="cmp">doesn't change</span> the <var>StolenArmor</var> and <var>StolenMagicResist</var> rows in both the <i>ability</i> and <i>effect sections</i>. This ${rellTutorialImg.rammus} has his resists snapshot with pre-W values. To update them later on, you must open the <i>effects dialog</i> and use the <span title="refresh" class="pretend-ui-btn"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button.</li>
+<li class="game-description"><span class="cmp">doesn't change</span> ${rellTutorialImg.rells} resists. The steal base is snapshot and must be manually refreshed when necessary.</li>
 <li class="game-description">changes ${rellTutorialImg.rammuss} resists by a <span class="cmp">normal amount</span>. Make sure the results are <i>flipped</i> to see the stats change as you toggle the W.</li>`,
 	),
-	secondRammusToggleExplanation: useSimpleDescription('tutorial-rell-second-rammus-toggle-explanation', `Applying the second ${rellTutorialImg.rammuss} <b>W</b> (image below):`),
+	secondRammusToggleExplanation: useSimpleDescription(
+		'tutorial-rell-second-rammus-toggle-explanation',
+		`Applying the second ${rellTutorialImg.rammuss} <b>W</b> (image below, he is the one whos resists ${rellTutorialImg.rell} steals <u>after</u> he uses W):`,
+	),
 	secondToggleList: useSimpleDescription(
 		'tutorial-rell-second-toggle-list',
 		`<li class="game-description"><span class="cmp">slightly lowers</span>  the ${rellTutorialImg.rellP}<b>Rell P - Break the Mold</b> <i>ability section's</i> <var>OnHitDamage</var> row's value. The second ${rellTutorialImg.rammus} gains a lot less resists from ${rellTutorialImg.rammusW}<b>Defensive Ball Curl</b>. For him, ${rellTutorialImg.rell} calculates the steal percentage off of his increased <scalearmor>armor</scalearmor> and <scalemr>magic resist</scalemr>.</li>
@@ -232,7 +238,7 @@ const qaItemsScalingWithLevels = useSimpleDescription(
 const applyExternalEffectsStepConfigs = {
 	sourceWithEffects: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_',
 	targetForComparison: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tgt=31_1__0___644_270_0000_00000___0____',
-	effectResultSections: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tblSct=2-0f_1&tblSct=2-0m_1',
+	effectResultSections: '/?v=1&src=31_1__0___644_270_0000_00000___0___0f*1l0m*2_&tgt=31_1__0___644_270_0000_00000___0____&tblSct=2-0f_1&tblSct=2-0m_1',
 };
 
 const applyXOnTargetStepConfigs = {
@@ -241,7 +247,7 @@ const applyXOnTargetStepConfigs = {
 	configuredColumns: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0',
 	addedSterakSection: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0&tblSct=1-3053_1',
 	resultsFlipped: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&flpTbl=&tblCol=0-0&tblCol=-0&tblSct=1-3053_1',
-	sourceStatsAttackSpeed: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblCol=0-0&tblCol=-0&tblSct=a-stats_1',
+	sourceStatsAttackSpeed: '/?v=1&src=799_1_6695_0___630_200_0000_00000___0_sVenom-1___&tgt=_1_3110-3053_0___400_400_0000_00000____wCaress-1___&tblSct=a-stats_1',
 };
 
 const rellPassiveStepConfigs = {
@@ -516,9 +522,9 @@ function nextHint() {
 				<TextPageSectionLink target="game-dialogs" text="game dialogs" />
 			</dt>
 			<dd>
-				All of these function roughly the same way their in-game counterparts do, with item tooltips have an additional functionality. For some of them, the following text is visible in the footer:
-				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory vs when you look at
-				them in the item shop. This lets you swap between the two whenever you feel like.
+				All of these function roughly the same way their in-game counterparts do, with item tooltips having an additional functionality. For some of them, the following text is visible in the footer:
+				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory, vs when you look at
+				them in the item shop. <strong>lolcalc</strong> lets you swap between them whenever.
 				<img src="~/assets/guide_image/item_tooltip_views.webp" alt="side by side of the 2 views of an item tooltip" class="content" />
 			</dd>
 			<dt id="effects-dialog">
@@ -546,7 +552,7 @@ function nextHint() {
 					<img src="~/assets/guide_image/tutorial_external_effect/source_with_effects.webp" alt="the effects dialog with the effects configuration described in the step" class="content" />
 				</li>
 				<li>
-					<p><span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink></p>
+					<p><span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.targetForComparison" target="_blank">config</NuxtLink></p>
 					<p class="alert info">
 						The effects can be quickly (but in limited manner) modified by clicking on their icons above the <i>stat panel</i>. Left click increments the effect's value, right click decrements it. Holding [<kbd>Ctrl</kbd>] while clicking
 						changes the value by +/- 10 (if possible).
@@ -638,7 +644,8 @@ function nextHint() {
 			</summary>
 			<p v-html="tutorialRellPassive.intro.value" class="game-description" />
 			<p>
-				<strong>lolcalc</strong> lets you choose the moment of application, but it's <i><s>complicated</s></i> <b>really easy and intuitive</b> once you read this tutorial. <i>I believe you can do it. Lock in.</i>
+				<strong>lolcalc</strong> can replicate this mechanic, letting you choose the moment of application, but it's <i><s>complicated</s></i> <b>really easy and intuitive</b> once you read this tutorial.
+				<i>I believe you can do it. Lock in.</i>
 			</p>
 			<p v-html="tutorialRellPassive.tutorialDescription.value" class="game-description" />
 			<ol>
@@ -664,7 +671,7 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.initFlip.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.initFlipped" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/flipped_rammus_resists_stolen.webp"
-						alt="the results table with the Rell Break the Mold effect and the stats section. The results are flipped, showing Rammus' stats. The effect armor and magic resist stolen values; stats attack damage, armor and magic resist rows are highlighted. Armor row is being hovered, showing -34.72 armor red comparison number next to it. This number and the same one shown in Rell passive effect stolen armor row are circled and there's a line connecting them."
+						alt="the results table with the Rell Break the Mold effect and the stats section. The results are flipped, showing Rammus' stats. The effect armor and magic resist stolen values; stats attack damage, armor and magic resist rows are highlighted. Magic resist row is being hovered, showing -30.28 magic resist red comparison number next to it. This number and the same one shown in Rell passive effect stolen armor row are circled, and there's a line connecting them."
 						class="content"
 					/>
 					<p v-html="tutorialRellPassive.flippedInitDescription.value" class="game-description" />
@@ -692,7 +699,7 @@ function nextHint() {
 					/>
 					<p>
 						The number of stacks you set on the effect here (or its <i>source</i>) doesn't matter. In the <i>results</i>, the effect applied from the <i>source</i> overrides the same one <i>external</i> one. You can see that regardless of
-						what numbers of stacks you set here, despite the resists changing in the <i>stats panel</i>, the <i>results table</i> <i>stats section</i> values won't change.
+						what numbers of stacks you set here, despite the resists changing in the <i>stats panel</i>, the <i>results table</i> <i>stats section</i> values stay the same.
 					</p>
 				</li>
 				<li>
@@ -730,7 +737,7 @@ function nextHint() {
 		<p>
 			If you are visiting <strong>lolcalc</strong> on another device, or you've reset the tutorial accidentally: on the first step, hold [<kbd>Shift</kbd>] when pressing <b>"No"</b> (or long press the <b>"No"</b> button if using a touch
 			device). It will <i>super refuse</i> it and you won't get any popups. Unless you are a skilled <strong>lolcalc</strong> user and have already went through the tutorial, I'd recommend against it. Not all of the tutorial popups are
-			shown on the first guided tour when you press <b>"Yes"</b>. Some of them appear when an appropriate configurations is detected and <i>super refusing</i> might make it so you never see them.
+			shown on the first guided tour when you press <b>"Yes"</b>. Some of them appear when an appropriate configuration is detected and <i>super refusing</i> might make it so you never see them.
 		</p>
 
 		<TextPageHeading id="example-configurations" text="example configurations" />
@@ -789,7 +796,7 @@ function nextHint() {
 				>
 					Rell passive and Rammus interaction</NuxtLink
 				>
-				- a simpler variant of what the <NuxtLink to="#rell-passive">Rell passive</NuxtLink> tutorial goes through. Make sure to read it, as the setup is a bit convoluted. Good news is that this is the most complicated
+				- a similar setup to the one in the <NuxtLink to="#rell-passive">"Rell passive, snapshotting stats"</NuxtLink> tutorial. Make sure to read it, as the setup is a bit convoluted. Good news is that this is the most complicated
 				<strong>lolcalc</strong> gets.
 				<img
 					src="~/assets/guide_image/example_rell_rammus.webp"
