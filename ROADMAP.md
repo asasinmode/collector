@@ -1,16 +1,14 @@
 # roadmap
 
-This file is basically a to-do list of everything I thought might be cool to add. There is no timeline for any of these, mostly for keeping track. For things that are currently being worked on/are planned to be implemented first, check the [roadmap section on the about page](https://lolcalc.app/about#roadmap).
+This file is basically a to-do list of everything I thought might be cool to add. There is no timeline for any of these, mostly for keeping track. For things that are currently being worked on/are planned to be implemented first, check the [roadmap section on the about page](https://asasinmode.github.io/about#roadmap).
 
-Most of the features listed here aren't set in stone and may be discarded. If you'd like to suggest a feature, feel free to contact me/open a [discussion on github](https://github.com/asasinmode/lolcalc/discussions). Make sure it's not already listed here/mentioned on the [lolcalc about page](https://lolcalc.app/about#roadmap).
+Most of the features listed here aren't set in stone and may be discarded. If you'd like to suggest a feature, feel free to contact me/open a [discussion on github](https://github.com/asasinmode/lolcalc/discussions). Make sure it's not already listed here/mentioned on the [lolcalc about page](https://asasinmode.github.io/about#roadmap).
 
 ## finish alpha
 
 ### before submitting to riot
 
-- [ ] guide/about nuxt images, lazy loading
 - [ ] cleanup git history
-- [ ] check if .md links work, replace lolcalc.app ones with github pages.
 
 ### after submitting
 

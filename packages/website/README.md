@@ -1,6 +1,6 @@
 # @lolcalc/website
 
-[lolcalc.app](https://lolcalc.app) website source code
+[asasinmode.github.io](https://lolcalc.app) website source code
 
 ## dev
 

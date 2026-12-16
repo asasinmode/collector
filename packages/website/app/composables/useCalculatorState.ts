@@ -155,7 +155,7 @@ export function initCalculatorState(): ICalculatorState {
 			selectLabel: 'attack type',
 			hoverTooltipData: useSimpleDescription(
 				'results-basic-attack',
-				`Basic attack damage, including every on-hit effect and modifier. Make sure to read its <a href="/guide#custom-section-basic-attack" target="_blank">guide page section</a>.<ul id="basic-attack-rows-list">
+				`Basic attack damage, including every on-hit effect and modifier. Make sure to read its <a href="guide#custom-section-basic-attack" target="_blank">guide page section</a>.<ul id="basic-attack-rows-list">
 <li><b>"DPS"</b> row is <var>total * attack speed</var>.</li>
 <li><b>"total on-hit"</b> row is the sum of all on-hit effects present on the <i>column's source</i></li>
 <li><b>"average"</b> setting merges "normal" and "crit" appropriately to the crit chance <i>(not including in-game's crit pity system)</i>.</li>

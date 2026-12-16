@@ -172,7 +172,7 @@ The [lolcalc.app](https://lolcalc.app) website's source code. Made with [vue](ht
 > [!WARNING]
 > While the website uses [UnoCSS](https://unocss.dev/), the utility classes must not be put in the `<template>` (markup). _Regular_ css is to be used for styling, with `--at-apply` on selectors to generate the styles with UnoCSS.
 
-A lot of the UI is already described in the guide page's ["UI guide"](https://lolcalc.app/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
+A lot of the UI is already described in the guide page's ["UI guide"](https://asasinmode.github.io/guide#ui-guide) section with some nice images, so here are a few implementation details knowing.
 
 - State is restored both in `app.vue` and `CalculatorResultsTable.vue`. App because it has access to the route query when the page is opened. Table for between-page navigation. State logic lives in `composables/useCalculatorState`.
 - Configuration element for game effects, like champion/item passives or effects are declared in `components/{Champion,Dragon,Effect,Item}/index.ts` with a few select dedicated ones that require a non-generic UI. Additionally, effect components specifically are generated at the end of those files from the data in `@lolcalc/core/src/specifics/effect.ts`.
