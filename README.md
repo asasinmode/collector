@@ -1,6 +1,6 @@
 # lolcalc
 
-Monorepository for everything related to [asasinmode.github.io](https://lolcalc.app) - tool/calculator/game data explorer for League of Legends.
+Monorepository for everything related to [lolcalc.app](https://asasinmode.github.io) - tool/calculator/game data explorer for League of Legends.
 
 > lolcalc isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends.
 
