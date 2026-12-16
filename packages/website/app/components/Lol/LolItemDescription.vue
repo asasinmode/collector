@@ -366,7 +366,7 @@ defineExpose({ header });
 			--at-apply: 'mbs-3';
 		}
 
-		/* trouble makers to check when changing this: kayle/kassadin/jhin/nidalee/irelia/viktor passive. Also per champion ability overrides are possible and added at the end of `LolcalcChampionAbilityHoverTooltip` in `@layer overrides` */
+		/* trouble makers to check when changing this and other br rules: kayle/kassadin/jhin/nidalee/irelia/viktor passive. Also per champion ability overrides are possible and added at the end of `LolcalcChampionAbilityHoverTooltip` in `@layer overrides` */
 		> li + br {
 			--at-apply: 'hidden';
 		}
@@ -386,6 +386,7 @@ defineExpose({ header });
 			}
 		}
 
+		/* Jhin's passive has a dedicated override for this at the end of `./LolChampionAbilityHoverTooltip.vue`'s style block */
 		> rules > br + br {
 			--at-apply: 'hidden';
 		}
