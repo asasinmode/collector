@@ -23,8 +23,6 @@ Contribution ideas will be looked at, but not everything you might need is withi
 
 Versioning doesn't follow semver rules. At the moment it's vibes based. Check the [github releases](https://github.com/asasinmode/lolcalc/releases) for the version changelog.
 
-## commit history
+## history
 
-This project's git history was modified to clean it up. Original commits are grouped into single ones, one for each day any work was done on this project. Their commit messages include the names, numbers and dates of the original ones.
-
-Also, my first attempt at a lol calculator (very outdated) can be found in the [old lolcalc collector](https://github.com/asasinmode/old-lolcalc-collector) repository.
+My first attempt at a lol calculator (made in 2021) can be found in the [old lolcalc collector](https://github.com/asasinmode/old-lolcalc-collector) repository.
