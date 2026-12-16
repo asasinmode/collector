@@ -1256,6 +1256,7 @@ function sectionHasTooltip(section: IDamageResultTableSection) {
 
 let hoveredSectionType: undefined | IDamageResultTableSection['abilityId']['type'];
 let hoveredSectionPopoverEl: HTMLElement | undefined;
+let hoveredSectionBodyEl: HTMLElement | undefined;
 
 const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResultTableSection; fromCustom?: boolean }>({
 	el: () => hoveredSectionPopoverEl,
@@ -1268,6 +1269,12 @@ const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResu
 				/* styles are applied based on `[style]` */
 				popover.removeAttribute('style');
 			}
+			const bodyEl = document.getElementById(`results-body-${fromCustom ? ResultSectionId.CustomTotal : section.id}`) ?? undefined;
+			if (bodyEl !== hoveredSectionBodyEl) {
+				hoveredSectionBodyEl?.style.removeProperty('anchor-name');
+				hoveredSectionBodyEl = bodyEl;
+				hoveredSectionBodyEl?.style.setProperty('anchor-name', '--results-section-body');
+			}
 			hoveredSectionType = section.abilityId.type;
 			hoveredSectionPopoverEl = popover;
 			return true;
@@ -1277,6 +1284,8 @@ const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResu
 		hoveredSectionType === 'item' && addItemTooltipViewListeners();
 	},
 	onHide() {
+		hoveredSectionBodyEl?.style.removeProperty('anchor-name');
+		hoveredSectionBodyEl = undefined;
 		hoveredSectionPopoverEl = undefined;
 		hoveredSectionType === 'item' && removeItemTooltipViewListeners();
 	},
@@ -2015,8 +2024,15 @@ defineExpose({
 		--header-h: calc(var(--header-row-pt) + var(--header-row-pb) + var(--header-champion-select-size) + var(--header-row-gap-y) + var(--manipulate-btn-size) + 1px); /* offset by 1 px to undouble button borders */
 		--section-header-row-pt: calc(2 * var(--spacing));
 		--section-header-row-pb: calc(1 * var(--spacing));
+		--section-header-not-first-pt: calc(6 * var(--spacing));
+		--section-header-not-first-tooltip-offset-y: calc(var(--section-header-not-first-pt) - var(--section-header-row-pt));
+		--ctotal-tooltip-offset-y: var(--section-header-not-first-tooltip-offset-y);
 		--section-body-pb: 0px;
 		--manipulate-icon-size: calc(5.5 * var(--spacing));
+
+		&:has(> tbody:first-of-type > #results-header-row-a-cTtl) {
+			--ctotal-tooltip-offset-y: 0px;
+		}
 
 		> caption {
 			--at-apply: 'sr-only';
@@ -2305,11 +2321,11 @@ defineExpose({
 								position-anchor: --section-header-row;
 								inset-block-start: auto;
 								inset-block-end: calc(anchor(start) - var(--tooltip-offset-y, 0px));
-								position-try-fallbacks: --results-header-flip-block, --hover-tooltip-sheet;
+								position-try-fallbacks: --results-body-flip-block, --results-header-flip-block, --hover-tooltip-sheet;
 
-								/* a style attribute is present when the tooltip is shown from a custom total row. The flip block in that case needs to be below the custom total body. This fallback is declared in `index.css` */
+								/* tooltips shown from a custom total row (the only one with style attribute) anchor to custom total's header, so match its top-padding offset instead of the source section's */
 								&[style] {
-									position-try-fallbacks: --results-ctotal-row-flip-block, --hover-tooltip-sheet;
+									--tooltip-offset-y: var(--ctotal-tooltip-offset-y);
 								}
 
 								.hover-tooltip.effect {
@@ -2340,23 +2356,23 @@ defineExpose({
 					}
 				}
 
+				/* when a section is collapsed its body is hidden and cannot be anchored to; skip the body fallback unless shown from a custom total row (which has a `style` attribute and anchors to custom total's body) */
+				&:has(+ tbody[aria-labelledby][hidden]) > tr > th > div > [popover]:not([id], [style]) {
+					position-try-fallbacks: --results-header-flip-block, --hover-tooltip-sheet;
+				}
+
 				&:not(:first-of-type) {
-					--at-apply: 'top-[calc(var(--header-h)-var(--pt)+var(--section-header-row-pt))]';
-					--pt: calc(6 * var(--spacing));
-					--tooltip-offset-y: calc(var(--pt) - var(--section-header-row-pt));
+					--at-apply: 'top-[calc(var(--header-h)-var(--section-header-not-first-pt)+var(--section-header-row-pt))]';
+					--tooltip-offset-y: var(--section-header-not-first-tooltip-offset-y);
 
 					> tr > * {
-						--at-apply: 'pt-[--pt]';
+						--at-apply: 'pt-[--section-header-not-first-pt]';
 					}
 				}
 			}
 
 			&[aria-labelledby] {
 				--at-apply: 'text-neutral-200';
-
-				&#results-body-a-cTtl {
-					anchor-name: --custom-total-section-body;
-				}
 
 				> tr {
 					--ps: calc(2 * var(--manipulate-btn-size));
