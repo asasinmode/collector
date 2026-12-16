@@ -8,10 +8,8 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ### before submitting to riot
 
-- [ ] guide/about page
-  - [ ] read all of guide/about
-  - [ ] nuxt images, lazy loading
-  - [ ] corki crit/bruiser example with screenshots
+- [ ] read all of guide/about
+- [ ] guide/about nuxt images, lazy loading
 - [ ] cleanup git history
 - [ ] check if .md links work, replace lolcalc.app ones with github pages.
 

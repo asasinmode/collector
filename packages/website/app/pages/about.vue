@@ -41,7 +41,7 @@ const discrepancy = {
 
 const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 	'about-non-passive-abilities-disclaimer',
-	`Non-passive abilities (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness)) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. <strong>If you want to verify the results yourself</strong>, make sure to choose harmless runes with no impact on calculations. I also recommend recording any test sessions you do, both so you can include them in bug reports and to make your debugging easier.`,
+	`Non-passive abilities of most champions (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness)) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. <strong>If you want to verify the results yourself</strong>, make sure to choose harmless runes with no impact on calculations. I also recommend recording any test sessions you do, both so you can include them in bug reports and to make your debugging easier.`,
 );
 
 /* duplicated on the app.vue page, keep in sync */
@@ -95,11 +95,11 @@ let appVersion = '1.0';
 		<p>
 			While it's impossible for me to check all 172+ champions with every item/rune/dragon/quest/buff/debuff combination, I tried my best to make it work. The <NuxtLink to="/guide">guide page</NuxtLink> has a few
 			<NuxtLink to="/guide#example-configurations">example configurations</NuxtLink> and <NuxtLink to="/guide#tutorials">step-by-step tutorials</NuxtLink> showcasing <strong>lolcalc's</strong> capabilities. If you encounter a configuration
-			that's not calculated correctly (<NuxtLink to="#known-discrepancies">known discrepancies</NuxtLink>), please <button class="link-like" @click="reportAnIssue">report it</button>
+			that's not calculated correctly (<NuxtLink to="#known-discrepancies">known discrepancies</NuxtLink>), please <button class="link-like" @click="reportAnIssue">report it</button>.
 		</p>
-		<p class="alert info">
+		<p class="alert warning">
 			For now only champion <u>passives</u> (not QWER), items, and rune <u>shards</u> (not paths) calculate properly.
-			<Icon class="i-ph:info" />
+			<Icon class="i-ph:warning" />
 		</p>
 		<p class="game-description" v-html="nonPassiveAbilitiesDisclaimer" />
 		<p>For when these and other features will be implemented, check <NuxtLink to="#roadmap">the roadmap</NuxtLink>.</p>
@@ -115,7 +115,7 @@ let appVersion = '1.0';
 
 		<TextPageHeading id="implemented-champions" :text="`implemented champions (${IMPLEMENTED_CHAMPION_IDS.length}/${Object.keys(CHAMPIONS).length - 1})`" />
 		<p>
-			These champions have been fully implemented so far. All of their abilities' passives are expected to calculate correctly and their variables in the <i>results table</i> should factor in things like target resists or item passives.
+			These champions have been fully implemented so far. All of their abilities' passives are expected to calculate correctly and their variables in the <i>results table</i> should account for things like target resists or item passives.
 		</p>
 		<ul id="implemented-champion-list" v-once>
 			<li v-for="championId in IMPLEMENTED_CHAMPION_IDS" :key="championId" :title="CHAMPIONS[championId].name">
@@ -141,9 +141,8 @@ let appVersion = '1.0';
 			<NuxtLink to="https://github.com/asasinmode/lolcalc/blob/main/ROADMAP.md" target="_blank">ROADMAP</NuxtLink> on the project's github page
 		</p>
 		<ul>
-			<li>damage mult/modifiers <i>(alpha)</i></li>
 			<li>
-				rest of basic attack affecting effects and abilities <i>(this and damage mults ends alpha - <strong>lolcalc</strong> enters beta)</i>
+				rest of basic attack affecting effects and abilities <i>(this ends alpha - <strong>lolcalc</strong> enters beta)</i>
 			</li>
 			<li>all champion abilities - their passives, effects, calculating their cooldowns, cleaning up their results <i>(also the target for version 1.0, end of beta)</i></li>
 			<li>keyboard navigation improvements</li>
@@ -168,9 +167,9 @@ let appVersion = '1.0';
 		<dl>
 			<dt id="league-new-dawn">league new dawn (next) <TextPageSectionLink target="league-new-dawn" text="league new dawn" /></dt>
 			<dd>
-				As of writing this (<time datetime="2026-11-15">11.15.2026</time>), a <NuxtLink to="https://youtu.be/vs3p3mNhRXo?si=7V1_qM-P3ocWsVYF" target="_blank">teaser for League of Legends: New Dawn</NuxtLink>. From the looks of it, a lot of
-				systems will be updated/reworked. As details of what exactly is being changed come out, I will update <NuxtLink to="#roadmap">the roadmap</NuxtLink> to say which, and in what ways, parts of <strong>lolcalc</strong> are affected.
-				Personally, man that's a lot of work
+				As of writing this (<time datetime="2026-12-16">16.12.2026</time>), there's a <NuxtLink to="https://youtu.be/vs3p3mNhRXo?si=7V1_qM-P3ocWsVYF" target="_blank">teaser for League of Legends: New Dawn</NuxtLink> and various info is
+				being shared from PBE about the changes for the new, 2027 season. Depending on when (hopefully not if) Riot approves this app, I will either release what's already there before the new season or, if the approval comes late, I will
+				update everything with the new season changes, then try to release the app that I'm guessing will be in <i>beta</i> version at that point.
 			</dd>
 			<dt id="versioning">alpha/beta/release versions <TextPageSectionLink target="versioning" text="versioning" /></dt>
 			<dd>
@@ -180,7 +179,7 @@ let appVersion = '1.0';
 				</p>
 				<p>
 					The <strong>lolcalc</strong> version you are using is <span class="code-like">{{ appVersion }}</span
-					>. The newest version and the changelog can be found on the <NuxtLink to="https://github.com/asasinmode/lolcalc/releases" target="_blank">github releases page</NuxtLink>
+					>. The newest version number and the changelog can be found on the <NuxtLink to="https://github.com/asasinmode/lolcalc/releases" target="_blank">github releases page</NuxtLink>
 				</p>
 			</dd>
 			<dt id="ads-paywalling">ads and paywalling <TextPageSectionLink target="ads-paywalling" text="ads and paywalling" /></dt>
