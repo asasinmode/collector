@@ -276,7 +276,7 @@ export default {
 		if (self.internalData.value.applyE) {
 			const [onHitDamage, ticks] = calculatePixOnHitDamage(self.champion.value!, self);
 			if (!Number.isNaN(onHitDamage)) {
-				onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks } });
+				onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks }, primaryTargetOnly: true });
 			}
 		}
 	},

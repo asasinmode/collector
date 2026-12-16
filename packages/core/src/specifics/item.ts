@@ -11,6 +11,7 @@ import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RAN
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed, toRaw } from 'vue';
 import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariables, IVariableValueResult } from '.';
+import { calculateModifiedDamage } from '../calculate/damage.ts';
 import { addMultiplicative, combineCompounding, combineRecursive } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IDamageIOVarsHook, IProviderGroupImageText, IProviderGroupInternalItemData, IBasicAttackVarsHook } from '../DamageSource';
 import { GameAbilityId } from '../GameAbilityId.ts';
@@ -28,6 +29,43 @@ if (!actualGWoundsItems.every((item) => (GRIEVOUS_WOUND_ITEMS as string[]).inclu
 		'known:',
 		GRIEVOUS_WOUND_ITEMS.map((id) => ITEMS[id]?.name),
 	);
+}
+
+function calculateRunaanBoltVars(self: DamageSource, target?: DamageSource): Record<'normal' | 'crit' | 'average', { total: number; dps: number }> {
+	const rawBolt = itemVariableValue('BoltDamage', {
+		item: ITEMS_BY_NAME.runaan,
+		damageSource: self,
+		isRanged: self.stats.value.isRanged,
+	});
+	if (typeof rawBolt.value !== 'number') {
+		console.warn('[ITEM_SPECIFICS runaan] failed to calculate BoltDamage', rawBolt);
+		return {
+			normal: { total: Number.NaN, dps: Number.NaN },
+			crit: { total: Number.NaN, dps: Number.NaN },
+			average: { total: Number.NaN, dps: Number.NaN },
+		};
+	}
+
+	const { total: totalStats } = self.stats.value;
+	const attackBonusTrueRatio = self.damageIOVars.value.dealt.attackBonusTrueDamageRatio;
+	const onHitTotal = self.basicAttackVars.value.onHit.boltTotal;
+
+	const normalOut: { stage2Damage?: number } = {};
+	const critOut: { stage2Damage?: number } = {};
+	const normalPhysical = calculateModifiedDamage(rawBolt.value, VariableType.physical, self, target, { source: 'basicAttack' }, { out: normalOut });
+	const critPhysical = calculateModifiedDamage(rawBolt.value * totalStats.critDamageMultiplier, VariableType.physical, self, target, { source: 'basicAttack', isNativeCrit: true }, { out: critOut });
+	const normalBonusTrue = attackBonusTrueRatio > 0 ? (normalOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
+	const critBonusTrue = attackBonusTrueRatio > 0 ? (critOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
+
+	const normalTotal = normalPhysical + normalBonusTrue + onHitTotal;
+	const critTotal = critPhysical + critBonusTrue + onHitTotal;
+	const averageTotal = normalTotal * (1 - totalStats.critChance) + critTotal * totalStats.critChance;
+
+	return {
+		normal: { total: normalTotal, dps: normalTotal * totalStats.attackSpeed },
+		crit: { total: critTotal, dps: critTotal * totalStats.attackSpeed },
+		average: { total: averageTotal, dps: averageTotal * totalStats.attackSpeed },
+	};
 }
 
 const tearItem = {
@@ -3028,13 +3066,37 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.runaan]: {
+		calculateBoltVars: calculateRunaanBoltVars,
 		variables: defineVariables({
+			known: {
+				TotalBoltDamage: [],
+				BoltDPS: [],
+			},
+			calculate(self, target) {
+				const { normal } = calculateRunaanBoltVars(self, target);
+				return {
+					TotalBoltDamage: {
+						value: normal.total,
+					},
+					BoltDPS: {
+						value: normal.dps,
+					},
+				};
+			},
 			meta: {
 				BoltDamage: {
 					type: VariableType.physical,
 					modifyMeta: {
 						source: 'basicAttack',
 					},
+				},
+				TotalBoltDamage: {
+					isCustom: true,
+					additionalInfo: "Total bolt damage on this column's target (including on-hit effects). Uses the <b>basic attack section's</b> setting (normal/crit/average).",
+				},
+				BoltDPS: {
+					isCustom: true,
+					additionalInfo: "<var>TotalBoltDamage</var> multiplied by attack speed (same as basic attack <b>DPS</b>). Uses the <b>basic attack section's</b> setting (normal/crit/average).",
 				},
 			},
 			uninteresting: ['Effect3Amount' as any],
@@ -3971,6 +4033,7 @@ export const ITEM_SPECIFICS = {
 					type: VariableType.physical,
 					value: damage,
 					everyNAttacks: ITEMS_BY_NAME.krakenSlayer?.dataValues.AttackCount,
+					primaryTargetOnly: true,
 				});
 			} else {
 				console.warn('[ITEM_SPECIFICS krakenSlayer] failed to calculate damage', damage);

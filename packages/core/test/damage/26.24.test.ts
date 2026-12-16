@@ -6,6 +6,7 @@ import { computeEffectResultVariables } from '@lolcalc/core/DamageSource.ts';
 import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import type { IInternalItemDataOf } from '@lolcalc/core/specifics/index.ts';
+import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item.ts';
 import { ITEMS_BY_NAME } from '@lolcalc/data';
 import { AbilityType, EffectObjectName, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import fixture from '../fixtures/26.24.fixture.json' with { type: 'json' };
@@ -1086,34 +1087,46 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 
 		plain.items.value = [ITEMS_BY_NAME.runaan];
 		assertItemDamage(plain, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 56 }, '17-0-R bolt');
+		assertItemDamage(plain, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 68, round: 68 }, '17-0-R total bolt');
+		assertRoundedHit(ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(plain, plain.calculationDamageTarget.value).crit.total, { floor: 136, round: 136 }, plain, '17-0-R crit total bolt');
+		assert.strictEqual(itemVar(plain, ITEM_NAME_TO_ID.runaan, 'BoltDPS'), itemVar(plain, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage') * plain.stats.value.total.attackSpeed);
 
 		const { damageSource: vsArmor } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.runaan] }, 'TargetDummy', resistDummy100);
 		assertBasicAttackDamage(vsArmor, { floor: { physical: 47, true: 18, total: 66 }, round: { total: 66 } }, '17-1 AA');
 		assertAbilityDamage(vsArmor, 'passive', 'BasicAttackTOOLTIP', { floor: 18 }, '17-1 passive');
 		assertItemDamage(vsArmor, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 28 }, '17-1-R bolt');
+		assertItemDamage(vsArmor, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 39, round: 40 }, '17-1-R total bolt');
+		assertRoundedHit(ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(vsArmor, vsArmor.calculationDamageTarget.value).crit.total, { floor: 79, round: 79 }, vsArmor, '17-1-R crit total bolt');
 
 		const { damageSource: vsCelestial } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.runaan] }, 'TargetDummy', celestialDummy);
 		assertBasicAttackDamage(vsCelestial, { floor: { physical: 61, true: 18, total: 80 }, round: { total: 80 } }, '17-2 AA');
 		assertAbilityDamage(vsCelestial, 'passive', 'BasicAttackTOOLTIP', { floor: 18 }, '17-2 passive');
 		assertItemDamage(vsCelestial, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 36 }, '17-2-R bolt');
+		assertItemDamage(vsCelestial, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 48, round: 48 }, '17-2-R total bolt');
 
 		const { damageSource: vsSteelcapsWarden } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.runaan] }, 'TargetDummy', steelcapsWardenDummy);
 		assertBasicAttackDamage(vsSteelcapsWarden, { floor: { physical: 41, true: 18, total: 60 }, round: { total: 60 } }, '17-3 AA');
 		assertAbilityDamage(vsSteelcapsWarden, 'passive', 'BasicAttackTOOLTIP', { floor: 18 }, '17-3 passive');
 		assertItemDamage(vsSteelcapsWarden, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 24 }, '17-3-R bolt');
+		assertItemDamage(vsSteelcapsWarden, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 36, round: 36 }, '17-3-R total bolt');
 	});
 
 	await t.test('17-4 / 17-5 | IE + 100% crit vs plain and Randuin', async () => {
-		const ieItems = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
+		const ieItems = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
 
 		const { damageSource: plain } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: ieItems }, 'TargetDummy');
 		assertBasicAttackDamage(plain, { floor: { total: 467 }, round: { physical: 390, true: 78, total: 468 } }, '17-4 AA crit', 'crit');
 		assertBasicAttackDamage(plain, { floor: { total: 467 }, round: { physical: 390, true: 78, total: 468 } }, '17-4 AA average (100% crit)', 'average');
 		assertAbilityDamage(plain, 'passive', 'CriticalStrikeTOOLTIP', { round: 78 }, '17-4 passive crit');
+		const plainBolt = ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(plain, plain.calculationDamageTarget.value);
+		assertRoundedHit(plainBolt.crit.total, { floor: 280, round: 281 }, plain, '17-4-R crit total bolt');
+		assertRoundedHit(plainBolt.average.total, { floor: 280, round: 281 }, plain, '17-4-R average total bolt (100% crit)');
 
 		const { damageSource: vsRanduin } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: ieItems }, 'TargetDummy', randuinDummy);
 		assertBasicAttackDamage(vsRanduin, { floor: { total: 233 }, round: { physical: 156, true: 78 } }, '17-5 AA crit', 'crit');
 		assertAbilityDamage(vsRanduin, 'passive', 'CriticalStrikeTOOLTIP', { round: 78 }, '17-5 passive crit');
+		const randuinBolt = ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(vsRanduin, vsRanduin.calculationDamageTarget.value);
+		assertRoundedHit(randuinBolt.crit.total, { floor: 140, round: 140 }, vsRanduin, '17-5-R crit total bolt');
 	});
 
 	await t.test('17-6 / 17-7 / 17-8 / 17-9 / 17-10 | Horizon, Hexoptics, Shojin, Actualizer, Shadowflame', async () => {
@@ -1130,6 +1143,8 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertBasicAttackDamage(horizon, { floor: { physical: 103, true: 20, total: 124 }, round: { total: 125 } }, '17-6 AA');
 		assertAbilityDamage(horizon, 'passive', 'BasicAttackTOOLTIP', { floor: 20 }, '17-6 passive');
 		assertItemDamage(horizon, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 62 }, '17-6-R bolt');
+		assertItemDamage(horizon, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 74, round: 75 }, '17-6-R total bolt');
+		assertRoundedHit(ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(horizon, horizon.calculationDamageTarget.value).crit.total, { floor: 149, round: 150 }, horizon, '17-6-R crit total bolt');
 
 		const { damageSource: hexoptics } = await setupDamagePair(
 			fixture,
@@ -1144,6 +1159,7 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertBasicAttackDamage(hexoptics, { floor: { physical: 164, true: 32, total: 197 }, round: { total: 197 } }, '17-7 AA');
 		assertAbilityDamage(hexoptics, 'passive', 'BasicAttackTOOLTIP', { floor: 32 }, '17-7 passive');
 		assertItemDamage(hexoptics, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 98 }, '17-7-R bolt');
+		assertItemDamage(hexoptics, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 118, round: 118 }, '17-7-R total bolt');
 
 		const { damageSource: shojin } = await setupDamagePair(
 			fixture,
@@ -1158,6 +1174,7 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertBasicAttackDamage(shojin, { floor: { physical: 139, true: 27, total: 167 }, round: { total: 167 } }, '17-8 AA');
 		assertAbilityDamage(shojin, 'passive', 'BasicAttackTOOLTIP', { floor: 27 }, '17-8 passive');
 		assertItemDamage(shojin, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 83 }, '17-8-R bolt');
+		assertItemDamage(shojin, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 100, round: 100 }, '17-8-R total bolt');
 
 		const { damageSource: actualizer } = await setupDamagePair(
 			fixture,
@@ -1172,6 +1189,7 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertBasicAttackDamage(actualizer, { floor: { physical: 94, true: 18, total: 113 }, round: { total: 113 } }, '17-9 AA');
 		assertAbilityDamage(actualizer, 'passive', 'BasicAttackTOOLTIP', { floor: 18 }, '17-9 passive');
 		assertItemDamage(actualizer, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 56 }, '17-9-R bolt');
+		assertItemDamage(actualizer, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 68, round: 68 }, '17-9-R total bolt');
 
 		const { damageSource: shadowflame } = await setupDamagePair(
 			fixture,
@@ -1205,6 +1223,8 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertAbilityDamage(damageSource, 'passive', 'BasicAttackTOOLTIP', { floor: 18 }, '17-12 passive');
 		assertAbilityDamage(damageSource, 'passive', 'CriticalStrikeTOOLTIP', { round: 38 }, '17-12 passive crit');
 		assertItemDamage(damageSource, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 59 }, '17-12-R bolt');
+		assertItemDamage(damageSource, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { round: 71 }, '17-12-R total bolt');
+		assertRoundedHit(ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(damageSource, damageSource.calculationDamageTarget.value).crit.total, { round: 142 }, damageSource, '17-12-R crit total bolt');
 
 		const sbPhys = damageSource.basicAttackVars.value.normal.physical + itemVar(damageSource, ITEM_NAME_TO_ID.bloodsong, 'SpellbladeDamage');
 		const sbTrue = damageSource.basicAttackVars.value.normal.true + abilityVar(damageSource, 'passive', 'SpellbladeTrueDamage');
@@ -1225,24 +1245,59 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 			resistDummy100,
 		);
 		assertItemDamage(vsArmor, ITEM_NAME_TO_ID.runaan, 'BoltDamage', { floor: 29 }, '17-12-R 100 armor bolt');
+		assertItemDamage(vsArmor, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { round: 41 }, '17-12-R 100 armor total bolt');
 	});
 
 	await t.test("17-13 / 17-18 / 17-19 | non-Spellblade on-hit (Wit's End and Muramana)", async () => {
-		const { damageSource: wits } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.witsEnd] }, 'TargetDummy');
+		const { damageSource: wits } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.runaan] }, 'TargetDummy');
 		assertBasicAttackDamage(wits, { floor: { physical: 94, magic: 45, true: 18, total: 158 }, round: { total: 158 } }, '17-13 AA');
+		assertItemDamage(wits, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 113, round: 113 }, '17-13-R total bolt');
 
-		const { damageSource: mura } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.muramana] }, 'TargetDummy');
+		const { damageSource: mura } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.muramana, ITEMS_BY_NAME.runaan] }, 'TargetDummy');
 		assertBasicAttackDamage(mura, { floor: { physical: 194, true: 34, total: 228 }, round: { total: 228 } }, '17-18 AA');
 		assertBasicAttackDamage(mura, { floor: { total: 432 }, round: { physical: 365, true: 68, total: 433 } }, '17-19 AA crit', 'crit');
+		assertItemDamage(mura, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 146, round: 147 }, '17-18-R total bolt');
+		assertRoundedHit(ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(mura, mura.calculationDamageTarget.value).crit.total, { floor: 269, round: 269 }, mura, '17-19-R crit total bolt');
+	});
+
+	await t.test('Runaan bolt excludes primary-target-only on-hits (Lulu Pix and Kraken Slayer)', async () => {
+		const lulu = await setupDamageSource(fixture, 'Lulu', { level: 18, abilityLevels: { e: 5 } });
+		const { damageSource: corkiWithPix } = await setupDamagePair(
+			fixture,
+			'Corki',
+			{
+				...corkiBase,
+				items: [ITEMS_BY_NAME.runaan],
+			},
+			'TargetDummy',
+		);
+		corkiWithPix.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
+		/* Pix boosts primary AA on-hit total, but does NOT apply to Runaan bolts (same 68.04 as bare Corki 17-0-R) */
+		assert.ok(corkiWithPix.basicAttackVars.value.onHit.total > 0, 'Pix present on primary AA');
+		assert.strictEqual(corkiWithPix.basicAttackVars.value.onHit.boltTotal, 0, 'Pix excluded from bolt on-hit');
+		assertItemDamage(corkiWithPix, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 68, round: 68 }, 'Runaan bolt ignores ally Lulu Pix');
+
+		const { damageSource: luluWithRunaan } = await setupDamagePair(fixture, 'Lulu', { level: 18, items: [ITEMS_BY_NAME.runaan], internalData: { applyE: 1 } }, 'TargetDummy');
+		assert.ok(luluWithRunaan.basicAttackVars.value.onHit.total > 0, 'Lulu own Pix present on primary AA');
+		assert.strictEqual(luluWithRunaan.basicAttackVars.value.onHit.boltTotal, 0, 'Lulu own Pix excluded from bolt on-hit');
+
+		const { damageSource: corkiWithKraken } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.krakenSlayer] }, 'TargetDummy');
+		assert.strictEqual(corkiWithKraken.basicAttackVars.value.onHit.boltTotal, 0, 'Kraken Slayer excluded from bolt on-hit');
+		assert.strictEqual(
+			itemVar(corkiWithKraken, ITEM_NAME_TO_ID.runaan, 'BoltDPS'),
+			itemVar(corkiWithKraken, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage') * corkiWithKraken.stats.value.total.attackSpeed,
+			'Kraken Slayer periodic proc excluded from BoltDPS',
+		);
 	});
 
 	await t.test('17-14 / 17-15 + follow-ups | Trinity Force (plain, 100 armor, Celestial, Hexoptics + Steelcaps + Warden)', async () => {
-		const { damageSource: plain } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.trinity] }, 'TargetDummy');
+		const { damageSource: plain } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.trinity, ITEMS_BY_NAME.runaan] }, 'TargetDummy');
 		const p14 = plain.basicAttackVars.value.normal.physical + itemVar(plain, ITEM_NAME_TO_ID.trinity, 'SpellbladeDamage');
 		const t14 = plain.basicAttackVars.value.normal.true + abilityVar(plain, 'passive', 'SpellbladeTrueDamage');
 		assertRoundedHit(p14, { floor: 319 }, plain, '17-14 Trinity phys');
 		assertRoundedHit(t14, { floor: 63 }, plain, '17-14 Trinity true');
 		assertRoundedHit(p14 + t14, { floor: 383, round: 383 }, plain, '17-14 Trinity total');
+		assertItemDamage(plain, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 93, round: 94 }, '17-14-R total bolt');
 
 		const { damageSource: vsArmor } = await setupDamagePair(fixture, 'Corki', { ...corkiBase, items: [ITEMS_BY_NAME.trinity] }, 'TargetDummy', resistDummy100);
 		const p15 = vsArmor.basicAttackVars.value.normal.physical + itemVar(vsArmor, ITEM_NAME_TO_ID.trinity, 'SpellbladeDamage');
@@ -1299,7 +1354,7 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 			'Corki',
 			{
 				...corkiBase,
-				items: [ITEMS_BY_NAME.lichBane, ITEMS_BY_NAME.shadowflame],
+				items: [ITEMS_BY_NAME.lichBane, ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.runaan],
 			},
 			'TargetDummy',
 			{ ...resistDummy100, currentHealth: 300 },
@@ -1310,6 +1365,7 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertRoundedHit(m16, { round: 107 }, lbSfResists, '17-16 Lich Bane magic');
 		assertRoundedHit(t16, { round: 59 }, lbSfResists, '17-16 Lich Bane true');
 		assertRoundedHit(lbSfResists.basicAttackVars.value.normal.physical + m16 + t16, { floor: 213, round: 213 }, lbSfResists, '17-16 total');
+		assertItemDamage(lbSfResists, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { round: 40 }, '17-16-R total bolt');
 
 		const { damageSource: lbAbyssal } = await setupDamagePair(
 			fixture,

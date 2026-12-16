@@ -252,6 +252,9 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
 	let selfOnHitPreResistMagic = 0;
 	let externalAmumuCurseTrueDamage = 0;
+	let boltOnHitTotal = 0;
+	let boltSelfOnHitPreResistMagic = 0;
+	let boltExternalAmumuCurseTrueDamage = 0;
 	let periodicRawPerAttack = 0;
 	let periodicOnHitPerAttack = 0;
 	const onHit: IBasicAttackVars['onHit'] = {
@@ -260,6 +263,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		true: 0,
 		total: 0,
 		dps: 0,
+		boltTotal: 0,
 	};
 
 	for (const entry of onHitEntries) {
@@ -275,11 +279,21 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 			} else {
 				raw.magic += entry.value;
 				onHit.magic += magicDamage;
+				if (!entry.primaryTargetOnly) {
+					boltOnHitTotal += magicDamage;
+				}
 				const preResist = entryOut.preResistDamage ?? 0;
 				if (entrySource === self) {
 					selfOnHitPreResistMagic += preResist;
+					if (!entry.primaryTargetOnly) {
+						boltSelfOnHitPreResistMagic += preResist;
+					}
 				} else if (amumuCurseRatio > 0 && preResist > 0) {
-					externalAmumuCurseTrueDamage += calculateModifiedDamage(preResist * amumuCurseRatio, VariableType.true, entrySource, target, { source: 'onHit' }, { skipTargetAmps: true });
+					const externalCurse = calculateModifiedDamage(preResist * amumuCurseRatio, VariableType.true, entrySource, target, { source: 'onHit' }, { skipTargetAmps: true });
+					externalAmumuCurseTrueDamage += externalCurse;
+					if (!entry.primaryTargetOnly) {
+						boltExternalAmumuCurseTrueDamage += externalCurse;
+					}
 				}
 			}
 		} else {
@@ -290,6 +304,9 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 			} else {
 				raw[entry.type] += entry.value;
 				onHit[entry.type] += entryDamage;
+				if (!entry.primaryTargetOnly) {
+					boltOnHitTotal += entryDamage;
+				}
 			}
 		}
 	}
@@ -314,9 +331,15 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 
 	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
 	const selfTotalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + selfOnHitPreResistMagic;
-	const amumuCurseTrueDamage =
-		(amumuCurseRatio > 0 && selfTotalPreResistMagic > 0 ? calculateModifiedDamage(selfTotalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0) +
-		externalAmumuCurseTrueDamage;
+	const selfAmumuCurseTrueDamage = amumuCurseRatio > 0 && selfTotalPreResistMagic > 0 ? calculateModifiedDamage(selfTotalPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true }) : 0;
+	const amumuCurseTrueDamage = selfAmumuCurseTrueDamage + externalAmumuCurseTrueDamage;
+	const boltSelfAmumuCurseTrueDamage =
+		boltSelfOnHitPreResistMagic === selfTotalPreResistMagic
+			? selfAmumuCurseTrueDamage
+			: amumuCurseRatio > 0 && boltSelfOnHitPreResistMagic > 0
+				? calculateModifiedDamage(boltSelfOnHitPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true })
+				: 0;
+	onHit.boltTotal = boltOnHitTotal + boltSelfAmumuCurseTrueDamage + boltExternalAmumuCurseTrueDamage;
 
 	const normal: IBasicAttackVars['normal'] = {
 		physical: attackNormalPhysical + onHit.physical,

@@ -3478,6 +3478,8 @@ export interface IBasicAttackOnHitEntry {
 	source?: DamageSource;
 	/** for periodic on-hit procs (e.g. Kraken Slayer every 3rd attack); modified damage is calculated on the full proc hit first, then divided by this count and added to `dps` */
 	everyNAttacks?: number;
+	/** when true, this on-hit effect only applies to the primary attack target and not Runaan's Hurricane bolts (e.g. Lulu Pix, Kraken Slayer) */
+	primaryTargetOnly?: boolean;
 }
 
 export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> {

@@ -1736,7 +1736,7 @@ export const EFFECT_SPECIFICS = {
 			if (effect.champion.value?.id === 'Lulu') {
 				const [onHitDamage, ticks] = Lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value);
 				if (!Number.isNaN(onHitDamage)) {
-					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks }, source: effect.source.value });
+					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks }, source: effect.source.value, primaryTargetOnly: true });
 				}
 			}
 		},

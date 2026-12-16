@@ -497,7 +497,10 @@ export interface IBasicAttackVars {
 	crit: IBasicAttackResultVar;
 	average: IBasicAttackResultVar;
 	/** damage of on hit effects present */
-	onHit: IBasicAttackResultVar;
+	onHit: IBasicAttackResultVar & {
+		/** total on-hit damage that also applies to Runaan's Hurricane bolts (excludes primary-target-only effects such as Lulu Pix and Kraken Slayer, and includes Amumu's Curse true damage from bolt-applicable magic on-hit) */
+		boltTotal: number;
+	};
 }
 
 export type IAdaptiveForceStat = 'attackDamage' | 'abilityPower';
