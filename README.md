@@ -1,10 +1,10 @@
 # lolcalc
 
-Monorepository for everything related to [lolcalc.app](https://asasinmode.github.io) - tool/calculator/game data explorer for League of Legends.
+Monorepository for everything related to [lolcalc.app](https://asasinmode.github.io/lolcalc) - tool/calculator/game data explorer for League of Legends.
 
 > lolcalc isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends.
 
-The goal of the project is to be a tool that helps comparing champion builds and view game data, like item or ability descriptions. For more information, read the [lolcalc about page](https://asasinmode.github.io/about).
+The goal of the project is to be a tool that helps comparing champion builds and view game data, like item or ability descriptions. For more information, read the [lolcalc about page](https://asasinmode.github.io/lolcalc/about).
 
 ![screenshot of the lolcalc configuration scoreboard with an example configuration](assets/readme_scoreboard.webp)
 
