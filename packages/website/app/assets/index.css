@@ -399,7 +399,7 @@
 
 	.info-tooltip-trigger + [popover],
 	.info-tooltip {
-		--at-apply: 'inline-fit p-[--default-hover-tooltip-p] pointer-events-auto select-text cursor-auto';
+		--at-apply: 'inline-fit p-[--default-hover-tooltip-p] pointer-events-auto select-text cursor-auto hyphens-none';
 		inset-block-start: auto;
 		inset-block-end: calc(anchor(start) + var(--tooltip-offset-y));
 		position-anchor: --parent;
