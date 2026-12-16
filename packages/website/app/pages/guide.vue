@@ -32,16 +32,16 @@ function clearResetTutorialButton(event: Event) {
 const definitions = {
 	configElSource: useSimpleDescription(
 		'ui-config-el-source',
-		`Some effects support configuring their source. For example, ${linkedFormattedChampionImage('Ashe', "Ashe's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0))}<b>Frost Shot</b> scales with her <scalelevel>%i:${STAT_ICON.level}%level</scalelevel>. You can select an Ashe you've configured and the effect will be applied as if it was from her (using her configured level).`,
+		`Some effects in the <i>effects dialog</i> let you configure their source. For example, ${linkedFormattedChampionImage('Ashe', "Ashe's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0))}<b>Frost Shot</b> scales with her <scalelevel>%i:${STAT_ICON.level}%level</scalelevel>. You can select an Ashe you've configured and the effect will be applied as if it was from her (using her configured level).`,
 	),
 	configElSnapshot: useSimpleDescription(
 		'ui-config-el-snapshot',
-		`Other effects can scale with a value that <strong>lolcalc</strong> cannot deterministically calculate. These let you snapshot what they scale off of and <u>must be manually refreshed</u> when its <i>source</i> changes. For example, ${linkedFormattedChampionImage('Nami', "Nami's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0))}<b>Surging Tides</b> scales with her <scaleap>%i:${STAT_ICON.abilityPower}%ability power</scaleap>. When the effect's <i>source</i> is selected, its current <scaleap>AP</scaleap> will be saved and the effect will be calculated using it. If at any point the <scaleap>AP</scaleap> changes, it must be manually refreshed using the rotating arrow button in the top right corner. Hovering (or long pressing if using a touch device) the buttons shows the underlying values currently used by the effect.`,
+		`Other effects scale with a value that <strong>lolcalc</strong> cannot deterministically calculate. These let you snapshot what they scale off of and <u>must be manually refreshed</u> when its <i>source</i> changes. For example, ${linkedFormattedChampionImage('Nami', "Nami's")} passive effect - ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0))}<b>Surging Tides</b> scales with her <scaleap>%i:${STAT_ICON.abilityPower}%ability power</scaleap>. When the effect's <i>source</i> is selected, its current <scaleap>AP</scaleap> will be saved and the effect will be calculated using it. If at any point the <scaleap>AP</scaleap> changes, it must be manually refreshed using the <span class="pretend-ui-btn" title="refresh"><span>refresh</span><span class="icon i-ph:arrow-clockwise-bold" aria-hidden="true"></span></span> button in the top right corner. Hovering (or long pressing if using a touch device) the buttons shows the underlying values currently used by the effect.`,
 	),
 	results: {
 		stats: useSimpleDescription(
 			'ui-custom-result-sections-stats',
-			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}%hastes (ultimate, basic ability, etc.) at the bottom.`,
+			`Stats of the <i>column source/target</i>. Most of them can be found in the <i>scoreboard item's</i> stats panel, but here you can compare them side by side and, for the <i>target</i>, under the effects of the <i>source</i>. Additionally there are some additional ones, like <b>${formatImageHtml(STAT_ICON.GP10 as IGameImageData)}Inventory Value</b> at the top and <b>${formatImageHtml(STAT_ICON.slowResist as IGameImageData)}Slow Resist</b> and various %i:${STAT_ICON.abilityHaste}%hastes (ultimate, basic ability, etc.) at the bottom.`,
 		),
 		basicAttack: useSimpleDescription(
 			'ui-custom-result-sections-basic-attack',
@@ -49,7 +49,7 @@ const definitions = {
 		),
 		attackTotalDoubleCounting: useSimpleDescription(
 			'ui-basic-attack-double-counting',
-			`Note that adding basic attack rows to the next custom section, <b>custom total</b> (with the checkbox on the left side of a row) might not always make sense. The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
+			`The values shown in them already include some of the variables you could independently sum. For example, if you add to <b>custom total</b> ${linkedFormattedItemImage('witsEnd', "Wit's End's")} <span class="code-like">OnHitDamage</span> and <b>basic attack's</b> total, the <b>Wit's End's</b> damage will be counted twice in the <b>custom total's</b> total row.`,
 		),
 		averageSetting: useSimpleDescription(
 			'ui-basic-attack-average-setting',
@@ -334,8 +334,8 @@ function nextHint() {
 	<main id="guide">
 		<h1>guide</h1>
 		<p>
-			Instructions on how to use it, for info about what it is, check the <NuxtLink to="/about">about page</NuxtLink>. Also I recommend using <strong>lolcalc</strong> on PC. I tried to make it usable on small screens but it's really hard to
-			fit everything
+			Instructions on how to use it, for info about what it is, check the <NuxtLink to="/about">about page</NuxtLink>. I recommend using <strong>lolcalc</strong> on PC. I tried to make it usable on small screens, but it's really hard to fit
+			everything.
 		</p>
 
 		<TextPageToc>
@@ -376,16 +376,16 @@ function nextHint() {
 
 		<TextPageHeading id="qol-tips" text="qol tips" />
 		<ul>
-			<li>pin a tooltip by pressing [<kbd>K</kbd>] when it's visible</li>
-			<li><i>scoreboard items</i> can be expanded/collapsed by double clicking the background. The same works for the <i>result sections</i> but you need to click on their header row</li>
-			<li>
-				in/decrement an effect's value from scoreboard by left/right clicking its icon. Holding [<kbd>Ctrl</kbd>] while doing so changes the value by 10 (when possible). Note that the text that's displayed on some effect icons might not
-				always update 1:1 with the value
+			<li>pin a tooltip by pressing [<kbd>K</kbd>] when it's visible.</li>
+			<li><i>scoreboard items</i> can be expanded/collapsed by double clicking the background. The same works for the <i>result sections</i> but you need to click on their header row.</li>
+			<li class="game-description">
+				in/decrement an effect's value from scoreboard by left/right clicking its icon. Holding [<kbd>Ctrl</kbd>] while doing so changes the value by 10 (when possible). Press the mouse wheel to refresh the effect (if it snapshots any
+				stats). <rules>The text that's displayed on some effect icons might not always update 1:1 with the value. If uncertain, click more</rules>
 			</li>
-			<li>drag <i>scoreboard items</i> by their champion images or manipulate buttons (the arrows for moving it). The same works for <i>result sections</i> and <i>columns</i></li>
-			<li>items can be dragged between <i>damage sources</i></li>
-			<li>hold alt while dragging an item or a <i>scoreboard item</i> to duplicate it when dropped</li>
-			<li>right click an item, dragon stack/soul, role quest or ability levels to clear them</li>
+			<li>drag <i>scoreboard items</i> by their champion images or manipulate buttons (the arrows for moving it). <i>Result sections</i> and <i>columns</i> can be dragged too, but only by their buttons.</li>
+			<li>items can be dragged between <i>damage sources</i>.</li>
+			<li>hold alt while dragging an item or a <i>scoreboard item</i> to duplicate it when dropped.</li>
+			<li>right click an item, dragon stack/soul, role quest or ability levels to clear them.</li>
 		</ul>
 
 		<TextPageHeading id="ui-guide" text="UI guide" />
@@ -405,11 +405,11 @@ function nextHint() {
 			<dt id="scoreboard-item">scoreboard item (damage source/target) <TextPageSectionLink target="scoreboard-item" text="scoreboard item" /></dt>
 			<dd>
 				<p>
-					The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and role quest. A whole of champion and everything they can have configured
-					might be referred to as a <i>source</i>.
+					The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and the role quest. A whole of champion and everything they can have
+					configured might be referred to as a <i>damage source/target</i>.
 				</p>
 				<img src="~/assets/guide_image/scoreboard_item.webp" alt="lolcalc's scoreboard item" class="content" />
-				<p>Note that the layout shifts considerably on small screens to fit everything</p>
+				<p>Note that the layout shifts considerably on small screens to fit everything.</p>
 			</dd>
 			<dt id="config-element">
 				config element
@@ -419,7 +419,7 @@ function nextHint() {
 				<p>
 					These appear both in <i>scoreboard items</i> and the <i>effects dialog</i>. If an ability, item or an effect can be configured (and is implemented, beware that most champion abilities are not as of now), a dedicated
 					<i>config element</i> will appear at the bottom of a <i>scoreboard item</i>. These could be grouped into 2 categories. Ones that directly affect the <i>source</i> they are on, and ones that affect the <i>target</i> the source will
-					be hitting. For the latter, the effects will be visible in the <i>results</i>. Read the <NuxtLink to="#apply-x-on-target">apply x on target</NuxtLink> tutorial for more details
+					be hitting. For the latter, the effects will be visible in the <i>results</i>. Read the <NuxtLink to="#apply-x-on-target">"apply X on target"</NuxtLink> tutorial for more details.
 				</p>
 				<img src="~/assets/guide_image/config_els.webp" alt="lolcalc's config elements" class="content" />
 				<p v-html="definitions.configElSource.value" class="game-description" />
@@ -441,7 +441,7 @@ function nextHint() {
 					</dd>
 					<dt>results table section (results section)</dt>
 					<dd>
-						In the table you can compare variables found in any number of things like <b>items</b>, <b>champion abilities</b>, <b>effects</b> and <b>runes</b> (coming soon). These can be added by selecting a section in the
+						In the table you can compare variables found in a number of thing: <b>items</b>, <b>champion abilities</b>, <b>effects</b> and <b>runes</b> <i>(coming soon)</i>. These can be added by selecting a section in the
 						<i>new section select</i> and pressing the <b>"add"</b> button in the top left corner of the table. Additionally there are 4
 						<details>
 							<summary id="custom-result-sections">
@@ -460,17 +460,24 @@ function nextHint() {
 								<dd>
 									<p class="game-description" v-html="definitions.results.basicAttack.value" />
 									<img src="~/assets/guide_image/custom_section_basic_attack.webp" alt="lolcalc's results custom basic attack section" class="content" />
+									<p class="alert warning">
+										Adding basic attack rows to the next custom section, <b>custom total</b> might not always make sense
+										<Icon class="i-ph:warning" />
+									</p>
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
 									<img src="~/assets/guide_image/basic_attack_total_double_count.webp" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="game-description" v-html="definitions.results.averageSetting.value" />
 								</dd>
 								<dt>custom total</dt>
 								<dd>
-									<p>Lets you sum any of the other sections' rows. After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will add that row for summing.</p>
+									<p>
+										Lets you sum any of the other sections' rows. After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will include that row in your custom sum.
+									</p>
 									<img src="~/assets/guide_image/custom_section_custom_total.webp" alt="lolcalc's results custom total section" class="content" />
 									<p>
 										Useful for when you want to see how much total (some would call it <i>potential</i>) damage a champion's rotation deals. It's especially helpful if a champion's abilities have different scalings. One ability can benefit
-										more from penetration than it can from a raw stat. Or it finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use of it.
+										more from penetration than it can from a raw stat. Or an ability finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use
+										of it.
 									</p>
 									<p class="alert info">
 										While <strong>lolcalc</strong> does not have a "combo" support (like <span class="code-like">Q + AA + E + R + AA</span>), you might find this <i>custom total</i> to be capable enough. The goal of this tool is to help you
@@ -481,12 +488,16 @@ function nextHint() {
 								<dt>custom value</dt>
 								<dd>
 									<p v-html="definitions.results.customValueBriar.value" class="game-description" />
-									<img src="~/assets/guide_image/custom_section_custom_value.webp" alt="lolcalc's results custom value section showcasing damage sources buffing a heal value with their multipliers" class="content" />
+									<img
+										src="~/assets/guide_image/custom_section_custom_value.webp"
+										alt="At the top there are 4 lolcalc damage sources. Lulu with Mikael's blessing, then 3 Amumus. First one with no items, second with Immortal Path, third with Spirit Visage. Below that is the results table with a custom value section with an added row. Custom row has 215.29 heal value. That value is shown for the next 4 columns, one for each source (Lulu + 3 Amumus). There is another section below, for Mikael's Blessing, showing the heal Lulu using it on an ally would give. The same 215.29 number that's in the custom row is highlighted and a line pointing from it towards the custom value one is drawn. Back to that custom value row, it shows the biggest heal for the last column with third Amumu (spirit visage one). Each other column's value is red, with a smaller red number comparing it to that largest one. Finally, all of the 3 Amumu columns' heal values are highlighted and a line is drawn between each of them, to the items the respective Amumus hold."
+										class="content"
+									/>
 									<p v-html="definitions.results.customValueTypeForUnimplementedVar.value" class="game-description" />
 									<p v-html="definitions.results.customValueFizzE.value" class="game-description" />
 									<img
 										src="~/assets/guide_image/custom_value_not_implemented_var.webp"
-										alt="lolcalc's results custom value section showcasing an unimplemented variable being calculated with target's resists through a custom value"
+										alt="At the top a Fizz damage source with Dark Seal and Shadowflame, and a Galio damage target with Doran's Ring and Hollow Radiance. Below is the results table with custom value section and a row 215.85 magic damage. There's 1 more results section, Fizz E - Playful / Trickster. There is a line going from Fizz damage source, to his E ability section 'EDamage' variable's value - 215.85. This value then has a line pointing to the custom row value with the same number, from which there's another line pointing to this 215 magic damage becoming 121.82 for the Fizz vs Galio column. From the other side of that 128.82 number, there's a line pointing to the target Galio's items. Everything but the scoreboard items at the top, the lines and the values they point to is dimmed."
 										class="content"
 									/>
 								</dd>
