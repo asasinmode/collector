@@ -121,7 +121,7 @@ export function linkedFormattedItemImage(itemName: keyof TItemNameToId, name?: s
 
 export function linkedFormattedChampionImage(championId: IChampionId, name?: string) {
 	const champion = CHAMPIONS[championId];
-	return `[%c:${championId}%${name ?? champion.name}](https://wiki.leagueoflegends.com/en-us/${champion.name.replaceAll(' ', '_')})`;
+	return `[%c:${championId}%${name ?? champion.name}](${championId === 'TargetDummy' ? 'https://wiki.leagueoflegends.com/en-us/Practice_Tool#Target_dummy' : `https://wiki.leagueoflegends.com/en-us/${champion.name.replaceAll(' ', '_')}`})`;
 }
 
 export async function simpleDescriptionFormatting(text: string, addAlt?: boolean, textureSize?: number): Promise<string> {

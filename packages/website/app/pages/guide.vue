@@ -214,17 +214,14 @@ const example = {
 		'example-ivern-w-on-hit-mults',
 		`basic attack damage with on-hit effects from: ${linkedFormattedItemImage('nashorsTooth')}, ${linkedFormattedItemImage('muramana')} and ${linkedFormattedChampionImage('Ivern', "Ivern's")} ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0))}<b>Brushmaker</b>; affected by various damage dealt and taken modifiers.`,
 	),
-	corkiFullCrit: useSimpleDescription(
-		'example-corki-full-crit',
-		`damage comparison between the ${linkedFormattedItemImage('trinity')} and ${linkedFormattedItemImage('manamune')} ${linkedFormattedChampionImage('Corki')} build from [Worlds 2026 BLG vs Gen.G game 1](https://gol.gg/game/stats/83722/page-game/) ([vod](https://youtu.be/fFlOTEiQ9x0?t=15296)), vs a full crit build I think makes sense. No rune paths, as they currently aren't implemented.`,
+	corkiPassive: useSimpleDescription(
+		'example-corki-passive',
+		`a few builds illustrating ${linkedFormattedChampionImage('Corki', "Corki's")} passive ${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Corki', 'passive', 0))}<b>Hextech Munitions</b> interaction with ${linkedFormattedItemImage('runaan')}, ${linkedFormattedItemImage('trinity')} and ${linkedFormattedItemImage('hexoptics')} vs various damage reduction items on a ${linkedFormattedChampionImage('TargetDummy')}`,
 	),
-};
-
-const corkiExampleConfigLinks = {
-	passiveInteractionShowcase:
-		'/?v=1&src=42_18_3078_0___2643_1030_5553_00000___0____&src=42_18_3078-2523_0___2643_1030_5553_00000___0_magnification-500___&tgt=-1_1_3869_0___1200_500_1111_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0_mbReduction-1___4&tgt=-1_1_3047-3082_0___1000_500_1111_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tblCol=0-0&tblCol=1-1&tblSct=a-cTtl_1&tblSct=1-3078_&tblSct=a-ba_&tblSct=0-42-0-0_&tblCTtl=2-1*1-0*2-3*3-2',
-	worlds2026BlgGeng4Items:
-		'/?v=1&src=42_18_3031-3078-3036-3042-3094-3047_0___2643_2030_5553_00000___0____3&src=42_18_3031-6676-3042-3036-3085-3047_0___2310_2030_5553_00000___0____3&tgt=897_18_6665-3143-3075-3047-1033_0__100_3580_1340_0000_00000_3455_5_____0&tgt=59_16_6333-3026-3071-3111_0__100_2611_1096_0000_00000_3455_5_____0&tgt=805_18_3157-3135-3100-4646-3173_0__010_2538_1300_0000_00000_3455_5_0____2&tgt=429_16_6665-3302-3124-3087-1086-3008_0__100_2626_951_0000_00000_3455_5__slay-2__0e*1_3&tgt=888_13_3109-3190-3111-3067-3869_0__110_2440_897_0000_00000_3455_5__aLevel-13___4&tblCol=0-0&tblCol=1-0&tblCol=0-1&tblCol=1-1&tblCol=0-2&tblCol=1-2&tblCol=0-3&tblCol=1-3&tblCol=0-4&tblCol=1-4&tblSct=a-cTtl_1&tblSct=1-3085_&tblSct=1-3078_&tblSct=1-3042_&tblSct=a-ba_&tblSct=0-42-1-0_&tblSct=0-42-2-0_&tblSct=0-42-3-0_&tblSct=0-42-4-0_&tblSct=0-42-0-0_&tblCTtl=4-5*5-0*6-1*7-0*8-0*8-1*2-0*3-1*3-2*1-0*9-2',
+	corkiWorlds2026BlgGeng4Items: useSimpleDescription(
+		'example-corki-worlds-2026-blg-geng-4-items',
+		`The first ${linkedFormattedChampionImage('Corki')} is the build Ruler went for, the second is a more crit-oriented one I think makes sense. The results <b>custom total section</b> has ${linkedFormattedChampionImage('Corki', "Corki's")} damage variables added.`,
+	),
 };
 
 const qaItemsScalingWithLevels = useSimpleDescription(
@@ -360,7 +357,7 @@ function nextHint() {
 				<ul>
 					<li><NuxtLink to="#apply-external-effect">apply external effects</NuxtLink></li>
 					<li><NuxtLink to="#apply-x-on-target">apply X on target, flip results</NuxtLink></li>
-					<li><NuxtLink to="#rell-passive">Rell passive</NuxtLink></li>
+					<li><NuxtLink to="#rell-passive">Rell passive, snapshotting stats</NuxtLink></li>
 				</ul>
 			</li>
 			<li><NuxtLink to="#example-configurations">example configurations</NuxtLink></li>
@@ -625,7 +622,7 @@ function nextHint() {
 		</details>
 		<details>
 			<summary id="rell-passive">
-				Rell passive resists drain
+				Rell passive resists drain and snapshotting stats
 				<TextPageSectionLink target="rell-passive" text="Rell passive resists drain" />
 			</summary>
 			<p v-html="tutorialRellPassive.intro.value" class="game-description" />
@@ -790,20 +787,27 @@ function nextHint() {
 				/>
 			</li>
 			<li>
-				<NuxtLink :to="corkiExampleConfigLinks.fourItems" target="_blank"> bruiser vs crit Corki</NuxtLink>
-				- <span class="game-description" v-html="example.corkiFullCrit.value" />
-				<ol>
-					<li>
-						<NuxtLink :to="corkiExampleConfigLinks.fourItems" target="_blank">comparison at 4 items</NuxtLink>
-						-
-						<NuxtLink to="https://youtu.be/fFlOTEiQ9x0?t=17988" target="_blank">minute 36 in game</NuxtLink>
-					</li>
-				</ol>
-				<!-- <img -->
-				<!-- 	src="~/assets/guide_image/example_rell_rammus.webp" -->
-				<!-- 	alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc" -->
-				<!-- 	class="content" -->
-				<!-- /> -->
+				<NuxtLink
+					to="/?v=1&src=42_18_3078_0___2643_1030_5553_00000___0____&src=42_18_3078-2523_0___2643_1030_5553_00000___0_magnification-500___&src=42_18_3085-3091_0___2310_1030_5553_00000___0____&tgt=-1_1_3869_0___1200_500_1111_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0_mbReduction-1___4&tgt=-1_1_3047-3082_0___1000_500_1111_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____&tgt=-1_1__0___1000_500_1111_00000___1000*500*0*0*0*0*0*0.658*0.658*0*0*200*0*0*0*0*0*0*370*0*0*0*0*0*0*0*0*0*0*0____4&tblCol=0-0&tblCol=1-1&tblCol=2-2&tblSct=a-cTtl_1&tblSct=1-3085_1&tblSct=1-3078_&tblSct=a-ba_&tblSct=0-42-0-0_&tblCTtl=3-1*2-0*3-3*4-2"
+					target="_blank"
+					>Corki passive and Runaan's Hurricane bolt</NuxtLink
+				>
+				- <span class="game-description" v-html="example.corkiPassive.value" />
+				<img
+					src="~/assets/guide_image/example_corki_passive.webp"
+					alt="top part having 3 separate screenshots from practice tool, each of them of Corki hitting a target dummy. Next to each dummy is a small floating lolcalc screenshot of the target dummy inventory that's being hit. From left to right, dummy with: Celestial Opposition, Plated Steelcaps and Warden's Mail, no items. All of the screenshots are dimmed - only small rectangles around dummy damage numbers are highlighted. Bottom part is the lolcalc results table with 3 columns - one corresponding to each Corki-dummy configuration. Custom total and Runaan's Hurricane sections are visible. All of them are dimmed, with 3 values, one in each column, highlighted. The first dummy's column is has 271.58 custom total's total row highlighted. Second column, same row highlighted with value 289.46. Finally, the last column has Runaan's Hurrican section's total bolt damage row value highlighted: 113.04. These numbers and the corresponding highlighted parts in the practice tool screenshots above are connected with colored lines."
+					class="content"
+				/>
+				<p>
+					Also a
+					<NuxtLink
+						to="/?v=1&src=42_18_3031-3078-3036-3042-3094-3047_0___2643_2030_5553_00000___0____3&src=42_18_3031-6676-3042-3036-3085-3047_0___2310_2030_5553_00000___0____3&tgt=897_18_6665-3143-3075-3047-1033_0__100_3580_1340_0000_00000_3455_5_____0&tgt=59_16_6333-3026-3071-3111_0__100_2611_1096_0000_00000_3455_5_____0&tgt=805_18_3157-3135-3100-4646-3173_0__010_2538_1300_0000_00000_3455_5_0____2&tgt=429_16_6665-3302-3124-3087-1086-3008_0__100_2626_951_0000_00000_3455_5__slay-2__0e*1_3&tgt=888_13_3109-3190-3111-3067-3869_0__110_2440_897_0000_00000_3455_5__aLevel-13___4&tblCol=0-0&tblCol=1-0&tblCol=0-1&tblCol=1-1&tblCol=0-2&tblCol=1-2&tblCol=0-3&tblCol=1-3&tblCol=0-4&tblCol=1-4&tblSct=a-cTtl_1&tblSct=1-3085_&tblSct=1-3078_&tblSct=1-3042_&tblSct=a-ba_&tblSct=0-42-1-0_&tblSct=0-42-2-0_&tblSct=0-42-3-0_&tblSct=0-42-4-0_&tblSct=0-42-0-0_&baSct=2&tblCTtl=4-5*5-0*6-1*7-0*8-0*8-1*2-0*3-1*3-2*9-2*1-1"
+						target="_blank"
+						>bonus config</NuxtLink
+					>
+					of the <NuxtLink to="https://gol.gg/game/stats/83722/page-game/" target="_blank">Worlds 2026 BLG vs GenG game 1</NuxtLink> (<NuxtLink to="https://youtu.be/fFlOTEiQ9x0?t=17988" target="_blank">vod</NuxtLink>).
+					<span class="game-description" v-html="example.corkiWorlds2026BlgGeng4Items.value" />
+				</p>
 			</li>
 		</ul>
 

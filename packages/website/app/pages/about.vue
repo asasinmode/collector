@@ -366,8 +366,13 @@ let appVersion = '1.0';
 			--at-apply: 'mbs-[1em]';
 		}
 
+		li > img.content,
 		img.content {
 			--at-apply: 'mbs-[0.75em]';
+		}
+
+		li > img.content:last-child {
+			--at-apply: 'mbe-[1em]';
 		}
 
 		p + img.content {
