@@ -405,7 +405,7 @@ function nextHint() {
 					The first section of the calculator where you can configure <i>damage sources</i> and <i>damage targets</i>. If you want to change something, do it here. The <i>results</i> (described below) should be thought of as
 					<b>"view only"</b> - no changes to champions can be made in them.
 				</p>
-				<img src="~/assets/guide_image/configuration_scoreboard.webp" alt="lolcalc's configuration scoreboard" class="content" />
+				<img src="~/assets/guide_image/configuration_scoreboard.webp" width="2520" height="700" loading="lazy" decoding="async" alt="lolcalc's configuration scoreboard" class="content" />
 				<p>The <i>scoreboard</i> has an alternative layout that can be switched to with the <b>"mirror layout"</b> checkbox located in its top right corner.</p>
 			</dd>
 			<dt id="scoreboard-item">scoreboard item (damage source/target) <TextPageSectionLink target="scoreboard-item" text="scoreboard item" /></dt>
@@ -414,7 +414,7 @@ function nextHint() {
 					The elements inside the <i>scoreboard</i>. They have everything pertaining to a champion - their level, abilities, items, runes, active effects, dragons and the role quest. A whole of champion and everything they can have
 					configured might be referred to as a <i>damage source/target</i>.
 				</p>
-				<img src="~/assets/guide_image/scoreboard_item.webp" alt="lolcalc's scoreboard item" class="content" />
+				<img src="~/assets/guide_image/scoreboard_item.webp" width="1813" height="750" loading="lazy" decoding="async" alt="lolcalc's scoreboard item" class="content" />
 				<p>Note that the layout shifts considerably on small screens to fit everything.</p>
 			</dd>
 			<dt id="config-element">
@@ -427,10 +427,10 @@ function nextHint() {
 					<i>config element</i> will appear at the bottom of a <i>scoreboard item</i>. These could be grouped into 2 categories. Ones that directly affect the <i>source</i> they are on, and ones that affect the <i>target</i> the source will
 					be hitting. For the latter, the effects will be visible in the <i>results</i>. Read the <NuxtLink to="#apply-x-on-target">"apply X on target"</NuxtLink> tutorial for more details.
 				</p>
-				<img src="~/assets/guide_image/config_els.webp" alt="lolcalc's config elements" class="content" />
+				<img src="~/assets/guide_image/config_els.webp" width="1757" height="372" loading="lazy" decoding="async" alt="lolcalc's config elements" class="content" />
 				<p v-html="definitions.configElSource.value" class="game-description" />
 				<p v-html="definitions.configElSnapshot.value" class="game-description" />
-				<img src="~/assets/guide_image/source_config_els.webp" alt="lolcalc's config elements with source configuration" class="content" />
+				<img src="~/assets/guide_image/source_config_els.webp" width="2308" height="417" loading="lazy" decoding="async" alt="lolcalc's config elements with source configuration" class="content" />
 			</dd>
 			<dt id="guide-results">
 				results table (results)
@@ -438,7 +438,7 @@ function nextHint() {
 			</dt>
 			<dd>
 				The table found below the <i>configuration scoreboard</i> where you can see and compare most of the calculated values
-				<img src="~/assets/guide_image/results_table.webp" alt="lolcalc's results table" class="content" />
+				<img src="~/assets/guide_image/results_table.webp" width="2100" height="1050" loading="lazy" decoding="async" alt="lolcalc's results table" class="content" />
 				<dl>
 					<dt>results table column (results column)</dt>
 					<dd>
@@ -455,23 +455,23 @@ function nextHint() {
 								<TextPageSectionLink target="custom-result-sections" text="custom result sections" />
 							</summary>
 							<p>Besides champion ability, item or effect <i>result sections</i>, you can view the following custom ones</p>
-							<img src="~/assets/guide_image/custom_sections_select.webp" alt="lolcalc's results section select with the 4 custom ones highlighted" class="content" />
+							<img src="~/assets/guide_image/custom_sections_select.webp" width="1600" height="864" loading="lazy" decoding="async" alt="lolcalc's results section select with the 4 custom ones highlighted" class="content" />
 							<dl>
 								<dt>stats</dt>
 								<dd>
 									<p v-html="definitions.results.stats.value" class="game-description" />
-									<img src="~/assets/guide_image/custom_section_stats.webp" alt="lolcalc's results custom stats section" class="content" />
+									<img src="~/assets/guide_image/custom_section_stats.webp" width="1600" height="1152" loading="lazy" decoding="async" alt="lolcalc's results custom stats section" class="content" />
 								</dd>
 								<dt id="custom-section-basic-attack">basic attack</dt>
 								<dd>
 									<p class="game-description" v-html="definitions.results.basicAttack.value" />
-									<img src="~/assets/guide_image/custom_section_basic_attack.webp" alt="lolcalc's results custom basic attack section" class="content" />
+									<img src="~/assets/guide_image/custom_section_basic_attack.webp" width="1600" height="852" loading="lazy" decoding="async" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="alert warning">
 										Adding basic attack rows to the next custom section, <b>custom total</b> might not always make sense
 										<Icon class="i-ph:warning" />
 									</p>
 									<p class="game-description" v-html="definitions.results.attackTotalDoubleCounting.value" />
-									<img src="~/assets/guide_image/basic_attack_total_double_count.webp" alt="lolcalc's results custom basic attack section" class="content" />
+									<img src="~/assets/guide_image/basic_attack_total_double_count.webp" width="1460" height="1136" loading="lazy" decoding="async" alt="lolcalc's results custom basic attack section" class="content" />
 									<p class="game-description" v-html="definitions.results.averageSetting.value" />
 								</dd>
 								<dt>custom total</dt>
@@ -479,7 +479,7 @@ function nextHint() {
 									<p>
 										Lets you sum any of the other sections' rows. After seeing this section for the first time, a checkbox will appear on the left side of almost all <i>result rows</i>. Checking it will include that row in your custom sum.
 									</p>
-									<img src="~/assets/guide_image/custom_section_custom_total.webp" alt="lolcalc's results custom total section" class="content" />
+									<img src="~/assets/guide_image/custom_section_custom_total.webp" width="1724" height="755" loading="lazy" decoding="async" alt="lolcalc's results custom total section" class="content" />
 									<p>
 										Useful for when you want to see how much total (some would call it <i>potential</i>) damage a champion's rotation deals. It's especially helpful if a champion's abilities have different scalings. One ability can benefit
 										more from penetration than it can from a raw stat. Or an ability finds useful a stat that another ability doesn't scale with. The <NuxtLink to="#example-2026-worlds-akali">worlds 2026 Akali example</NuxtLink> makes use
@@ -496,6 +496,10 @@ function nextHint() {
 									<p v-html="definitions.results.customValueBriar.value" class="game-description" />
 									<img
 										src="~/assets/guide_image/custom_section_custom_value.webp"
+										width="1815"
+										height="1630"
+										loading="lazy"
+										decoding="async"
 										alt="At the top there are 4 lolcalc damage sources. Lulu with Mikael's blessing, then 3 Amumus. First one with no items, second with Immortal Path, third with Spirit Visage. Below that is the results table with a custom value section with an added row. Custom row has 215.29 heal value. That value is shown for the next 4 columns, one for each source (Lulu + 3 Amumus). There is another section below, for Mikael's Blessing, showing the heal Lulu using it on an ally would give. The same 215.29 number that's in the custom row is highlighted and a line pointing from it towards the custom value one is drawn. Back to that custom value row, it shows the biggest heal for the last column with third Amumu (spirit visage one). Each other column's value is red, with a smaller red number comparing it to that largest one. Finally, all of the 3 Amumu columns' heal values are highlighted and a line is drawn between each of them, to the items the respective Amumus hold."
 										class="content"
 									/>
@@ -503,6 +507,10 @@ function nextHint() {
 									<p v-html="definitions.results.customValueFizzE.value" class="game-description" />
 									<img
 										src="~/assets/guide_image/custom_value_not_implemented_var.webp"
+										width="2413"
+										height="1270"
+										loading="lazy"
+										decoding="async"
 										alt="At the top a Fizz damage source with Dark Seal and Shadowflame, and a Galio damage target with Doran's Ring and Hollow Radiance. Below is the results table with custom value section and a row 215.85 magic damage. There's 1 more results section, Fizz E - Playful / Trickster. There is a line going from Fizz damage source, to his E ability section 'EDamage' variable's value - 215.85. This value then has a line pointing to the custom row value with the same number, from which there's another line pointing to this 215 magic damage becoming 121.82 for the Fizz vs Galio column. From the other side of that 128.82 number, there's a line pointing to the target Galio's items. Everything but the scoreboard items at the top, the lines and the values they point to is dimmed."
 										class="content"
 									/>
@@ -525,7 +533,7 @@ function nextHint() {
 				All of these function roughly the same way their in-game counterparts do, with item tooltips having an additional functionality. For some of them, the following text is visible in the footer:
 				<b>"Press [<kbd>Ctrl</kbd>] to switch to Shop/Inventory view"</b>. As the text suggests, in game the tooltips are slightly different based on whether you are hovering them from the scoreboard or your inventory, vs when you look at
 				them in the item shop. <strong>lolcalc</strong> lets you swap between them whenever.
-				<img src="~/assets/guide_image/item_tooltip_views.webp" alt="side by side of the 2 views of an item tooltip" class="content" />
+				<img src="~/assets/guide_image/item_tooltip_views.webp" width="2564" height="756" loading="lazy" decoding="async" alt="side by side of the 2 views of an item tooltip" class="content" />
 			</dd>
 			<dt id="effects-dialog">
 				effects dialog
@@ -534,7 +542,7 @@ function nextHint() {
 			<dd>
 				All effects currently implemented in <strong>lolcalc</strong> can be applied in the <i>effects dialog</i>, opened with the <b>"effects"</b> button found next to the <i>stats panel</i>. Inside, you will find
 				<i><NuxtLink to="#config-element">config elements</NuxtLink></i> of every effect. Effects that have been configured will be duplicated at the top of the dialog for quicker access
-				<img src="~/assets/guide_image/effects_dialog.webp" alt="lolcalc effects dialog" class="content" />
+				<img src="~/assets/guide_image/effects_dialog.webp" width="1717" height="775" loading="lazy" decoding="async" alt="lolcalc effects dialog" class="content" />
 			</dd>
 		</dl>
 
@@ -549,7 +557,15 @@ function nextHint() {
 				<li>Select a champion, then press the <b>"effects"</b> button to open the <i>effects dialog</i>.</li>
 				<li>
 					<span class="game-description" v-html="tutorialExternalEffect.selectEffect.value" /> <NuxtLink :to="applyExternalEffectsStepConfigs.sourceWithEffects" target="_blank">config</NuxtLink>
-					<img src="~/assets/guide_image/tutorial_external_effect/source_with_effects.webp" alt="the effects dialog with the effects configuration described in the step" class="content" />
+					<img
+						src="~/assets/guide_image/tutorial_external_effect/source_with_effects.webp"
+						width="2365"
+						height="562"
+						loading="lazy"
+						decoding="async"
+						alt="the effects dialog with the effects configuration described in the step"
+						class="content"
+					/>
 				</li>
 				<li>
 					<p><span v-html="tutorialExternalEffect.modifiedStatsVisible.value" class="game-description" /> <NuxtLink :to="applyExternalEffectsStepConfigs.targetForComparison" target="_blank">config</NuxtLink></p>
@@ -564,6 +580,10 @@ function nextHint() {
 					much of their corresponding stats they reduce on your configured champion. <NuxtLink :to="applyExternalEffectsStepConfigs.effectResultSections" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_external_effect/effect_result_sections.webp"
+						width="1706"
+						height="1034"
+						loading="lazy"
+						decoding="async"
 						alt="the result sections with Winter Caress and Carve effects. Winter Caress shows '0.13' attack speed reduced on the source Cho'Gath. Carve shows 12% shred and '4.56' armor shredded."
 						class="content"
 					/>
@@ -576,6 +596,10 @@ function nextHint() {
 			<p v-html="tutorialExternalEffect.extraExample.value" class="game-description" />
 			<img
 				src="~/assets/guide_image/tutorial_external_effect/champion_overrides_external.webp"
+				width="1781"
+				height="877"
+				loading="lazy"
+				decoding="async"
 				alt="Ornn scoreboard item with his masterwork passive set to slot 2 and an external effect set to 5. His inventory and the config element setting it to 2 are highlighted and there's a line connecting them. The masterwork is on the second slot. The external effect slot 5 is circled with a red border."
 				class="content"
 			/>
@@ -594,12 +618,24 @@ function nextHint() {
 			<ol>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.source.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.serpentSource" target="_blank">config</NuxtLink>
-					<img src="~/assets/guide_image/tutorial_apply_on_target/source_configured.webp" alt="Ambessa damage source with Serpent's Fang. Its config element, 'apply Serpent's Venom on target' is checked." class="content" />
+					<img
+						src="~/assets/guide_image/tutorial_apply_on_target/source_configured.webp"
+						width="1813"
+						height="944"
+						loading="lazy"
+						decoding="async"
+						alt="Ambessa damage source with Serpent's Fang. Its config element, 'apply Serpent's Venom on target' is checked."
+						class="content"
+					/>
 				</li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.target.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.configuredTarget" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_apply_on_target/target_configured.webp"
+						width="1813"
+						height="944"
+						loading="lazy"
+						decoding="async"
 						alt="damage target without a champion, but with Frozen Heart and Sterak's Gage. Frozen Heart config element has 'apply Winter's Caress on target' checked."
 						class="content"
 					/>
@@ -607,13 +643,17 @@ function nextHint() {
 				<li><span class="game-description" v-html="tutorialApplyOnTarget.columns.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.configuredColumns" target="_blank">config</NuxtLink></li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.addSection.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.addedSterakSection" target="_blank">config</NuxtLink>
-					<img src="~/assets/guide_image/tutorial_apply_on_target/results_sterak_section.webp" alt="the results table with the described configuration" class="content" />
+					<img src="~/assets/guide_image/tutorial_apply_on_target/results_sterak_section.webp" width="2021" height="701" loading="lazy" decoding="async" alt="the results table with the described configuration" class="content" />
 					<p class="game-description" v-html="tutorialApplyOnTarget.sourceResults.value" />
 				</li>
 				<li>
 					<span class="game-description" v-html="tutorialApplyOnTarget.flippedResults.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.resultsFlipped" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_apply_on_target/results_sterak_flipped.webp"
+						width="2022"
+						height="704"
+						loading="lazy"
+						decoding="async"
 						alt="the results Sterak's Gage section, with the 'flip target vs source' checked. The 'ShieldSize' row is highlighted, showing the 120 shield difference between the target that's affected by source's Serpent's Venom in the first column and the unaffected, full value second column."
 						class="content"
 					/>
@@ -622,6 +662,10 @@ function nextHint() {
 					<span class="game-description" v-html="tutorialApplyOnTarget.stats.value" /> <NuxtLink :to="applyXOnTargetStepConfigs.sourceStatsAttackSpeed" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_apply_on_target/results_stats_attack_speed.webp"
+						width="2205"
+						height="731"
+						loading="lazy"
+						decoding="async"
 						alt="results section of the source attack speed with the fragment of source stats panel next to it. Both results and stats panel attack speed is the same and they are highlighted."
 						class="content"
 					/>
@@ -651,11 +695,19 @@ function nextHint() {
 			<ol>
 				<li>
 					<span v-html="tutorialRellPassive.configureRellRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rellRammusConfigured" target="_blank">config</NuxtLink>
-					<img src="~/assets/guide_image/tutorial_rell_rammus/rell_rammus_configured.webp" alt="Rell damage source and Rammus damage target with the described configuration" class="content" />
+					<img
+						src="~/assets/guide_image/tutorial_rell_rammus/rell_rammus_configured.webp"
+						width="2487"
+						height="621"
+						loading="lazy"
+						decoding="async"
+						alt="Rell damage source and Rammus damage target with the described configuration"
+						class="content"
+					/>
 				</li>
 				<li>
 					<span v-html="tutorialRellPassive.addResultSections.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.resultSectionsAdded" target="_blank">config</NuxtLink>
-					<img src="~/assets/guide_image/tutorial_rell_rammus/result_sections_added.webp" alt="the results table with the 3 added sections. They are collapsed" class="content" />
+					<img src="~/assets/guide_image/tutorial_rell_rammus/result_sections_added.webp" width="1462" height="835" loading="lazy" decoding="async" alt="the results table with the 3 added sections. They are collapsed" class="content" />
 					<p v-html="tutorialRellPassive.initResults.value" class="game-description" />
 					<p class="alert tip">
 						<span v-html="tutorialRellPassive.resultsTipRellOnlyCol.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.tipRellOnlyCol" target="_blank">config</NuxtLink>
@@ -663,6 +715,10 @@ function nextHint() {
 					</p>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/second_rell_armor_comparison.webp"
+						width="1726"
+						height="913"
+						loading="lazy"
+						decoding="async"
 						alt="the results table with 2 columns, second one having only Rell. The stats section armor row is being hovered, highlighting the difference of almost 35 armor between the 2 columns"
 						class="content"
 					/>
@@ -671,6 +727,10 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.initFlip.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.initFlipped" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/flipped_rammus_resists_stolen.webp"
+						width="1440"
+						height="1123"
+						loading="lazy"
+						decoding="async"
 						alt="the results table with the Rell Break the Mold effect and the stats section. The results are flipped, showing Rammus' stats. The effect armor and magic resist stolen values; stats attack damage, armor and magic resist rows are highlighted. Magic resist row is being hovered, showing -30.28 magic resist red comparison number next to it. This number and the same one shown in Rell passive effect stolen armor row are circled, and there's a line connecting them."
 						class="content"
 					/>
@@ -680,6 +740,10 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.duplicateRammus.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rammusDuplicated" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/rammus_duplicated.webp"
+						width="2412"
+						height="324"
+						loading="lazy"
+						decoding="async"
 						alt="configuration scoreboard showing collapsed Rell damage source and 2 identical, also collapsed, Rammus damage targets (after the first one has been copied)"
 						class="content"
 					/>
@@ -688,12 +752,20 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.emptyRellEffectToFirst.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.rellEffectOnFirst" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/rammus_rell_effect_added.webp"
+						width="2366"
+						height="564"
+						loading="lazy"
+						decoding="async"
 						alt="the effects dialog showing Rell passive effect with the value 0 at the top of it, meaning it's been added to the first Rammus"
 						class="content"
 					/>
 					<p v-html="tutorialRellPassive.emptyEffectExplanation.value" class="game-description" />
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/rammus_rell_effect_snapshot.webp"
+						width="2366"
+						height="564"
+						loading="lazy"
+						decoding="async"
 						alt="the effects dialog showing Rell passive effect config element being hovered. Its hover tooltip is shown with its text saying 'stealing from: 231.5 armor icon | 201.85 magic resist icon'"
 						class="content"
 					/>
@@ -706,6 +778,10 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.configure2ndCol.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.secondColConfigured" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/results_2_columns_same_values.webp"
+						width="1726"
+						height="1102"
+						loading="lazy"
+						decoding="async"
 						alt="the results section with 2 columns. Both have Rell set as their source, but different Rammus set as the target. The shown section's (Rell's passive Break the Mold) values are the same in both columns."
 						class="content"
 					/>
@@ -714,6 +790,10 @@ function nextHint() {
 					<span v-html="tutorialRellPassive.toggleRammusW.value" class="game-description" /> <NuxtLink :to="rellPassiveStepConfigs.secondRammusWToggled" target="_blank">config</NuxtLink>
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/first_rammus_w_toggled_results.webp"
+						width="1690"
+						height="2129"
+						loading="lazy"
+						decoding="async"
 						alt="the results section showing 2 columns, with the first one highlighted. The stats armor row is being hovered, showing +165.89 armor on the column with the first Rammus"
 						class="content"
 					/>
@@ -723,6 +803,10 @@ function nextHint() {
 					<ul v-html="tutorialRellPassive.secondToggleList.value" />
 					<img
 						src="~/assets/guide_image/tutorial_rell_rammus/second_rammus_w_toggled_results.webp"
+						width="1690"
+						height="2133"
+						loading="lazy"
+						decoding="async"
 						alt="the results section showing 2 columns, with the second one highlighted. The stats armor row is being hovered, showing +124.66 armor on the column with the second Rammus"
 						class="content"
 					/>
@@ -757,6 +841,10 @@ function nextHint() {
 				- <span class="game-description" v-html="example.spellCrit.value" />
 				<img
 					src="~/assets/guide_image/example_spell_crit.webp"
+					width="1664"
+					height="951"
+					loading="lazy"
+					decoding="async"
 					alt="top half showing screenshot from practice tool and Vladimir Q damage on a dummy. Bottom half showing the lolcalc results table with that same number highlighted"
 					class="content"
 				/>
@@ -771,6 +859,10 @@ function nextHint() {
 				- <span class="game-description" v-html="example.worldsAkali2026.value" />
 				<img
 					src="~/assets/guide_image/example_worlds_2026_akali.webp"
+					width="2449"
+					height="1039"
+					loading="lazy"
+					decoding="async"
 					alt="top half showing the scoreboard from the BLG vs GenG game 4 at the moment Chovy buys void staff. Bottom half showing the lolcalc results table with the total damage of 2 Akali builds - one with Void Staff, the other with Rabadon; vs all BLG champions"
 					class="content"
 				/>
@@ -785,6 +877,10 @@ function nextHint() {
 				- <span class="game-description" v-html="example.ivernWOnHitMults.value" />
 				<img
 					src="~/assets/guide_image/example_ivern_on_hit.webp"
+					width="1823"
+					height="913"
+					loading="lazy"
+					decoding="async"
 					alt="left side showing the lolcalc results table basic attack sections for the linked Ivern configuration. Right side showing a practice tool screenshot of that same Ivern hitting a target dummy. The right side floating damage numbers and the left side result column values are highlighted to draw attention to them being the same."
 					class="content"
 				/>
@@ -800,6 +896,10 @@ function nextHint() {
 				<strong>lolcalc</strong> gets.
 				<img
 					src="~/assets/guide_image/example_rell_rammus.webp"
+					width="1134"
+					height="767"
+					loading="lazy"
+					decoding="async"
 					alt="screenshot of a practice tool game of Rell vs Rammus, with lolcalc elements overlayed on top of it, showcasing the same resist values shown in both the game and lolcalc"
 					class="content"
 				/>
@@ -813,6 +913,10 @@ function nextHint() {
 				- <span class="game-description" v-html="example.corkiPassive.value" />
 				<img
 					src="~/assets/guide_image/example_corki_passive.webp"
+					width="2088"
+					height="2036"
+					loading="lazy"
+					decoding="async"
 					alt="top part having 3 separate screenshots from practice tool, each of them of Corki hitting a target dummy. Next to each dummy is a small floating lolcalc screenshot of the target dummy inventory that's being hit. From left to right, dummy with: Celestial Opposition, Plated Steelcaps and Warden's Mail, no items. All of the screenshots are dimmed - only small rectangles around dummy damage numbers are highlighted. Bottom part is the lolcalc results table with 3 columns - one corresponding to each Corki-dummy configuration. Custom total and Runaan's Hurricane sections are visible. All of them are dimmed, with 3 values, one in each column, highlighted. The first dummy's column is has 271.58 custom total's total row highlighted. Second column, same row highlighted with value 289.46. Finally, the last column has Runaan's Hurrican section's total bolt damage row value highlighted: 113.04. These numbers and the corresponding highlighted parts in the practice tool screenshots above are connected with colored lines."
 					class="content"
 				/>
