@@ -16,7 +16,7 @@ import type { TUi } from '@lolcalc/data';
 import { ALL_DRAGON_NAMES, CHAMPION_IMAGES, ICON_GOLD, ICON_RUNE_SRC, imgUrl, MISC, PATCH_VERSION, RUNE_SLOT_NAME_TO_NUMBER, RUNES, TEXT, textureBgImageAttrs, UI } from '@lolcalc/data';
 import { SHAPESHIFTING_CHAMPION_IDS } from '@lolcalc/data/meta';
 import type { IChampionId, IDragonName, IItem, IRunePathName, IRuneShardSlotName, IRuneSlotName } from '@lolcalc/data/types';
-import type { IChampionAbilityKey, IChampionStatName, INonPassiveAbilityKey } from '@lolcalc/shared';
+import type { EffectObjectName, IChampionAbilityKey, IChampionStatName, INonPassiveAbilityKey } from '@lolcalc/shared';
 import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, CHAMPION_STAT_META } from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
@@ -915,7 +915,16 @@ function updateDragonThing(value: IDragonName | undefined, target: 'stack' | 'so
 	nextTick(() => tutorialEvent('dragonsUpdated', { damageSource: props.value.id }));
 }
 
-const activeEffects = computed<[IComputedAppliedEffect, number][]>(() => props.value.computed.effects.value.map((effect, index) => [effect, index] as unknown as [IComputedAppliedEffect, number]).filter(([effect]) => effect.isActive));
+const keptVisibleEffectIds = ref(new Set<EffectObjectName>());
+
+watch(
+	() => props.value.id,
+	() => keptVisibleEffectIds.value.clear(),
+);
+
+const activeEffects = computed<[IComputedAppliedEffect, number][]>(() =>
+	props.value.computed.effects.value.map((effect, index) => [effect, index] as unknown as [IComputedAppliedEffect, number]).filter(([effect]) => toValue(effect.isActive) || keptVisibleEffectIds.value.has(effect.abilityId.id)),
+);
 
 const hoveredEffect = shallowRef<IComputedAppliedEffect>();
 const effectHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('effectHoverTooltip');
@@ -928,6 +937,16 @@ const { bind: bindEffectTooltipAttrs, hide: hideEffectTooltip } = useHoverToolti
 	},
 	onHide: removeItemTooltipViewListeners,
 });
+
+function releaseKeptEffect(effectId: EffectObjectName) {
+	keptVisibleEffectIds.value.delete(effectId);
+}
+
+function releaseKeptEffectOnBlur(effectId: EffectObjectName, event: FocusEvent) {
+	if (!(event.currentTarget as HTMLElement | null)?.matches(':hover')) {
+		keptVisibleEffectIds.value.delete(effectId);
+	}
+}
 
 function modifyEffectValue(effectIndex: number, by: 1 | -1, event: MouseEvent) {
 	const effect = props.value.appliedEffects.value[effectIndex]!;
@@ -949,11 +968,19 @@ function modifyEffectValue(effectIndex: number, by: 1 | -1, event: MouseEvent) {
 
 	tutorialEvent('scoreboardEffectModified', { damageSource: props.value.id });
 
-	nextTick(() => {
-		if (!effect.data.value[0] && hoveredEffect.value?.abilityId.id === effect.abilityId.id) {
-			hideEffectTooltip();
+	if (!toValue(computedEffect.isActive)) {
+		if ((event.currentTarget as HTMLElement | null)?.matches(':hover, :focus')) {
+			keptVisibleEffectIds.value.add(effect.abilityId.id);
+		} else {
+			nextTick(() => {
+				if (!effect.data.value[0] && hoveredEffect.value?.abilityId.id === effect.abilityId.id) {
+					hideEffectTooltip();
+				}
+			});
 		}
-	});
+	} else {
+		keptVisibleEffectIds.value.delete(effect.abilityId.id);
+	}
 }
 
 function recalculateEffect(effectIndex: number) {
@@ -1286,9 +1313,14 @@ defineExpose({ el });
 					<img v-bind="textureBgImageAttrs(UI.practiceTool.statusEffect, 24)" />
 				</button>
 				<ul ref="effectsList">
-					<li v-for="[effect, effectIndex] in activeEffects" :key="effect.abilityId.id" v-bind="bindEffectTooltipAttrs(effect)">
+					<li v-for="[effect, effectIndex] in activeEffects" :key="effect.abilityId.id" :class="{ inactive: !toValue(effect.isActive) }" v-bind="bindEffectTooltipAttrs(effect)" @mouseleave="releaseKeptEffect(effect.abilityId.id)">
 						<span>{{ effect.specific.label }}</span>
-						<button @click="modifyEffectValue(effectIndex, 1, $event)" @click.right.prevent="modifyEffectValue(effectIndex, -1, $event)" @click.middle.prevent="recalculateEffect(effectIndex)">
+						<button
+							@click="modifyEffectValue(effectIndex, 1, $event)"
+							@click.right.prevent="modifyEffectValue(effectIndex, -1, $event)"
+							@click.middle.prevent="recalculateEffect(effectIndex)"
+							@blur="releaseKeptEffectOnBlur(effect.abilityId.id, $event)"
+						>
 							<img v-show="effect.imgData" v-bind="gameImageAttrs(effect.imgData, 22)" loading="lazy" />
 							<span v-if="effect.specific.imgText" v-show="effect.imgText">
 								{{ effect.imgText }}
@@ -2398,6 +2430,14 @@ defineExpose({ el });
 								--at-apply: 'absolute bottom-0.25 end-0.25 leading-none text-xs z-1';
 								-webkit-text-stroke: black 0.2em;
 								paint-order: stroke fill;
+							}
+						}
+
+						&.inactive > button {
+							--at-apply: 'b-neutral-400';
+
+							> img {
+								--at-apply: 'grayscale-100 brightness-80';
 							}
 						}
 					}
