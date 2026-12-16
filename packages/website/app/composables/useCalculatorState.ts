@@ -7,7 +7,7 @@ import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader
 import { ICON_GOLD, imgUrl, PATCH_VERSION, STAT_ICON } from '@lolcalc/data';
 import type { IDragonName } from '@lolcalc/data/types';
 import type { EffectObjectName, IBasicAttackVars, IChampionStatName, IVariableModifyMeta } from '@lolcalc/shared';
-import { AbilityType, ALL_CHAMPION_STATS_ENTRIES, ALL_VARIABLE_TYPES, CHAMPION_STAT_META } from '@lolcalc/shared';
+import { AbilityType, ALL_CHAMPION_STATS_ENTRIES, ALL_VARIABLE_TYPES, CHAMPION_STAT_META, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.js';
 import type { ShallowRef, ShallowReactive } from 'vue';
 import type { ICustomTotalSectionRow, IDamageResultTableSectionCustomValueRow, IDamageResultTableColumn, IDamageResultTableSection } from '~/utils/types';
@@ -21,6 +21,7 @@ export const ResultSectionId = {
 	CustomValue: 'a-cV',
 } as const;
 export type ResultSectionId = (typeof ResultSectionId)[keyof typeof ResultSectionId];
+export const RUNAAN_SECTION_ID = GameAbilityId.stringify(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.runaan));
 export const STATE_SESSION_STORAGE_KEY = 'lolcalc-calculator-state';
 const STATE_VERSION = '1';
 
@@ -423,6 +424,17 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 				}
 			}
 
+			if (savedSectionIds.includes(ResultSectionId.BasicAttack) || savedSectionIds.includes(RUNAAN_SECTION_ID)) {
+				const basicAttackSelectIndex = customSections.basicAttack.selectOptions?.findIndex(([value]: [string, string]) => value === customSections.basicAttack.selectValue) ?? 0;
+				if (basicAttackSelectIndex > 0) {
+					const str = `&baSct=${basicAttackSelectIndex}`;
+					wholeState += str;
+					if (queryState.length + str.length <= MAX_QUERY_STATE_STRING_LENGTH) {
+						queryState += str;
+					}
+				}
+			}
+
 			if (computedCustomTotalRows.value?.length) {
 				const value: string[] = [];
 				for (const row of computedCustomTotalRows.value) {
@@ -595,6 +607,15 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 				resultSections.splice(currentSectionIndex, 0, section);
 				isExpanded && expandedSections.value.push(section.id);
 				currentSectionIndex += 1;
+			}
+		}
+
+		const savedBasicAttackSelect = params.get('baSct');
+		if (savedBasicAttackSelect !== null && resultSections.some((section) => section.id === ResultSectionId.BasicAttack || section.id === RUNAAN_SECTION_ID)) {
+			const index = Number.parseInt(savedBasicAttackSelect);
+			const option = customSections.basicAttack.selectOptions?.[index];
+			if (option) {
+				customSections.basicAttack.selectValue = option[0];
 			}
 		}
 

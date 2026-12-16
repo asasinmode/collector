@@ -3092,11 +3092,11 @@ export const ITEM_SPECIFICS = {
 				},
 				TotalBoltDamage: {
 					isCustom: true,
-					additionalInfo: "Total bolt damage on this column's target (including on-hit effects). Uses the <b>basic attack section's</b> setting (normal/crit/average).",
+					additionalInfo: "Total bolt damage on this column's target (including on-hit effects). Uses the <b>basic attack section's</b> setting (normal/critical/average).",
 				},
 				BoltDPS: {
 					isCustom: true,
-					additionalInfo: "<var>TotalBoltDamage</var> multiplied by attack speed (same as basic attack <b>DPS</b>). Uses the <b>basic attack section's</b> setting (normal/crit/average).",
+					additionalInfo: "<var>TotalBoltDamage</var> multiplied by attack speed (same as basic attack <b>DPS</b>). Uses the <b>basic attack section's</b> setting (normal/critical/average).",
 				},
 			},
 			uninteresting: ['Effect3Amount' as any],

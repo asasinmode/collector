@@ -19,12 +19,12 @@ import { CHAMPION_IMAGES, imgUrl, INTERESTING_SOULS_DRAGONS, ITEMS, PATCH_VERSIO
 import type { IChampion, IDragonName } from '@lolcalc/data/types';
 import { VariableType } from '@lolcalc/shared';
 import type { EffectObjectName, IChampionAbilityKey, IChampionStatName, TAbilityType } from '@lolcalc/shared';
-import { AbilityType, CHAMPION_STAT_META } from '@lolcalc/shared';
+import { AbilityType, CHAMPION_STAT_META, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils';
 /* `toValue` and `ResultSectionId` imported manually, despite Nuxt autoimporting them, because when app is built they seem to not be available in the template. Started happening on vue@3.6-rc.13 and nuxt@4.6.0 */
 import { toValue } from 'vue';
 import type { UnwrapRef, WatchHandle } from 'vue';
-import { ResultSectionId, customSectionFromId } from '~/composables/useCalculatorState';
+import { ResultSectionId, RUNAAN_SECTION_ID, customSectionFromId } from '~/composables/useCalculatorState';
 import { gameImageAttrs } from '~/utils/image';
 import { tutorialEvent } from '~/utils/tutorial';
 import type { IChampionAbilityHoverTooltipProps, ICustomTotalSectionRow, IDamageResultTableColumn, IDamageResultTableSection, IDamageResultTableSectionRow, IDamageResultTableSectionCustomValueRow } from '~/utils/types';
@@ -452,6 +452,34 @@ const itemVariableCellValue: IDamageResultTableSection['getCellValue'] = (sectio
 	return gameVariablesCellValue(row.id, computedItem?.variables);
 };
 
+const runaanItemVariableCellValue: IDamageResultTableSection['getCellValue'] = (_section, row, source, target) => {
+	const computedItem = source?.computed.items.value.find((item) => item?.item!.id === ITEM_NAME_TO_ID.runaan);
+	if (!computedItem) {
+		return;
+	}
+	if ((row.id === 'TotalBoltDamage' || row.id === 'BoltDPS') && customSections.basicAttack.selectValue !== 'normal') {
+		const mode = customSections.basicAttack.selectValue as 'crit' | 'average';
+		const value = ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(source!, target)[mode][row.id === 'BoltDPS' ? 'dps' : 'total'];
+		const meta = computedItem.variables.get(row.id)?.meta;
+		if (Number.isNaN(value)) {
+			return { value: '?', numberValue: value, isUnknown: true, meta };
+		}
+		const rounded = roundNumber(value, 2);
+		return { value: `${rounded}`, numberValue: rounded, isUnknown: false, meta };
+	}
+	return gameVariablesCellValue(row.id, computedItem.variables);
+};
+
+function onSectionSelectChange(section: IDamageResultTableSection) {
+	addComputedSection(section.id);
+	if (section.id === ResultSectionId.BasicAttack) {
+		if (resultSections.some((s) => s.id === RUNAAN_SECTION_ID)) {
+			addComputedSection(RUNAAN_SECTION_ID);
+		}
+		debouncedSaveState();
+	}
+}
+
 const dragonVariableCellValue: IDamageResultTableSection['getCellValue'] = (section, row, source, _target) => {
 	if (source?.computed.dragonSoulAbility.value?.dragon === (section.abilityId as IDragonAbilityId).id) {
 		return gameVariablesCellValue(row.id, source.computed.dragonSoulAbility.value.variables);
@@ -626,7 +654,7 @@ async function hydrateResultSection(section: IDamageResultTableSection) {
 		image = [imgUrl(`img/item/${item.image}`, true), 64];
 		rows = await getAbilitySectionRows(precomputedDescription);
 		hoverTooltipData = { precomputedDescription };
-		section.getCellValue = itemVariableCellValue;
+		section.getCellValue = abilityId.id === ITEM_NAME_TO_ID.runaan ? runaanItemVariableCellValue : itemVariableCellValue;
 	} else if (abilityId.type === AbilityType.dragon) {
 		if (!INTERESTING_SOULS_DRAGONS.includes(abilityId.id)) {
 			removeBeingAddedSection(section);
@@ -748,6 +776,9 @@ function removeResultsSection(index: number, force = false) {
 			}
 		}
 		computedResults.value.delete(section!.id);
+		if ((section!.id === ResultSectionId.BasicAttack || section!.id === RUNAAN_SECTION_ID) && !resultSections.some((s) => s.id === ResultSectionId.BasicAttack || s.id === RUNAAN_SECTION_ID)) {
+			customSections.basicAttack.selectValue = 'normal';
+		}
 	}
 
 	if (customTotalChanged) {
@@ -1740,7 +1771,7 @@ defineExpose({
 									<label :for="`results-header-select-${section.id}`">
 										{{ section.selectLabel }}
 									</label>
-									<select :id="`results-header-select-${section.id}`" v-model="section.selectValue" @change="addComputedSection(section.id)">
+									<select :id="`results-header-select-${section.id}`" v-model="section.selectValue" @change="onSectionSelectChange(section)">
 										<option v-for="[value, optionText] in section.selectOptions" :key="value" :value>
 											{{ optionText }}
 										</option>
