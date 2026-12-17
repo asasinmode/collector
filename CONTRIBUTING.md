@@ -121,7 +121,7 @@ All docs that have been made about in-game mechanics can be found in **@lolcalc/
 
 - `damage_mults.md` - the inner workings of damage multipliers in game.
 - `heal_shield_mults.md` - the inner workings of heal and shield multipliers in game.
-- `observations/` - raw in-game test tables backing the multiplier docs (for inspecting observed numbers without reading test code).
+- `observations/` - raw in-game test tables backing the multiplier docs (most of the results also have tests verifying them - these are for if you don't want to parse through the code).
 
 #### `DamageSource`
 
