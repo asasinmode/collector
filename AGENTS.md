@@ -6,6 +6,7 @@ Monorepo for [lolcalc.app](https://lolcalc.app), a League of Legends build-compa
 
 - **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** use RFC 2119 meanings. They mark real invariants (accuracy, serialization contracts, runtime boundaries, reactivity) rather than casual style.
 - If a rule here fights the task in front of you, say so and confirm with the user before breaking it.
+- **Keeping docs fresh:** Most code changes do not need a doc update. However, if your changes contradict or obsolete an existing rule, trap, or path in `AGENTS.md` or `.agents/` (or you notice stale guidance while reading them), you **SHOULD** rewrite/remove the stale text or call it out in your reply. Do **not** append feature lists or symbol catalogs that can drift.
 
 ## Scope and mental model
 
