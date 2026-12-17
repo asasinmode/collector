@@ -36,12 +36,12 @@ import type { ComputedRef, MaybeRefOrGetter, Ref, ShallowRef, UnwrapRef, WatchHa
 import { computed, markRaw, nextTick, ref, shallowRef, toRaw, triggerRef, watch } from 'vue';
 import { calculateChampionStats, isMasterworkSlot } from './calculate/championStats.ts';
 import { sourceDamageBasicAttackVars, calculateEffectsOntoTargetVars, sourceDamageIOVars } from './calculate/damage.ts';
+import { cooldownReductionPercentageFromHaste } from './calculate/util.ts';
 import type { IChampionAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from './GameAbilityId';
 import { GameAbilityId } from './GameAbilityId.ts';
 import type { IGameImageData } from './misc.ts';
 import { gameAbilityImage, replaceGameIcons } from './misc.ts';
 import type { IChampionInternalDataMap, IChampionSpecific } from './specifics/champion';
-import { cooldownReductionPercentageFromHaste } from './specifics/champion/shared.ts';
 import { getLoadedChampionSpecific, hasLoadedChampionSpecific, useChampionSpecific } from './specifics/championLoader.ts';
 import type { IHypotheticalDragonSpecifics } from './specifics/dragon';
 import { DRAGON_SPECIFICS } from './specifics/dragon.ts';

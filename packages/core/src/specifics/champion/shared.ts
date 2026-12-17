@@ -17,9 +17,7 @@ export function defineChampionVariables<Id extends IChampionId, T = never, Abili
 	};
 }
 
-export function cooldownReductionPercentageFromHaste(haste: number): number {
-	return (haste / (haste + 100)) * 100;
-}
+export { cooldownReductionPercentageFromHaste } from '../../calculate/util.ts';
 
 export function windBrotherCalculateHooks(id: 'Yasuo' | 'Yone'): ICalculateChampionStatsHookSource {
 	return {

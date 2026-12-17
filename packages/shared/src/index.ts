@@ -3,7 +3,7 @@ import type { IStatsCalculationEffectVars } from './effect.ts';
 
 export * from './effect.ts';
 
-/** order should be preserved when new ones are added because it's used for stringifying the type - `champion` will become 0. If order changes, the lolcalc string state version must be updated */
+/** key order must be preserved when new ones are added because it's used for stringifying the type - `champion` will become 0. If order changes, `useCalculatorState` STATE_VERSION must be updated */
 export const AbilityType = {
 	champion: 'champion',
 	item: 'item',
@@ -842,7 +842,7 @@ export const GRIEVOUS_WOUND_ITEMS = [
 	ITEM_NAME_TO_ID.morellonomicon,
 ];
 
-/** order is used for saving/restoring result table custom values. If it changes, `useCalculatorState` STATE_VERSION should probably be bumped */
+/** key order must be preserved because it's used for saving/restoring result table custom values. If order changes, `useCalculatorState` STATE_VERSION must be bumped */
 export const VariableType = {
 	physical: 'physical',
 	magic: 'magic',

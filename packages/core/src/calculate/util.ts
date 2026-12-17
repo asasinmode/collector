@@ -56,3 +56,7 @@ export function calculateMSCapPenalty(moveSpeed: number, applyBottomCaps = true)
 
 	return moveSpeed - finalMS;
 }
+
+export function cooldownReductionPercentageFromHaste(haste: number): number {
+	return (haste / (haste + 100)) * 100;
+}

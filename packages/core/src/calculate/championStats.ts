@@ -4,8 +4,7 @@ import { ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS_SET, ITEM_TO_CHAMPION_STATS, MULTIPLIC
 import type { IChampionId, IItem, IItemStat } from '@lolcalc/data/types';
 import type { IAdaptiveForceStatRv, IChampionStatName, IChampionStats, IStatsCalculationDebuffs, IStatsCalculationEffectVars, IStatsCalculationMiscDebug, IStatsCalculationResult, IStatsCalculationVariables } from '@lolcalc/shared';
 import type { DamageSource } from '../DamageSource';
-import { cooldownReductionPercentageFromHaste } from '../specifics/champion/shared.ts';
-import { calculateMSCapPenalty, combineCompounding } from './util.ts';
+import { calculateMSCapPenalty, combineCompounding, cooldownReductionPercentageFromHaste } from './util.ts';
 
 /** used for returning by `getAdaptiveForceStat` to avoid new object creation */
 const ADAPTIVE_FORCE_AD_RV: IAdaptiveForceStatRv = ['attackDamage', 0, 0.6];
