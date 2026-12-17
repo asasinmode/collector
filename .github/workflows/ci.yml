@@ -1,5 +1,9 @@
 name: CI
 
+# Required by the `main` branch ruleset ("CI pass on PRs before merging") via
+# the `check / check` status check context. Do not rename the `check` job here
+# or in `_check.yml`, and do not add `paths` filters to `pull_request` (skipped
+# checks would leave PRs stuck waiting on the required status check).
 on:
   pull_request:
 

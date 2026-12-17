@@ -17,6 +17,7 @@
 		"test:shared": "cd packages/shared && node --test",
 		"test:core": "cd packages/core && node --test",
 		"test": "run-p --aggregate-output -c test:shared test:core",
+		"check": "run-p --aggregate-output -c test lint fmt:check typecheck:packages",
 		"check:release": "run-p --aggregate-output -c test lint typecheck:packages",
 		"release": "node scripts/release.ts",
 		"prepare": "simple-git-hooks"

@@ -6,11 +6,16 @@ on:
       build-website:
         type: boolean
         default: false
+      upload-pages-artifact:
+        type: boolean
+        default: false
       autofix:
         type: boolean
         default: false
 
 jobs:
+  # Keep job ID as `check`: `ci.yml` reports this as the `check / check` status
+  # check required by the `main` branch ruleset before merging PRs.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -38,9 +43,14 @@ jobs:
             git commit -n -m "style: auto-format and lint"
             git push
           fi
-      - run: pnpm test
-      - run: pnpm lint
-      - run: pnpm fmt:check
-      - run: pnpm typecheck:packages
-      - if: ${{ inputs.build-website }}
+      - run: pnpm check
+      - if: ${{ inputs.build-website && !inputs.upload-pages-artifact }}
         run: pnpm --filter @lolcalc/website build
+      - if: ${{ inputs.upload-pages-artifact }}
+        run: NUXT_APP_BASE_URL=/lolcalc/ pnpm exec nuxt build --preset github_pages
+        working-directory: packages/website
+      - if: ${{ inputs.upload-pages-artifact }}
+        name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/website/.output/public

@@ -29,14 +29,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 26
-      - uses: pnpm/action-setup@v5
-        with:
-          package_json_file: package.json
       - run: |
           if [[ "${GITHUB_REF_NAME}" == *-rc* ]]; then
-            pnpx changelogithub --prerelease
+            npx --yes changelogithub --prerelease
           else
-            pnpx changelogithub --no-prerelease
+            npx --yes changelogithub --no-prerelease
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

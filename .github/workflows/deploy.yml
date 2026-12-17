@@ -4,6 +4,19 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'packages/website/**'
+      - '!packages/website/README.md'
+      - 'packages/core/src/**'
+      - 'packages/data/**'
+      - 'packages/shared/src/**'
+      - 'packages/*/package.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.json'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/_check.yml'
 
 # While hosted on GitHub Pages, every push to `main` deploys after CI checks pass.
 # Once migrated to Cloudflare on lolcalc.app, production deploys will move into
@@ -15,28 +28,10 @@ concurrency:
 jobs:
   check:
     uses: ./.github/workflows/_check.yml
-  build:
-    needs: check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 26
-      - uses: pnpm/action-setup@v5
-        with:
-          cache: true
-          package_json_file: package.json
-          cache_dependency_path: pnpm-lock.yaml
-      - run: pnpm ci --frozen-lockfile
-      - run: NUXT_APP_BASE_URL=/lolcalc/ pnpx nuxt build --preset github_pages
-        working-directory: packages/website
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: packages/website/.output/public
+    with:
+      upload-pages-artifact: true
   deploy:
-    needs: build
+    needs: check
     permissions:
       pages: write
       id-token: write
