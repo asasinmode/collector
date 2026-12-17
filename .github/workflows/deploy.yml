@@ -4,8 +4,19 @@ on:
   push:
     branches:
       - main
+
+# While hosted on GitHub Pages, every push to `main` deploys after CI checks pass.
+# Once migrated to Cloudflare on lolcalc.app, production deploys will move into
+# `.github/workflows/release.yml` so only tagged releases deploy to production.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
+  check:
+    uses: ./.github/workflows/_check.yml
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

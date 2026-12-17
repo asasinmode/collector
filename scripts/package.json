@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/scripts",
-	"version": "0.1.0-alpha.0",
+	"version": "0.1.0-alpha",
 	"private": true,
 	"description": "scripts used by lolcalc",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",

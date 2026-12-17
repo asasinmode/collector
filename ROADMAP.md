@@ -6,9 +6,6 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ## finish alpha
 
-### after submitting
-
-- [ ] start doing releases, settle on versioning scheme
 - [ ] submit feedback on page / report issues
   - [ ] rust wasm cloudflare worker server
   - [ ] github issue template
@@ -18,7 +15,6 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - [ ] service worker cache lolcalc files too
 - [ ] PWA
 - [ ] move to lolcalc.app, replace readme and other links
-- [ ] build github actions CI/CD
 - [ ] crit modifying passives (senna jhin) damage mults doc
 - [ ] vladimir hemoplague effect
 - [ ] kayn passive

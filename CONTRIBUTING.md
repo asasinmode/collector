@@ -24,6 +24,10 @@ Both clankers and people can produce code that's fit for this project and one th
 
 Pull requests are currently available only to collaborators. While you can't open one directly, if you have something ready to go you can always link to the fork with changes in an issue.
 
+### commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (for League game-data patch updates, use `feat(data): update to patch 26.25`).
+
 ## scripts
 
 The root `scripts` directory contains the following
@@ -63,6 +67,15 @@ node .\scripts\updateTestFixture.ts 16.16 -e SummonerHaste -e 3153
 
 # add mid quest variables (ad/ap mults)
 node .\scripts\updateTestFixture.ts 16.16 -q mid
+```
+
+### release
+
+Cuts a lockstep release across all workspace `package.json` files using `bumpp`, runs pre-release checks (`pnpm run check:release`: tests, lint, package typecheck), creates a `chore: release v<version>` commit and `v<version>` git tag, and pushes, triggering `.github/workflows/release.yml`.
+
+```sh
+# interactive prompt (preserves -alpha / -beta suffixes during early access)
+pnpm release
 ```
 
 ## project guide

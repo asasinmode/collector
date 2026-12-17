@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/_check.yml
+    with:
+      build-website: true
+
+  # Once the website moves from GitHub Pages to Cloudflare (lolcalc.app),
+  # add the production Cloudflare deploy job here (`needs: check`) and make
+  # `release` depend on it so releases only publish after production deploys.
+  release:
+    needs: check
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: package.json
+      - run: pnpx changelogithub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

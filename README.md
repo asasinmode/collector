@@ -21,7 +21,12 @@ Contribution ideas will be looked at, but not everything you might need is withi
 
 ## versioning
 
-Versioning doesn't follow semver rules. At the moment it's vibes based. Check the [github releases](https://github.com/asasinmode/lolcalc/releases) for the version changelog.
+All packages in this monorepo share a single lockstep version using a milestone-based SemVer-compatible scheme:
+
+- **alpha / beta:** `0.MINOR.PATCH-alpha` -> `0.MINOR.PATCH-beta`.
+- **release (`v1.0.0`+):** `1.0.0` marks the end of beta. Afterwards, `PATCH` is for hotfixes/bug fixes, `MINOR` is for features, League patch updates, and small breaking changes, and `MAJOR` is reserved for overhauls/milestones.
+
+Changelogs are published on the [github releases](https://github.com/asasinmode/lolcalc/releases) page.
 
 ## history
 

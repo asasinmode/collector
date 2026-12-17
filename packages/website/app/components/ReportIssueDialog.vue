@@ -1,6 +1,4 @@
 <script setup vapor lang="ts">
-import { version as rawPackageVersion } from '~~/package.json';
-
 const { _setup } = useReportIssueDialog();
 
 const vDialog = useTemplateRef('vDialog');
@@ -19,7 +17,7 @@ const category = ref('calculations');
 
 function submitIssue(_event: SubmitEvent) {
 	// oxlint-disable-next-line no-console
-	console.log('submitting', rawPackageVersion, window.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY));
+	console.log('submitting', RAW_APP_VERSION, window.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY));
 }
 </script>
 

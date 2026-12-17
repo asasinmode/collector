@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { imgUrl, PATCH_VERSION } from '@lolcalc/data';
-import { version as rawPackageVersion } from '~~/package.json';
 import { acquireClickEater } from '~/composables/useClickEater';
 import { _setupGlobalKeyModifiers } from '~/composables/useGlobalKeyModifiers';
 import type PageIndex from '~/pages/index.vue';
@@ -55,18 +54,6 @@ useSeoMeta({
 });
 
 _setupGlobalKeyModifiers();
-
-/* duplicated on the about.vue page, keep in sync */
-let appVersion = '1.0';
-{
-	const [semver, rawPrerelase] = rawPackageVersion.split('-');
-	const [prerelease] = rawPrerelase!.split('.');
-	const [major, minor] = semver!.split('.');
-	appVersion = `${major}.${minor}`;
-	if (prerelease) {
-		appVersion += `-${prerelease}`;
-	}
-}
 
 const cipheredEmail = [115, 117, 112, 111, 114, 116, 109, 111, 100, 101, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109];
 const emailEl = useTemplateRef('emailLink');
@@ -328,7 +315,9 @@ onMounted(() => {
 			<NuxtLink to="https://www.riotgames.com/en/legal" target="_blank" rel="noreferrer noopener"> "<span>Legal Jibber Jabber</span>" </NuxtLink>
 			policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
 		</p>
-		<p>v{{ appVersion }}</p>
+		<p>
+			<NuxtLink :to="APP_RELEASE_URL" target="_blank">{{ APP_VERSION }}</NuxtLink>
+		</p>
 	</footer>
 	<ClientOnly>
 		<ReportIssueDialog />

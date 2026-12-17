@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/shared",
-	"version": "0.1.0-alpha.0",
+	"version": "0.1.0-alpha",
 	"private": true,
 	"description": "utils for lolcalc packages",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",

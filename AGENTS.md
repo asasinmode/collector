@@ -85,6 +85,10 @@ pnpm typecheck:website
 pnpm lint
 pnpm lint:fix
 pnpm fmt
+pnpm fmt:check
+
+# Release (lockstep version bump + checks + tag + push)
+pnpm release
 
 # Website dev server and static build
 pnpm --filter @lolcalc/website dev
@@ -111,7 +115,8 @@ Testing notes:
 - **Minimal dependencies:** Keep external packages to a bare minimum. No UI libraries and no general-purpose utility suites (like VueUse) - write small, focused code tailored to `lolcalc`'s exact needs.
 - **Large files and classes are fine:** Self-contained large files (e.g. `DamageSource.ts`, `item.ts`, `effect.ts`) are intentional. Do not preemptively split files just for size unless asked or required for a concrete technical reason (such as fixing typechecking).
 - **Function declarations:** Prefer classic `function name() {}` declarations over `const name = () => {}` for named functions whenever possible. Arrow functions are fine for inline callbacks, object properties (such as hooks/handlers in `specifics/`), when lexical `this` from an outer scope is required, or when typing a function variable against an existing function type.
-- **Formatting:** Tabs, single quotes, semicolons, trailing commas, `printWidth: 240`, sorted imports (`.oxfmtrc.json`, `.editorconfig`). Run `pnpm fmt` and `pnpm lint` on modified files; `lint-staged` runs `pnpm run lint:fix` on commit.
+- **Formatting:** Tabs, single quotes, semicolons, trailing commas, `printWidth: 240`, sorted imports (`.oxfmtrc.json`, `.editorconfig`). `lint-staged` automatically runs `oxlint --fix` and `oxfmt` on staged files on commit, so you do not need to run `pnpm fmt` separately before committing (only run `pnpm lint` if checking for unfixable lint errors beforehand).
+- **Commit messages:** Follow standard [Conventional Commits](https://www.conventionalcommits.org/). Release notes are generated directly from commit messages on `v*` tags via `changelogithub`.
 - **No em dashes:** Do not use em dashes (`—`) or en dashes (`–`) in comments, docs or UI text. Use standard ASCII punctuation (commas, colons, parentheses, periods, or hyphens `-`) instead.
 - **Types and lint:** Prefix new types and interfaces with `I` (e.g. `IChampionSpecific`, `IOverrides`; `T` is used for `typeof`-derived concrete types like `TItems`). Prefer `interface` over `type` for object definitions (`typescript/consistent-type-definitions`), `import type` for type-only imports (`typescript/consistent-type-imports`), and `console.warn`/`console.error` only (`no-console` is disabled only in `scripts/`). Respect `noUncheckedIndexedAccess: true`.
 - **Docs:** Keep [packages/core/docs/](packages/core/docs) human-readable and strictly about game mechanics and test observations (no code or implementation details). See [CONTRIBUTING.md](CONTRIBUTING.md) for deeper architecture walkthroughs and contributor guidelines.

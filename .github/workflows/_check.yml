@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      build-website:
+        type: boolean
+        default: false
+      autofix:
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.autofix && github.head_ref || '' }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v5
+        with:
+          cache: true
+          package_json_file: package.json
+          cache_dependency_path: pnpm-lock.yaml
+      - run: pnpm ci --frozen-lockfile
+      - if: ${{ inputs.autofix }}
+        name: Auto-format and fix lint
+        run: |
+          pnpm lint:fix || true
+          pnpm fmt
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -n -m "style: auto-format and lint"
+            git push
+          fi
+      - run: pnpm test
+      - run: pnpm lint
+      - run: pnpm fmt:check
+      - run: pnpm typecheck:packages
+      - if: ${{ inputs.build-website }}
+        run: pnpm --filter @lolcalc/website build

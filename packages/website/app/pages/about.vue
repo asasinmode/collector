@@ -4,7 +4,6 @@ import { linkedFormattedChampionImage, simpleFormattingGameAbilityImage } from '
 import { IMPLEMENTED_CHAMPION_IDS } from '@lolcalc/core/specifics/championLoader';
 import { STAT_ICON, CHAMPIONS, CHAMPION_IMAGES } from '@lolcalc/data/index';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
-import { version as rawPackageVersion } from '~~/package.json';
 
 useHashTargetHighlighting();
 const { championImageSize, championImage } = CHAMPION_IMAGES;
@@ -43,18 +42,6 @@ const nonPassiveAbilitiesDisclaimer = useSimpleDescription(
 	'about-non-passive-abilities-disclaimer',
 	`Non-passive abilities of most champions (like [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Ambessa', 'r', 0))}Ambessa R passive](https://wiki.leagueoflegends.com/en-us/Ambessa#Public_Execution) or [${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.champion, 'Nocturne', 'w', 0))}Nocturne W passive](https://wiki.leagueoflegends.com/en-us/Nocturne#Shroud_of_Darkness)) and [rune paths](https://wiki.leagueoflegends.com/en-us/Rune#Rune_paths) <span class="error-margin">are not implemented</span> <i>(yet)</i>. <strong>If you want to verify the results yourself</strong>, make sure to choose harmless runes with no impact on calculations. I also recommend recording any test sessions you do, both so you can include them in bug reports and to make your debugging easier.`,
 );
-
-/* duplicated on the app.vue page, keep in sync */
-let appVersion = '1.0';
-{
-	const [semver, rawPrerelase] = rawPackageVersion.split('-');
-	const [prerelease] = rawPrerelase!.split('.');
-	const [major, minor] = semver!.split('.');
-	appVersion = `${major}.${minor}`;
-	if (prerelease) {
-		appVersion += `-${prerelease}`;
-	}
-}
 </script>
 
 <template>
@@ -178,7 +165,7 @@ let appVersion = '1.0';
 					items/rune shards/dragons/role quests and their effects combination. For more details, check <NuxtLink to="#roadmap">the roadmap</NuxtLink>
 				</p>
 				<p>
-					The <strong>lolcalc</strong> version you are using is <span class="code-like">{{ appVersion }}</span
+					The <strong>lolcalc</strong> version you are using is <span class="code-like">{{ APP_VERSION }}</span
 					>. The newest version number and the changelog can be found on the <NuxtLink to="https://github.com/asasinmode/lolcalc/releases" target="_blank">github releases page</NuxtLink>
 				</p>
 			</dd>
