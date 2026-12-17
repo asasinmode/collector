@@ -1,4 +1,4 @@
-/* the `dmg mults block x` tests in this file refer to test blocks from `@lolcalc/core/docs/damage_mults.md` */
+/* the `dmg mults block x` tests in this file refer to test blocks from `@lolcalc/core/docs/observations/` */
 import assert from 'node:assert';
 import test from 'node:test';
 import type { DamageSource, IOverrides } from '@lolcalc/core/DamageSource.ts';

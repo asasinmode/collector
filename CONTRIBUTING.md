@@ -119,7 +119,9 @@ There are tests too, described later on in this document.
 
 All docs that have been made about in-game mechanics can be found in **@lolcalc/core/docs**. They should contain human readable explanations and descriptions. No code or implementation details - only listing the systems, their elements and interactions. Most of the in-game test results are saved here and in the tests. Currently there are the following docs:
 
-- `damage_mults.md` - the inner workings of damage multipliers in game, as well as the data from testing them.
+- `damage_mults.md` - the inner workings of damage multipliers in game.
+- `heal_shield_mults.md` - the inner workings of heal and shield multipliers in game.
+- `observations/` - raw in-game test tables backing the multiplier docs (for inspecting observed numbers without reading test code).
 
 #### `DamageSource`
 
