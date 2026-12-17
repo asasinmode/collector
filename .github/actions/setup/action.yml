@@ -1,0 +1,16 @@
+name: Setup Node and pnpm
+description: Set up Node 26, pnpm with store cache, and install workspace dependencies
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 26
+    - uses: pnpm/action-setup@v5
+      with:
+        cache: true
+        package_json_file: package.json
+        cache_dependency_path: pnpm-lock.yaml
+    - shell: bash
+      run: pnpm ci --frozen-lockfile

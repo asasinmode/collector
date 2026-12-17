@@ -6,9 +6,6 @@ on:
       build-website:
         type: boolean
         default: false
-      upload-pages-artifact:
-        type: boolean
-        default: false
       autofix:
         type: boolean
         default: false
@@ -22,15 +19,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.autofix && github.head_ref || '' }}
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 26
-      - uses: pnpm/action-setup@v5
-        with:
-          cache: true
-          package_json_file: package.json
-          cache_dependency_path: pnpm-lock.yaml
-      - run: pnpm ci --frozen-lockfile
+      - uses: ./.github/actions/setup
       - if: ${{ inputs.autofix }}
         name: Auto-format and fix lint
         run: |
@@ -44,13 +33,66 @@ jobs:
             git push
           fi
       - run: pnpm check
-      - if: ${{ inputs.build-website && !inputs.upload-pages-artifact }}
+      - if: ${{ inputs.build-website && github.event_name == 'pull_request' }}
+        id: website-changes
+        name: Check if website is affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          node --input-type=module -e '
+            import { appendFileSync } from "node:fs";
+
+            // Keep in sync with `on.push.paths` in `.github/workflows/deploy.yml`.
+            function matchesWebsite(file) {
+              return (
+                (file.startsWith("packages/website/") && file !== "packages/website/README.md") ||
+                file.startsWith("packages/core/src/") ||
+                file.startsWith("packages/data/") ||
+                file.startsWith("packages/shared/src/") ||
+                /^packages\/[^/]+\/package\.json$/.test(file) ||
+                file === "package.json" ||
+                file === "pnpm-lock.yaml" ||
+                file === "pnpm-workspace.yaml" ||
+                file === "tsconfig.json" ||
+                file === ".github/workflows/ci.yml" ||
+                file === ".github/workflows/_check.yml" ||
+                file.startsWith(".github/actions/setup/")
+              );
+            }
+
+            async function run() {
+              const { GH_TOKEN, PR_NUMBER, REPOSITORY, GITHUB_OUTPUT } = process.env;
+              let affected = false;
+              let page = 1;
+              while (true) {
+                const res = await fetch(`https://api.github.com/repos/${REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100&page=${page}`, {
+                  headers: {
+                    Authorization: `Bearer ${GH_TOKEN}`,
+                    Accept: "application/vnd.github+json",
+                  },
+                });
+                if (!res.ok) {
+                  console.warn(`Failed to fetch PR files (${res.status}); building website to be safe.`);
+                  affected = true;
+                  break;
+                }
+                const files = await res.json();
+                if (files.some((f) => matchesWebsite(f.filename) || (f.previous_filename && matchesWebsite(f.previous_filename)))) {
+                  affected = true;
+                  break;
+                }
+                if (files.length < 100) break;
+                page++;
+              }
+              appendFileSync(GITHUB_OUTPUT, `affected=${affected}\n`);
+            }
+
+            run().catch((err) => {
+              console.warn(err);
+              appendFileSync(process.env.GITHUB_OUTPUT, "affected=true\n");
+            });
+          '
+      - if: ${{ inputs.build-website && (github.event_name != 'pull_request' || steps.website-changes.outputs.affected == 'true') }}
         run: pnpm --filter @lolcalc/website build
-      - if: ${{ inputs.upload-pages-artifact }}
-        run: NUXT_APP_BASE_URL=/lolcalc/ pnpm exec nuxt build --preset github_pages
-        working-directory: packages/website
-      - if: ${{ inputs.upload-pages-artifact }}
-        name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: packages/website/.output/public

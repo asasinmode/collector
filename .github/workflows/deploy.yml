@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+    # Keep in sync with `matchesWebsite` in `.github/workflows/_check.yml`.
     paths:
       - 'packages/website/**'
       - '!packages/website/README.md'
@@ -16,23 +17,19 @@ on:
       - 'pnpm-workspace.yaml'
       - 'tsconfig.json'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/_check.yml'
+      - '.github/actions/setup/**'
 
-# While hosted on GitHub Pages, every push to `main` deploys after CI checks pass.
-# Once migrated to Cloudflare on lolcalc.app, production deploys will move into
-# `.github/workflows/release.yml` so only tagged releases deploy to production.
+# Currently deploys to GitHub Pages on pushes to `main` that affect the website.
+# Planned: move GitHub Pages deploys into `.github/workflows/release.yml` so
+# production only deploys on tagged releases.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  check:
-    uses: ./.github/workflows/_check.yml
-    with:
-      upload-pages-artifact: true
   deploy:
-    needs: check
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -40,6 +37,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+      - run: NUXT_APP_BASE_URL=/lolcalc/ pnpm exec nuxt build --preset github_pages
+        working-directory: packages/website
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/website/.output/public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -14,9 +14,9 @@ jobs:
     with:
       build-website: true
 
-  # Once the website moves from GitHub Pages to Cloudflare (lolcalc.app),
-  # add the production Cloudflare deploy job here (`needs: check`) and make
-  # `release` depend on it so releases only publish after production deploys.
+  # Planned: move the GitHub Pages deploy here (`needs: check`) and make
+  # `release` depend on it so production only deploys on tagged releases and
+  # releases only publish after production deploys.
   release:
     needs: check
     permissions:

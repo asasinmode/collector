@@ -69,9 +69,12 @@ Before implementing a non-trivial champion, item, or effect specific, read the e
 All checks are fast (usually under a few seconds):
 
 ```sh
+# All CI package checks in parallel (test + lint + fmt:check + typecheck:packages; ~2-3s, prefer this before finishing)
+pnpm check
+
 # Tests (Node built-in test runner; keep using it)
 node packages/core/test/damage/26.23.test.ts    # fast, untruncated single-file iteration
-pnpm test                                       # full suite (~1s; run before finishing)
+pnpm test                                       # full suite (~1s)
 pnpm test:core
 pnpm test:shared
 pnpm test:core -- --test-name-pattern "Vladimir"
@@ -98,6 +101,12 @@ pnpm --filter @lolcalc/website build   # alias for `nuxt generate`
 node scripts/updateData.ts [patch]
 node scripts/updateTestFixture.ts <patch> -c Vladimir:passive,q -i shadowflame,rabadon -d infernal:stack -e SummonerHaste -q mid
 ```
+
+CI workflow notes:
+
+- `.github/workflows/ci.yml` (`check / check` via `_check.yml`) is required by the `main` branch ruleset before merging PRs. Never rename the `check` job in `ci.yml` or `_check.yml`, and never add `paths` filters to `ci.yml`'s `pull_request` trigger (skipped checks leave PRs stuck waiting on the required check).
+- Website builds are gated to website-affecting paths: `deploy.yml` uses `on.push.paths`, and `_check.yml` checks PR changed files via the GitHub API (`matchesWebsite`) to skip `build-website` when a PR does not touch website-affecting files. Keep both path lists in sync if adding new paths consumed by `@lolcalc/website`.
+- Shared Node/pnpm/install setup lives in `.github/actions/setup/action.yml`. GitHub Pages currently deploys on website-affecting pushes to `main` via `deploy.yml` (single job); the planned direction is moving GitHub Pages deploys into `release.yml` so production deploys only on tagged releases.
 
 Typechecking notes:
 
