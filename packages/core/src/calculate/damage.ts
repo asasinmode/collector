@@ -219,7 +219,7 @@ export interface IBasicAttackVarsOptions {
 }
 
 // item on hit
-//   fiendhunter bolts, guinsoo, recurve bow
+//   fiendhunter bolts, guinsoo
 //   check tiamat items damage
 // champions
 //   sion passive, ashe passive, akshan passive, braum passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
@@ -381,6 +381,7 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.krakenSlayer),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.terminus),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.ardentCenser),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.recurveBow),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 	GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),

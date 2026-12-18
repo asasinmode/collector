@@ -4289,10 +4289,13 @@ export const ITEM_SPECIFICS = {
 		variables: defineVariables({
 			meta: {
 				OnHitDamage: {
-					type: VariableType.magic,
+					type: VariableType.physical,
 				},
 			},
 		}),
+		basicAttackVars(_self, { onHit }) {
+			onHit.push({ type: VariableType.physical, value: ITEMS_BY_NAME.recurveBow?.dataValues.OnHitDamage });
+		},
 	},
 	[ITEM_NAME_TO_ID.sheen]: {
 		variables: defineVariables({
