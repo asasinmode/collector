@@ -25,7 +25,7 @@ const toggle = props.tapCb ?? (() => (stateIsExpanded.value = !stateIsExpanded.v
 			{{ isTooltipPinned ? 'Press' : 'Hold' }}
 			<template v-for="(key, i) in keys" :key>
 				[<kbd>{{ key }}</kbd
-				>]{{ i ? 'or' : '' }}
+				>]{{ i ? ' or' : '' }}
 			</template>
 		</span>
 		<span class="touch-only">Tap here</span>
