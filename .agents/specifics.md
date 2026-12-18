@@ -16,9 +16,8 @@ Before implementing a non-trivial champion, item, or effect specific, read the e
 
 - Each champion specific lives in `packages/core/src/specifics/champion/<ChampionId>.ts` and is lazy-loaded at runtime via [championLoader.ts](packages/core/src/specifics/championLoader.ts) (`useChampionSpecific` / `getLoadedChampionSpecific`).
 - Add a champion to `IMPLEMENTED_CHAMPION_IDS` in [championLoader.ts](packages/core/src/specifics/championLoader.ts) once its non-passive abilities (QWER) are implemented.
-- `specifics/champion.ts` (`CHAMPION_SPECIFICS`) statically barrels every champion via `champion/index.ts` for `scripts/updateData.ts` and types (`IChampionInternalDataMap`, `TChampionSpecifics`). Runtime code in `@lolcalc/website` and `DamageSource.ts` **MUST NOT** value-import it.
+- `specifics/champion.ts` (`CHAMPION_SPECIFICS`) statically barrels every champion via `champion/index.ts` for `scripts/updateData.ts` and types (`IChampionInternalDataMap`, `TChampionSpecifics`). Runtime code in `@lolcalc/website` and `@lolcalc/core` (including `effect.ts` and `DamageSource.ts`) **MUST NOT** value-import `specifics/champion.ts`, `specifics/champion/index.ts`, or individual `specifics/champion/<Id>.ts` files (enforced by `packages/core/test/invariants.test.ts`). Champion-sourced effects automatically co-load their champion specific alongside the champion JSON in `DamageSource.addEffect` and read it via `getLoadedChampionSpecific` / `useChampionSpecific`.
 - Declare champion state fields in `IChampionInternalDataMap` ([champion.ts](packages/core/src/specifics/champion.ts)), initialize and clamp them in `setupData`, and append new keys at the end to preserve URL serialization order.
-- **Temporary `effect.ts` <-> `championLoader.ts` rule:** If `effect.ts` statically imports a champion specific (and registers it via `registerLoadedChampionSpecifics`), you **MUST** also exclude that file in `championLoader.ts`'s `import.meta.glob` pattern so Vite/Rolldown does not emit `[INEFFECTIVE_DYNAMIC_IMPORT]` warnings or stub chunks (enforced by `packages/core/test/invariants.test.ts` until the `ROADMAP.md` rework lands).
 
 ## Hook ordering (`HOOK_PRIORITIES`)
 

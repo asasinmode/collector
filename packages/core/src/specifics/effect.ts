@@ -10,27 +10,12 @@ import type { IEffectAbilityId, IGameAbilityId } from '../GameAbilityId.ts';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { DetectItemVariables } from '../types';
 import { championAbilityVariableValue, itemVariableValue } from '../variables/game.ts';
-import Aphelios from './champion/Aphelios.ts';
-import Ashe from './champion/Ashe.ts';
-import Corki from './champion/Corki.ts';
-import Ivern from './champion/Ivern.ts';
-import Jayce from './champion/Jayce.ts';
-import Lissandra from './champion/Lissandra.ts';
-import Lulu from './champion/Lulu.ts';
-import Nami from './champion/Nami.ts';
-import Nasus from './champion/Nasus.ts';
-import Nunu from './champion/Nunu.ts';
-import Orianna from './champion/Orianna.ts';
-import Rell from './champion/Rell.ts';
-import Vi from './champion/Vi.ts';
-import { registerLoadedChampionSpecifics } from './championLoader.ts';
+import { getLoadedChampionSpecific, useChampionSpecific } from './championLoader.ts';
 import { DRAGON_SPECIFICS } from './dragon.ts';
 import { EFFECTS_META } from './effectsMeta.ts';
 import type { IDeriveProgressFn, IEffectControlsProps, IExtraOnValueUpdate, IInternalDataOf, IInternalDragonDataOf, IInternalItemDataOf, ISelectEffectSourceProps, ISpecificVariables } from './index.ts';
 import { defineVariables, HOOK_PRIORITIES } from './index.ts';
 import { ITEM_SPECIFICS } from './item.ts';
-
-registerLoadedChampionSpecifics({ Aphelios, Ashe, Corki, Ivern, Jayce, Lissandra, Lulu, Nami, Nasus, Nunu, Orianna, Rell, Vi });
 
 const MeleeRangedEnumOptions = {
 	none: 0,
@@ -911,7 +896,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		setupDataFromInternalData(damageSource) {
 			const { gravitumSlowProgress } = damageSource.internalData.value as IInternalDataOf<'Aphelios'>;
-			if (Aphelios.q.gravitumSlowApplicable(damageSource.abilityVariantsIndexes.value) && gravitumSlowProgress) {
+			if (getLoadedChampionSpecific('Aphelios')?.q.gravitumSlowApplicable(damageSource.abilityVariantsIndexes.value) && gravitumSlowProgress) {
 				return [gravitumSlowProgress];
 			}
 		},
@@ -920,15 +905,17 @@ export const EFFECT_SPECIFICS = {
 		},
 		damageSourceOverrides: {
 			abilityVariants: {
-				q: Aphelios.WEAPON_NAME_TO_VARIANT_INDEX.gravitum,
+				/* hardcoded gravitum variant index (2); keep in sync with `Aphelios.ts` (`WEAPON_NAME_TO_VARIANT_INDEX.gravitum`) and `effectsMeta.ts` */
+				q: 2,
 			},
 		},
 		calculateHooks: {
 			postInit: {
 				handler(self, _stats, { effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.apheliosGravitumSlow)?.[0];
-					if (effect?.champion.value?.id === 'Aphelios' && effect.data.value[0]) {
-						effectVars.apheliosGravitumSlow = Aphelios.q.calculateGravitumSlow(effect.champion.value as IChampion, effect.data.value[0]);
+					const aphelios = effect?.champion.value?.id === 'Aphelios' ? getLoadedChampionSpecific('Aphelios') : undefined;
+					if (aphelios && effect!.data.value[0]) {
+						effectVars.apheliosGravitumSlow = aphelios.q.calculateGravitumSlow(effect!.champion.value as IChampion, effect!.data.value[0]);
 						debuffs.percentageMSSlow.push(effectVars.apheliosGravitumSlow / 100);
 					}
 				},
@@ -964,8 +951,9 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, _stats, { effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.ashePFrostShot)?.[0];
-					if (effect?.champion.value?.id === 'Ashe') {
-						const slow = Ashe.passive.calculateSlow(effect.champion.value as IChampion, effect.data.value[0], effect.source.value?.level.value ?? 1);
+					const ashe = effect?.champion.value?.id === 'Ashe' ? getLoadedChampionSpecific('Ashe') : undefined;
+					if (ashe) {
+						const slow = ashe.passive.calculateSlow(effect!.champion.value as IChampion, effect!.data.value[0], effect!.source.value?.level.value ?? 1);
 						if (typeof slow === 'number') {
 							effectVars.ashePSlow = slow;
 							debuffs.percentageMSSlow.push(slow);
@@ -989,8 +977,9 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, _stats, { effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.lissandraPIcebornSubjugation)?.[0];
-					if (effect?.champion.value?.id === 'Lissandra') {
-						effectVars.lissandraPSlow = Lissandra.passive.calculateSlow(effect.champion.value as IChampion);
+					const lissandra = effect?.champion.value?.id === 'Lissandra' ? getLoadedChampionSpecific('Lissandra') : undefined;
+					if (lissandra) {
+						effectVars.lissandraPSlow = lissandra.passive.calculateSlow(effect!.champion.value as IChampion);
 						debuffs.percentageMSSlow.push(effectVars.lissandraPSlow);
 					}
 				},
@@ -1009,8 +998,9 @@ export const EFFECT_SPECIFICS = {
 					}
 
 					const effect = self.getEffect(EffectObjectName.nunuPCallOfFreljord)?.[0];
-					if (effect?.champion.value?.id === 'Nunu') {
-						const { bonusASPercent, bonusMSPercent } = Nunu.passive.calculateBuffs(effect.champion.value as IChampion);
+					const nunu = effect?.champion.value?.id === 'Nunu' ? getLoadedChampionSpecific('Nunu') : undefined;
+					if (nunu) {
+						const { bonusASPercent, bonusMSPercent } = nunu.passive.calculateBuffs(effect!.champion.value as IChampion);
 						effectStats.bonusAttackSpeedPercent += bonusASPercent;
 						calculatedVariables.totalBonusPercentMoveSpeed += bonusMSPercent;
 					}
@@ -1060,9 +1050,12 @@ export const EFFECT_SPECIFICS = {
 					if (!effect) {
 						effect = source.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.rellPBreakMold));
 						effect.newDataPromise?.then((effect) => {
-							effect!.data.value[0] = Rell.passive.maxStacks({
-								champion: { value: effect!.champion.value as IChampion },
-							} as DamageSource);
+							const rell = getLoadedChampionSpecific('Rell');
+							if (rell) {
+								effect!.data.value[0] = rell.passive.maxStacks({
+									champion: { value: effect!.champion.value as IChampion },
+								} as DamageSource);
+							}
 						});
 					}
 
@@ -1122,11 +1115,12 @@ export const EFFECT_SPECIFICS = {
 				postInit: {
 					handler(self, { bonusStats }, { effectVars }) {
 						const effect = self.getEffect(EffectObjectName.rellPBreakMold)?.[0];
-						if (!effect || effect.champion.value?.id !== 'Rell') {
+						const rell = effect?.champion.value?.id === 'Rell' ? getLoadedChampionSpecific('Rell') : undefined;
+						if (!rell) {
 							return;
 						}
 
-						const { stealPercent, stolenArmor, stolenMR } = Rell.passive.stolenResists(effect.data.value, effect.champion.value as IChampion, effect.source.value?.level.value);
+						const { stealPercent, stolenArmor, stolenMR } = rell.passive.stolenResists(effect!.data.value, effect!.champion.value as IChampion, effect!.source.value?.level.value);
 						effectVars.rellPResistsStealPercent = stealPercent;
 						effectVars.rellPArmorStolen = stolenArmor;
 						effectVars.rellPMRStolen = stolenMR;
@@ -1137,8 +1131,8 @@ export const EFFECT_SPECIFICS = {
 			},
 		}),
 		maxValue: async (): Promise<number> => {
-			const rell = await useChampion('Rell');
-			return Rell.passive.maxStacks({
+			const [rell, rellSpecific] = await Promise.all([useChampion('Rell'), useChampionSpecific('Rell')]);
+			return rellSpecific!.passive.maxStacks({
 				champion: { value: rell },
 			} as DamageSource);
 		},
@@ -1171,8 +1165,9 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, _stats, { miscDebug, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.viWDentingBlows)?.[0];
-					if (effect?.champion.value?.id === 'Vi') {
-						miscDebug.viWArmorReductionPercent = Vi.w.calculateArmorReduction(effect.champion.value as IChampion);
+					const vi = effect?.champion.value?.id === 'Vi' ? getLoadedChampionSpecific('Vi') : undefined;
+					if (vi) {
+						miscDebug.viWArmorReductionPercent = vi.w.calculateArmorReduction(effect!.champion.value as IChampion);
 						if (!Number.isNaN(miscDebug.viWArmorReductionPercent)) {
 							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, miscDebug.viWArmorReductionPercent);
 							miscDebug.totalAdditiveArmorShred += miscDebug.viWArmorReductionPercent;
@@ -1237,8 +1232,9 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, _stats, { miscDebug, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.jayceRResistShred)?.[0];
-					if (effect?.champion.value?.id === 'Jayce') {
-						miscDebug.jayceRResistsReductionPercent = Jayce.r.calculateResistsShred(effect.champion.value as IChampion, effect.source.value?.level.value ?? 1);
+					const jayce = effect?.champion.value?.id === 'Jayce' ? getLoadedChampionSpecific('Jayce') : undefined;
+					if (jayce) {
+						miscDebug.jayceRResistsReductionPercent = jayce.r.calculateResistsShred(effect!.champion.value as IChampion, effect!.source.value?.level.value ?? 1);
 						if (!Number.isNaN(miscDebug.jayceRResistsReductionPercent)) {
 							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, miscDebug.jayceRResistsReductionPercent);
 							debuffs.percentageMRShred = addMultiplicative(debuffs.percentageMRShred, miscDebug.jayceRResistsReductionPercent);
@@ -1316,9 +1312,10 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, { effectStats }, { effectVars }) {
 					const effect = self.getEffect(EffectObjectName.namiPSurgingTides)?.[0];
-					if (effect?.champion.value?.id === 'Nami') {
-						const [progress, totalAP] = effect.data.value;
-						effectVars.namiPassiveBonusMS = Nami.passive.calculateMS(effect.champion.value as IChampion, progress, totalAP ?? 0);
+					const nami = effect?.champion.value?.id === 'Nami' ? getLoadedChampionSpecific('Nami') : undefined;
+					if (nami) {
+						const [progress, totalAP] = effect!.data.value;
+						effectVars.namiPassiveBonusMS = nami.passive.calculateMS(effect!.champion.value as IChampion, progress, totalAP ?? 0);
 						const { passiveSnapshotAP } = self.internalData.value as IInternalDataOf<'Nami'>;
 						if (passiveSnapshotAP === undefined) {
 							effectStats.moveSpeed += effectVars.namiPassiveBonusMS;
@@ -1394,14 +1391,15 @@ export const EFFECT_SPECIFICS = {
 			postInit: {
 				handler(self, _stats, { miscDebug, effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.nasusWWither)?.[0];
-					if (effect?.champion.value?.id === 'Nasus') {
-						const wLevel = effect.source.value?.abilityLevels.value.w ?? 1;
-						effectVars.nasusWSlow = Nasus.w.calculateSlow(effect.champion.value as IChampion, effect.data.value[0], wLevel);
+					const nasus = effect?.champion.value?.id === 'Nasus' ? getLoadedChampionSpecific('Nasus') : undefined;
+					if (nasus) {
+						const wLevel = effect!.source.value?.abilityLevels.value.w ?? 1;
+						effectVars.nasusWSlow = nasus.w.calculateSlow(effect!.champion.value as IChampion, effect!.data.value[0], wLevel);
 						debuffs.percentageMSSlow.push(effectVars.nasusWSlow / 100);
 
 						const msToASSlowRatio = championAbilityVariableValue('AttackSpeedSlowMult', {
 							abilityKey: 'w',
-							abilityVariant: (effect.champion.value as IChampion)!.abilities.w.variants[0]!,
+							abilityVariant: (effect!.champion.value as IChampion)!.abilities.w.variants[0]!,
 							abilityLevel: wLevel,
 						});
 						if (typeof msToASSlowRatio.value === 'number') {
@@ -1451,8 +1449,9 @@ export const EFFECT_SPECIFICS = {
 					}
 
 					const effect = self.getEffect(EffectObjectName.oriannaWMS)?.[0];
-					if (effect?.champion.value?.id === 'Orianna') {
-						const ms = Orianna.w.calculateMS(effect.data.value[0], effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.w ?? 1);
+					const orianna = effect?.champion.value?.id === 'Orianna' ? getLoadedChampionSpecific('Orianna') : undefined;
+					if (orianna) {
+						const ms = orianna.w.calculateMS(effect!.data.value[0], effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.w ?? 1);
 						if (!Number.isNaN(ms)) {
 							calculatedVariables.totalBonusPercentMoveSpeed += ms * 0.01;
 							effectVars.oriannaWBonusMS = ms;
@@ -1484,8 +1483,9 @@ export const EFFECT_SPECIFICS = {
 					}
 
 					const effect = self.getEffect(EffectObjectName.oriannaETheBall)?.[0];
-					if (effect?.champion.value?.id === 'Orianna') {
-						const resists = Orianna.e.calculateResists(effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.e ?? 1);
+					const orianna = effect?.champion.value?.id === 'Orianna' ? getLoadedChampionSpecific('Orianna') : undefined;
+					if (orianna) {
+						const resists = orianna.e.calculateResists(effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.e ?? 1);
 						if (!Number.isNaN(resists)) {
 							effectStats.armor += resists;
 							effectStats.magicResist += resists;
@@ -1531,11 +1531,12 @@ export const EFFECT_SPECIFICS = {
 				postInit: {
 					handler(self, { effectStats }) {
 						const effect = self.getEffect(EffectObjectName.corkiEGatlingGun)?.[0];
-						if (!effect || effect.champion.value?.id !== 'Corki') {
+						const corki = effect?.champion.value?.id === 'Corki' ? getLoadedChampionSpecific('Corki') : undefined;
+						if (!corki) {
 							return;
 						}
 
-						const shreddedResists = Corki.e.shreddedResists(effect.data.value[0], effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.e);
+						const shreddedResists = corki.e.shreddedResists(effect!.data.value[0], effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.e);
 						effectStats.armor -= shreddedResists;
 						effectStats.magicResist -= shreddedResists;
 					},
@@ -1543,8 +1544,8 @@ export const EFFECT_SPECIFICS = {
 			},
 		}),
 		maxValue: async (): Promise<number> => {
-			const corki = await useChampion('Corki');
-			return Corki.e.maxStacks({
+			const [corki, corkiSpecific] = await Promise.all([useChampion('Corki'), useChampionSpecific('Corki')]);
+			return corkiSpecific!.e.maxStacks({
 				champion: { value: corki },
 			} as DamageSource);
 		},
@@ -1578,16 +1579,17 @@ export const EFFECT_SPECIFICS = {
 				OnHitDamage: [],
 			},
 			calculate(self) {
+				const ivern = getLoadedChampionSpecific('Ivern');
 				if (self.champion.value?.id === 'Ivern' && (self.internalData.value as IInternalDataOf<'Ivern'>).applyW) {
 					return {
 						OnHitDamage: {
-							value: Ivern.w.calculateOnHitDamage(self.champion.value, true, self),
+							value: ivern?.w.calculateOnHitDamage(self.champion.value, true, self) ?? 0,
 						},
 					};
 				}
 
 				const effect = self.getEffect(EffectObjectName.ivernWBrushmaker)?.[0];
-				const onHitDamage = effect?.champion.value?.id === 'Ivern' ? Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value) : 0;
+				const onHitDamage = ivern && effect?.champion.value?.id === 'Ivern' ? ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value) : 0;
 				return {
 					OnHitDamage: {
 						value: onHitDamage,
@@ -1609,8 +1611,9 @@ export const EFFECT_SPECIFICS = {
 				return;
 			}
 
-			if (effect.champion.value?.id === 'Ivern') {
-				const onHitDamage = Ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value);
+			const ivern = effect.champion.value?.id === 'Ivern' ? getLoadedChampionSpecific('Ivern') : undefined;
+			if (ivern) {
+				const onHitDamage = ivern.w.calculateOnHitDamage(effect.champion.value as IChampion, self.champion.value?.id === 'Ivern', effect.source.value);
 				if (!Number.isNaN(onHitDamage)) {
 					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit' }, source: effect.source.value });
 				}
@@ -1653,9 +1656,10 @@ export const EFFECT_SPECIFICS = {
 					}
 
 					const effect = self.getEffect(EffectObjectName.luluWBuff)?.[0];
-					if (effect?.champion.value?.id === 'Lulu') {
-						const [, totalAP] = effect.data.value;
-						const [bonusMS, bonusAS] = Lulu.w.calculateBuff(effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.w ?? 1, totalAP ?? 0);
+					const lulu = effect?.champion.value?.id === 'Lulu' ? getLoadedChampionSpecific('Lulu') : undefined;
+					if (lulu) {
+						const [, totalAP] = effect!.data.value;
+						const [bonusMS, bonusAS] = lulu.w.calculateBuff(effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.w ?? 1, totalAP ?? 0);
 						if (!Number.isNaN(bonusMS)) {
 							calculatedVariables.totalBonusPercentMoveSpeed += bonusMS;
 						}
@@ -1701,16 +1705,17 @@ export const EFFECT_SPECIFICS = {
 				OnHitDamage: [],
 			},
 			calculate(self) {
+				const lulu = getLoadedChampionSpecific('Lulu');
 				if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).applyE) {
 					return {
 						OnHitDamage: {
-							value: Lulu.e.calculateOnHitDamage(self.champion.value, self)[0],
+							value: lulu?.e.calculateOnHitDamage(self.champion.value, self)[0] ?? 0,
 						},
 					};
 				}
 
 				const effect = self.getEffect(EffectObjectName.luluEPixsAssistance)?.[0];
-				const onHitDamage = effect?.champion.value?.id === 'Lulu' ? Lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value)[0] : 0;
+				const onHitDamage = lulu && effect?.champion.value?.id === 'Lulu' ? lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value)[0] : 0;
 				return {
 					OnHitDamage: {
 						value: onHitDamage,
@@ -1733,8 +1738,9 @@ export const EFFECT_SPECIFICS = {
 				return;
 			}
 
-			if (effect.champion.value?.id === 'Lulu') {
-				const [onHitDamage, ticks] = Lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value);
+			const lulu = effect.champion.value?.id === 'Lulu' ? getLoadedChampionSpecific('Lulu') : undefined;
+			if (lulu) {
+				const [onHitDamage, ticks] = lulu.e.calculateOnHitDamage(effect.champion.value as IChampion, effect.source.value);
 				if (!Number.isNaN(onHitDamage)) {
 					onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit', ticks }, source: effect.source.value, primaryTargetOnly: true });
 				}
@@ -1777,9 +1783,10 @@ export const EFFECT_SPECIFICS = {
 					}
 
 					const effect = self.getEffect(EffectObjectName.luluRWildGrowth)?.[0];
-					if (effect?.champion.value?.id === 'Lulu') {
-						const [, totalAP] = effect.data.value;
-						const bonusHP = Lulu.r.calculateBonusHP(effect.champion.value as IChampion, effect.source.value?.abilityLevels.value.r ?? 1, totalAP ?? 0);
+					const lulu = effect?.champion.value?.id === 'Lulu' ? getLoadedChampionSpecific('Lulu') : undefined;
+					if (lulu) {
+						const [, totalAP] = effect!.data.value;
+						const bonusHP = lulu.r.calculateBonusHP(effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.r ?? 1, totalAP ?? 0);
 						if (!Number.isNaN(bonusHP)) {
 							effectVars.luluRBonusHP = bonusHP;
 							effectStats.hp += bonusHP;

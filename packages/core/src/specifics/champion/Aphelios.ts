@@ -12,7 +12,7 @@ import { defineChampionVariables } from './shared.ts';
 
 export type IApheliosWeapon = 'calibrum' | 'severum' | 'gravitum' | 'infernum' | 'crescendum';
 
-/* `effectsMeta` has hardcoded gravitum index as 2, update if it changes */
+/* `effectsMeta.ts` and `effect.ts` (`damageSourceOverrides.abilityVariants.q`) hardcode the gravitum index as 2; keep them in sync if it changes */
 const WEAPON_NAME_TO_VARIANT_INDEX = {
 	calibrum: 0,
 	severum: 1,

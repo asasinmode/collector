@@ -6,7 +6,7 @@ import { EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect'
 import { ITEMS_BY_NAME } from '@lolcalc/data/index';
 import type { IChampionId } from '@lolcalc/data/types';
 import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared';
-import { ChampionConfigAphelios, ChampionConfigKhaZix, ChampionConfigOrnn, ChampionConfigTargetDummy, ChampionConfigViktor, ChampionConfigMilio, ChampionConfigKayn } from '#components';
+import { LazyChampionConfigAphelios, LazyChampionConfigKayn, LazyChampionConfigKhaZix, LazyChampionConfigMilio, LazyChampionConfigOrnn, LazyChampionConfigTargetDummy, LazyChampionConfigViktor } from '#components';
 import type { ISpecificComponents } from '~/utils/types';
 
 interface IChampionConfigFactory {
@@ -25,7 +25,7 @@ function lazyChampionConfig<Id extends keyof TChampionSpecifics>(id: Id, build: 
 	return {
 		_buildLazyConfig() {
 			if (!cached) {
-				const specific = getLoadedChampionSpecific(id) as TChampionSpecifics[Id] | undefined;
+				const specific = getLoadedChampionSpecific(id);
 				if (!specific) {
 					return [];
 				}
@@ -50,7 +50,7 @@ export function getChampionConfigComponents(championId: IChampionId): Component[
 
 export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificComponents>> = {
 	TargetDummy: {
-		config: ChampionConfigTargetDummy,
+		config: LazyChampionConfigTargetDummy,
 	},
 	Akali: {
 		config: lazyChampionConfig('Akali', (Akali) => [
@@ -84,7 +84,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Anivia', 'passive', 0), 'isEgg', 'is egg', false),
 	},
 	Aphelios: {
-		config: ChampionConfigAphelios,
+		config: LazyChampionConfigAphelios,
 	},
 	Ashe: {
 		config: lazyChampionConfig('Ashe', (Ashe) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0), 'frostShot', 'apply Frost Shot on target', Ashe.passive.derivedSlow)),
@@ -215,14 +215,14 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 				Object.entries(Kayn.passive.formOptions).map(([key, value]) => [value, key]),
 				{ variantImgIndex: Kayn.passive.abilityImgVariantIndex },
 			),
-			ChampionConfigKayn,
+			LazyChampionConfigKayn,
 		]),
 	},
 	Kindred: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Kindred', 'passive', 0), 'passiveStacks', 'Marks collected'),
 	},
 	Khazix: {
-		config: ChampionConfigKhaZix,
+		config: LazyChampionConfigKhaZix,
 	},
 	Kled: {
 		config: lazyChampionConfig('Kled', (Kled) => [
@@ -273,7 +273,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		),
 	},
 	Milio: {
-		config: ChampionConfigMilio,
+		config: LazyChampionConfigMilio,
 	},
 	Mordekaiser: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Mordekaiser', 'passive', 0), 'isPassiveMSActive', 'active (3 hits)', false),
@@ -323,7 +323,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		]),
 	},
 	Ornn: {
-		config: ChampionConfigOrnn,
+		config: LazyChampionConfigOrnn,
 	},
 	Poppy: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Poppy', 'passive', 0), 'isPassiveActive', 'Iron Ambassador active', false),
@@ -451,7 +451,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		],
 	},
 	Viktor: {
-		config: ChampionConfigViktor,
+		config: LazyChampionConfigViktor,
 	},
 	Vladimir: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0), 'applyR', 'Hemoplague', true, true, 'TODO - calculation not implemented yet'),

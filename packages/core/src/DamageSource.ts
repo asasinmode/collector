@@ -1596,30 +1596,38 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	 * console.log(source1.champion.value?.name, source2.champion.value?.name); // undefined, Zaahen
 	 * ```
 	 */
-	await<T extends IChampionId | undefined = Id>(championId: T = this.listedChampion.value?.id): Promise<DamageSource<T>> {
-		return new Promise<DamageSource<T>>((resolve) => {
-			const isReady = () => this.champion.value?.id === championId && (!championId || hasLoadedChampionSpecific(championId));
-			if (isReady()) {
-				nextTick(() => resolve(this as unknown as DamageSource<T>));
-				return;
-			}
-			const unwatch = watch(
-				() => [this.champion.value, this.listedChampion.value, championId ? hasLoadedChampionSpecific(championId) : true] as const,
-				([champion, listedChampion]) => {
-					if (isReady()) {
-						unwatch();
-						resolve(this as unknown as DamageSource<T>);
-					} else if (listedChampion?.id !== championId && (!listedChampion || champion?.id === listedChampion.id)) {
-						unwatch();
-						console.warn('[damageSource] different champion than awaited arrived', {
-							expected: championId,
-							actual: champion?.id,
-						});
-						resolve(this as unknown as DamageSource<T>);
-					}
-				},
-			);
-		});
+	async await<T extends IChampionId | undefined = Id>(championId: T = this.listedChampion.value?.id): Promise<DamageSource<T>> {
+		const isChampionReady = () => this.champion.value?.id === championId && (!championId || hasLoadedChampionSpecific(championId));
+		const areEffectChampionsReady = () => !this.appliedEffects.value.some((effect) => effect.champion.value instanceof Promise);
+
+		if (!isChampionReady() || !areEffectChampionsReady()) {
+			await new Promise<void>((resolve) => {
+				const unwatch = watch(
+					() => [this.champion.value, this.listedChampion.value, championId ? hasLoadedChampionSpecific(championId) : true, this.appliedEffects.value.map((effect) => effect.champion.value)] as const,
+					([champion, listedChampion]) => {
+						if (isChampionReady() && areEffectChampionsReady()) {
+							unwatch();
+							resolve();
+						} else if (listedChampion?.id !== championId && (!listedChampion || champion?.id === listedChampion.id) && areEffectChampionsReady()) {
+							unwatch();
+							console.warn('[damageSource] different champion than awaited arrived', {
+								expected: championId,
+								actual: champion?.id,
+							});
+							resolve();
+						}
+					},
+				);
+			});
+		}
+
+		const pendingEffectData = this.appliedEffects.value.map((effect) => effect.newDataPromise).filter(Boolean);
+		if (pendingEffectData.length) {
+			await Promise.all(pendingEffectData);
+		}
+
+		await nextTick();
+		return this as unknown as DamageSource<T>;
 	}
 
 	addItem(item: IItem, consumeComponents = true, slotIndex?: number): undefined {
@@ -1732,12 +1740,13 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				}
 			}
 
-			this.appliedEffects.value[existingEffectIndex]!.source.value = source;
+			const existingEffect = this.appliedEffects.value[existingEffectIndex]!;
+			existingEffect.source.value = source;
 			if (champion !== undefined) {
-				this.appliedEffects.value[existingEffectIndex]!.champion.value = champion;
+				assignEffectChampion(existingEffect, specific, this.isResultsCopy, champion);
 			}
 
-			return this.appliedEffects.value[existingEffectIndex] as unknown as IDamageSourceEffect<T>;
+			return existingEffect as unknown as IDamageSourceEffect<T>;
 		} else {
 			const rv: IDamageSourceEffect<any> = this._nonReactive
 				? {
@@ -1776,11 +1785,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				}
 			}
 
-			if (champion && 'then' in champion) {
-				champion.then((resolvedChampion) => (rv.champion.value = resolvedChampion));
-			} else if (!this.isResultsCopy && !champion && specific.sourceAbility.type === AbilityType.champion) {
-				rv.champion.value = getLoadedChampion(specific.sourceAbility.id) ?? useChampion(specific.sourceAbility.id).then((resolvedChampion) => (rv.champion.value = resolvedChampion));
-			}
+			assignEffectChampion(rv, specific, this.isResultsCopy, champion);
 
 			this.appliedEffects.value.push(rv);
 			this.computed.effects.value.push(computeAppliedEffect(this, this.appliedEffects.value.at(-1)!));
@@ -3500,6 +3505,39 @@ type IDamageSourceModifyVariableFunctionsWithPriority = Partial<Record<VariableT
 function addModifyVariableFnWithPriority(target: IDamageSourceModifyVariableFunctionsWithPriority, type: VariableType, fn: IModifyVariableFunction, priority: number) {
 	target[type] ??= [];
 	target[type]!.push([fn, priority]);
+}
+
+function assignEffectChampion(target: IDamageSourceEffect<any>, specific: IEffectSpecific<any>, isResultsCopy: boolean, champion?: UnwrapRef<IDamageSourceEffect['champion']>): void {
+	if (specific.sourceAbility.type !== AbilityType.champion) {
+		if (champion !== undefined) {
+			if (champion && 'then' in champion) {
+				champion.then((resolvedChampion) => (target.champion.value = resolvedChampion));
+			} else {
+				target.champion.value = champion;
+			}
+		}
+		return;
+	}
+
+	if (isResultsCopy) {
+		if (champion && 'then' in champion) {
+			champion.then((resolvedChampion) => (target.champion.value = resolvedChampion));
+		} else if (champion !== undefined) {
+			target.champion.value = champion;
+		}
+		return;
+	}
+
+	const championId = specific.sourceAbility.id;
+	const resolvedChampion = champion && !('then' in champion) ? champion : getLoadedChampion(championId);
+	if (resolvedChampion && hasLoadedChampionSpecific(championId)) {
+		target.champion.value = resolvedChampion;
+		return;
+	}
+
+	const championPromise = champion && 'then' in champion ? champion : (resolvedChampion ?? useChampion(championId));
+	const specificPromise = hasLoadedChampionSpecific(championId) ? getLoadedChampionSpecific(championId) : useChampionSpecific(championId);
+	target.champion.value = Promise.all([championPromise, specificPromise]).then(([loadedChampion]) => (target.champion.value = loadedChampion));
 }
 
 function createKeyIndexMap(object: object): Map<string, number> {

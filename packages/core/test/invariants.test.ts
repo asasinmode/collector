@@ -75,30 +75,28 @@ test('@lolcalc/core architecture and serialization invariants', async (t) => {
 		assert.deepStrictEqual(violations, [], `Value-importing specifics/champion.ts collapses per-champion code splitting (use import type + championLoader.ts):\n${violations.join('\n')}`);
 	});
 
-	/*
-	 * Temporary invariant test awaiting the ROADMAP.md todo:
-	 * "rework effect specifics static champion specifics imports to avoid having to list them in `championLoader`".
-	 * Remove this test once `effect.ts` no longer statically imports champion specifics.
-	 */
-	await t.test('effect.ts static champion imports stay in sync with championLoader.ts glob exclusions', () => {
-		const effectSource = readFileSync(join(repoRoot, 'packages/core/src/specifics/effect.ts'), 'utf8');
-		const loaderSource = readFileSync(join(repoRoot, 'packages/core/src/specifics/championLoader.ts'), 'utf8');
-
-		const importedChampions = [...effectSource.matchAll(/^import\s+([A-Z]\w+)\s+from\s+'\.\/champion\/([A-Z]\w+)\.ts';/gm)].map((match) => {
-			assert.strictEqual(match[1], match[2], `Import alias mismatch for champion "${match[2]}" in effect.ts`);
-			return match[2]!;
+	await t.test('runtime code does not statically import individual champion specifics and championLoader has no per-champion exclusions', () => {
+		const coreFiles = walkFiles(join(repoRoot, 'packages/core/src'), ['.ts']).filter((file) => {
+			const rel = relative(repoRoot, file).replaceAll('\\', '/');
+			return rel !== 'packages/core/src/specifics/champion.ts' && rel !== 'packages/core/src/specifics/champion/index.ts';
 		});
+		const websiteFiles = walkFiles(join(repoRoot, 'packages/website/app'), ['.ts', '.vue']);
+		const championFileImportRe = /(?:specifics\/champion|^\.\/champion)\/(?!shared(?:\.ts)?$)[A-Z]\w*(?:\.ts)?$/;
+		const violations: string[] = [];
 
-		const registerMatch = effectSource.match(/registerLoadedChampionSpecifics\(\{([^}]+)\}\)/);
-		assert.ok(registerMatch?.[1], 'Could not find registerLoadedChampionSpecifics({...}) call in effect.ts');
-		const registeredChampions = registerMatch[1]
-			.split(',')
-			.map((part) => part.trim())
-			.filter(Boolean);
+		for (const file of [...coreFiles, ...websiteFiles]) {
+			const content = readFileSync(file, 'utf8');
+			for (const specifier of getRuntimeImportSpecifiers(content)) {
+				if (championFileImportRe.test(specifier)) {
+					violations.push(`${relative(repoRoot, file)} -> ${specifier}`);
+				}
+			}
+		}
 
+		assert.deepStrictEqual(violations, [], `Statically importing individual champion specifics breaks on-demand code splitting (use import type + championLoader.ts):\n${violations.join('\n')}`);
+
+		const loaderSource = readFileSync(join(repoRoot, 'packages/core/src/specifics/championLoader.ts'), 'utf8');
 		const excludedChampions = [...loaderSource.matchAll(/'!\.\/champion\/([A-Z]\w+)\.ts'/g)].map((match) => match[1]!);
-
-		assert.deepStrictEqual([...registeredChampions].sort(), [...importedChampions].sort(), 'Champions statically imported in effect.ts must all be passed to registerLoadedChampionSpecifics(...)');
-		assert.deepStrictEqual([...excludedChampions].sort(), [...importedChampions].sort(), 'Champions statically imported in effect.ts must match the !./champion/<Id>.ts exclusions in championLoader.ts');
+		assert.deepStrictEqual(excludedChampions, [], `championLoader.ts must not exclude individual champions from its glob:\n${excludedChampions.join('\n')}`);
 	});
 });

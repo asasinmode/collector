@@ -150,7 +150,7 @@ export const EFFECTS_META: Record<
 		label: 'Tailwind',
 	},
 	[EffectObjectName.apheliosGravitumSlow]: {
-		/* 2 is the gravitum variant index */
+		/* 2 is the gravitum variant index; keep in sync with `Aphelios.ts` (`WEAPON_NAME_TO_VARIANT_INDEX.gravitum`) and `effect.ts` */
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', 2),
 		label: 'Gravitum',
 	},

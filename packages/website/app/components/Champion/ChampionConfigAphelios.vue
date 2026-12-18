@@ -1,13 +1,14 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import ApheliosSpecific from '@lolcalc/core/specifics/champion/Aphelios.ts';
+import { getLoadedChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { CHAMPION_IMAGES } from '@lolcalc/data';
 import type { IChampionAbilityKey, INonPassiveAbilityKey } from '@lolcalc/shared';
 import { AbilityType } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
+const ApheliosSpecific = getLoadedChampionSpecific('Aphelios')!;
 
 const { abilityImage, abilityImageSize } = CHAMPION_IMAGES;
 

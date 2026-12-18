@@ -6,7 +6,7 @@ import { getLoadedChampionSpecific, hasLoadedChampionSpecific, useChampionSpecif
 import { applyEffectsFromTo } from '@lolcalc/core/specifics/effect.ts';
 import { calculateItemDiscount, consumeItemComponents, itemBuyability } from '@lolcalc/core/specifics/item.ts';
 import { CHAMPIONS, getLoadedChampion, ITEMS_BY_NAME, useChampion } from '@lolcalc/data';
-import { AbilityType, EffectObjectName } from '@lolcalc/shared';
+import { AbilityType, EFFECT_STRINGIFY_IDS, EffectObjectName } from '@lolcalc/shared';
 import { computed, isProxy, isReactive, isRef, nextTick, watch } from 'vue';
 
 test('maxHealth/maxAbilityResource watch', async (t) => {
@@ -563,8 +563,49 @@ test('champion & specific lazy loading + synchronous cache', async (t) => {
 		assert.equal(resultsCopy.championSpecific.value, getLoadedChampionSpecific('Amumu'));
 		assert.ok(resultsCopy.stats.value.total.hp > 0);
 
-		const resolved = resolveAbilitySpecific(GameAbilityId.build(AbilityType.champion, 'Amumu', 'passive', 0));
-		assert.equal(resolved, getLoadedChampionSpecific('Amumu')?.passive?.[0]);
+		await useChampionSpecific('Nidalee');
+		const resolved = resolveAbilitySpecific(GameAbilityId.build(AbilityType.champion, 'Nidalee', 'w', 0));
+		assert.ok(resolved);
+		assert.equal(resolved, getLoadedChampionSpecific('Nidalee')?.w[0]);
+	});
+
+	await t.test('champion-sourced effects lazy-load their champion specific and DamageSource.await() waits for them', async () => {
+		assert.equal(hasLoadedChampionSpecific('Corki'), false);
+		assert.equal(hasLoadedChampionSpecific('Nunu'), false);
+
+		const withCorkiShred = new DamageSource({ champion: CHAMPIONS.TargetDummy });
+		const corkiEffect = withCorkiShred.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.corkiEGatlingGun), [2]);
+		assert.equal(withCorkiShred.isLoading.value, true);
+		assert.ok(corkiEffect.champion.value instanceof Promise);
+
+		await withCorkiShred.await();
+		assert.equal(withCorkiShred.isLoading.value, false);
+		assert.equal(hasLoadedChampionSpecific('Corki'), true);
+		assert.equal(corkiEffect.newDataPromise, undefined);
+		assert.equal(corkiEffect.champion.value?.id, 'Corki');
+		assert.ok(withCorkiShred.stats.value.effect.armor < 0);
+
+		const withNunuBuff = await new DamageSource({ champion: CHAMPIONS.TargetDummy }).await();
+		withNunuBuff.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.nunuPCallOfFreljord), [1]);
+		await withNunuBuff.await();
+		assert.equal(hasLoadedChampionSpecific('Nunu'), true);
+		assert.ok(withNunuBuff.stats.value.effect.bonusAttackSpeedPercent > 0);
+
+		/* adding an effect whose champion + specific are already cached resolves synchronously without flickering isLoading */
+		const hotTarget = await new DamageSource({ champion: CHAMPIONS.TargetDummy }).await();
+		const hotEffect = hotTarget.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.nunuPCallOfFreljord), [1]);
+		assert.equal(hotTarget.isLoading.value, false);
+		assert.equal(hotEffect.champion.value?.id, 'Nunu');
+		assert.ok(hotTarget.stats.value.effect.bonusAttackSpeedPercent > 0);
+
+		/* cold champion effect restored from stringified data resolves via await() */
+		assert.equal(hasLoadedChampionSpecific('Lissandra'), false);
+		const stringifiedWithLissandra = `${CHAMPIONS.TargetDummy.key}_1__0____________${EFFECT_STRINGIFY_IDS[EffectObjectName.lissandraPIcebornSubjugation]}*1_`;
+
+		const restored = await DamageSource.fromStringifiedData(stringifiedWithLissandra).await();
+		assert.equal(restored.isLoading.value, false);
+		assert.equal(hasLoadedChampionSpecific('Lissandra'), true);
+		assert.ok((restored.stats.value.effectVars.lissandraPSlow ?? 0) > 0);
 	});
 });
 

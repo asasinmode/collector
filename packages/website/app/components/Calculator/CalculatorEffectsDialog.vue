@@ -3,6 +3,7 @@ import type { IDamageSourceEffect } from '@lolcalc/core/DamageSource';
 import { computeAbilityDescription, computeEffectDescription, DamageSource } from '@lolcalc/core/DamageSource';
 import type { IChampionAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
+import { useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { EFFECT_SPECIFICS, EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect';
 import { CHAMPIONS, ITEMS, useChampion } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
@@ -164,7 +165,7 @@ const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 					hoveredEffectTooltipOverrideDamageSource.value = overrideSource;
 				} else {
 					hoveredEffectTooltipOverrideDamageSource.value = undefined;
-					useChampion(specific.sourceAbility.id).then((champion) => {
+					Promise.all([useChampion(specific.sourceAbility.id), useChampionSpecific(specific.sourceAbility.id)]).then(([champion]) => {
 						if (hoveredEffectId.value?.id === effectId.id) {
 							overrideSource.champion.value = champion;
 							hoveredEffectTooltipOverrideDamageSource.value = overrideSource;

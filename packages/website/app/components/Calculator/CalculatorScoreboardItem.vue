@@ -1343,7 +1343,7 @@ defineExpose({ el });
 						<NuxtLink to="/about#implemented-champions" target="_blank">list of fully implemented champions</NuxtLink>
 					</p>
 				</template>
-				<ChampionApheliosAbilities
+				<LazyChampionApheliosAbilities
 					v-if="value.listedChampion.value?.id === 'Aphelios'"
 					:id-suffix
 					:value

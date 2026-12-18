@@ -1,11 +1,12 @@
 <script setup vapor lang="ts">
 import type { DamageSource } from '@lolcalc/core/DamageSource';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import OrnnSpecific from '@lolcalc/core/specifics/champion/Ornn.ts';
+import { getLoadedChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
+const OrnnSpecific = getLoadedChampionSpecific('Ornn')!;
 
 const maxUpgradedAllies = computed(() => OrnnSpecific.passive.calculateMaxUpgradedAllies(props.damageSource));
 
