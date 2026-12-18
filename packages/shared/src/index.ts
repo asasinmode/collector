@@ -406,6 +406,7 @@ export interface IStatsCalculationMiscDebug {
 	bloodlettersCurseCarveShred?: number;
 	viWArmorReductionPercent?: number;
 	jayceRResistsReductionPercent?: number;
+	fioraWCripplePercent?: number;
 }
 
 export interface IFlatDamageReduction {

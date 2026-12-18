@@ -130,7 +130,11 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 		config: lazyChampionConfig('Ezreal', (Ezreal) => numberConfigEl(GameAbilityId.build(AbilityType.champion, 'Ezreal', 'passive', 0), 'passiveStacks', 'Spell Force stacks', 0, Ezreal.passive.maxStacks)),
 	},
 	Fiora: {
-		config: lazyChampionConfig('Fiora', (Fiora) => progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'passive', 0), 'passiveMSProgress', "Duelist's Dance move speed", Fiora.passive.derivedMS)),
+		config: lazyChampionConfig('Fiora', (Fiora) => [
+			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'passive', 0), 'passiveMSProgress', "Duelist's Dance move speed", Fiora.passive.derivedMS),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'w', 0), 'applyW', 'Riposte', true, true, 'Applies only the attack speed reduction'),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'e', 0), 'isEActive', 'Bladework'),
+		]),
 	},
 	Gangplank: {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Gangplank', 'passive', 0), 'isPassiveMSActive', 'is MS active', false),

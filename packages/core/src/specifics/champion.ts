@@ -108,7 +108,7 @@ export interface IChampionInternalDataMap {
 	Draven: { passiveStacks: number; wMSProgress: number; applyWAS: number };
 	Ekko: { isPassiveMSActive: number };
 	Ezreal: { passiveStacks: number };
-	Fiora: { passiveMSProgress: number };
+	Fiora: { passiveMSProgress: number; isEActive: number; applyW: number };
 	Gangplank: { isPassiveMSActive: number };
 	Garen: { isPassiveActive: number };
 	Graves: { eStacks: number };

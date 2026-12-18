@@ -1813,6 +1813,56 @@ export const EFFECT_SPECIFICS = {
 			},
 		},
 	}),
+	[EffectObjectName.fioraWRiposte]: defineEffectSpecific<[riposte: number]>({
+		setupData(data) {
+			return [clamp(0, data?.[0] ?? 0, 1)];
+		},
+		setupDataFromInternalData(damageSource) {
+			return [(damageSource.internalData.value as IInternalDataOf<'Fiora'>).applyW];
+		},
+		variables: defineVariables({
+			known: {
+				AttackSpeedReduction: [],
+			},
+			calculate(self) {
+				return {
+					AttackSpeedReduction: {
+						value: self.stats.value.effectVars.fioraWASReduced ?? 0,
+					},
+				};
+			},
+			meta: {
+				AttackSpeedReduction: {
+					isCustom: true,
+				},
+			},
+		}),
+		calculateHooks: {
+			postInit: {
+				handler(self, _stats, { miscDebug, debuffs }) {
+					const effect = self.getEffect(EffectObjectName.fioraWRiposte)?.[0];
+					const fiora = effect?.champion.value?.id === 'Fiora' ? getLoadedChampionSpecific('Fiora') : undefined;
+					if (fiora) {
+						miscDebug.fioraWCripplePercent = fiora.w.calculateAttackSpeedSlow(effect!.champion.value as IChampion);
+						if (!Number.isNaN(miscDebug.fioraWCripplePercent)) {
+							debuffs.cripple = addMultiplicative(debuffs.cripple, miscDebug.fioraWCripplePercent);
+							miscDebug.totalAdditiveCripple += miscDebug.fioraWCripplePercent;
+						}
+					}
+				},
+			},
+			postTotal: {
+				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
+					if (Number.isNaN(miscDebug.fioraWCripplePercent)) {
+						effectVars.fioraWASReduced = Number.NaN;
+					} else {
+						effectVars.fioraWASReduced = (debuffs.totalCrippledAttackSpeed * miscDebug.fioraWCripplePercent!) / (miscDebug.totalAdditiveCripple || 1);
+					}
+				},
+				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
+			},
+		},
+	}),
 } satisfies IHypotheticalEffectSpecifics;
 
 for (const [effectObjectName, effectSpecific] of Object.entries(EFFECT_SPECIFICS)) {

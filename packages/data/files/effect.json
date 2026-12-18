@@ -310,6 +310,10 @@
 			"description": "This unit's health is increased and they will periodically slow nearby enemies.",
 			"dataKey": "Characters/Lulu/Spells/LuluRAbility/LuluR"
 		},
+		"FioraWSlow": {
+			"description": "This unit has reduced <attackSpeed>Attack Speed</attackSpeed>.",
+			"dataKey": "Characters/Fiora/Spells/FioraWAbility/FioraWSlow"
+		},
 		"lolcalc6694BitterCold": {
 			"description": "This unit is slowed.",
 			"dataKey": "lolcalc6694BitterCold"

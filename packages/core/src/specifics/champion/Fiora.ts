@@ -7,6 +7,9 @@ import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
 import { defineChampionVariables } from './shared.ts';
 
+/* doesn't seem to be in e's data */
+const eBonusRange = 25;
+
 function calculatePassiveMS(progress: number, champion: IChampion, abilityLevel: number) {
 	const bonusMS = championAbilityVariableValue('PercentMS', {
 		abilityKey: 'r',
@@ -27,6 +30,8 @@ export default {
 	setupData(self) {
 		return {
 			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
+			isEActive: clamp(0, Math.round(self.internalData.value.isEActive ?? 0), 1),
+			applyW: clamp(0, Math.round(self.internalData.value.applyW ?? 0), 1),
 		};
 	},
 	passive: {
@@ -73,13 +78,91 @@ export default {
 			uninteresting: ['MovementSpeedDuration'],
 		}),
 	},
+	q: {
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'q'>()({
+			meta: {
+				TotalDamage: {
+					type: VariableType.physical,
+				},
+			},
+			uninteresting: ['CDRefundPercent'],
+		}),
+	},
+	w: {
+		calculateAttackSpeedSlow(champion: IChampion): number {
+			const asSlow = championAbilityVariableValue('AttackSlowPercent', {
+				abilityKey: 'w',
+				abilityVariant: champion.abilities.w.variants[0]!,
+			});
+			if (typeof asSlow.value === 'number') {
+				return -asSlow.value;
+			}
+			console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate w attack speed slow', asSlow);
+			return Number.NaN;
+		},
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'w'>()({
+			meta: {
+				StabDamage: {
+					type: VariableType.magic,
+				},
+				MSSlowPercent: {
+					type: VariableType.affectedBySlowResist,
+				},
+				CCDuration: {
+					type: VariableType.affectedByTenacity,
+				},
+			},
+			uninteresting: ['ParryDuration', 'AttackSlowPercent'],
+		}),
+	},
+	e: {
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'e'>()({
+			meta: {
+				SlowPercent: {
+					type: VariableType.affectedBySlowResist,
+				},
+				SlowDuration: {
+					type: VariableType.affectedByTenacity,
+				},
+			},
+		}),
+	},
+	r: {
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r'>()({
+			meta: {
+				RDamageTotal: {
+					displayedName: 'RDamageTotal',
+				},
+				HealPerSecondCalc: {
+					type: VariableType.heal,
+				},
+			},
+			uninteresting: ['MarkDuration', 'HealDuration'],
+		}),
+	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { calculatedVariables }) {
 				const bonusMS = calculatePassiveMS(self.internalData.value.passiveMSProgress, self.champion.value!, self.abilityLevels.value.r);
 				if (!Number.isNaN(bonusMS)) {
 					calculatedVariables.fioraPassiveBonusMS = bonusMS;
 					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.fioraPassiveBonusMS / 100;
+				}
+
+				if (self.internalData.value.isEActive) {
+					championPassiveStats.attackRange = eBonusRange;
+
+					const bonusAS = championAbilityVariableValue('ASPercent', {
+						abilityKey: 'e',
+						abilityVariant: self.champion.value!.abilities.e.variants[0]!,
+						allAbilitiesVariants: self.allAbilityVariants.value,
+						abilityLevel: self.abilityLevels.value.e,
+					});
+					if (typeof bonusAS.value === 'number') {
+						championPassiveStats.bonusAttackSpeedPercent = bonusAS.value;
+					} else {
+						console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate e bonus as', bonusAS);
+					}
 				}
 			},
 		},

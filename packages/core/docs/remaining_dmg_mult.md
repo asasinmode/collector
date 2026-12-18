@@ -52,9 +52,11 @@ Notes (note if Fiendhunter Bolts gives crit chance or AD/AS):
 
 ### Block 12: Fiora E (Forced Crit)
 
-Play **Fiora** with **E at rank 1** (`160%` crit damage on the 2nd hit, so it differs from a normal `200%` crit). Cast E, land hit 1, record **hit 2** only.
+Play **Fiora** with **E at rank 1** (`160%` crit damage on the 2nd hit, so it differs from a normal `200%` crit). Cast E, land hit 1, record **hit 2** only. Avoid hitting a Vital on the recorded hit (or note if a Vital proc'd).
 
 Fiora level: ______. Base AD: ______. E rank 1 tooltip crit %: ______.
+
+#### 12A: E2 Forced Crit, IE, Randuin, and Crit Chance
 
 | Step | Attacker items                              | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
 | ---- | ------------------------------------------- | -------------------- | --- | -------- | ------ | -------- | ------- |
@@ -64,6 +66,23 @@ Fiora level: ______. Base AD: ______. E rank 1 tooltip crit %: ______.
 | 12-3 | IE                                          | Randuin (`75` armor) | E2  |          |        |          |         |
 | 12-4 | `100%` crit (cloaks, no IE)                 | plain                | E2  |          |        |          |         |
 | 12-5 | (optional) Fiendhunter (`0%` crit, after R) | plain                | E2  |          |        |          |         |
+
+#### 12B: E2 + Spellblade (Essence Reaver)
+
+Also serves as our first in-game check of **Essence Reaver** (record its Spellblade tooltip value and your AD; note Essence Reaver gives `25%` crit chance - if `12-4` showed natural crits behave differently on E2, repeat `12-7`..`12-9` with **Trinity Force** or check whether a natural crit changes `12-7`).
+
+To line up Spellblade on E2: cast E, land hit 1 (consumes E1 + the E-cast Spellblade), wait `1.5s` for Spellblade CD, cast **W** (or **Q** away from the dummy) to activate Spellblade without hitting the dummy, then land **hit 2**.
+
+Essence Reaver Spellblade tooltip (alone / with IE): ______ / ______.
+
+| Step | Attacker items      | Dummy                | Hit                       | Raw (AD / SB) | Screen | Last hit | HP lost |
+| ---- | ------------------- | -------------------- | ------------------------- | ------------- | ------ | -------- | ------- |
+| 12-6 | Essence Reaver      | plain                | normal AA + SB (non-crit) |               |        |          |         |
+| 12-7 | Essence Reaver      | plain                | E2 + SB                   |               |        |          |         |
+| 12-8 | Essence Reaver + IE | plain                | E2 + SB                   |               |        |          |         |
+| 12-9 | Essence Reaver      | Randuin (`75` armor) | E2 + SB                   |               |        |          |         |
+
+TODO: if `12-6`..`12-9` show anything unexpected (e.g. Spellblade critting on E2, Randuin cutting the Spellblade portion, Essence Reaver formula mismatch, or crit chance interacting with E2), expand with a Trinity Force comparison (`0%` crit), Steelcaps/Warden check, and magic Spellblade (Lich Bane) check.
 
 Notes:
 

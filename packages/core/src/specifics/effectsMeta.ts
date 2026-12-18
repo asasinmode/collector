@@ -222,4 +222,8 @@ export const EFFECTS_META: Record<
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'r', 0),
 		label: 'Wild Growth',
 	},
+	[EffectObjectName.fioraWRiposte]: {
+		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Fiora', 'w', 0),
+		label: 'Riposte',
+	},
 };
