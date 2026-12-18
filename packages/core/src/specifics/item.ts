@@ -1288,6 +1288,11 @@ export const ITEM_SPECIFICS = {
 		calculatePassive(itemPassivesStats: IStatsCalculationResult['itemPassive']) {
 			itemPassivesStats.bonusAttackSpeedPercent += ITEMS_BY_NAME.ardentCenser?.dataValues.AttackSpeedMin;
 		},
+		basicAttackVars(self, { onHit }) {
+			if ((self.internalItemData.value as IInternalItemDataOf<'ardentCenser'>).sanctify) {
+				onHit.push({ type: VariableType.magic, value: ITEMS_BY_NAME.ardentCenser?.dataValues.OnHitMin });
+			}
+		},
 	},
 	[ITEM_NAME_TO_ID.staffOfFlowingWater]: {
 		internalDataProperties: ['rapids'],

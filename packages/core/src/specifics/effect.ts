@@ -323,6 +323,11 @@ export const EFFECT_SPECIFICS = {
 				},
 			},
 		},
+		basicAttackVars(self, { onHit }) {
+			if (!(self.internalItemData.value as IInternalItemDataOf<'ardentCenser'>).sanctify) {
+				onHit.push({ type: VariableType.magic, value: ITEMS_BY_NAME.ardentCenser?.dataValues.OnHitMin });
+			}
+		},
 	}),
 	[EffectObjectName.flowingWaterRapids]: defineEffectSpecific<[isRapidsed: number]>({
 		setupData(data) {
