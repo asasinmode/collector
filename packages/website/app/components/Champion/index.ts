@@ -132,7 +132,7 @@ export const CHAMPION_COMPONENTS: Partial<Record<IChampionId, IChampionSpecificC
 	Fiora: {
 		config: lazyChampionConfig('Fiora', (Fiora) => [
 			progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'passive', 0), 'passiveMSProgress', "Duelist's Dance move speed", Fiora.passive.derivedMS),
-			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'w', 0), 'applyW', 'Riposte', true, true, 'Applies only the attack speed reduction'),
+			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'w', 0), 'applyW', 'Riposte', true, true, 'Applies only the <attackspeed>attack speed</attackspeed> reduction'),
 			booleanConfigEl(GameAbilityId.build(AbilityType.champion, 'Fiora', 'e', 0), 'isEActive', 'Bladework'),
 		]),
 	},
