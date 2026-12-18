@@ -855,7 +855,6 @@ defineExpose({
 					/>
 					<ul
 						v-if="displayedItemBuildsFrom?.length"
-						class="grid grid-flow-col w-full"
 						:class="{
 							'auto-cols-[1fr]': !(displayedItemBuildPath2ndLevelItemCount >= 3 && displayedItemBuildPath3rdLevelHasTwo3Items),
 						}"
@@ -870,7 +869,7 @@ defineExpose({
 								@click.right.prevent="buyItem(secondLevelBuildsFromItem.item, secondLevelBuildsFromItem.buyability)"
 								@dblclick="buyItem(secondLevelBuildsFromItem.item, secondLevelBuildsFromItem.buyability)"
 							/>
-							<ul v-if="secondLevelBuildsFromItem.from?.length" class="grid auto-cols-[1fr] grid-flow-col w-full">
+							<ul v-if="secondLevelBuildsFromItem.from?.length">
 								<li v-for="(thirdLevelBuildsFromItem, thirdLevelIndex) in secondLevelBuildsFromItem.from" :key="`${secondLevelIndex}-${thirdLevelIndex}`">
 									<LolItemBuildPathButton
 										component
@@ -883,7 +882,7 @@ defineExpose({
 										@click.right.prevent="buyItem(thirdLevelBuildsFromItem.item, thirdLevelBuildsFromItem.buyability)"
 										@dblclick="buyItem(thirdLevelBuildsFromItem.item, thirdLevelBuildsFromItem.buyability)"
 									/>
-									<ul v-if="thirdLevelBuildsFromItem.from?.length" class="grid auto-cols-[1fr] grid-flow-col w-full">
+									<ul v-if="thirdLevelBuildsFromItem.from?.length">
 										<li v-for="(fourthLevelBuildsFromItem, fourthLevelIndex) in thirdLevelBuildsFromItem.from" :key="`${secondLevelIndex}-${thirdLevelIndex}-${fourthLevelIndex}`">
 											<LolItemBuildPathButton
 												component
@@ -1894,6 +1893,14 @@ defineExpose({
 						block-size: max-content;
 						min-block-size: calc(2 * (var(--item-img-size) + var(--item-mb) + var(--item-img-text-gap) + var(--item-img-text-h)) + 1 * var(--item-mt));
 						max-inline-size: calc(7 * var(--item-img-size));
+					}
+
+					ul {
+						--at-apply: 'grid grid-flow-col w-full';
+					}
+
+					> ul ul {
+						--at-apply: 'auto-cols-[1fr]';
 					}
 				}
 

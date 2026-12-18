@@ -1166,9 +1166,9 @@ defineExpose({ el });
 			</div>
 			<button :title="areRunesInvalid ? 'runes (invalid)' : 'runes'" class="select-runes other-ui-btn" @click="openRuneSelect">
 				<span>{{ value.runePathsEmpty ? 'select runes' : 'runes' }}</span>
-				<span v-show="areRunesInvalid" class="text-white outline-2 outline-red-600 outline-offset-1 rounded-full bg-red-600 grid-center absolute -end-0.5 -top-0.5">
-					<span class="sr-only">(invalid)</span>
-					<Icon class="i-ph:exclamation-mark-bold size-2.5" />
+				<span v-show="areRunesInvalid" class="invalid">
+					<span>(invalid)</span>
+					<Icon class="i-ph:exclamation-mark-bold" />
 				</span>
 				<template v-if="runePathPrimary">
 					<span class="sr-only"> primary: {{ runePathPrimary.pathName }} - {{ runePathPrimary.name }} </span>
@@ -1230,7 +1230,7 @@ defineExpose({ el });
 				<span>
 					{{ removeButtonAttrs.title }} <span v-show="removeButtonAttrs.subtext">({{ removeButtonAttrs.subtext }}) </span>
 				</span>
-				<Icon class="i-ph:trash size-5" />
+				<Icon class="i-ph:trash" />
 			</button>
 			<VSelect
 				:id="`${idSuffix}-manipulate`"
@@ -1246,7 +1246,7 @@ defineExpose({ el });
 			</VSelect>
 			<button :title="isExpanded ? 'collapse' : 'expand'" class="pretend-ui-btn expand-collapse" :aria-controls="`${idSuffix}-details`" :aria-expanded="isExpanded" @click="toggleExpanded(false)">
 				<span>{{ isExpanded ? 'collapse' : 'expand' }}</span>
-				<Icon class="i-ph:caret-down size-5" />
+				<Icon class="i-ph:caret-down" />
 			</button>
 		</div>
 		<details :id="`${idSuffix}-details`" ref="details" :class="{ empty: !value.champion.value }" :aria-busy="value.isLoading.value" @toggle="onDetailsToggle">
@@ -1264,7 +1264,7 @@ defineExpose({ el });
 							{{ runeIndex === 6 ? '' : championRune ? 0 : '-' }}
 						</dd>
 					</template>
-					<ComingSoonCover feature="rune paths" class="text-xs px-1 end-1/2 start-0 inset-y-0 absolute" />
+					<ComingSoonCover feature="rune paths" />
 				</dl>
 				<article ref="championRuneTooltip" class="hover-tooltip champion-rune" popover="hint">
 					<h5>{{ hoveredRune?.name }}</h5>
@@ -1901,6 +1901,18 @@ defineExpose({ el });
 				--at-apply: 'sr-only';
 			}
 
+			> .invalid {
+				--at-apply: 'text-white outline-2 outline-red-600 outline-offset-1 rounded-full bg-red-600 grid-center absolute -end-0.5 -top-0.5';
+
+				> span:first-child {
+					--at-apply: 'sr-only';
+				}
+
+				> .icon {
+					--at-apply: 'size-2.5';
+				}
+			}
+
 			> img:first-of-type {
 				--at-apply: 'size-5.5';
 			}
@@ -2218,6 +2230,10 @@ defineExpose({ el });
 					& {
 						--at-apply: 'justify-self-center b-e';
 					}
+				}
+
+				.coming-soon-cover {
+					--at-apply: 'text-xs px-1 end-1/2 start-0 inset-y-0 absolute';
 				}
 
 				> dl {
