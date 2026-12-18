@@ -23,7 +23,7 @@ import { AbilityType, CHAMPION_STAT_META, ITEM_NAME_TO_ID } from '@lolcalc/share
 import { roundNumber } from '@lolcalc/shared/utils';
 /* `toValue` and `ResultSectionId` imported manually, despite Nuxt autoimporting them, because when app is built they seem to not be available in the template. Started happening on vue@3.6-rc.13 and nuxt@4.6.0 */
 import { toValue } from 'vue';
-import type { UnwrapRef, WatchHandle } from 'vue';
+import type { ShallowRef, UnwrapRef, WatchHandle } from 'vue';
 import { ResultSectionId, RUNAAN_SECTION_ID, customSectionFromId } from '~/composables/useCalculatorState';
 import { gameImageAttrs } from '~/utils/image';
 import { tutorialEvent } from '~/utils/tutorial';
@@ -38,7 +38,10 @@ const { bind: bindInfoTriggerAttrs, bindPopover: bindInfoPopoverAttrs } = useInf
 const { vMinor } = PATCH_VERSION;
 const { isTooltipExpanded } = useTooltipState();
 
-const highlightedColumnId = ref<string>();
+const highlightedColumnId = shallowRef<string>();
+const tableEl = useTemplateRef('tableEl');
+const dropIndicator = useTemplateRef('dropIndicator');
+const expandedSectionSet = computed(() => new Set(expandedSections.value));
 
 const seenCustomTotalSection = ref(false);
 
@@ -53,15 +56,12 @@ const sourceOptions = computed(() => columnOptions(damageSources));
 const targetOptions = computed(() => columnOptions(damageTargets));
 
 function setColumnChampion(column: IDamageResultTableColumn, sources: DamageSource[], damageSourceId?: string) {
-	const oldDamageSourceId = column[sources === damageSources ? 'source' : 'target'].value?.id;
-	oldDamageSourceId && highlightedDamageSources.remove(oldDamageSourceId);
-
 	const property = sources === damageSources ? 'source' : 'target';
 
 	column[property].value = damageSourceId ? sources.find((damageSource) => damageSource.id === damageSourceId) : undefined;
 	recalculateColumn(column);
 
-	column[property].value && highlightedDamageSources.add(column[property].value.id);
+	syncActiveColumnSources();
 	debouncedSaveState();
 }
 
@@ -261,104 +261,126 @@ interface IComputedSectionRowColumn {
 	isUnknown?: boolean;
 	numberValue?: number;
 	value: string | number;
-	comparisonMap: Record<string, number>;
 }
 
-const computedResults = ref<Map<string, IComputedSection>>(new Map());
-computedResults.value = new Map<string, IComputedSection>(resultSections.map((section) => [section.id, computeSection(section)] as [string, IComputedSection]));
+const computedResults = new Map<string, IComputedSection>();
 
-const computedCustomTotalSectionTotalRow = computed(() => computedResults.value.get(ResultSectionId.CustomTotal)?.rows.get('cTtl-total'));
-const computedCustomValueSection = computed(() => computedResults.value.get(ResultSectionId.CustomValue));
+function ensureComputedSection(sectionId: string): IComputedSection {
+	let section = computedResults.get(sectionId);
+	if (!section) {
+		section = { sectionId, rows: new Map() };
+		computedResults.set(sectionId, section);
+	}
+	return section;
+}
 
-{
-	/* restoring state, basically what app.vue does onMounted but it can do so only when it's being mounted on the index page. If page is entered from somewhere else and there's state, it will be restored but the component needs to update itself on navigation to it */
-	const hydrateResultSectionPromises: Promise<void>[] = [];
-	for (const section of resultSections) {
-		hydrateResultSectionPromises.push(hydrateResultSection(section));
+function ensureComputedRow(sectionId: string, rowId: string): IComputedSectionRow {
+	const section = ensureComputedSection(sectionId);
+	let row = section.rows.get(rowId);
+	if (!row) {
+		row = { rowId, columns: new Map() };
+		section.rows.set(rowId, row);
 	}
-	for (const cValueRow of (customSections.customValue.rows as Ref<IDamageResultTableSectionRow[]>).value) {
-		computeCustomValueRow(cValueRow);
-	}
-	for (const column of resultColumns) {
-		addComputedColumn(column);
-		recalculateColumn(column);
-	}
-	restoreSavedCustomTotalRows.value &&
-		Promise.all(hydrateResultSectionPromises).then(() => {
-			restoreSavedCustomTotalRows.value?.();
-			recomputeCustomTotal();
+	return row;
+}
+
+function ensureComputedCell(sectionId: string, rowId: string, columnId: string): IComputedSectionRowColumn {
+	const row = ensureComputedRow(sectionId, rowId);
+	let cell = row.columns.get(columnId);
+	if (!cell) {
+		cell = shallowReactive<IComputedSectionRowColumn>({
+			columnId,
+			isIrrelevant: true,
+			isUnknown: false,
+			numberValue: undefined,
+			value: '-',
 		});
+		row.columns.set(columnId, cell);
+	}
+	return cell;
+}
+
+/** `rowSectionId` overrides `sectionId`, expected to be used for custom total rows since they just point to other rows for their values */
+function getCell(sectionId: string, rowId: string, columnId: string, rowSectionId?: string): IComputedSectionRowColumn {
+	return ensureComputedCell(rowSectionId ?? sectionId, rowId, columnId);
 }
 
 function addComputedSection(sectionId: string) {
-	const section = computeSection(resultSections.find((section) => section.id === sectionId)!);
-	calculateComputedSectionComparisonMaps(section);
-	computedResults.value.set(sectionId, section);
+	const section = resultSections.find((s) => s.id === sectionId)!;
+	computeSection(section);
 	if (sectionId !== ResultSectionId.CustomTotal && customTotalRowIds.value.some((id) => id.startsWith(`${sectionId}*`))) {
 		recomputeCustomTotal();
 	}
+	refreshActiveRowComparisons();
 }
 
 function computeSection(section: IDamageResultTableSection): IComputedSection {
-	return {
-		sectionId: section.id,
-		rows: new Map(toValue(section.rows)?.map((row) => [row.id, computeSectionRow(section, row)])),
-	};
+	const computedSection = ensureComputedSection(section.id);
+	const rows = toValue(section.rows);
+	if (rows) {
+		for (const row of rows) {
+			computeSectionRow(section, row);
+		}
+	}
+	return computedSection;
 }
 
 function computeSectionRow(section: IDamageResultTableSection, row: IDamageResultTableSectionRow): IComputedSectionRow {
-	return {
-		rowId: row.id,
-		columns: new Map(resultColumns.map((column) => [column.id, computeSectionRowColumn(section, row, column)])),
-	};
+	const computedRow = ensureComputedRow(section.id, row.id);
+	for (const column of resultColumns) {
+		computeSectionRowColumn(section, row, column);
+	}
+	return computedRow;
 }
 
 function computeSectionRowColumn(section: IDamageResultTableSection, row: IDamageResultTableSectionRow, column: IDamageResultTableColumn): IComputedSectionRowColumn {
 	const source = column[flipResults.value ? '_computedTarget' : '_computedSource'];
 	const target = column[flipResults.value ? '_computedSource' : '_computedTarget'];
-	const rv: IComputedSectionRowColumn = {
-		columnId: column.id,
-		isIrrelevant: true,
-		value: '-',
-		comparisonMap: {},
-		isUnknown: false,
-	};
+	const rv = ensureComputedCell(section.id, row.id, column.id);
+
+	let isIrrelevant = true;
+	let isUnknown = false;
+	let numberValue: number | undefined;
+	let value: string | number = '-';
 
 	if (!source || (!source.listedChampion.value && section.abilityId.type === AbilityType.champion)) {
-		rv.value = '-';
+		value = '-';
 	} else if (source.isLoading.value || (target && target.isLoading.value)) {
-		rv.value = 'loading...';
+		value = 'loading...';
 	} else if ((section.abilityId.type === 'champion' && source.champion.value?.id !== section.abilityId.id) || (section.id === 'aa' && source.champion.value?.id === 'Zeri')) {
-		rv.value = 'n/a';
+		value = 'n/a';
 	} else if (section.id === ResultSectionId.CustomTotal) {
 		/* this branch is expected to happen only for the total row, other custom total rows use computedCustomTotalRows */
-		if (!customTotalRowIds.value.length) {
-			return rv;
+		if (customTotalRowIds.value.length) {
+			const sum =
+				computedCustomTotalRows.value.slice(1).reduce((acc, curr) => {
+					if (curr.id === row.id) {
+						return acc;
+					}
+
+					const computedColumn = computedResults.get(curr.sectionId)?.rows.get(curr.id)?.columns.get(column.id);
+
+					return acc + (computedColumn?.numberValue ?? 0);
+				}, 0) ?? 0;
+
+			isIrrelevant = false;
+			numberValue = sum;
+			value = roundNumber(sum);
 		}
-
-		const sum =
-			computedCustomTotalRows.value.slice(1).reduce((acc, curr) => {
-				if (curr.id === row.id) {
-					return acc;
-				}
-
-				const computedColumn = computedResults.value.get(curr.sectionId)?.rows.get(curr.id)?.columns.get(column!.id);
-
-				return acc + (computedColumn?.numberValue ?? 0);
-			}, 0) ?? 0;
-
-		rv.isIrrelevant = false;
-		rv.numberValue = sum;
-		rv.value = roundNumber(sum);
 	} else {
 		const cellValue = section.getCellValue?.(section, row, source, target);
 		if (cellValue) {
-			({ value: rv.value, numberValue: rv.numberValue, isUnknown: rv.isUnknown } = cellValue);
-			rv.isIrrelevant = false;
+			({ value, numberValue, isUnknown = false } = cellValue);
+			isIrrelevant = false;
 		} else {
-			rv.value = 'n/a';
+			value = 'n/a';
 		}
 	}
+
+	if (rv.value !== value) rv.value = value;
+	if (rv.numberValue !== numberValue) rv.numberValue = numberValue;
+	if (rv.isIrrelevant !== isIrrelevant) rv.isIrrelevant = isIrrelevant;
+	if (rv.isUnknown !== isUnknown) rv.isUnknown = isUnknown;
 
 	return rv;
 }
@@ -376,15 +398,17 @@ function addResultsColumn() {
 }
 
 function addComputedColumn(column: IDamageResultTableColumn) {
-	for (const section of computedResults.value.values()) {
-		if (section.sectionId === ResultSectionId.CustomTotal) continue;
-		const resultSection = resultSections.find((rSection) => rSection.id === section.sectionId)!;
-		for (const row of section.rows.values()) {
-			const resultRow = toValue(resultSection.rows).find((rRow) => rRow.id === row.rowId)!;
-			row.columns.set(column.id, computeSectionRowColumn(resultSection, resultRow, column));
+	for (const section of resultSections) {
+		if (section.isCustomTotal) continue;
+		const rows = toValue(section.rows);
+		if (rows) {
+			for (const row of rows) {
+				computeSectionRowColumn(section, row, column);
+			}
 		}
 	}
 	computeCustomTotalColumn(column);
+	refreshActiveRowComparisons();
 }
 
 function startRemovingColumn(event: MouseEvent, index: number) {
@@ -424,9 +448,20 @@ function startRemovingColumn(event: MouseEvent, index: number) {
 
 function removeResultsColumn(index: number) {
 	const [column] = resultColumns.splice(index, 1);
-	for (const section of computedResults.value.values()) {
-		for (const row of section.rows.values()) {
-			row.columns.delete(column!.id);
+	if (column) {
+		for (const section of computedResults.values()) {
+			for (const row of section.rows.values()) {
+				row.columns.delete(column.id);
+			}
+		}
+		columnHighlightBg.delete(column.id);
+		if (hoveredColumn === column) hoveredColumn = undefined;
+		if (focusedColumn === column) focusedColumn = undefined;
+		syncActiveColumnSources();
+		if (activeComparisonColId === column.id) {
+			clearActiveRowComparisons();
+		} else {
+			refreshActiveRowComparisons();
 		}
 	}
 	debouncedSaveState();
@@ -764,7 +799,7 @@ function removeResultsSection(index: number, force = false) {
 			}
 		}
 		rows.value.length = 0;
-		computedResults.value.get(section.id)?.rows.clear();
+		computedResults.get(section.id)?.rows.clear();
 	}
 
 	if (remove) {
@@ -775,7 +810,7 @@ function removeResultsSection(index: number, force = false) {
 				customTotalChanged = true;
 			}
 		}
-		computedResults.value.delete(section!.id);
+		computedResults.delete(section!.id);
 		if ((section!.id === ResultSectionId.BasicAttack || section!.id === RUNAAN_SECTION_ID) && !resultSections.some((s) => s.id === ResultSectionId.BasicAttack || s.id === RUNAAN_SECTION_ID)) {
 			customSections.basicAttack.selectValue = 'normal';
 		}
@@ -837,23 +872,16 @@ function handleSourceUpdate(target: DamageSource[], currIds: string[], prevIds: 
 }
 
 onBeforeUnmount(() => {
+	endResultColumnDrag();
+	endResultSectionDrag();
 	for (const unwatch of damageSourceWatchers.values()) {
 		unwatch();
 	}
+	for (const id of activeHighlightedSourceIds) {
+		highlightedDamageSources.remove(id);
+	}
+	activeHighlightedSourceIds.clear();
 });
-
-/** `rowSectionId` overrides `sectionId`, expected to be used for custom total rows since they just point to other rows for their values */
-function sectionRowCells(sectionId: string, rowId: string, rowSectionId?: string) {
-	return resultColumns.map((column) => {
-		return {
-			key: `${sectionId}-${rowId}-${column.id}`,
-			computedColumn: computedResults.value
-				.get(rowSectionId ?? sectionId)!
-				.rows.get(rowId)!
-				.columns.get(column!.id)!,
-		};
-	});
-}
 
 function columnDamageSourcesColorStyles(column: Pick<IDamageResultTableColumn, 'source' | 'target'>) {
 	return {
@@ -862,24 +890,22 @@ function columnDamageSourcesColorStyles(column: Pick<IDamageResultTableColumn, '
 	};
 }
 
-const columnDamageSourceColors = computed(() => resultColumns.map((column) => columnDamageSourcesColorStyles(column)));
-
 function recalculateAllColumns() {
 	/* for now it's only called when `flipResults` is flipped */
 	debouncedSaveState();
 	for (const column of resultColumns) {
 		for (const section of resultSections) {
 			if (section.isCustomTotal) continue;
-			for (const row of toValue(section.rows)) {
-				computedResults.value
-					.get(section.id)!
-					.rows.get(row.id)!
-					.columns.set(column.id, computeSectionRowColumn(section, row, column));
+			const rows = toValue(section.rows);
+			if (rows) {
+				for (const row of rows) {
+					computeSectionRowColumn(section, row, column);
+				}
 			}
 		}
 		computeCustomTotalColumn(column);
 	}
-	recalculateResultCellComparisonNumbers();
+	refreshActiveRowComparisons();
 }
 
 function recalculateColumn(column: IDamageResultTableColumn) {
@@ -890,15 +916,12 @@ function recalculateColumn(column: IDamageResultTableColumn) {
 		const rows = toValue(section.rows);
 		if (rows) {
 			for (const row of rows) {
-				computedResults.value
-					.get(section.id)!
-					.rows.get(row.id)!
-					.columns.set(column.id, computeSectionRowColumn(section, row, column));
+				computeSectionRowColumn(section, row, column);
 			}
 		}
 	}
 	computeCustomTotalColumn(column);
-	recalculateResultCellComparisonNumbers();
+	refreshActiveRowComparisons();
 }
 
 function addComputedColumnSources(column: IDamageResultTableColumn) {
@@ -919,41 +942,6 @@ function addComputedColumnSources(column: IDamageResultTableColumn) {
 		}
 	} else {
 		column._computedTarget = undefined;
-	}
-}
-
-function recalculateResultCellComparisonNumbers() {
-	for (const section of computedResults.value.values()) {
-		calculateComputedSectionComparisonMaps(section);
-	}
-}
-
-function calculateComputedSectionComparisonMaps(section: IComputedSection) {
-	for (const row of section.rows.values()) {
-		calculateComputedRowComparisonMap(row, section.sectionId);
-	}
-}
-
-function calculateComputedRowComparisonMap(row: IComputedSectionRow, sectionId: string) {
-	const columns = Array.from(row.columns.entries());
-
-	for (const [idA, colA] of columns) {
-		const map: IComputedSectionRowColumn['comparisonMap'] = {};
-
-		for (const [idB, colB] of columns) {
-			if (idA === idB) {
-				continue;
-			}
-
-			const a = colA.numberValue;
-			const b = colB.numberValue;
-			if (a !== undefined && b !== undefined) {
-				const meta = sectionId === 'a-stats' ? CHAMPION_STAT_META[row.rowId as IChampionStatName] : undefined;
-				map[idB] = roundNumber((a - b) * (meta?.isPercentage ? 100 : 1));
-			}
-		}
-
-		colA.comparisonMap = map;
 	}
 }
 
@@ -991,13 +979,18 @@ const cleanableColumnsSections = computed<[[index: number, column: IDamageResult
 function cleanupUnused() {
 	for (let i = cleanableColumnsSections.value[0].length - 1; i >= 0; i--) {
 		const [columnIndex, column] = cleanableColumnsSections.value[0][i]!;
-		for (const section of computedResults.value.values()) {
+		for (const section of computedResults.values()) {
 			for (const row of section.rows.values()) {
 				row.columns.delete(column.id);
 			}
 		}
+		columnHighlightBg.delete(column.id);
+		if (hoveredColumn === column) hoveredColumn = undefined;
+		if (focusedColumn === column) focusedColumn = undefined;
 		resultColumns.splice(columnIndex, 1);
 	}
+	syncActiveColumnSources();
+	refreshActiveRowComparisons();
 
 	for (let i = cleanableColumnsSections.value[1].length - 1; i >= 0; i--) {
 		const [sectionIndex, section] = cleanableColumnsSections.value[1][i]!;
@@ -1017,7 +1010,7 @@ function cleanupUnused() {
 					customTotalChanged = true;
 				}
 				rows.value.splice(i, 1);
-				computedCustomValueSection.value?.rows.delete(row.id);
+				computedResults.get(ResultSectionId.CustomValue)?.rows.delete(row.id);
 			}
 		}
 		if (removeSection) {
@@ -1028,33 +1021,205 @@ function cleanupUnused() {
 	}
 }
 
-function highlightColumnSources(column: IDamageResultTableColumn) {
-	highlightedColumnId.value = column.id;
-	column.source.value && highlightedDamageSources.add(column.source.value.id);
-	column.target.value && highlightedDamageSources.add(column.target.value.id);
+let hoveredColumn: IDamageResultTableColumn | undefined;
+let focusedColumn: IDamageResultTableColumn | undefined;
+const activeHighlightedSourceIds = new Set<string>();
+
+function syncActiveColumnSources() {
+	const active = hoveredColumn ?? focusedColumn;
+	const nextId = active?.id;
+	if (highlightedColumnId.value !== nextId) {
+		highlightedColumnId.value = nextId;
+	}
+
+	const nextSourceId = active?.source.value?.id;
+	const nextTargetId = active?.target.value?.id;
+
+	for (const id of activeHighlightedSourceIds) {
+		if (id !== nextSourceId && id !== nextTargetId) {
+			highlightedDamageSources.remove(id);
+			activeHighlightedSourceIds.delete(id);
+		}
+	}
+	if (nextSourceId && !activeHighlightedSourceIds.has(nextSourceId)) {
+		highlightedDamageSources.add(nextSourceId);
+		activeHighlightedSourceIds.add(nextSourceId);
+	}
+	if (nextTargetId && !activeHighlightedSourceIds.has(nextTargetId)) {
+		highlightedDamageSources.add(nextTargetId);
+		activeHighlightedSourceIds.add(nextTargetId);
+	}
 }
 
-function lowlightColumnSources(column: IDamageResultTableColumn) {
-	highlightedColumnId.value = undefined;
-	column.source.value && highlightedDamageSources.remove(column.source.value.id);
-	column.target.value && highlightedDamageSources.remove(column.target.value.id);
+const columnHighlightBg = new Map<string, ShallowRef<string | undefined>>();
+
+function ensureColumnHighlightBg(columnId: string): ShallowRef<string | undefined> {
+	let bg = columnHighlightBg.get(columnId);
+	if (!bg) {
+		bg = shallowRef<string | undefined>();
+		columnHighlightBg.set(columnId, bg);
+	}
+	return bg;
 }
 
-function highlightColumnIdSources(id: string) {
-	const column = resultColumns.find((column) => column.id === id);
-	column && highlightColumnSources(column);
+watchEffect(() => {
+	const activeColId = highlightedColumnId.value;
+	const flipped = flipResults.value;
+	const activeSources = activeColId ? undefined : highlightedDamageSources.value.value;
+
+	for (const column of resultColumns) {
+		const isHighlighted = activeColId ? column.id === activeColId : Boolean((column.source.value && activeSources!.includes(column.source.value.id)) || (column.target.value && activeSources!.includes(column.target.value.id)));
+		const bg = ensureColumnHighlightBg(column.id);
+		if (isHighlighted) {
+			const srcClr = (flipped ? column.target.value?.color : column.source.value?.color) ?? 'white';
+			const tgtClr = (flipped ? column.source.value?.color : column.target.value?.color) ?? 'white';
+			const nextBg = `background-image:linear-gradient(to right,oklch(from ${srcClr} l c h / 0.12),oklch(from ${tgtClr} l c h / 0.12))`;
+			if (bg.value !== nextBg) {
+				bg.value = nextBg;
+			}
+		} else if (bg.value !== undefined) {
+			bg.value = undefined;
+		}
+	}
+});
+
+let activeComparisonRowEl: HTMLTableRowElement | undefined;
+let activeComparisonColId: string | undefined;
+const activeComparisonSpans: HTMLElement[] = [];
+
+function clearActiveRowComparisons() {
+	for (let i = 0; i < activeComparisonSpans.length; i++) {
+		const span = activeComparisonSpans[i]!;
+		span.removeAttribute('data-higher');
+		span.removeAttribute('data-lower');
+	}
+	activeComparisonSpans.length = 0;
+	activeComparisonRowEl = undefined;
+	activeComparisonColId = undefined;
 }
 
-function lowlightColumnIdSources(id: string) {
-	const column = resultColumns.find((column) => column.id === id);
-	column && lowlightColumnSources(column);
+function applyRowComparisons(tr: HTMLTableRowElement, activeColId: string) {
+	const secId = tr.dataset.secId;
+	const rowId = tr.dataset.rowId;
+	if (!secId || !rowId) {
+		clearActiveRowComparisons();
+		return;
+	}
+
+	if (activeComparisonRowEl && activeComparisonRowEl !== tr) {
+		for (let i = 0; i < activeComparisonSpans.length; i++) {
+			const span = activeComparisonSpans[i]!;
+			span.removeAttribute('data-higher');
+			span.removeAttribute('data-lower');
+		}
+		activeComparisonSpans.length = 0;
+	}
+
+	activeComparisonRowEl = tr;
+	activeComparisonColId = activeColId;
+	activeComparisonSpans.length = 0;
+
+	const computedRow = computedResults.get(secId)?.rows.get(rowId);
+	const baseVal = computedRow?.columns.get(activeColId)?.numberValue;
+	const meta = secId === ResultSectionId.Stats ? CHAMPION_STAT_META[rowId as IChampionStatName] : undefined;
+	const mult = meta?.isPercentage ? 100 : 1;
+
+	const cells = tr.cells;
+	for (let i = 0; i < cells.length; i++) {
+		const td = cells[i]!;
+		const colIdxStr = td.dataset.colIdx;
+		if (colIdxStr === undefined) continue;
+		const span = td.firstElementChild as HTMLElement | null;
+		if (!span) continue;
+
+		const col = resultColumns[Number(colIdxStr)];
+		const otherVal = col && col.id !== activeColId ? computedRow?.columns.get(col.id)?.numberValue : undefined;
+		if (baseVal !== undefined && otherVal !== undefined) {
+			const diff = roundNumber((otherVal - baseVal) * mult);
+			if (diff !== 0 && !Number.isNaN(diff)) {
+				if (diff < 0) {
+					span.setAttribute('data-lower', String(diff));
+					span.removeAttribute('data-higher');
+				} else {
+					span.setAttribute('data-higher', String(diff));
+					span.removeAttribute('data-lower');
+				}
+				activeComparisonSpans.push(span);
+				continue;
+			}
+		}
+		span.removeAttribute('data-higher');
+		span.removeAttribute('data-lower');
+	}
 }
 
-const highlightedColumns = computed(() =>
-	resultColumns.map((column) =>
-		highlightedColumnId.value ? column.id === highlightedColumnId.value : (column.source.value && highlightedDamageSources.has(column.source.value.id)) || (column.target.value && highlightedDamageSources.has(column.target.value.id)),
-	),
-);
+function refreshActiveRowComparisons() {
+	if (activeComparisonRowEl && activeComparisonColId) {
+		if (!activeComparisonRowEl.isConnected) {
+			clearActiveRowComparisons();
+		} else {
+			applyRowComparisons(activeComparisonRowEl, activeComparisonColId);
+		}
+	}
+}
+
+function onTableMouseover(event: MouseEvent) {
+	const td = (event.target as HTMLElement | null)?.closest<HTMLTableCellElement>('td[data-col-idx]');
+	if (!td) {
+		if (hoveredColumn !== undefined) {
+			hoveredColumn = undefined;
+			syncActiveColumnSources();
+		}
+		if (activeComparisonRowEl) {
+			clearActiveRowComparisons();
+		}
+		return;
+	}
+
+	const column = resultColumns[Number(td.dataset.colIdx)];
+	if (hoveredColumn !== column) {
+		hoveredColumn = column;
+		syncActiveColumnSources();
+	}
+
+	const tr = td.parentElement as HTMLTableRowElement | null;
+	if (tr?.dataset.rowId && column) {
+		if (activeComparisonRowEl !== tr || activeComparisonColId !== column.id) {
+			applyRowComparisons(tr, column.id);
+		}
+	} else if (activeComparisonRowEl) {
+		clearActiveRowComparisons();
+	}
+}
+
+function onTableMouseleave() {
+	if (hoveredColumn !== undefined) {
+		hoveredColumn = undefined;
+		syncActiveColumnSources();
+	}
+	if (activeComparisonRowEl) {
+		clearActiveRowComparisons();
+	}
+}
+
+function onTableFocusin(event: FocusEvent) {
+	const td = (event.target as HTMLElement | null)?.closest<HTMLTableCellElement>('thead td[data-col-idx]');
+	const column = td ? resultColumns[Number(td.dataset.colIdx)] : undefined;
+	if (focusedColumn !== column) {
+		focusedColumn = column;
+		syncActiveColumnSources();
+	}
+}
+
+function onTableFocusout(event: FocusEvent) {
+	const nextTarget = event.relatedTarget as HTMLElement | null;
+	const nextTd = nextTarget && tableEl.value?.contains(nextTarget) ? nextTarget.closest<HTMLTableCellElement>('thead td[data-col-idx]') : null;
+	const column = nextTd ? resultColumns[Number(nextTd.dataset.colIdx)] : undefined;
+	if (focusedColumn !== column) {
+		focusedColumn = column;
+		syncActiveColumnSources();
+	}
+}
 
 function moveResultColumn(fromIndex: number, toIndex: number, copy: boolean) {
 	const column: IDamageResultTableColumn = copy
@@ -1066,100 +1231,162 @@ function moveResultColumn(fromIndex: number, toIndex: number, copy: boolean) {
 		: resultColumns.splice(fromIndex, 1)[0]!;
 
 	resultColumns.splice(toIndex, 0, column);
-	copy && addComputedColumn(column);
+	if (copy) {
+		addComputedColumnSources(column);
+		addComputedColumn(column);
+	}
 	debouncedSaveState();
 	nextTick(() => tutorialEvent('resultsColumnMoved', { resultColumn: column.id }));
 }
 
-const columnDragDropIndex = ref<number>();
-let columnDraggedFromIndex: number | undefined;
+interface IColumnDragCache {
+	wrapper: HTMLElement;
+	startScrollLeft: number;
+	scrollLeft: number;
+	startWinScrollX: number;
+	winScrollX: number;
+	cols: { left: number; width: number }[];
+	seams: number[];
+}
 
+interface ISectionDragCache {
+	wrapper: HTMLElement;
+	startScrollTop: number;
+	scrollTop: number;
+	startWinScrollY: number;
+	winScrollY: number;
+	sections: { top: number; height: number }[];
+	seams: number[];
+}
+
+let columnDraggedFromIndex: number | undefined;
+let columnDragCache: IColumnDragCache | undefined;
+let sectionDraggedFromIndex: number | undefined;
+let sectionDragCache: ISectionDragCache | undefined;
+let activeDropAxis: 'col' | 'row' | undefined;
+let activeDropIndex: number | undefined;
+
+function hideResultsDropIndicator() {
+	if (activeDropIndex === undefined && activeDropAxis === undefined) return;
+	activeDropAxis = undefined;
+	activeDropIndex = undefined;
+	if (dropIndicator.value) {
+		dropIndicator.value.hidden = true;
+	}
+}
+
+function showResultsDropIndicator(axis: 'col' | 'row', toIndex: number, seams: number[]) {
+	if (activeDropAxis === axis && activeDropIndex === toIndex) return;
+	const el = dropIndicator.value;
+	if (!el) return;
+	const seam = seams[toIndex];
+	if (seam === undefined) {
+		hideResultsDropIndicator();
+		return;
+	}
+	activeDropAxis = axis;
+	activeDropIndex = toIndex;
+	const edge = toIndex === 0 ? 'start' : toIndex === seams.length - 1 ? 'end' : 'middle';
+	el.dataset.edge = edge;
+	el.style.transform = axis === 'col' ? `translate3d(${seam}px, 0, 0)` : `translate3d(0, ${seam}px, 0)`;
+	el.hidden = false;
+}
+
+function onColumnDragScroll() {
+	if (columnDragCache) {
+		columnDragCache.scrollLeft = columnDragCache.wrapper.scrollLeft;
+		columnDragCache.winScrollX = window.scrollX;
+	}
+}
+
+function onSectionDragScroll() {
+	if (sectionDragCache) {
+		sectionDragCache.scrollTop = sectionDragCache.wrapper.scrollTop;
+		sectionDragCache.winScrollY = window.scrollY;
+	}
+}
 function onResultColumnDragstart(index: number, event: DragEvent) {
 	event.dataTransfer!.effectAllowed = globalKeyModifiers.value.alt ? 'copy' : 'move';
 	columnDraggedFromIndex = index;
 
+	const table = tableEl.value;
+	const wrapper = table?.parentElement;
+	if (table && wrapper && table.tHead) {
+		const tableRect = table.getBoundingClientRect();
+		const theadRect = table.tHead.getBoundingClientRect();
+		const headerCells = table.tHead.rows[1]?.querySelectorAll<HTMLTableCellElement>('td[data-col-idx]');
+		const cols: { left: number; width: number }[] = [];
+		const rects: DOMRect[] = [];
+		if (headerCells) {
+			for (let i = 0; i < headerCells.length; i++) {
+				const rect = headerCells[i]!.getBoundingClientRect();
+				rects.push(rect);
+				cols.push({ left: rect.left, width: rect.width });
+			}
+		}
+		const seams: number[] = [];
+		if (rects.length) {
+			seams.push(rects[0]!.left - tableRect.left);
+			for (let i = 1; i < rects.length; i++) {
+				seams.push((rects[i - 1]!.right + rects[i]!.left) / 2 - tableRect.left);
+			}
+			seams.push(rects[rects.length - 1]!.right - tableRect.left);
+		}
+		const startScrollLeft = wrapper.scrollLeft;
+		const startWinScrollX = window.scrollX;
+		columnDragCache = {
+			wrapper,
+			startScrollLeft,
+			scrollLeft: startScrollLeft,
+			startWinScrollX,
+			winScrollX: startWinScrollX,
+			cols,
+			seams,
+		};
+		wrapper.addEventListener('scroll', onColumnDragScroll, { passive: true });
+		window.addEventListener('scroll', onColumnDragScroll, { passive: true });
+		const indicator = dropIndicator.value;
+		if (indicator) {
+			indicator.dataset.axis = 'col';
+			indicator.style.width = '';
+			indicator.style.height = `${tableRect.height}px`;
+			indicator.style.setProperty('--caret-top', `${theadRect.top - tableRect.top}px`);
+		}
+	}
+
 	const el = (event.target as HTMLElement).closest('div')!;
 	event.dataTransfer!.setDragImage(el, 0, 0);
-	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', () => (columnDraggedFromIndex = undefined), { once: true });
+	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', endResultColumnDrag, { once: true });
 }
 
-function onResultColumnDragenter(event: DragEvent, index: number) {
-	if (columnDraggedFromIndex !== undefined) {
-		[columnDragDropIndex.value] = getDropTargetIndex(event, index, columnDraggedFromIndex, false);
+function getColumnDropIndex(event: DragEvent, index: number): [toIndex: number | undefined, fromIndex: number | undefined] {
+	const fromIndex = columnDraggedFromIndex;
+	if (fromIndex === undefined || fromIndex === index || !columnDragCache) {
+		return [undefined, undefined];
 	}
-}
-
-function onResultColumnDragover(event: DragEvent, index: number) {
-	if (columnDraggedFromIndex !== undefined) {
-		[columnDragDropIndex.value] = getDropTargetIndex(event, index, columnDraggedFromIndex, false);
-		if (columnDragDropIndex.value !== undefined) {
-			event.preventDefault();
-		}
+	if (index === fromIndex - 1) {
+		return [index, fromIndex];
 	}
-}
-
-function onResultColumnDragleave(event: DragEvent) {
-	if (columnDraggedFromIndex !== undefined) {
-		if (!event.currentTarget || !event.relatedTarget || !(event.currentTarget as HTMLElement).contains(event.relatedTarget as HTMLElement)) {
-			columnDragDropIndex.value = undefined;
-		}
+	if (index === fromIndex + 1) {
+		return [index + 1, fromIndex];
 	}
-}
-
-function onResultColumnDrop(event: DragEvent, index: number) {
-	columnDragDropIndex.value = undefined;
-
-	const [toIndex, fromIndex] = getDropTargetIndex(event, index, columnDraggedFromIndex, false);
-	if (toIndex === undefined || fromIndex === undefined) {
-		return;
+	const col = columnDragCache.cols[index];
+	if (!col) {
+		return [undefined, undefined];
 	}
-
-	columnDraggedFromIndex = undefined;
-	if (globalKeyModifiers.value.alt) {
-		const column: IDamageResultTableColumn = {
-			id: crypto.randomUUID(),
-			source: resultColumns[fromIndex]!.source,
-			target: resultColumns[fromIndex]!.target,
-		};
-		resultColumns.splice(toIndex, 0, column);
-		addComputedColumn(column);
-		return;
-	}
-
-	const [column] = resultColumns.splice(fromIndex, 1);
-	const adjustedIndex = fromIndex < toIndex ? toIndex - 1 : toIndex;
-
-	resultColumns.splice(adjustedIndex, 0, column!);
-	debouncedSaveState();
-	nextTick(() => tutorialEvent('resultsColumnMoved', { resultColumn: column!.id }));
+	const dx = columnDragCache.scrollLeft - columnDragCache.startScrollLeft + (columnDragCache.winScrollX - columnDragCache.startWinScrollX);
+	const posInEl = event.clientX - (col.left - dx);
+	return [posInEl < col.width / 2 ? index : index + 1, fromIndex];
 }
 
 function endResultColumnDrag() {
 	columnDraggedFromIndex = undefined;
-}
-
-function getDropTargetIndex(event: DragEvent, index: number, fromIndex: number | undefined, isVertical: boolean, combinedSiblingIsNext?: boolean): [toIndex: number | undefined, fromIndex: number | undefined] {
-	if (fromIndex === undefined || fromIndex === index) {
-		return [undefined, undefined];
+	if (columnDragCache) {
+		columnDragCache.wrapper.removeEventListener('scroll', onColumnDragScroll);
+		window.removeEventListener('scroll', onColumnDragScroll);
+		columnDragCache = undefined;
 	}
-
-	let toIndex;
-	if (index === fromIndex - 1) {
-		toIndex = index;
-	} else if (index === fromIndex + 1) {
-		toIndex = index + 1;
-	} else {
-		const el = event.currentTarget as HTMLElement;
-		const rect = combinedSiblingIsNext !== undefined ? combinedSiblingsRect(el, combinedSiblingIsNext) : el.getBoundingClientRect();
-		const rectSize = rect[isVertical ? 'height' : 'width'];
-		const posInEl = event[isVertical ? 'clientY' : 'clientX'] - rect[isVertical ? 'top' : 'left'];
-
-		const midpoint = rectSize / 2;
-
-		toIndex = posInEl < midpoint ? index : index + 1;
-	}
-
-	return [toIndex, fromIndex];
+	hideResultsDropIndicator();
 }
 
 function moveResultSection(fromIndex: number, toIndex: number) {
@@ -1169,83 +1396,173 @@ function moveResultSection(fromIndex: number, toIndex: number) {
 	nextTick(() => tutorialEvent('resultsSectionAdjusted', { resultSection: section!.id }));
 }
 
-const sectionDragDropIndex = ref<number>();
-let sectionDraggedFromIndex: number | undefined;
-
 function startResultSectionDrag(event: DragEvent, index: number) {
 	event.dataTransfer!.effectAllowed = 'move';
 	sectionDraggedFromIndex = index;
 
+	const table = tableEl.value;
+	const wrapper = table?.parentElement;
+	if (table && wrapper) {
+		const tableRect = table.getBoundingClientRect();
+		const tbodies = table.tBodies;
+		const sections: { top: number; height: number }[] = [];
+		const bottoms: number[] = [];
+		for (let i = 0; i < tbodies.length; i += 2) {
+			const headerTbody = tbodies[i];
+			const bodyTbody = tbodies[i + 1];
+			if (!headerTbody) continue;
+			const rect1 = headerTbody.getBoundingClientRect();
+			const rect2 = bodyTbody && !bodyTbody.hidden ? bodyTbody.getBoundingClientRect() : rect1;
+			/* section header row is sticky, this should take care of top of body possibly being above header */
+			const top = rect2.top < rect1.top ? rect1.top : Math.min(rect1.top, rect2.top);
+			const bottom = Math.max(rect1.bottom, rect2.bottom);
+			sections.push({ top, height: bottom - top });
+			bottoms.push(bottom);
+		}
+		const seams: number[] = [];
+		if (sections.length) {
+			seams.push(sections[0]!.top - tableRect.top);
+			for (let i = 1; i < sections.length; i++) {
+				seams.push((bottoms[i - 1]! + sections[i]!.top) / 2 - tableRect.top);
+			}
+			seams.push(bottoms[bottoms.length - 1]! - tableRect.top);
+		}
+		const startScrollTop = wrapper.scrollTop;
+		const startWinScrollY = window.scrollY;
+		sectionDragCache = {
+			wrapper,
+			startScrollTop,
+			scrollTop: startScrollTop,
+			startWinScrollY,
+			winScrollY: startWinScrollY,
+			sections,
+			seams,
+		};
+		wrapper.addEventListener('scroll', onSectionDragScroll, { passive: true });
+		window.addEventListener('scroll', onSectionDragScroll, { passive: true });
+		const indicator = dropIndicator.value;
+		if (indicator) {
+			indicator.dataset.axis = 'row';
+			indicator.style.width = `${tableRect.width}px`;
+			indicator.style.height = '';
+		}
+	}
+
 	const el = (event.target as HTMLElement).closest('tr')!;
 	event.dataTransfer!.setDragImage(el, 0, 0);
-	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', () => (sectionDraggedFromIndex = undefined), { once: true });
+	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', endResultSectionDrag, { once: true });
 }
 
-function onResultSectionDragenter(event: DragEvent, index: number, isHeader?: boolean) {
-	if (sectionDraggedFromIndex !== undefined) {
-		[sectionDragDropIndex.value] = getDropTargetIndex(event, index, sectionDraggedFromIndex, true, isHeader);
+function getSectionDropIndex(event: DragEvent, index: number): [toIndex: number | undefined, fromIndex: number | undefined] {
+	const fromIndex = sectionDraggedFromIndex;
+	if (fromIndex === undefined || fromIndex === index || !sectionDragCache) {
+		return [undefined, undefined];
 	}
-}
-
-function onResultSectionDragover(event: DragEvent, index: number, isHeader?: boolean) {
-	if (sectionDraggedFromIndex !== undefined) {
-		[sectionDragDropIndex.value] = getDropTargetIndex(event, index, sectionDraggedFromIndex, true, isHeader);
-		if (sectionDragDropIndex.value !== undefined) {
-			event.preventDefault();
-		}
+	if (index === fromIndex - 1) {
+		return [index, fromIndex];
 	}
-}
-
-function onResultSectionDragleave(event: DragEvent) {
-	if (sectionDraggedFromIndex !== undefined) {
-		if (!event.currentTarget || !event.relatedTarget || !(event.currentTarget as HTMLElement).contains(event.relatedTarget as HTMLElement)) {
-			sectionDragDropIndex.value = undefined;
-		}
+	if (index === fromIndex + 1) {
+		return [index + 1, fromIndex];
 	}
-}
-
-function onResultSectionDrop(event: DragEvent, index: number, isHeader?: boolean) {
-	sectionDragDropIndex.value = undefined;
-
-	const [toIndex, fromIndex] = getDropTargetIndex(event, index, sectionDraggedFromIndex, true, isHeader);
-	if (toIndex === undefined || fromIndex === undefined) {
-		return;
+	const sec = sectionDragCache.sections[index];
+	if (!sec) {
+		return [undefined, undefined];
 	}
-
-	sectionDraggedFromIndex = undefined;
-
-	const [section] = resultSections.splice(fromIndex, 1);
-	const adjustedIndex = fromIndex < toIndex ? toIndex - 1 : toIndex;
-
-	resultSections.splice(adjustedIndex, 0, section!);
-	debouncedSaveState();
-	nextTick(() => tutorialEvent('resultsSectionAdjusted', { resultSection: section!.id }));
+	const dy = sectionDragCache.scrollTop - sectionDragCache.startScrollTop + (sectionDragCache.winScrollY - sectionDragCache.startWinScrollY);
+	const posInEl = event.clientY - (sec.top - dy);
+	return [posInEl < sec.height / 2 ? index : index + 1, fromIndex];
 }
 
 function endResultSectionDrag() {
 	sectionDraggedFromIndex = undefined;
+	if (sectionDragCache) {
+		sectionDragCache.wrapper.removeEventListener('scroll', onSectionDragScroll);
+		window.removeEventListener('scroll', onSectionDragScroll);
+		sectionDragCache = undefined;
+	}
+	hideResultsDropIndicator();
 }
 
-function combinedSiblingsRect(el: HTMLElement, isNext: boolean): DOMRect {
-	let el1, el2;
-	if (isNext) {
-		el1 = el;
-		el2 = el.nextElementSibling as HTMLElement;
-	} else {
-		el1 = el.previousElementSibling as HTMLElement;
-		el2 = el;
+function onTableDragMove(event: DragEvent, isDragover: boolean) {
+	if (columnDraggedFromIndex !== undefined && columnDragCache) {
+		const td = (event.target as HTMLElement | null)?.closest<HTMLTableCellElement>('td[data-col-idx]');
+		if (!td) {
+			hideResultsDropIndicator();
+			return;
+		}
+		const [toIndex] = getColumnDropIndex(event, Number(td.dataset.colIdx));
+		if (toIndex !== undefined) {
+			isDragover && event.preventDefault();
+			showResultsDropIndicator('col', toIndex, columnDragCache.seams);
+		} else {
+			hideResultsDropIndicator();
+		}
+	} else if (sectionDraggedFromIndex !== undefined && sectionDragCache) {
+		const tbody = (event.target as HTMLElement | null)?.closest<HTMLTableSectionElement>('tbody[data-sec-idx]');
+		if (!tbody) {
+			hideResultsDropIndicator();
+			return;
+		}
+		const [toIndex] = getSectionDropIndex(event, Number(tbody.dataset.secIdx));
+		if (toIndex !== undefined) {
+			isDragover && event.preventDefault();
+			showResultsDropIndicator('row', toIndex, sectionDragCache.seams);
+		} else {
+			hideResultsDropIndicator();
+		}
 	}
+}
 
-	const rect1 = el1.getBoundingClientRect();
-	const rect2 = el2.getBoundingClientRect();
+function onTableDragleave(event: DragEvent) {
+	if (columnDraggedFromIndex === undefined && sectionDraggedFromIndex === undefined) return;
+	const related = event.relatedTarget as Node | null;
+	if (!related || !tableEl.value?.contains(related)) {
+		hideResultsDropIndicator();
+	}
+}
 
-	/* section header row is sticky, this should take care of top of body possibly being above header */
-	const top = rect2.top < rect1.top ? rect1.top : Math.min(rect1.top, rect2.top);
-	const bottom = Math.max(rect1.bottom, rect2.bottom);
-	const left = Math.min(rect1.left, rect2.left);
-	const right = Math.max(rect1.right, rect2.right);
+function onTableDrop(event: DragEvent) {
+	if (columnDraggedFromIndex !== undefined && columnDragCache) {
+		const td = (event.target as HTMLElement | null)?.closest<HTMLTableCellElement>('td[data-col-idx]');
+		const [toIndex, fromIndex] = td ? getColumnDropIndex(event, Number(td.dataset.colIdx)) : [undefined, undefined];
+		endResultColumnDrag();
+		if (toIndex === undefined || fromIndex === undefined) {
+			return;
+		}
 
-	return new DOMRect(left, top, right - left, bottom - top);
+		if (globalKeyModifiers.value.alt) {
+			const column: IDamageResultTableColumn = {
+				id: crypto.randomUUID(),
+				source: shallowRef(resultColumns[fromIndex]!.source.value),
+				target: shallowRef(resultColumns[fromIndex]!.target.value),
+			};
+			resultColumns.splice(toIndex, 0, column);
+			addComputedColumnSources(column);
+			addComputedColumn(column);
+			debouncedSaveState();
+			nextTick(() => tutorialEvent('resultsColumnMoved', { resultColumn: column.id }));
+			return;
+		}
+
+		const [column] = resultColumns.splice(fromIndex, 1);
+		const adjustedIndex = fromIndex < toIndex ? toIndex - 1 : toIndex;
+		resultColumns.splice(adjustedIndex, 0, column!);
+		debouncedSaveState();
+		nextTick(() => tutorialEvent('resultsColumnMoved', { resultColumn: column!.id }));
+	} else if (sectionDraggedFromIndex !== undefined && sectionDragCache) {
+		const tbody = (event.target as HTMLElement | null)?.closest<HTMLTableSectionElement>('tbody[data-sec-idx]');
+		const [toIndex, fromIndex] = tbody ? getSectionDropIndex(event, Number(tbody.dataset.secIdx)) : [undefined, undefined];
+		endResultSectionDrag();
+		if (toIndex === undefined || fromIndex === undefined) {
+			return;
+		}
+
+		const [section] = resultSections.splice(fromIndex, 1);
+		const adjustedIndex = fromIndex < toIndex ? toIndex - 1 : toIndex;
+		resultSections.splice(adjustedIndex, 0, section!);
+		debouncedSaveState();
+		nextTick(() => tutorialEvent('resultsSectionAdjusted', { resultSection: section!.id }));
+	}
 }
 
 const { addItemTooltipViewListeners, removeItemTooltipViewListeners } = useItemHoverTooltipView('Inventory');
@@ -1361,17 +1678,17 @@ function onCustomTotalRowsChange() {
 }
 
 function computeCustomTotalColumn(column: IDamageResultTableColumn) {
-	if (computedCustomTotalSectionTotalRow.value) {
-		computedCustomTotalSectionTotalRow.value.columns.set(column.id, computeSectionRowColumn(customSections.customTotal, (customSections.customTotal.rows as IDamageResultTableSectionRow[])[0]!, column));
+	if (computedResults.has(ResultSectionId.CustomTotal)) {
+		computeSectionRowColumn(customSections.customTotal, (customSections.customTotal.rows as IDamageResultTableSectionRow[])[0]!, column);
 	}
 }
 
 function recomputeCustomTotal() {
-	if (!computedCustomTotalSectionTotalRow.value) return;
+	if (!computedResults.has(ResultSectionId.CustomTotal)) return;
 	for (const column of resultColumns) {
 		computeCustomTotalColumn(column);
 	}
-	calculateComputedRowComparisonMap(computedCustomTotalSectionTotalRow.value, ResultSectionId.CustomTotal);
+	refreshActiveRowComparisons();
 }
 
 const controlButtonSize = ref(28);
@@ -1436,10 +1753,11 @@ const newCustomValueRowType = ref<VariableType>(VariableType.physical);
 const newCustomValueRowValue = ref<number>(0);
 
 function submitCustomValueRow() {
-	if (!computedCustomValueSection.value) return;
+	if (!computedResults.has(ResultSectionId.CustomValue)) return;
 	const id = crypto.randomUUID();
-	(customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value.push({ id, name: id, type: newCustomValueRowType.value, value: newCustomValueRowValue.value });
-	computedCustomValueSection.value.rows.set(id, computeSectionRow(customSections.customValue, (customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value.at(-1)!));
+	const rows = (customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value;
+	rows.push({ id, name: id, type: newCustomValueRowType.value, value: newCustomValueRowValue.value });
+	computeSectionRow(customSections.customValue, rows.at(-1)!);
 
 	newCustomValueRowType.value = VariableType.physical;
 	newCustomValueRowValue.value = 0;
@@ -1447,7 +1765,9 @@ function submitCustomValueRow() {
 }
 
 function computeCustomValueRow(row: IDamageResultTableSectionRow) {
-	computedCustomValueSection.value?.rows.set(row.id, computeSectionRow(customSections.customValue, row));
+	if (computedResults.has(ResultSectionId.CustomValue)) {
+		computeSectionRow(customSections.customValue, row);
+	}
 }
 
 function onCustomValueRowChange(row: IDamageResultTableSectionRow) {
@@ -1456,14 +1776,15 @@ function onCustomValueRowChange(row: IDamageResultTableSectionRow) {
 }
 
 function recomputeCustomValueRow(row: IDamageResultTableSectionRow) {
-	const computedRow = computedCustomValueSection.value?.rows.get(row.id);
+	const computedRow = computedResults.get(ResultSectionId.CustomValue)?.rows.get(row.id);
 	if (computedRow) {
 		for (const column of resultColumns) {
-			computedRow.columns.set(column.id, computeSectionRowColumn(customSections.customValue, row, column));
+			computeSectionRowColumn(customSections.customValue, row, column);
 		}
-		calculateComputedRowComparisonMap(computedRow, ResultSectionId.CustomValue);
 		if (customTotalRowIds.value.includes(`${ResultSectionId.CustomValue}*${row.id}`)) {
 			recomputeCustomTotal();
+		} else {
+			refreshActiveRowComparisons();
 		}
 	} else {
 		console.warn('custom value row not found for recomputing', row.id);
@@ -1496,7 +1817,7 @@ function removeCustomValueRow(rowIndex: number) {
 	if (row) {
 		const cTotalIndex = customTotalRowIds.value.indexOf(`${ResultSectionId.CustomValue}*${row.id}`);
 		(customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value.splice(rowIndex, 1);
-		computedCustomValueSection.value?.rows.delete(row.id);
+		computedResults.get(ResultSectionId.CustomValue)?.rows.delete(row.id);
 		if (~cTotalIndex) {
 			customTotalRowIds.value.splice(cTotalIndex, 1);
 			recomputeCustomTotal();
@@ -1516,6 +1837,30 @@ function openDebugOnDblclick(event: MouseEvent, damageSource?: DamageSource) {
 	}
 }
 
+for (const section of resultSections) {
+	computeSection(section);
+}
+
+{
+	/* restoring state, basically what app.vue does onMounted but it can do so only when it's being mounted on the index page. If page is entered from somewhere else and there's state, it will be restored but the component needs to update itself on navigation to it */
+	const hydrateResultSectionPromises: Promise<void>[] = [];
+	for (const section of resultSections) {
+		hydrateResultSectionPromises.push(hydrateResultSection(section));
+	}
+	for (const cValueRow of (customSections.customValue.rows as Ref<IDamageResultTableSectionRow[]>).value) {
+		computeCustomValueRow(cValueRow);
+	}
+	for (const column of resultColumns) {
+		addComputedColumn(column);
+		recalculateColumn(column);
+	}
+	restoreSavedCustomTotalRows.value &&
+		Promise.all(hydrateResultSectionPromises).then(() => {
+			restoreSavedCustomTotalRows.value?.();
+			recomputeCustomTotal();
+		});
+}
+
 defineExpose({
 	recomputeCustomTotal,
 	hydrateResultSection,
@@ -1527,7 +1872,20 @@ defineExpose({
 
 <template>
 	<ClientOnly>
-		<table id="results-table" :aria-busy="anyColumnsLoading" :data-flip-results="flipResults || undefined">
+		<table
+			id="results-table"
+			ref="tableEl"
+			:aria-busy="anyColumnsLoading"
+			:data-flip-results="flipResults || undefined"
+			@mouseover="onTableMouseover"
+			@mouseleave="onTableMouseleave"
+			@focusin="onTableFocusin"
+			@focusout="onTableFocusout"
+			@dragenter="onTableDragMove($event, false)"
+			@dragover="onTableDragMove($event, true)"
+			@dragleave="onTableDragleave"
+			@drop="onTableDrop"
+		>
 			<caption>
 				comparison table
 			</caption>
@@ -1590,17 +1948,9 @@ defineExpose({
 						v-for="(column, index) in resultColumns"
 						:key="column.id"
 						:width="`${colW.result}px`"
-						:data-drop-direction="columnDragDropIndex === index ? 'before' : columnDragDropIndex === index + 1 ? 'after' : undefined"
-						:class="{ highlighted: highlightedColumns[index] }"
+						:data-col-idx="index"
+						:class="{ highlighted: Boolean(ensureColumnHighlightBg(column.id).value) }"
 						:style="columnDamageSourcesColorStyles(column)"
-						@mouseenter="highlightColumnSources(column)"
-						@focusin="highlightColumnSources(column)"
-						@mouseleave="lowlightColumnSources(column)"
-						@focusout="lowlightColumnSources(column)"
-						@dragenter="onResultColumnDragenter($event, index)"
-						@dragover="onResultColumnDragover($event, index)"
-						@dragleave="onResultColumnDragleave"
-						@drop="onResultColumnDrop($event, index)"
 					>
 						<div>
 							<VSelect
@@ -1707,16 +2057,7 @@ defineExpose({
 				</tr>
 			</thead>
 			<template v-for="(section, index) in resultSections" :key="section.id">
-				<tbody
-					:data-drop-direction="sectionDragDropIndex === index ? 'before' : !expandedSections.includes(section.id) && sectionDragDropIndex === index + 1 ? 'after' : undefined"
-					:aria-busy="!section.image"
-					@mousedown="preventDoubleClickSelect"
-					@dblclick="toggleResultsSection(section.id)"
-					@dragenter="onResultSectionDragenter($event, index, true)"
-					@dragover="onResultSectionDragover($event, index, true)"
-					@dragleave="onResultSectionDragleave"
-					@drop="onResultSectionDrop($event, index, true)"
-				>
+				<tbody :data-sec-idx="index" :aria-busy="!section.image" @mousedown="preventDoubleClickSelect" @dblclick="toggleResultsSection(section.id)">
 					<tr :id="`results-header-row-${section.id}`">
 						<td :headers="`results-header-${section.id}`">
 							<button
@@ -1750,15 +2091,15 @@ defineExpose({
 								<Icon :class="toValue(section.clearable) ? 'i-ph:eraser' : 'i-ph:trash'" />
 							</button>
 							<button
-								:title="expandedSections.includes(section.id) ? 'collapse' : 'expand'"
+								:title="expandedSectionSet.has(section.id) ? 'collapse' : 'expand'"
 								class="pretend-ui-btn"
-								:aria-expanded="expandedSections.includes(section.id)"
+								:aria-expanded="expandedSectionSet.has(section.id)"
 								:aria-controls="`results-body-${section.id}`"
 								@dblclick.stop=""
 								@click.stop="toggleResultsSection(section.id)"
 							>
 								<span>
-									{{ expandedSections.includes(section.id) ? 'collapse' : 'expand' }}
+									{{ expandedSectionSet.has(section.id) ? 'collapse' : 'expand' }}
 								</span>
 								<Icon class="i-ph:caret-down" />
 							</button>
@@ -1800,134 +2141,117 @@ defineExpose({
 						</th>
 					</tr>
 				</tbody>
-				<tbody
-					:id="`results-body-${section.id}`"
-					:aria-labelledby="`results-header-${section.id}`"
-					:hidden="!expandedSections.includes(section.id)"
-					:data-drop-direction="sectionDragDropIndex === index + 1 ? 'after' : undefined"
-					:aria-busy="!section.image"
-					@dragenter="onResultSectionDragenter($event, index, false)"
-					@dragover="onResultSectionDragover($event, index, false)"
-					@dragleave="onResultSectionDragleave"
-					@drop="onResultSectionDrop($event, index, false)"
-				>
-					<tr v-if="!section.image" class="info-row">
-						<td :colspan="maxCols">loading...</td>
-					</tr>
-					<tr v-else-if="!restoreSavedCustomTotalRows && !section.isCustomValue && (section.isCustomTotal ? computedCustomTotalRows.length < 2 : !toValue(section.rows)?.length)" class="info-row">
-						<td :colspan="maxCols">
-							{{ section.isCustomTotal ? 'check boxes next to variable rows to sum them' : 'no variables detected' }}
-						</td>
-					</tr>
-					<tr v-for="(row, rowIndex) in section.isCustomTotal ? (computedCustomTotalRows.length > 1 ? computedCustomTotalRows : []) : toValue(section.rows)" :key="`${section.id}*${row.id}`" :class="{ unknown: row.isUnknown }">
-						<td v-if="!section.isCustomTotal && section.id !== ResultSectionId.Stats">
-							<label v-if="seenCustomTotalSection">
-								<span>include in custom total</span>
-								<input v-model="customTotalRowIds" type="checkbox" title="include in custom total" :value="`${section.id}*${row.id}`" @change="onCustomTotalRowsChange" />
-							</label>
-						</td>
-						<th
-							scope="row"
-							:colspan="section.isCustomTotal || section.id === ResultSectionId.Stats ? 2 : undefined"
-							headers="results-table-header-variable"
-							:data-type="(row as IDamageResultTableSectionCustomValueRow).type"
-							v-bind="(row as ICustomTotalSectionRow).section && sectionHasTooltip((row as ICustomTotalSectionRow).section) ? bindSectionHoverTooltip({ section: (row as ICustomTotalSectionRow).section, fromCustom: true }) : undefined"
+				<tbody :id="`results-body-${section.id}`" :data-sec-idx="index" :aria-labelledby="`results-header-${section.id}`" :hidden="!expandedSectionSet.has(section.id)" :aria-busy="!section.image">
+					<template v-if="expandedSectionSet.has(section.id)">
+						<tr v-if="!section.image" class="info-row">
+							<td :colspan="maxCols">loading...</td>
+						</tr>
+						<tr v-else-if="!restoreSavedCustomTotalRows && !section.isCustomValue && (section.isCustomTotal ? computedCustomTotalRows.length < 2 : !toValue(section.rows)?.length)" class="info-row">
+							<td :colspan="maxCols">
+								{{ section.isCustomTotal ? 'check boxes next to variable rows to sum them' : 'no variables detected' }}
+							</td>
+						</tr>
+						<tr
+							v-for="(row, rowIndex) in section.isCustomTotal ? (computedCustomTotalRows.length > 1 ? computedCustomTotalRows : []) : toValue(section.rows)"
+							:key="`${section.id}*${row.id}`"
+							:class="{ unknown: row.isUnknown }"
+							:data-sec-id="(row as ICustomTotalSectionRow).sectionId ?? section.id"
+							:data-row-id="row.id"
 						>
-							<img v-if="row.image" aria-hidden="true" v-bind="gameImageAttrs(row.image, 24)" />
-							<div v-if="section.isCustomValue">
-								<input
-									:id="`value-${row.id}`"
-									:value="(row as IDamageResultTableSectionCustomValueRow).value"
-									type="number"
-									min="0"
-									step="any"
-									aria-labelledby="lbl-result-custom-v-value"
-									required
-									@input="updateCustomValueRowValue(rowIndex, $event)"
-								/>
-								<select :id="`type-${row.id}`" :value="(row as IDamageResultTableSectionCustomValueRow).type" aria-labelledby="lbl-result-custom-v-select" @change="updateCustomValueRowType(rowIndex, $event)">
-									<option v-for="(name, type) in variableTypeOptionNames" :value="type" :key="type">
-										{{ name }}
-									</option>
-								</select>
-								<button class="pretend-ui-btn remove" title="remove" @click="removeCustomValueRow(rowIndex)">
-									<span>remove</span>
-									<Icon class="i-ph:trash" />
-								</button>
-							</div>
-							<template v-else>
-								<span v-if="row.isUnknown">unknown</span>
-								<template v-if="(row as IDamageResultTableSectionCustomValueRow).type">
-									<span :data-type="(row as IDamageResultTableSectionCustomValueRow).type">{{ (row as IDamageResultTableSectionCustomValueRow).value }}</span>
-									<span :data-type="(row as IDamageResultTableSectionCustomValueRow).type">{{ variableTypeOptionNames[(row as IDamageResultTableSectionCustomValueRow).type] }}</span>
-								</template>
-								<template v-else>
-									{{ row.name }}
-								</template>
-								<span v-if="row.isCustom" :aria-describedby="`${section.id}-${row.id}-tooltip-custom`" tabindex="0" class="info-tooltip-trigger" v-bind="bindInfoTriggerAttrs(undefined, true)">
-									<img src="/logo_dark.webp" alt="lolcalc logo" width="192" height="192" />
-								</span>
-								<p :id="`${section.id}-${row.id}-tooltip-custom`" popover="hint" class="hover-tooltip" v-bind="bindInfoPopoverAttrs()">
-									this variable is added by <strong>lolcalc</strong>. It's either not present in the original description or a calculated version of an existing one
-								</p>
-								<span v-if="row.additionalInfo" :aria-describedby="`${section.id}-${row.id}-tooltip-info`" class="info-tooltip-trigger" tabindex="0" v-bind="bindInfoTriggerAttrs(undefined, true)">
-									<span>additional info</span>
-									<Icon class="i-ph:info-fill" />
-								</span>
-								<p :id="`${section.id}-${row.id}-tooltip-info`" popover="hint" class="hover-tooltip game-description" v-bind="bindInfoPopoverAttrs()" v-html="row.additionalInfo" />
-							</template>
-						</th>
-						<td
-							v-for="(cell, cellIndex) in sectionRowCells(section.id, row.id, (row as ICustomTotalSectionRow).sectionId)"
-							:key="cell.key"
-							:class="{
-								unknown: cell.computedColumn.isUnknown,
-								irrelevant: cell.computedColumn.isIrrelevant,
-								highlighted: highlightedColumns[cellIndex],
-							}"
-							:style="columnDamageSourceColors[cellIndex]"
-							:data-drop-direction="columnDragDropIndex === cellIndex ? 'before' : columnDragDropIndex === cellIndex + 1 ? 'after' : undefined"
-							@mouseenter="highlightColumnIdSources(cell.computedColumn.columnId)"
-							@mouseleave="lowlightColumnIdSources(cell.computedColumn.columnId)"
-							@dragenter="onResultColumnDragenter($event, cellIndex)"
-							@dragover="onResultColumnDragover($event, cellIndex)"
-							@dragleave="onResultColumnDragleave"
-							@drop="onResultColumnDrop($event, cellIndex)"
-						>
-							<span
-								v-bind="
-									highlightedColumnId && cell.computedColumn.comparisonMap[highlightedColumnId] !== 0
-										? {
-												[cell.computedColumn.comparisonMap[highlightedColumnId!]! < 0 ? 'data-lower' : 'data-higher']: cell.computedColumn.comparisonMap[highlightedColumnId!],
-											}
-										: undefined
-								"
+							<td v-if="!section.isCustomTotal && section.id !== ResultSectionId.Stats">
+								<label v-if="seenCustomTotalSection">
+									<span>include in custom total</span>
+									<input v-model="customTotalRowIds" type="checkbox" title="include in custom total" :value="`${section.id}*${row.id}`" @change="onCustomTotalRowsChange" />
+								</label>
+							</td>
+							<th
+								scope="row"
+								:colspan="section.isCustomTotal || section.id === ResultSectionId.Stats ? 2 : undefined"
+								headers="results-table-header-variable"
+								:data-type="(row as IDamageResultTableSectionCustomValueRow).type"
+								v-bind="(row as ICustomTotalSectionRow).section && sectionHasTooltip((row as ICustomTotalSectionRow).section) ? bindSectionHoverTooltip({ section: (row as ICustomTotalSectionRow).section, fromCustom: true }) : undefined"
 							>
-								{{ cell.computedColumn.value }}
-							</span>
-						</td>
-					</tr>
-					<tr v-if="section.isCustomValue" id="results-new-custom-v-row">
-						<td>
-							<button class="pretend-ui-btn" @click="submitCustomValueRow">add</button>
-						</td>
-						<th :data-type="newCustomValueRowType">
-							<form @submit.prevent="submitCustomValueRow">
-								<label id="lbl-result-custom-v-value" for="result-custom-v-value">value</label>
-								<input id="result-custom-v-value" v-model="newCustomValueRowValue" type="number" min="0" step="any" required />
-								<label id="lbl-result-custom-v-select" for="results-custom-v-select">type</label>
-								<select id="results-custom-v-select" v-model="newCustomValueRowType">
-									<option v-for="(name, type) in variableTypeOptionNames" :value="type" :key="type">
-										{{ name }}
-									</option>
-								</select>
-							</form>
-						</th>
-						<td :colspan="resultColumns.length" />
-					</tr>
-					<tr v-else-if="section.id === ResultSectionId.CustomTotal && restoreSavedCustomTotalRows" class="info-row">
-						<td :colspan="maxCols">loading...</td>
-					</tr>
+								<img v-if="row.image" aria-hidden="true" v-bind="gameImageAttrs(row.image, 24)" />
+								<div v-if="section.isCustomValue">
+									<input
+										:id="`value-${row.id}`"
+										:value="(row as IDamageResultTableSectionCustomValueRow).value"
+										type="number"
+										min="0"
+										step="any"
+										aria-labelledby="lbl-result-custom-v-value"
+										required
+										@input="updateCustomValueRowValue(rowIndex, $event)"
+									/>
+									<select :id="`type-${row.id}`" :value="(row as IDamageResultTableSectionCustomValueRow).type" aria-labelledby="lbl-result-custom-v-select" @change="updateCustomValueRowType(rowIndex, $event)">
+										<option v-for="(name, type) in variableTypeOptionNames" :value="type" :key="type">
+											{{ name }}
+										</option>
+									</select>
+									<button class="pretend-ui-btn remove" title="remove" @click="removeCustomValueRow(rowIndex)">
+										<span>remove</span>
+										<Icon class="i-ph:trash" />
+									</button>
+								</div>
+								<template v-else>
+									<span v-if="row.isUnknown">unknown</span>
+									<template v-if="(row as IDamageResultTableSectionCustomValueRow).type">
+										<span :data-type="(row as IDamageResultTableSectionCustomValueRow).type">{{ (row as IDamageResultTableSectionCustomValueRow).value }}</span>
+										<span :data-type="(row as IDamageResultTableSectionCustomValueRow).type">{{ variableTypeOptionNames[(row as IDamageResultTableSectionCustomValueRow).type] }}</span>
+									</template>
+									<template v-else>
+										{{ row.name }}
+									</template>
+									<span v-if="row.isCustom" :aria-describedby="`${section.id}-${row.id}-tooltip-custom`" tabindex="0" class="info-tooltip-trigger" v-bind="bindInfoTriggerAttrs(undefined, true)">
+										<img src="/logo_dark.webp" alt="lolcalc logo" width="192" height="192" />
+									</span>
+									<p v-if="row.isCustom" :id="`${section.id}-${row.id}-tooltip-custom`" popover="hint" class="hover-tooltip" v-bind="bindInfoPopoverAttrs()">
+										this variable is added by <strong>lolcalc</strong>. It's either not present in the original description or a calculated version of an existing one
+									</p>
+									<span v-if="row.additionalInfo" :aria-describedby="`${section.id}-${row.id}-tooltip-info`" class="info-tooltip-trigger" tabindex="0" v-bind="bindInfoTriggerAttrs(undefined, true)">
+										<span>additional info</span>
+										<Icon class="i-ph:info-fill" />
+									</span>
+									<p v-if="row.additionalInfo" :id="`${section.id}-${row.id}-tooltip-info`" popover="hint" class="hover-tooltip game-description" v-bind="bindInfoPopoverAttrs()" v-html="row.additionalInfo" />
+								</template>
+							</th>
+							<td
+								v-for="(column, cellIndex) in resultColumns"
+								:key="column.id"
+								:data-col-idx="cellIndex"
+								:class="{
+									unknown: getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).isUnknown,
+									irrelevant: getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).isIrrelevant,
+								}"
+								:style="ensureColumnHighlightBg(column.id).value"
+							>
+								<span>
+									{{ getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).value }}
+								</span>
+							</td>
+						</tr>
+						<tr v-if="section.isCustomValue" id="results-new-custom-v-row">
+							<td>
+								<button class="pretend-ui-btn" @click="submitCustomValueRow">add</button>
+							</td>
+							<th :data-type="newCustomValueRowType">
+								<form @submit.prevent="submitCustomValueRow">
+									<label id="lbl-result-custom-v-value" for="result-custom-v-value">value</label>
+									<input id="result-custom-v-value" v-model="newCustomValueRowValue" type="number" min="0" step="any" required />
+									<label id="lbl-result-custom-v-select" for="results-custom-v-select">type</label>
+									<select id="results-custom-v-select" v-model="newCustomValueRowType">
+										<option v-for="(name, type) in variableTypeOptionNames" :value="type" :key="type">
+											{{ name }}
+										</option>
+									</select>
+								</form>
+							</th>
+							<td :colspan="resultColumns.length" />
+						</tr>
+						<tr v-else-if="section.id === ResultSectionId.CustomTotal && restoreSavedCustomTotalRows" class="info-row">
+							<td :colspan="maxCols">loading...</td>
+						</tr>
+					</template>
 				</tbody>
 			</template>
 			<tfoot>
@@ -1936,6 +2260,7 @@ defineExpose({
 				</tr>
 			</tfoot>
 		</table>
+		<div ref="dropIndicator" class="results-drop-indicator" hidden />
 		<template #fallback>
 			<table id="results-table">
 				<caption>
@@ -2011,6 +2336,100 @@ defineExpose({
 		--at-apply: 'of-auto max-block-[calc(100svb-var(--mbe)-var(--section-header-my)-var(--text-xl-fontSize))] mbe-10 inline-min max-inline-full mx-auto b b-[--b-clr] relative';
 		--mbe: calc(10 * var(--spacing));
 		--b-clr: theme('colors.neutral.600');
+
+		> .results-drop-indicator {
+			--at-apply: 'pointer-events-none absolute top-0 start-0 will-change-transform';
+			contain: layout style;
+
+			&::before,
+			&::after {
+				--at-apply: 'content-empty absolute size-4 bg-neutral-300';
+				mask: icon('i-ph:caret-up-bold') center / 100% 100% no-repeat;
+			}
+
+			&[data-axis='col'] {
+				--at-apply: 'z-6 inline-8 -ms-4';
+				background-image: linear-gradient(90deg, transparent 0%, hsl(0 100% 100% / 0.2) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% + 0.5px), hsl(0 100% 100% / 0.2) calc(50% + 0.5px), transparent 100%);
+
+				&::before,
+				&::after {
+					top: calc(var(--caret-top, 0px) + var(--manipulate-btn-size));
+				}
+
+				&::before {
+					--at-apply: 'end-[calc(50%+0.0625rem)] rotate-90';
+				}
+
+				&::after {
+					--at-apply: 'start-[calc(50%+0.0625rem)] rotate-270';
+				}
+
+				&[data-edge='start'] {
+					--at-apply: 'inline-4 ms-0';
+					background-image: linear-gradient(90deg, hsl(0 100% 100%) 0px, hsl(0 100% 100%) 1px, hsl(0 100% 100% / 0.2) 1px, transparent 100%);
+
+					&::before {
+						--at-apply: 'hidden';
+					}
+
+					&::after {
+						--at-apply: 'start-0.25';
+					}
+				}
+
+				&[data-edge='end'] {
+					--at-apply: 'inline-4 -ms-4';
+					background-image: linear-gradient(270deg, hsl(0 100% 100%) 0px, hsl(0 100% 100%) 1px, hsl(0 100% 100% / 0.2) 1px, transparent 100%);
+
+					&::before {
+						--at-apply: 'end-0.25';
+					}
+
+					&::after {
+						--at-apply: 'hidden';
+					}
+				}
+			}
+
+			&[data-axis='row'] {
+				--at-apply: 'z-4 block-8 -mt-4';
+				background-image: linear-gradient(180deg, transparent 0%, hsl(0 100% 100% / 0.2) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% + 0.5px), hsl(0 100% 100% / 0.2) calc(50% + 0.5px), transparent 100%);
+
+				&::before {
+					--at-apply: 'bottom-[calc(50%+0.125rem)] start-1/2 -translate-x-1/2 rotate-180';
+				}
+
+				&::after {
+					--at-apply: 'top-[calc(50%+0.125rem)] start-1/2 -translate-x-1/2';
+				}
+
+				&[data-edge='start'] {
+					--at-apply: 'block-4 mt-0';
+					background-image: linear-gradient(180deg, hsl(0 100% 100%) 0px, hsl(0 100% 100%) 1px, hsl(0 100% 100% / 0.2) 1px, transparent 100%);
+
+					&::before {
+						--at-apply: 'hidden';
+					}
+
+					&::after {
+						--at-apply: 'top-0.5';
+					}
+				}
+
+				&[data-edge='end'] {
+					--at-apply: 'block-4 -mt-4';
+					background-image: linear-gradient(0deg, hsl(0 100% 100%) 0px, hsl(0 100% 100%) 1px, hsl(0 100% 100% / 0.2) 1px, transparent 100%);
+
+					&::before {
+						--at-apply: 'bottom-0.5';
+					}
+
+					&::after {
+						--at-apply: 'hidden';
+					}
+				}
+			}
+		}
 	}
 
 	#results-table {
@@ -2105,15 +2524,6 @@ defineExpose({
 
 			> tr:nth-child(2) > td:not(:first-child) {
 				--at-apply: 'pb-[--header-row-pb] bg-[--bg-clr] align-top';
-
-				&[data-drop-direction]::after {
-					--at-apply: 'content-empty absolute z-3 start-0.25 top-0 translate-y-[--manipulate-btn-size] size-4 rotate-270 bg-neutral-300';
-					mask: icon('i-ph:caret-up-bold') center / 100% 100% no-repeat;
-				}
-
-				&[data-drop-direction='after']::after {
-					--at-apply: 'end-0.25 start-auto rotate-90';
-				}
 
 				> div {
 					--at-apply: 'grid grid-rows-[auto_1fr] relative grid-cols-[1fr_auto_min-content_min-content_auto_1fr] gap-y-[--header-row-gap-y]';
@@ -2390,18 +2800,18 @@ defineExpose({
 						}
 
 						> td:not(.irrelevant) {
-							&:has(> span[data-higher]) {
+							> span[data-higher] {
 								--at-apply: 'text-green-400';
 
-								> span::after {
+								&::after {
 									content: '+' attr(data-higher);
 								}
 							}
 
-							&:has(> span[data-lower]) {
+							> span[data-lower] {
 								--at-apply: 'text-red-400';
 
-								> span::after {
+								&::after {
 									content: attr(data-lower);
 								}
 							}
@@ -2450,6 +2860,8 @@ defineExpose({
 						--at-apply: 'px-[--ctl-col-px]';
 
 						&:first-child {
+							--at-apply: 'relative';
+
 							> label {
 								--at-apply: 'absolute inset-0 grid-center ms-[--table-ps]';
 
@@ -2557,44 +2969,12 @@ defineExpose({
 			}
 		}
 
-		> thead > tr:nth-child(2) > td:nth-child(n + 2).highlighted,
-		> tbody[aria-labelledby] > tr > td.highlighted {
-			background-image: linear-gradient(to right, oklch(from var(--source-clr, var(--col-damage-source-clr, white)) l c h / 0.12), oklch(from var(--target-clr, var(--col-damage-target-clr, white)) l c h / 0.12));
+		> thead > tr:nth-child(2) > td:nth-child(n + 2).highlighted {
+			background-image: linear-gradient(to right, oklch(from var(--col-damage-source-clr, white) l c h / 0.12), oklch(from var(--col-damage-target-clr, white) l c h / 0.12));
 		}
 
-		> thead > tr:nth-child(2) > td,
-		> tbody[aria-labelledby] > tr > td,
-		> tbody[aria-labelledby] {
-			--at-apply: 'relative isolate';
-		}
-
-		> thead > tr:nth-child(2) > td,
-		> tbody[aria-labelledby] > tr > td,
-		> tbody {
-			&[data-drop-direction] {
-				--drop-indicator-bg-direction: 90deg;
-				--drop-indicator-b-w: 1px;
-
-				&::before {
-					--at-apply: 'content-empty absolute z-3 start-0 -end-[0.5px] -top-px -bottom-px';
-					background-image: linear-gradient(var(--drop-indicator-bg-direction), hsl(0 100% 100%) 0px, hsl(0 100% 100%) var(--drop-indicator-b-w), hsl(0 100% 100% / 0.2) var(--drop-indicator-b-w), transparent 1rem);
-				}
-			}
-
-			&[data-drop-direction='after'] {
-				--drop-indicator-bg-direction: 270deg;
-				--drop-indicator-b-w: 0px;
-
-				&::before {
-					--at-apply: 'start-[0.5px] end-0';
-				}
-			}
-		}
-
-		> tbody:not([aria-labelledby]):has(+ tbody[data-drop-direction='after']) {
-			&::before {
-				--at-apply: 'content-empty absolute inset-0 z-3';
-			}
+		> thead > tr:nth-child(2) > td {
+			--at-apply: 'relative';
 		}
 
 		> tfoot {
@@ -2638,57 +3018,9 @@ defineExpose({
 				}
 			}
 
-			> thead > tr:nth-child(2) > td:nth-child(n + 2).highlighted,
-			> tbody[aria-labelledby] > tr > td.highlighted {
-				--source-clr: var(--col-damage-target-clr, white);
-				--target-clr: var(--col-damage-source-clr, white);
+			> thead > tr:nth-child(2) > td:nth-child(n + 2).highlighted {
+				background-image: linear-gradient(to right, oklch(from var(--col-damage-target-clr, white) l c h / 0.12), oklch(from var(--col-damage-source-clr, white) l c h / 0.12));
 			}
-		}
-
-		> tbody {
-			&[data-drop-direction] {
-				--drop-indicator-bg-direction: 180deg;
-
-				&::before {
-					--at-apply: 'inset-x-0 bottom-0 -top-[0.5px]';
-				}
-
-				&::after {
-					--at-apply: 'content-empty absolute z-3 start-1/2 top-0.5 -translate-x-1/2 size-4 bg-neutral-300';
-					mask: icon('i-ph:caret-up-bold') center / 100% 100% no-repeat;
-				}
-			}
-
-			&[data-drop-direction='after'] {
-				--drop-indicator-bg-direction: 0deg;
-
-				&::before {
-					--at-apply: 'bottom-[0.5px] top-0';
-				}
-
-				&::after {
-					--at-apply: 'bottom-0.5 top-auto rotate-180';
-				}
-
-				&:last-of-type::before,
-				&:nth-last-of-type(2):has(+ [hidden])::before {
-					--at-apply: 'bottom-px';
-					--drop-indicator-b-w: 1px;
-				}
-			}
-		}
-
-		> thead > tr:nth-child(2) > td,
-		> tbody[aria-labelledby] > tr > td {
-			&:last-child[data-drop-direction='after']::before {
-				--drop-indicator-b-w: 1px;
-
-				--at-apply: '-end-[0.5px]';
-			}
-		}
-
-		> tbody:first-of-type[data-drop-direction]::before {
-			--at-apply: 'top-0';
 		}
 	}
 }

@@ -11,73 +11,191 @@ const { damageSources, damageTargets, sourcesTargetsRef } = useCalculatorState()
 const isSourcesMounted = ref(false);
 const isTargetsMounted = ref(false);
 
-const dragDropIndex = ref<number>();
-const dragDropTarget = shallowRef<DamageSource[]>();
+const dropIndicator = useTemplateRef('dropIndicator');
 const dragPreview = useTemplateRef<{ el: ShallowRef<HTMLElement | null> }>('dragPreview');
-const dragging = shallowRef<{
-	isDuplicate: boolean;
-	index: number;
-	source: DamageSource[];
-}>();
+
+interface IScoreboardListDragCache {
+	left: number;
+	width: number;
+	cards: { top: number; height: number }[];
+	seams: number[];
+}
+
+interface IScoreboardDragCache {
+	startScrollY: number;
+	scrollY: number;
+	lists: Map<DamageSource[], IScoreboardListDragCache>;
+}
+
+let dragging:
+	| {
+			isDuplicate: boolean;
+			index: number;
+			source: DamageSource[];
+	  }
+	| undefined;
+let dragCache: IScoreboardDragCache | undefined;
+let activeDropTarget: DamageSource[] | undefined;
+let activeDropIndex: number | undefined;
+let activeDropWidth: number | undefined;
 
 const { updateThumbnail } = useDamageSourceThumbnail();
+
+function hideDropIndicator() {
+	if (activeDropTarget === undefined && activeDropIndex === undefined) return;
+	activeDropTarget = undefined;
+	activeDropIndex = undefined;
+	if (dropIndicator.value) {
+		dropIndicator.value.hidden = true;
+	}
+}
+
+function showDropIndicator(target: DamageSource[], toIndex: number) {
+	if (activeDropTarget === target && activeDropIndex === toIndex) return;
+	const el = dropIndicator.value;
+	const listCache = dragCache?.lists.get(target);
+	if (!el || !listCache) {
+		hideDropIndicator();
+		return;
+	}
+	const seamY = listCache.seams[toIndex];
+	if (seamY === undefined) {
+		hideDropIndicator();
+		return;
+	}
+	if (activeDropWidth !== listCache.width) {
+		activeDropWidth = listCache.width;
+		el.style.width = `${listCache.width}px`;
+	}
+	activeDropTarget = target;
+	activeDropIndex = toIndex;
+	el.dataset.edge = toIndex === 0 ? 'start' : toIndex === listCache.seams.length - 1 ? 'end' : 'middle';
+	el.style.transform = `translate3d(${listCache.left}px, ${seamY}px, 0)`;
+	el.hidden = false;
+}
+
+function onScoreboardDragScroll() {
+	if (dragCache) {
+		dragCache.scrollY = window.scrollY;
+	}
+}
+
+function endDrag() {
+	dragging = undefined;
+	if (dragCache) {
+		window.removeEventListener('scroll', onScoreboardDragScroll);
+		dragCache = undefined;
+	}
+	hideDropIndicator();
+}
+
+function snapshotListDragCache(ul: HTMLElement | null, containerLeft: number, containerTop: number): IScoreboardListDragCache | undefined {
+	if (!ul) return;
+	const items = ul.querySelectorAll<HTMLElement>(':scope > [data-scoreboard-item]');
+	if (!items.length) return;
+	const rects: DOMRect[] = [];
+	const cards: { top: number; height: number }[] = [];
+	for (let i = 0; i < items.length; i++) {
+		const rect = items[i]!.getBoundingClientRect();
+		rects.push(rect);
+		cards.push({ top: rect.top, height: rect.height });
+	}
+	const seams: number[] = [rects[0]!.top - containerTop];
+	for (let i = 1; i < rects.length; i++) {
+		seams.push((rects[i - 1]!.bottom + rects[i]!.top) / 2 - containerTop);
+	}
+	seams.push(rects[rects.length - 1]!.bottom - containerTop);
+	return {
+		left: rects[0]!.left - containerLeft,
+		width: rects[0]!.width,
+		cards,
+		seams,
+	};
+}
 
 function onDragstart(event: DragEvent, index: number, source: DamageSource[], isDuplicate: boolean) {
 	/* possible improvement - update the source-thumbnail on drag button mousedown so it's always ready when the drag starts? */
 	updateThumbnail(toValue(dragPreview.value!.el), source[index]!);
 
-	dragging.value = { index, source, isDuplicate };
+	dragging = { index, source, isDuplicate };
+	const container = listContainer.value;
+	if (container) {
+		const containerRect = container.getBoundingClientRect();
+		const containerLeft = containerRect.left + container.clientLeft;
+		const containerTop = containerRect.top + container.clientTop;
+		const lists = new Map<DamageSource[], IScoreboardListDragCache>();
+		const sourcesCache = snapshotListDragCache(container.querySelector('#scoreboard-sources'), containerLeft, containerTop);
+		const targetsCache = snapshotListDragCache(container.querySelector('#scoreboard-targets'), containerLeft, containerTop);
+		sourcesCache && lists.set(damageSources, sourcesCache);
+		targetsCache && lists.set(damageTargets, targetsCache);
+		const startScrollY = window.scrollY;
+		dragCache = {
+			startScrollY,
+			scrollY: startScrollY,
+			lists,
+		};
+		window.addEventListener('scroll', onScoreboardDragScroll, { passive: true });
+	}
+
 	event.stopPropagation();
 	event.dataTransfer!.effectAllowed = isDuplicate ? 'copy' : 'move';
 	event.dataTransfer!.setDragImage(toValue(dragPreview.value!.el)!, 0, 0);
 
-	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', () => (dragging.value = undefined), { once: true });
+	event.currentTarget && (event.currentTarget as Node).addEventListener('dragend', endDrag, { once: true });
 }
 
 function onDragenter(event: DragEvent, index: number, target: DamageSource[], isList = false) {
-	if (dragging.value) {
-		dragDropTarget.value = target;
-		[dragDropIndex.value] = isList ? getListDropTargetIndex(target, dragging.value.index, dragging.value.source) : getDropTargetIndex(event, index, target, dragging.value.index, dragging.value.source);
-	}
-}
-
-function onDragover(event: DragEvent, index: number, target: DamageSource[], isList = false) {
-	if (dragging.value) {
-		dragDropTarget.value = target;
-		[dragDropIndex.value] = isList ? getListDropTargetIndex(target, dragging.value.index, dragging.value.source) : getDropTargetIndex(event, index, target, dragging.value.index, dragging.value.source);
-		if (dragDropIndex.value !== undefined) {
-			event.preventDefault();
+	if (dragging) {
+		const [toIndex] = isList ? getListDropTargetIndex(target, dragging.index, dragging.source) : getDropTargetIndex(event, index, target, dragging.index, dragging.source);
+		if (toIndex !== undefined) {
+			showDropIndicator(target, toIndex);
+		} else {
+			hideDropIndicator();
 		}
 	}
 }
 
-function onDragleave(event: DragEvent) {
-	if (dragging.value) {
-		if (!event.currentTarget || !event.relatedTarget || !(event.currentTarget as HTMLElement).contains(event.relatedTarget as HTMLElement)) {
-			dragDropTarget.value = undefined;
-			dragDropIndex.value = undefined;
+function onDragover(event: DragEvent, index: number, target: DamageSource[], isList = false) {
+	if (dragging) {
+		const [toIndex] = isList ? getListDropTargetIndex(target, dragging.index, dragging.source) : getDropTargetIndex(event, index, target, dragging.index, dragging.source);
+		if (toIndex !== undefined) {
+			event.preventDefault();
+			showDropIndicator(target, toIndex);
+		} else {
+			hideDropIndicator();
+		}
+	}
+}
+
+function onDragleave(event: DragEvent, isList = false) {
+	if (dragging) {
+		const related = event.relatedTarget as Node | null;
+		const boundary = isList ? (event.currentTarget as HTMLElement | null) : listContainer.value;
+		if (!boundary || !related || !boundary.contains(related)) {
+			hideDropIndicator();
 		}
 	}
 }
 
 function onDrop(event: DragEvent, index: number, target: DamageSource[], isList = false) {
-	dragDropIndex.value = undefined;
-	dragDropTarget.value = undefined;
-	if (!dragging.value) {
+	if (!dragging) {
+		hideDropIndicator();
 		return;
 	}
 
-	let [toIndex, fromIndex] = isList ? getListDropTargetIndex(target, dragging.value.index, dragging.value.source) : getDropTargetIndex(event, index, target, dragging.value.index, dragging.value.source);
+	const dragState = dragging;
+	let [toIndex, fromIndex] = isList ? getListDropTargetIndex(target, dragState.index, dragState.source) : getDropTargetIndex(event, index, target, dragState.index, dragState.source);
+	endDrag();
 	if (toIndex === undefined || fromIndex === undefined) {
 		return;
 	}
 
 	let newItem: DamageSource;
-	if (dragging.value.isDuplicate) {
-		newItem = dragging.value.source[fromIndex]!.clone();
+	if (dragState.isDuplicate) {
+		newItem = dragState.source[fromIndex]!.clone();
 	} else {
-		newItem = dragging.value.source.splice(fromIndex, 1)[0]!;
-		toIndex = target === dragging.value.source && fromIndex < toIndex ? toIndex - 1 : toIndex;
+		newItem = dragState.source.splice(fromIndex, 1)[0]!;
+		toIndex = target === dragState.source && fromIndex < toIndex ? toIndex - 1 : toIndex;
 	}
 
 	if (target.length === 1 && !target[0]!.anythingFilled.value) {
@@ -86,11 +204,10 @@ function onDrop(event: DragEvent, index: number, target: DamageSource[], isList 
 		target.splice(toIndex, 0, newItem);
 	}
 
-	if (!dragging.value.source.length) {
-		add(dragging.value.source);
+	if (!dragState.source.length) {
+		add(dragState.source);
 	}
 
-	dragging.value = undefined;
 	nextTick(() => tutorialEvent('scoreboardItemMoved', { damageSource: newItem.id }));
 }
 
@@ -108,13 +225,19 @@ function getDropTargetIndex(event: DragEvent, index: number, target: DamageSourc
 		}
 	}
 	if (toIndex === undefined) {
-		const el = event.currentTarget as HTMLElement;
-		const rect = el.getBoundingClientRect();
-		const rectSize = rect.height;
-		const posInEl = event.clientY - rect.top;
-		const midpoint = rectSize / 2;
-
-		toIndex = posInEl < midpoint ? index : index + 1;
+		const cachedCard = dragCache?.lists.get(target)?.cards[index];
+		let rectTop: number;
+		let rectHeight: number;
+		if (cachedCard && dragCache) {
+			rectTop = cachedCard.top - (dragCache.scrollY - dragCache.startScrollY);
+			rectHeight = cachedCard.height;
+		} else {
+			const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+			rectTop = rect.top;
+			rectHeight = rect.height;
+		}
+		const posInEl = event.clientY - rectTop;
+		toIndex = posInEl < rectHeight / 2 ? index : index + 1;
 	}
 
 	return [toIndex, fromIndex];
@@ -299,6 +422,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+	endDrag();
 	window.removeEventListener('resize', updateSmallScreenScrollX);
 	separateGroupLayoutMQ?.removeEventListener('change', notifyTutorialLayoutChanged);
 });
@@ -335,7 +459,7 @@ function loadDragonImages() {
 				id="scoreboard-sources"
 				@dragenter="onDragenter($event, damageSources.length - 1, damageSources, true)"
 				@dragover="onDragover($event, damageSources.length - 1, damageSources, true)"
-				@dragleave="onDragleave"
+				@dragleave="onDragleave($event, true)"
 				@drop="onDrop($event, damageSources.length - 1, damageSources, true)"
 			>
 				<CalculatorScoreboardItem
@@ -346,7 +470,6 @@ function loadDragonImages() {
 					:expand-on-mounted="expandOnMounted && !isSourcesMounted"
 					:can-remove="damageSources.length > 1"
 					:can-move-down="index !== damageSources.length - 1"
-					:data-drop-direction="dragDropTarget === damageSources ? (dragDropIndex === index ? 'before' : dragDropIndex === index + 1 ? 'after' : undefined) : undefined"
 					data-group="sources"
 					@mounted="isSourcesMounted = true"
 					@clear="clearSource(value)"
@@ -376,7 +499,7 @@ function loadDragonImages() {
 				id="scoreboard-targets"
 				@dragenter="onDragenter($event, damageTargets.length - 1, damageTargets, true)"
 				@dragover="onDragover($event, damageTargets.length - 1, damageTargets, true)"
-				@dragleave="onDragleave"
+				@dragleave="onDragleave($event, true)"
 				@drop="onDrop($event, damageTargets.length - 1, damageTargets, true)"
 			>
 				<CalculatorScoreboardItem
@@ -387,7 +510,6 @@ function loadDragonImages() {
 					:expand-on-mounted="expandOnMounted && !isTargetsMounted"
 					:can-remove="damageTargets.length > 1"
 					:can-move-down="index !== damageTargets.length - 1"
-					:data-drop-direction="dragDropTarget === damageTargets ? (dragDropIndex === index ? 'before' : dragDropIndex === index + 1 ? 'after' : undefined) : undefined"
 					data-group="targets"
 					is-right
 					@mounted="isTargetsMounted = true"
@@ -414,6 +536,7 @@ function loadDragonImages() {
 				</li>
 			</ul>
 			<CalculatorDamageSourceThumbnail ref="dragPreview" />
+			<div ref="dropIndicator" class="scoreboard-drop-indicator" hidden />
 		</div>
 	</section>
 </template>
@@ -489,40 +612,39 @@ function loadDragonImages() {
 				--at-apply: 'absolute -z-1 -start-[9999px] -top-[9999px]';
 			}
 
-			[data-drop-direction] {
-				--at-apply: 'relative';
-				--drop-indicator-bg-direction: 180deg;
+			> .scoreboard-drop-indicator {
+				--at-apply: 'pointer-events-none absolute top-0 start-0 z-10 block-12 -mt-6 will-change-transform';
+				contain: layout style;
+				background-image: linear-gradient(180deg, transparent 0%, hsl(0 100% 100% / 0.2) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% - 0.5px), hsl(0 100% 100%) calc(50% + 0.5px), hsl(0 100% 100% / 0.2) calc(50% + 0.5px), transparent 100%);
 
 				&::before,
 				&::after {
-					--at-apply: 'content-empty absolute z-10';
+					--at-apply: 'content-empty absolute start-1/2 -translate-x-1/2 size-4 bg-neutral-300';
+					mask: icon('i-ph:caret-up-bold') center / 100% 100% no-repeat;
 				}
 
 				&::before {
-					--at-apply: 'inset-0';
-					--b-w: 0.5px;
-					background-image: linear-gradient(var(--drop-indicator-bg-direction), hsl(0 100% 100%) 0px, hsl(0 100% 100%) var(--b-w), hsl(0 100% 100% / 0.2) var(--b-w), transparent 1.5rem);
+					--at-apply: 'bottom-[calc(50%+0.125rem)] rotate-180';
 				}
 
 				&::after {
-					--at-apply: 'top-0.5 start-1/2 -translate-x-1/2 size-4 bg-neutral-300';
-					mask: icon('i-ph:caret-up-bold') center / 100% 100% no-repeat;
-				}
-			}
-
-			[data-drop-direction='before']:first-child::before {
-				--b-w: 1px;
-			}
-
-			[data-drop-direction='after'] {
-				--drop-indicator-bg-direction: 0deg;
-
-				&::after {
-					--at-apply: 'bottom-0.5 top-auto rotate-180';
+					--at-apply: 'top-[calc(50%+0.125rem)]';
 				}
 
-				&:nth-last-child(2)::before {
-					--b-w: 1px;
+				&[data-edge='start'] {
+					background-image: linear-gradient(180deg, transparent 50%, hsl(0 100% 100%) 50%, hsl(0 100% 100%) calc(50% + 1px), hsl(0 100% 100% / 0.2) calc(50% + 1px), transparent 100%);
+
+					&::before {
+						--at-apply: 'hidden';
+					}
+				}
+
+				&[data-edge='end'] {
+					background-image: linear-gradient(180deg, transparent 0%, hsl(0 100% 100% / 0.2) calc(50% - 1px), hsl(0 100% 100%) calc(50% - 1px), hsl(0 100% 100%) 50%, transparent 50%);
+
+					&::after {
+						--at-apply: 'hidden';
+					}
 				}
 			}
 

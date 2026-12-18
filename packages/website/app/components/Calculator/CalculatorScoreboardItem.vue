@@ -1593,7 +1593,6 @@ defineExpose({ el });
 		--select-items-runes-gap: calc(2 * var(--spacing));
 		--item-size: calc(8 * var(--spacing));
 		--transition-duration: 150ms;
-		--scoreboard-item-bg: linear-gradient(var(--bg-direction, 90deg), oklch(from var(--damage-source-clr) l c h / 0.1), oklch(from var(--damage-source-clr) l c h / 0.1));
 
 		--runes-stats-rows: 4;
 		--runes-stats-py: calc(0.5 * var(--spacing));
@@ -1617,7 +1616,7 @@ defineExpose({ el });
 		transition-property: grid-template-rows;
 		anchor-scope: all;
 		anchor-name: --scoreboard-item;
-		background: var(--scoreboard-item-bg);
+		background: linear-gradient(var(--bg-direction, 90deg), oklch(from var(--damage-source-clr) l c h / 0.1), oklch(from var(--damage-source-clr) l c h / 0.1));
 
 		@media (width < 512px) {
 			& {
@@ -1659,7 +1658,7 @@ defineExpose({ el });
 			@media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) {
 				& {
 					--at-apply: 'sticky inset-bs-0 z-10';
-					background: var(--scoreboard-item-bg), var(--mauve-bg);
+					background: linear-gradient(var(--bg-direction, 90deg), oklch(from var(--damage-source-clr) l c h / 0.1), oklch(from var(--damage-source-clr) l c h / 0.1)), var(--mauve-bg);
 				}
 			}
 
@@ -1679,13 +1678,27 @@ defineExpose({ el });
 		}
 
 		&.highlighted {
-			--scoreboard-item-bg: linear-gradient(
+			background: linear-gradient(
 				var(--bg-direction, 90deg),
 				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.35) 0%,
 				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.25) 12.5%,
 				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.2) 20%,
 				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.15) 100%
 			);
+
+			@media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) {
+				> .header {
+					background:
+						linear-gradient(
+							var(--bg-direction, 90deg),
+							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.35) 0%,
+							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.25) 12.5%,
+							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.2) 20%,
+							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.15) 100%
+						),
+						var(--mauve-bg);
+				}
+			}
 		}
 
 		> h3 {
