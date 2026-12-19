@@ -117,12 +117,41 @@ export default {
 	},
 	e: {
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'e'>()({
+			known: {
+				SecondAttackDamage: [],
+			},
+			calculate(self) {
+				const secondAttackMult = championAbilityVariableValue('AttackTwoPercentTAD', {
+					abilityKey: 'e',
+					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
+					damageSource: self,
+				});
+				let SecondAttackDamage = Number.NaN;
+				if (typeof secondAttackMult.value === 'number') {
+					SecondAttackDamage = self.stats.value.total.attackDamage * secondAttackMult.value;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate e second attack damage', secondAttackMult);
+				}
+				return {
+					SecondAttackDamage: {
+						value: SecondAttackDamage,
+					},
+				};
+			},
 			meta: {
 				SlowPercent: {
 					type: VariableType.affectedBySlowResist,
 				},
 				SlowDuration: {
 					type: VariableType.affectedByTenacity,
+				},
+				SecondAttackDamage: {
+					type: VariableType.physical,
+					isCustom: true,
+					modifyMeta: {
+						source: 'basicAttack',
+						isNativeCrit: true,
+					},
 				},
 			},
 		}),
