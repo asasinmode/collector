@@ -28,7 +28,7 @@ catalog:
   oxlint-tsgolint: ^7.0.2003
   simple-git-hooks: ^2.14.0
   typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-  vue: ^3.6.0-rc.16
+  vue: ^3.6.0-rc.20
   vue-component-type-helpers: ^3.3.12
   vue-tsc: ^3.3.12
 
