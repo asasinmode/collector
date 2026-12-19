@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/website",
-	"version": "0.1.0-alpha",
+	"version": "0.2.0-alpha",
 	"private": true,
 	"description": "lolcalc.app website",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",
