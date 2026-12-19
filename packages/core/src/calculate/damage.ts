@@ -1,6 +1,6 @@
 import type { IBasicAttackVars, IDamageIOVars, IEffectOntoTargetVars, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
-import type { DamageSource, IBasicAttackOnHitEntry } from '../DamageSource';
+import type { DamageSource, IBasicAttackOnHitEntry, IBasicAttackVarsHook } from '../DamageSource';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { IGameAbilityId } from '../GameAbilityId.ts';
 
@@ -219,7 +219,7 @@ export interface IBasicAttackVarsOptions {
 }
 
 // item on hit
-//   fiendhunter bolts, guinsoo
+//   guinsoo
 //   check tiamat items damage
 // champions
 //   sion passive, ashe passive, akshan passive, braum passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
@@ -236,9 +236,10 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		true: 0,
 	};
 	const onHitEntries: IBasicAttackOnHitEntry[] = [];
+	const hookVars: Parameters<IBasicAttackVarsHook>[1] = { attack, onHit: onHitEntries, critBonusTrueDamage: [] };
 
 	for (const hook of self.basicAttackHooks.all.value) {
-		hook(self, { attack, onHit: onHitEntries }, target);
+		hook(self, hookVars, target);
 	}
 
 	const raw: IBasicAttackVars['raw'] = {
@@ -322,12 +323,18 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const attackNormalPhysicalOut: { stage2Damage?: number } = {};
 	const attackCritPhysicalOut: { stage2Damage?: number } = {};
 	const attackMagicOut: { preResistDamage?: number } = {};
-	const attackNormalPhysical = calculateModifiedDamage(attack.physical, VariableType.physical, self, target, { source: 'basicAttack' }, { out: attackNormalPhysicalOut });
+	const normalPhysicalRaw = hookVars.normalForcedCritMultiplier !== undefined ? attack.physical * totalStats.critDamageMultiplier * hookVars.normalForcedCritMultiplier : attack.physical;
+	const normalPhysicalModifyMeta: IVariableModifyMeta = hookVars.normalForcedCritMultiplier !== undefined ? { source: 'basicAttack', isNativeCrit: true } : { source: 'basicAttack' };
+	const attackNormalPhysical = calculateModifiedDamage(normalPhysicalRaw, VariableType.physical, self, target, normalPhysicalModifyMeta, { out: attackNormalPhysicalOut });
 	const attackCritPhysical = calculateModifiedDamage(attack.physical * totalStats.critDamageMultiplier, VariableType.physical, self, target, { source: 'basicAttack', isNativeCrit: true }, { out: attackCritPhysicalOut });
 	const attackMagic = calculateModifiedDamage(attack.magic, VariableType.magic, self, target, { source: 'basicAttack' }, { out: attackMagicOut });
 	const attackTrue = calculateModifiedDamage(attack.true, VariableType.true, self, target, { source: 'basicAttack' });
 	const attackNormalBonusTrue = attackBonusTrueRatio > 0 ? (attackNormalPhysicalOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
 	const attackCritBonusTrue = attackBonusTrueRatio > 0 ? (attackCritPhysicalOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
+	let extraCritTrue = 0;
+	for (const entry of hookVars.critBonusTrueDamage) {
+		extraCritTrue += calculateModifiedDamage(entry.value, VariableType.true, self, target, { source: 'item', ...entry.modifyMeta });
+	}
 
 	/* should be turned into hooks like `basicAttackHooks.all.value.postResists` if more things need to be put in different spots of this function */
 	const selfTotalPreResistMagic = (attackMagicOut.preResistDamage ?? 0) + selfOnHitPreResistMagic;
@@ -352,7 +359,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const crit: IBasicAttackVars['crit'] = {
 		physical: attackCritPhysical + onHit.physical,
 		magic: normal.magic,
-		true: attackTrue + attackCritBonusTrue + onHit.true + amumuCurseTrueDamage,
+		true: attackTrue + attackCritBonusTrue + extraCritTrue + onHit.true + amumuCurseTrueDamage,
 		total: 0,
 		dps: 0,
 	};
@@ -382,6 +389,7 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.terminus),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.ardentCenser),
 	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.recurveBow),
+	GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.fiendhunterBolts),
 	GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 	GameAbilityId.build(AbilityType.champion, 'Lulu', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Amumu', 'e', 0),

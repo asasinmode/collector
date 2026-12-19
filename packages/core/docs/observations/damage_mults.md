@@ -555,3 +555,96 @@ In `17-16` and `17-16-R`, the dummy had `100` armor and `100` MR. In `17-22`, Co
 | 17-23   | Hexoptics (`500+` range) + Trinity (`185.5` AD) | Steelcaps + Warden (`65` armor)          | Spellblade AA | 210 / 0 / 78 (-15)           | 289      | 289 (`1000 -> 711`) |
 
 _\*`17-21` raw Last hit was initially noted as `256` (typo for `266`, confirmed by HP lost `1000 -> 734 = 266` and `94.5 + 129.78 + 42.075 = 266.355`)._
+
+---
+
+### Block 11: Sundered Sky and Fiendhunter Bolts (Patch 26.24)
+
+Neeko level 13 (`75.375` base AD) with `2` adaptive shards + flat HP shard for `11A` and `11B`, and Neeko level 18 (`90.5` base AD) with the same shards for `11C`. Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 11A: Sundered Sky (`80%` of normal crit damage)
+
+| Step | Attacker items                             | Dummy                | Hit | Raw (AD) | Screen | Last hit | HP lost |
+| ---- | ------------------------------------------ | -------------------- | --- | -------- | ------ | -------- | ------- |
+| 11-0 | Sundered Sky (`0%` crit)                   | plain                | AA  | 126.175  | 202    | 202      | 201     |
+| 11-1 | Sundered Sky + IE                          | plain                | AA  | 201.175  | 370    | 370      | 370     |
+| 11-2 | Sundered Sky (`0%` crit)                   | Randuin (`75` armor) | AA  |          | 81*    | 115      | 80      |
+| 11-3 | Sundered Sky + `100%` crit (cloaks, no IE) | plain                | AA  |          | 202    | 202      | 201     |
+| 11-4 | Sundered Sky + IE + `100%` crit            | plain                | AA  |          | 370    | 370      | 370     |
+
+_\*`11-2` Screen was initially noted as `91` (confirmed typo for `81`, matching `126.175 x 1.60 x 100/175 x 0.70 = 80.752`)._
+
+#### 11B: Fiendhunter Bolts (`80%` forced crit, or normal crit + `15%` bonus true damage)
+
+| Step  | Attacker items                                  | Dummy                    | Hit     | Screen (phys / true) | Last hit | HP lost                                    |
+| ----- | ----------------------------------------------- | ------------------------ | ------- | -------------------- | -------- | ------------------------------------------ |
+| 11-5  | Fiendhunter (`25%` crit)                        | plain                    | AA crit | 151/23               | 173      | 173                                        |
+| 11-5  | Fiendhunter (`25%` crit)                        | plain                    | AA      | 121                  | 121      | 120                                        |
+| 11-6  | Fiendhunter + IE                                | plain                    | AA crit | 371/56               | 426      | 426                                        |
+| 11-6  | Fiendhunter + IE                                | plain                    | AA      | 297                  | 297      | 296                                        |
+| 11-7  | Fiendhunter (`25%` crit)                        | Randuin (`75` armor)     | AA crit | 60/23                | 109      | 82                                         |
+| 11-7  | Fiendhunter (`25%` crit)                        | Randuin (`75` armor)     | AA      | 48                   | 69       | 48                                         |
+| 11-8  | Fiendhunter + `100%` crit (no IE)               | `75` armor (non-Randuin) | AA crit | 86/23                | 109      | 108                                        |
+| 11-8  | Fiendhunter (`25%` crit, no other crit items)*  | `75` armor (non-Randuin) | AA      | 69                   | 69       | 68                                         |
+| 11-9  | Fiendhunter + `100%` crit + Horizon (triggered) | plain                    | AA crit | 166/25               | 191      | 190                                        |
+| 11-9  | Fiendhunter + `100%` crit + Horizon (triggered) | Randuin (`75` armor)     | AA crit | 66/25*               | 120      | 91                                         |
+| 11-10 | Fiendhunter + `100%` crit + Shadowflame         | plain (`< 40%` HP)       | AA crit | 151/27               | 178      | hp from 394 (after 2 rank 5 E hits) to 216 |
+| 11-11 | Fiendhunter + Sundered Sky                      | plain                    | AA crit | 202/38               | 240      | 239                                        |
+| 11-11 | Fiendhunter + Sundered Sky                      | plain                    | AA      | 162                  | 162      | 161                                        |
+
+_\*`11-8` non-crit row was taken with Fiendhunter Bolts alone (no extra crit cloaks). `11-9` Randuin Screen was initially noted as `66/55` (confirmed typo for `66/25`)._
+
+#### 11C: Follow-Up - Hexoptics, Bloodsong, and Shadowflame + Randuin (Neeko Level 18)
+
+| Step | Attacker items                         | Dummy                | Hit           | Screen (phys / true) | Last hit | HP lost                      |
+| ---- | -------------------------------------- | -------------------- | ------------- | -------------------- | -------- | ---------------------------- |
+| A1   | Fiendhunter + Hexoptics (`500+` range) | plain                | AA crit       | 344 / 47*            | 391      | 390                          |
+| A2   | Fiendhunter + Hexoptics + Bloodsong    | plain                | Spellblade AA | 456 / 49 (`17` yel)  | 505      | 505 (`1000 -> 495`)          |
+| A2   | Fiendhunter + Hexoptics + Bloodsong    | plain                | 2nd AA crit   | 361 / 49 (`17` yel)  | 410      | 410 (`495 -> 85`)            |
+| A3   | Fiendhunter + Bloodsong                | plain                | Spellblade AA | 285 / 29 (`9` yel)   | 314      | 313 (`1000 -> 687`)          |
+| A3   | Fiendhunter + Bloodsong                | plain                | 2nd AA crit   | 190 / 29 (`9` yel)   | 219      | 219 (`687 -> 468`)           |
+| A4   | Fiendhunter + Shadowflame              | Randuin (`< 40%` HP) | AA crit       | 72 / 31              | 134      | `344 -> 240 -> 137` (2 hits) |
+
+_\*A second A1 attempt showed `343` phys / `390` Last hit / `390` HP lost (likely slightly inside Hexoptics' `500` range for full strength)._
+
+---
+
+### Block 12: Fiora E (Forced Crit) and Essence Reaver (Patch 26.24)
+
+Fiora level 18 (`122.1` base AD, `132.9` total AD bare), `2` adaptive shards + `1` flat HP shard, E at rank 1 (`160%` forced crit on 2nd hit). Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted. Essence Reaver Spellblade tooltip: `165` alone, `178` with IE.
+
+#### 12A: E2 Forced Crit, IE, Randuin, and Crit Chance
+
+| Step | Attacker items                    | Dummy                | Hit            | Screen             | Last hit | HP lost                           |
+| ---- | --------------------------------- | -------------------- | -------------- | ------------------ | -------- | --------------------------------- |
+| 12-0 | (none)                            | plain                | E2             | 213                | 213      | 212                               |
+| 12-1 | IE                                | plain                | E2             | 333                | 333      | 332                               |
+| 12-2 | (none)                            | Randuin (`75` armor) | E2             | 85                 | 122      | 85                                |
+| 12-3 | IE                                | Randuin (`75` armor) | E2             | 133                | 190      | 133                               |
+| 12-4 | `100%` crit (cloaks, no IE)       | plain*               | E2             | 213                | 213      | 212                               |
+| 12-4 | `100%` crit (cloaks, no IE)       | Randuin (`75` armor) | E2             | 85                 | 122      | 85                                |
+| 12-5 | Fiendhunter (after R)             | plain                | E2             | 213                | 213      | 212                               |
+| 12-5 | Fiendhunter (after R)             | plain                | E2 ?           | 170                | 170      | 170                               |
+| 12-5 | Fiendhunter (after R)             | plain                | E2 crit        | 213 phys + 32 true | 245      | 244                               |
+| 12-6 | Fiendhunter + `100%` crit (no IE) | plain                | E2             | 213 phys + 32 true | 245      | 244                               |
+| 12-7 | Fiendhunter + `100%` crit         | plain                | AA crit (no E) | 266 phys + 40 true | 306      | hp from 756 (after E2 hit) to 450 |
+
+_\*`12-4` originally listed `plain` in the dummy column with the Randuin values (`85 / 122 / 85`); plain dummy results (`213 / 213 / 212`) were confirmed separately._
+
+#### 12A Follow-Up: Fiora E + Fiendhunter Cast Order (Fiendhunter Alone, Plain Dummy)
+
+| Cast order  | Observed outcome                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `R E E1 E2` | `8/8` times: E1 dealt `132` (no crit, did not consume a Fiendhunter stack, icon still showed `3`), E2 dealt `266` phys + `40` true. |
+| `E E1 R E2` | E1 pre-R dealt `132`; E2 dealt `213` phys (`6/8` times) or `266` phys + `40` true (`2/8` times).                                    |
+| `E R E1 E2` | E1 dealt `106` (`80%` AD); E2 dealt `266` phys + `40` true (`4/6` times) or `213` phys (`2/6` times).                               |
+
+#### 12B: E2 + Spellblade (Essence Reaver)
+
+| Step  | Attacker items      | Dummy                | Hit                       | Screen | Last hit | HP lost |
+| ----- | ------------------- | -------------------- | ------------------------- | ------ | -------- | ------- |
+| 12-8  | Essence Reaver      | plain                | normal AA + SB (non-crit) | 348    | 348      | 348     |
+| 12-9  | Essence Reaver      | plain                | E2 + SB                   | 458    | 458      | 457     |
+| 12-10 | Essence Reaver + IE | plain                | E2 + SB                   | 590    | 590      | 590     |
+| 12-11 | Essence Reaver      | Randuin (`75` armor) | E2 + SB                   | 211    | 262      | 211     |
+| 12-12 | Essence Reaver + IE | Randuin (`75` armor) | E2 + SB                   | 267    | 337      | 266     |

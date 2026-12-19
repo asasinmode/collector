@@ -3493,6 +3493,10 @@ export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> 
 		vars: {
 			attack: Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;
 			onHit: IBasicAttackOnHitEntry[];
+			/** when set, non-crit basic attacks are forced to crit for `critDamageMultiplier * normalForcedCritMultiplier` (e.g. Fiendhunter Bolts `0.80`) */
+			normalForcedCritMultiplier?: number;
+			/** bonus direct true damage added on natural critical strikes (e.g. Fiendhunter Bolts `15%` of normal crit damage), evaluated through the standard true-damage pipeline */
+			critBonusTrueDamage: { value: number; modifyMeta?: IVariableModifyMeta }[];
 		},
 		damageTarget?: DamageSource,
 	): void;

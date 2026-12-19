@@ -1465,13 +1465,33 @@ export const ITEM_SPECIFICS = {
 			return internalData.oBarrage;
 		},
 		variables: defineVariables({
-			// TODO figure out if it's possible/makes sense to have these variables here
-			// known: {
-			// 	BasicAttackDamage: [],
-			// 	CriticalAttackDamage: [],
-			// },
+			known: {
+				CritStrikeTrueDamage: [],
+			},
+			calculate(self) {
+				return {
+					CritStrikeTrueDamage: {
+						value: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
+					},
+				};
+			},
+			meta: {
+				CritStrikeTrueDamage: {
+					type: VariableType.true,
+					isCustom: true,
+				},
+			},
 			uninteresting: ['UltimateHaste', 'NumberOfAttacks', 'Duration', 'BonusAS', 'CritModifier', 'BonusTrueDamage'],
 		}),
+		basicAttackVars(self, vars) {
+			if ((self.internalItemData.value as IInternalItemDataOf<'fiendhunterBolts'>).oBarrage) {
+				vars.normalForcedCritMultiplier = (vars.normalForcedCritMultiplier ?? 1) * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.CritModifier;
+				vars.critBonusTrueDamage.push({
+					value: vars.attack.physical * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
+					modifyMeta: { source: 'item' },
+				});
+			}
+		},
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }) {
@@ -3668,6 +3688,7 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 				lolcalcChampRange: [],
 				Heal: [],
+				FirstStrikeDamage: [],
 			},
 			calculate(self) {
 				const baseMelee = itemVariableValue('HealADSplit', {
@@ -3689,6 +3710,9 @@ export const ITEM_SPECIFICS = {
 					Heal: {
 						value: [(baseMelee.value as number) + missingHpHeal, (baseRanged.value as number) + missingHpHeal],
 					},
+					FirstStrikeDamage: {
+						value: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.sunderedSky?.dataValues.CritModifier,
+					},
 				};
 			},
 			meta: {
@@ -3699,6 +3723,14 @@ export const ITEM_SPECIFICS = {
 				Heal: {
 					type: VariableType.heal,
 					isCustom: true,
+				},
+				FirstStrikeDamage: {
+					type: VariableType.physical,
+					isCustom: true,
+					modifyMeta: {
+						source: 'basicAttack',
+						isNativeCrit: true,
+					},
 				},
 			},
 			uninteresting: ['f2', 'CritModifier', 'MissingHealthHeal'],
