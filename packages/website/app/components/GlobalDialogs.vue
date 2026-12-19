@@ -5,7 +5,8 @@ import { defineVaporAsyncComponent } from 'vue';
 import { _dialogControllers } from '~/composables/useDialogs';
 
 function lazyDialog(loader: AsyncComponentLoader) {
-	return defineVaporAsyncComponent({ loader, suspensible: false });
+	/* vue 3.6-rc.16's defineVaporAsyncComponent breaks in Vite's SSR runner; dialogs only mount client-side anyway */
+	return (import.meta.client ? defineVaporAsyncComponent : defineAsyncComponent)({ loader, suspensible: false });
 }
 
 const AsyncReportIssueDialog = lazyDialog(() => import('~/components/ReportIssueDialog.vue'));
