@@ -25,8 +25,11 @@ import type { IScoreboardItemChampionAbilityTooltipShowData } from '@/utils/type
 import { getChampionConfigComponents } from '~/components/Champion';
 import { DRAGON_COMPONENTS } from '~/components/Dragon';
 import { ITEM_COMPONENTS } from '~/components/Item';
+import { scoreboardCardBgStyles } from '~/utils/color';
 import { LoadingConfigEl } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
+import { getAbilityLevelOptions, getLevelOptions, NON_PASSIVE_ABILITY_KEYS, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
+import type { IChampionStatDef } from '~/utils/scoreboard';
 import { tutorialEvent } from '~/utils/tutorial';
 
 const props = defineProps<{
@@ -341,360 +344,234 @@ const itemConfgEls = computed<IItemComponent[]>(() =>
 	}),
 );
 
-const hoveredRune = shallowRef<IChampionRune>();
+interface IChampionRuneSlot {
+	slotIndex: number;
+	name: string;
+	icon: string;
+	iconDimensions: 256 | 80 | 64;
+	slotName?: IRuneSlotName;
+	path?: IRunePathName;
+	isPrimary?: boolean;
+}
+
+interface IChampionRuneTooltip {
+	name: string;
+	description: string;
+	anyUnknownVariables?: number;
+}
+
+const hoveredRuneSlotIndex = shallowRef<number>();
 const hoveredRuneTooltip = useTemplateRef('championRuneTooltip');
 
-const { bind: bindRuneTooltipAttrs } = useHoverTooltip<IChampionRune | undefined>({
+const { bind: bindRuneTooltipAttrs } = useHoverTooltip<IChampionRuneSlot | undefined>({
 	el: hoveredRuneTooltip,
 	beforeShow(rune) {
 		return !!rune;
 	},
 	onShow(rune) {
-		hoveredRune.value = rune!;
+		hoveredRuneSlotIndex.value = rune!.slotIndex;
+	},
+	onHide() {
+		hoveredRuneSlotIndex.value = undefined;
 	},
 });
 
-interface IChampionRune {
-	name: string;
-	description: string;
-	anyUnknownVariables?: number;
-	icon: string;
-	iconDimensions: 256 | 80 | 64;
-}
-
-const championRunes = computed<(IChampionRune | undefined)[]>(() => {
+const championRunes = computed<(IChampionRuneSlot | undefined)[]>(() => {
 	const {
 		paths: { primary, primarySlots, secondary, secondarySlots },
-		shards,
 	} = props.value.runes.value;
 
-	let shardAnyUnknown = 0;
-	const shardDescriptions = Object.entries(shards).map(([shardSlot, shardValue]) => {
-		if (!shardValue) {
-			return 'unset';
-		}
-
-		const rune = (RUNES.shards[shardSlot as IRuneShardSlotName] as any)[shardValue as string];
-
-		const { replaced: stringtableVariableReplaced, unknownStringtableVariables: unknownSV } = replaceStringtableVariables(
-			TEXT.runes.shards.slotValues[shardValue as string]!.tooltipStats,
-			TEXT.stringtable,
-			props.value?.computed.variables.value.runes.shards[shardSlot as IRuneShardSlotName],
-		);
-
-		const { replaced, unknownVariables: unknownV } = replaceGameVariables(stringtableVariableReplaced, 'rune', {
-			rune,
-			damageSource: props.value,
-			dynamicVariables: props.value?.computed.variables.value.runes.shards[shardSlot as IRuneShardSlotName],
-		});
-
-		shardAnyUnknown ||= unknownSV.size || unknownV.length;
-
-		return replaced;
+	const slots: (IChampionRuneSlot | undefined)[] = [];
+	for (let i = 0; i < 4; i++) {
+		const slotName = primarySlots[i];
+		slots.push(slotName ? getRuneSlotMeta(slotName, i, primary, true, i) : undefined);
+	}
+	for (let i = 0; i < 2; i++) {
+		const slotName = secondary && secondarySlots[i];
+		slots.push(slotName ? getRuneSlotMeta(slotName, i, secondary, false, 4 + i) : undefined);
+	}
+	slots.push({
+		slotIndex: 6,
+		name: 'Rune shards',
+		icon: ICON_RUNE_SRC,
+		iconDimensions: 80,
 	});
-
-	return Array.from({ length: 4 }, (_, i) => primarySlots[i] && getRuneText(primarySlots[i], i, primary, true))
-		.concat(Array.from({ length: 2 }, (_, i) => secondary && secondarySlots[i] && getRuneText(secondarySlots[i], i, secondary, false)))
-		.concat([
-			{
-				name: 'Rune shards',
-				description: shardDescriptions.join('<br>'),
-				anyUnknownVariables: shardAnyUnknown,
-				icon: ICON_RUNE_SRC,
-				iconDimensions: 80,
-			},
-		]);
+	return slots;
 });
 
-function getRuneText(slotName: IRuneSlotName, slotNumber: number, path: IRunePathName, isPrimary: boolean): IChampionRune {
+function getRuneSlotMeta(slotName: IRuneSlotName, slotNumber: number, path: IRunePathName, isPrimary: boolean, slotIndex: number): IChampionRuneSlot {
 	const rune = RUNES.paths[path].slots[isPrimary ? slotNumber : RUNE_SLOT_NAME_TO_NUMBER[slotName]!]![slotName]!;
-	const { name, tooltipStats } = TEXT.runes.slots[slotName]!;
+	return {
+		slotIndex,
+		name: TEXT.runes.slots[slotName]!.name,
+		icon: `https://raw.communitydragon.org/${vMinor}/game/${rune.icon}`,
+		iconDimensions: slotNumber === 0 && isPrimary ? 256 : 64,
+		slotName,
+		path,
+		isPrimary,
+	};
+}
 
-	const icon = `https://raw.communitydragon.org/${vMinor}/game/${rune.icon}`;
+const hoveredRune = computed<IChampionRuneTooltip | undefined>(() => {
+	const slotIndex = hoveredRuneSlotIndex.value;
+	if (slotIndex === undefined) return undefined;
 
+	if (slotIndex === 6) {
+		const { shards } = props.value.runes.value;
+		let shardAnyUnknown = 0;
+		const shardDescriptions = Object.entries(shards).map(([shardSlot, shardValue]) => {
+			if (!shardValue) {
+				return 'unset';
+			}
+
+			const rune = (RUNES.shards[shardSlot as IRuneShardSlotName] as any)[shardValue as string];
+			const dynamicVariables = props.value?.computed.variables.value.runes.shards[shardSlot as IRuneShardSlotName];
+			const { replaced: stringtableVariableReplaced, unknownStringtableVariables: unknownSV } = replaceStringtableVariables(TEXT.runes.shards.slotValues[shardValue as string]!.tooltipStats, TEXT.stringtable, dynamicVariables);
+			const { replaced, unknownVariables: unknownV } = replaceGameVariables(stringtableVariableReplaced, 'rune', {
+				rune,
+				damageSource: props.value,
+				dynamicVariables,
+			});
+
+			shardAnyUnknown ||= unknownSV.size || unknownV.length;
+			return replaced;
+		});
+
+		return {
+			name: 'Rune shards',
+			description: shardDescriptions.join('<br>'),
+			anyUnknownVariables: shardAnyUnknown,
+		};
+	}
+
+	const slot = championRunes.value[slotIndex];
+	if (!slot?.slotName || !slot.path) return undefined;
+
+	const slotNumber = slot.isPrimary ? slotIndex : slotIndex - 4;
+	const rune = RUNES.paths[slot.path].slots[slot.isPrimary ? slotNumber : RUNE_SLOT_NAME_TO_NUMBER[slot.slotName]!]![slot.slotName]!;
+	const { name, tooltipStats } = TEXT.runes.slots[slot.slotName]!;
 	const { replaced: stringtableVariableReplaced, unknownStringtableVariables: unknownSV } = replaceStringtableVariables(tooltipStats, TEXT.stringtable);
-
 	const { replaced, unknownVariables: unknownV } = replaceGameVariables(stringtableVariableReplaced, 'rune', { rune, damageSource: props.value });
 
 	return {
 		name,
 		description: replaceGameIcons(replaced),
 		anyUnknownVariables: unknownSV.size || unknownV.length,
-		icon,
-		iconDimensions: slotNumber === 0 && isPrimary ? 256 : 64,
 	};
-}
+});
 
-const hoveredStat = shallowRef<IChampionStat>();
+const hoveredStatDef = shallowRef<IChampionStatDef>();
 const hoveredStatTooltip = useTemplateRef('championStatTooltip');
 
-const { bind: bindChampionStatTooltipAttrs } = useHoverTooltip<IChampionStat>({
+const { bind: bindChampionStatTooltipAttrs } = useHoverTooltip<IChampionStatDef>({
 	el: hoveredStatTooltip,
 	onShow(stat) {
-		hoveredStat.value = stat;
+		hoveredStatDef.value = stat;
+	},
+	onHide() {
+		hoveredStatDef.value = undefined;
 	},
 });
 
-interface IChampionStat {
+interface IChampionStatDisplay {
+	displayedValue: string;
+	hasBonus: number | boolean;
+}
+
+interface IChampionStatTooltip {
 	name: string;
-	iconTextureKey: keyof TUi['playerStats'];
 	description: string;
 	values: {
 		stat: IChampionStatName;
-		/** if not present, `CHAMPION_STAT_META[stat].name` will be used */
 		name?: string;
 		base?: number;
 		rawBonus: number;
 		bonus: number;
 		valueSuffix?: string;
 	}[];
-	displayedValue: string;
-	hasBonus: number | boolean;
 	bottomText?: string;
 }
 
-const minorStats = computed<IChampionStat[]>(() => {
-	const minorStats = [
-		{
-			name: 'Health | Resource Regeneration',
-			description:
-				'The amount of <scalehealth>Health</scalehealth> you regenerate over 5 seconds.<br/><br/>The amount of Ability resource you regenerate over 5 seconds (usually <scalemana>Mana</scalemana> or <scaleenergy>Energy</scaleenergy>).',
-			iconTextureKey: 'healthResourceRegen',
-			values: [
-				{
-					stat: 'hpRegen',
-					name: 'Health Regen',
-				},
-				{
-					stat: 'manaRegen',
-					name: 'Resource Regen',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.healShieldPower.name,
-			description: 'Increases the effectiveness of <healing>Heals</healing> and <shields>Shields</shields>.',
-			iconTextureKey: 'healShieldPower',
-			values: [
-				{
-					stat: 'healShieldPower',
-				},
-			],
-		},
-		{
-			name: 'Lethality | Armor Penetration',
-			description:
-				"Ignores an amount of your target's <scalearmor>Armor</scalearmor> when applying <physicaldamage>physical damage</physicaldamage>.<br><br><scalelethality>Lethality</scalelethality> ignores a flat amount, <scalelethality>Armor Penetration</scalelethality> ignores a percentage amount",
-			iconTextureKey: 'armorPen',
-			values: [
-				{
-					stat: 'lethality',
-				},
-				{
-					name: 'Armor Penetration',
-					stat: 'percentArmorPen',
-				},
-			],
-		},
-		{
-			name: 'Magic Penetration',
-			description: "Ignores an amount of your target's <scalemr>Magic Resist</scalemr> when applying <magicdamage>magic damage</magicdamage>.",
-			iconTextureKey: 'magicPen',
-			values: [
-				{
-					name: 'Flat Magic Penetration',
-					stat: 'flatMagicPen',
-				},
-				{
-					name: 'Magic Penetration',
-					stat: 'percentMagicPen',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.lifeSteal.name,
-			description: 'Returns a portion of the damage you deal with Attacks as <scalehealth>Health</scalehealth>.',
-			iconTextureKey: 'lifeSteal',
-			values: [
-				{
-					stat: 'lifeSteal',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.omnivamp.name,
-			description: 'Returns a portion of all damage you deal as <scalehealth>Health</scalehealth>.<br><br>Reduced to 20% effectiveness when dealing damage to minions or monsters.',
-			iconTextureKey: 'omnivamp',
-			values: [
-				{
-					stat: 'omnivamp',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.attackRange.name,
-			description: 'The distance at which you can Attack.',
-			iconTextureKey: 'attackRange',
-			values: [
-				{
-					stat: 'attackRange',
-					valueSuffix: 'units',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.tenacity.name,
-			description: 'Reduces the duration of crowd control debuffs, such as <keyword>Slows</keyword> and <keyword>Stuns</keyword>.<br><br>Does not affect <keyword>Airborne</keyword> and <keyword>Suppression</keyword>.',
-			iconTextureKey: 'tenacity',
-			values: [
-				{
-					stat: 'tenacity',
-				},
-			],
-		},
-	] as IChampionStat[];
+const ALL_STAT_DEFS = [...SCOREBOARD_MINOR_STAT_DEFS, ...SCOREBOARD_MAJOR_STAT_DEFS];
 
-	updateComputedStats(minorStats);
+const displayedStats = computed<Record<keyof TUi['playerStats'], IChampionStatDisplay>>(() => {
+	const stats = props.value.stats.value;
+	const formattedTotals = props.value.computed.formattedStatTotals.value;
+	const rv = {} as Record<keyof TUi['playerStats'], IChampionStatDisplay>;
 
-	return minorStats;
-});
+	for (let s = 0; s < ALL_STAT_DEFS.length; s++) {
+		const def = ALL_STAT_DEFS[s]!;
+		const key = def.iconTextureKey;
 
-const majorStats = computed<IChampionStat[]>(() => {
-	const majorStats = [
-		{
-			name: CHAMPION_STAT_META.attackDamage.name,
-			description: 'The amount of <physicaldamage>physical damage</physicaldamage> your Attack deal.<br><br>Also increases the amount of damage you deal with certain Abilities.',
-			iconTextureKey: 'attackDamage',
-			values: [
-				{
-					stat: 'attackDamage',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.abilityPower.name,
-			description: 'Increases the amount of damage you deal with most Abilities.',
-			iconTextureKey: 'abilityPower',
-			values: [
-				{
-					stat: 'abilityPower',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.armor.name,
-			description: 'Reduces the amount of <physicaldamage>physical damage</physicaldamage> you take.',
-			iconTextureKey: 'armor',
-			values: [
-				{
-					stat: 'armor',
-				},
-			],
-			bottomText: `You take <span class="${props.value.stats.value.bonus.armor > 0 ? 'total' : 'base'}">${Math.round(calculateResistPercentageReduction(props.value.stats.value.total.armor) * 100)}</span>% reduced physical damage.`,
-		},
-		{
-			name: CHAMPION_STAT_META.magicResist.name,
-			description: 'Reduces the amount of <magicdamage>magic damage</magicdamage> you take.',
-			iconTextureKey: 'magicResist',
-			values: [
-				{
-					stat: 'magicResist',
-				},
-			],
-			bottomText: `You take <span class="${props.value.stats.value.bonus.magicResist > 0 ? 'total' : 'base'}">${Math.round(calculateResistPercentageReduction(props.value.stats.value.total.magicResist) * 100)}</span>% reduced magic damage.`,
-		},
-		{
-			name: CHAMPION_STAT_META.attackSpeed.name,
-			description: 'Increases the rate at which you can Attack.<br><br>Ratio determines the effectiveness of bonus Attack Speed.',
-			iconTextureKey: 'attackSpeed',
-			values: [
-				{
-					stat: 'bonusAttackSpeedPercent',
-				},
-				{
-					name: 'Attacks per second',
-					stat: 'attackSpeed',
-				},
-				{
-					name: 'Ratio',
-					stat: 'attackSpeedRatio',
-				},
-			],
-			displayedValue: props.value.stats.value.total.attackSpeed.toFixed(2),
-		},
-		{
-			name: CHAMPION_STAT_META.abilityHaste.name,
-			description: 'Allows you to cast your Abilities more often',
-			iconTextureKey: 'abilityHaste',
-			values: [
-				{
-					name: 'Current Ability Haste',
-					stat: 'abilityHaste',
-				},
-			],
-			bottomText: `Equivalent to reducing your Ability cooldowns by <span class="${props.value.stats.value.bonus.abilityHaste > 0 ? 'total' : 'base'}">${Math.round(cooldownReductionPercentageFromHaste(props.value.stats.value.total.abilityHaste))}</span>%`,
-		},
-		{
-			name: CHAMPION_STAT_META.critChance.name,
-			description: 'Grants a change to deal 100% increased damage on each Attack.',
-			iconTextureKey: 'crit',
-			values: [
-				{
-					stat: 'critChance',
-				},
-			],
-		},
-		{
-			name: CHAMPION_STAT_META.moveSpeed.name,
-			description: 'The speed at which you travel.',
-			iconTextureKey: 'moveSpeed',
-			values: [
-				{
-					stat: 'moveSpeed',
-					valueSuffix: 'units per second',
-				},
-			],
-		},
-	] as IChampionStat[];
-
-	updateComputedStats(majorStats);
-
-	return majorStats;
-});
-
-function updateComputedStats(stats: IChampionStat[]) {
-	for (const championStat of stats) {
-		const displayedValue: string[] = [];
-
-		for (let i = 0; i <= championStat.values.length - 1; i++) {
-			const value = championStat.values[i]!;
-			const formattedTotal = props.value.computed.formattedStatTotals.value[value.stat];
-
-			displayedValue.push(`${formattedTotal}${CHAMPION_STAT_META[value.stat].isPercentage ? '%' : ''}`);
-			value.rawBonus = props.value.stats.value.bonus[value.stat];
-			/* this value is displayed for most stats except attack speed so it's fine to modify it for attack speed to properly detect if it's bonus even when crippled */
-			value.bonus = value.stat === 'attackSpeed' ? props.value.stats.value.variables.preCrippleBonusAS : formatChampionStatValue(value.stat, props.value.stats.value.bonus[value.stat]);
-
-			const baseValue = props.value.stats.value[value.stat === 'bonusAttackSpeedPercent' ? 'base' : 'baseOnLevel'][value.stat];
-			if (championStat.iconTextureKey === 'armor' || championStat.iconTextureKey === 'magicResist' || baseValue) {
-				value.base = formatChampionStatValue(value.stat, baseValue);
+		let displayedValue: string;
+		if (key === 'attackSpeed') {
+			displayedValue = stats.total.attackSpeed.toFixed(2);
+		} else if (def.values.length === 1) {
+			const statName = def.values[0]!.stat;
+			displayedValue = `${formattedTotals[statName]}${CHAMPION_STAT_META[statName].isPercentage ? '%' : ''}`;
+		} else {
+			const parts: string[] = [];
+			for (let i = 0; i < def.values.length; i++) {
+				const statName = def.values[i]!.stat;
+				parts.push(`${formattedTotals[statName]}${CHAMPION_STAT_META[statName].isPercentage ? '%' : ''}`);
 			}
+			displayedValue = parts.join(' | ');
 		}
 
-		championStat.hasBonus = championStat.iconTextureKey === 'attackSpeed' ? props.value.stats.value.bonus.bonusAttackSpeedPercent : championStat.values.some((statValue) => statValue.rawBonus);
+		let hasBonus: number | boolean = key === 'attackSpeed' ? stats.bonus.bonusAttackSpeedPercent : def.values.some((v) => stats.bonus[v.stat]);
 		/*
 		 * disable hasBonus styling when the total value has been reduced below base on level, even if it has total
 		 * necessary for armor & mr because their bonus values are multiplied by the shred and shown reduced in the tooltip, instead of being subtracted from like move speed/attack speed
 		 */
-		if (
-			(championStat.iconTextureKey === 'magicResist' || championStat.iconTextureKey === 'armor') &&
-			props.value.computed.formattedStatTotals.value[championStat.values[0]!.stat] < props.value.stats.value.baseOnLevel[championStat.values[0]!.stat]
-		) {
-			championStat.hasBonus = false;
+		if ((key === 'magicResist' || key === 'armor') && formattedTotals[def.values[0]!.stat] < stats.baseOnLevel[def.values[0]!.stat]) {
+			hasBonus = false;
 		}
-		championStat.displayedValue ||= displayedValue.join(' | ');
+
+		rv[key] = { displayedValue, hasBonus };
 	}
-}
+
+	return rv;
+});
+
+const hoveredStat = computed<IChampionStatTooltip | undefined>(() => {
+	const def = hoveredStatDef.value;
+	if (!def) return undefined;
+
+	const stats = props.value.stats.value;
+	const values = def.values.map((v) => {
+		const rawBonus = stats.bonus[v.stat];
+		/* this value is displayed for most stats except attack speed so it's fine to modify it for attack speed to properly detect if it's bonus even when crippled */
+		const bonus = v.stat === 'attackSpeed' ? stats.variables.preCrippleBonusAS : formatChampionStatValue(v.stat, rawBonus);
+		const baseValue = stats[v.stat === 'bonusAttackSpeedPercent' ? 'base' : 'baseOnLevel'][v.stat];
+		const entry: IChampionStatTooltip['values'][number] = {
+			stat: v.stat,
+			name: v.name,
+			valueSuffix: v.valueSuffix,
+			rawBonus,
+			bonus,
+		};
+		if (def.iconTextureKey === 'armor' || def.iconTextureKey === 'magicResist' || baseValue) {
+			entry.base = formatChampionStatValue(v.stat, baseValue);
+		}
+		return entry;
+	});
+
+	let bottomText: string | undefined;
+	if (def.iconTextureKey === 'armor') {
+		bottomText = `You take <span class="${stats.bonus.armor > 0 ? 'total' : 'base'}">${Math.round(calculateResistPercentageReduction(stats.total.armor) * 100)}</span>% reduced physical damage.`;
+	} else if (def.iconTextureKey === 'magicResist') {
+		bottomText = `You take <span class="${stats.bonus.magicResist > 0 ? 'total' : 'base'}">${Math.round(calculateResistPercentageReduction(stats.total.magicResist) * 100)}</span>% reduced magic damage.`;
+	} else if (def.iconTextureKey === 'abilityHaste') {
+		bottomText = `Equivalent to reducing your Ability cooldowns by <span class="${stats.bonus.abilityHaste > 0 ? 'total' : 'base'}">${Math.round(cooldownReductionPercentageFromHaste(stats.total.abilityHaste))}</span>%`;
+	}
+
+	return {
+		name: def.name,
+		description: def.description,
+		values,
+		bottomText,
+	};
+});
 
 const updateChampionHealth = useNumberInput(props.value.currentHealth, true, props.value.maxHealth, true);
 const updateChampionAbilityResource = useNumberInput(props.value.currentAbilityResource, true, props.value.maxAbilityResource, true);
@@ -1042,6 +919,8 @@ const manipulateOptions: Record<'moveUp' | 'moveDown' | 'changeGroup' | 'duplica
 };
 const manipulateValue = ref<string>();
 
+const manipulateSelectOptions = computed(() => Object.entries(manipulateOptions).map(([optionKey, { text, isDisabled }]) => [optionKey, toValue(text), toValue(isDisabled)] as [string, string, boolean]));
+
 function manipulateFromSelect(manipulateOption: string | undefined) {
 	manipulateOptions[manipulateOption as keyof typeof manipulateOptions].action();
 	nextTick(() => (manipulateValue.value = undefined));
@@ -1104,7 +983,7 @@ defineExpose({ el });
 		ref="el"
 		:id="`si-${value.id}`"
 		:data-scoreboard-item="value.listedChampion.value?.id || ''"
-		:style="`--damage-source-clr: ${value.color};`"
+		:style="scoreboardCardBgStyles(value.color)"
 		:class="{ highlighted: highlightedDamageSources.has(value.id) }"
 		@dblclick="doubleClickToggle"
 		@mouseenter="highlightedDamageSources.add(value.id)"
@@ -1157,7 +1036,7 @@ defineExpose({ el });
 					label="level"
 					:model-value="value.level.value as unknown as string"
 					class="select-champion-level"
-					:options="Array.from({ length: value.maxLevel.value }, (_, i) => [i + 1, `&nbsp;${i + 1}&nbsp;`])"
+					:options="getLevelOptions(value.maxLevel.value)"
 					@update:model-value="value.level.value = Number.parseInt($event!)"
 					:tooltip-trigger-attrs="levelSelectTriggerAttrs"
 				>
@@ -1232,14 +1111,7 @@ defineExpose({ el });
 				</span>
 				<Icon class="i-ph:trash" />
 			</button>
-			<VSelect
-				:id="`${idSuffix}-manipulate`"
-				:model-value="manipulateValue"
-				:options="Object.entries(manipulateOptions).map(([optionKey, { text, isDisabled }]) => [optionKey, text, toValue(isDisabled)])"
-				class="manipulate"
-				label="manipulate"
-				@update:model-value="manipulateFromSelect"
-			>
+			<VSelect :id="`${idSuffix}-manipulate`" :model-value="manipulateValue" :options="manipulateSelectOptions" class="manipulate" label="manipulate" @update:model-value="manipulateFromSelect">
 				<span class="pretend-ui-btn" title="manipulate">
 					<Icon class="i-ph:dots-three-bold" />
 				</span>
@@ -1274,14 +1146,14 @@ defineExpose({ el });
 			</section>
 			<section class="stats" :inert="value.isLoading.value" @dblclick.prevent="openDebugOnDblclick">
 				<h4>stats</h4>
-				<dl v-for="(stats, statKindIndex) in [minorStats, majorStats]" :key="statKindIndex">
-					<template v-for="stat in stats" :key="stat.name">
-						<dt v-bind="bindChampionStatTooltipAttrs(stat)">
+				<dl v-for="(stats, statKindIndex) in SCOREBOARD_STAT_GROUPS" :key="statKindIndex">
+					<template v-for="stat in stats" :key="stat.iconTextureKey">
+						<dt v-once v-bind="bindChampionStatTooltipAttrs(stat)">
 							<span>{{ stat.name }}</span>
-							<img v-bind="textureBgImageAttrs(UI.playerStats[stat.iconTextureKey]!, 20)" />
+							<img v-bind="stat.iconAttrs" />
 						</dt>
-						<dd :class="{ 'has-bonus': stat.hasBonus }" v-bind="bindChampionStatTooltipAttrs(stat)">
-							{{ stat.displayedValue }}
+						<dd :class="{ 'has-bonus': displayedStats[stat.iconTextureKey].hasBonus }" v-bind="bindChampionStatTooltipAttrs(stat)">
+							{{ displayedStats[stat.iconTextureKey].displayedValue }}
 						</dd>
 					</template>
 				</dl>
@@ -1360,17 +1232,12 @@ defineExpose({ el });
 							:width="imageSizes.ability"
 							:height="imageSizes.ability"
 							aria-hidden="true"
+							loading="lazy"
 							v-bind="bindChampionAbilityTooltipAttrs({ key: 'passive' })"
 						/>
 						<NuxtLink v-show="value.champion.value" class="wiki-link" :to="`https://wiki.leagueoflegends.com/en-us/${value.champion.value?.name.replaceAll(' ', '_')}`" target="_blank">wiki</NuxtLink>
 					</div>
-					<div
-						v-for="abilityKey in ['q', 'w', 'e', 'r'] satisfies INonPassiveAbilityKey[]"
-						:key="abilityKey"
-						:data-ability="abilityKey"
-						:data-level="value.abilityLevels.value[abilityKey]"
-						:class="{ disabled: value.computed.abilities.value[abilityKey][0]?.isDisabled }"
-					>
+					<div v-for="abilityKey in NON_PASSIVE_ABILITY_KEYS" :key="abilityKey" :data-ability="abilityKey" :data-level="value.abilityLevels.value[abilityKey]" :class="{ disabled: value.computed.abilities.value[abilityKey][0]?.isDisabled }">
 						<h5>{{ abilityKey.toUpperCase() }}</h5>
 						<img
 							v-show="!value.isLoading.value && value.champion.value"
@@ -1378,6 +1245,7 @@ defineExpose({ el });
 							:width="imageSizes.ability"
 							:height="imageSizes.ability"
 							aria-hidden="true"
+							loading="lazy"
 							v-bind="bindChampionAbilityTooltipAttrs({ key: abilityKey })"
 						/>
 						<VButtonRadiogroup
@@ -1385,11 +1253,7 @@ defineExpose({ el });
 							:id="`ability-${abilityKey}-${idSuffix}`"
 							v-model="value.abilityLevels.value[abilityKey]"
 							:label="`${abilityKey} level`"
-							:options="
-								Array.from({ length: value.maxAbilityLevels.value[abilityKey] }, (_, index) => ({
-									level: index + 1,
-								}))
-							"
+							:options="getAbilityLevelOptions(value.maxAbilityLevels.value[abilityKey])"
 							value-key="level"
 							:clear-value="0"
 							@option-right-click="(event: MouseEvent) => resetAbilityLevel(event, abilityKey)"
@@ -1457,15 +1321,7 @@ defineExpose({ el });
 			<div class="role-quest-dragons" :inert="value.isLoading.value">
 				<section ref="roleQuest" class="role-quest" data-text="role quest" @focusin="onRoleQuestFocusIn">
 					<h4>role quest</h4>
-					<VSelect
-						:id="`${idSuffix}-role-quest`"
-						:model-value="value.roleQuest.value"
-						:options="Object.keys(TEXT.roleQuests).map((role) => [role, role] as [IChampionRole, string])"
-						label="role quest"
-						clearable
-						@update:model-value="updateRoleQuest"
-						:tooltip-trigger-attrs="bindQuestTooltipAttrs()"
-					>
+					<VSelect :id="`${idSuffix}-role-quest`" :model-value="value.roleQuest.value" :options="ROLE_QUEST_OPTIONS" label="role quest" clearable @update:model-value="updateRoleQuest" :tooltip-trigger-attrs="bindQuestTooltipAttrs()">
 						<template v-if="value.roleQuest.value">
 							<img :src="`https://raw.communitydragon.org/${vMinor}/game/assets/ux/lol/rolequest_icon${value.roleQuest.value}_complete.png`" width="64" height="64" loading="lazy" aria-hidden="true" />
 							<img :src="`https://raw.communitydragon.org/${vMinor}/game/assets/ux/lol/rolequest_icon${value.roleQuest.value}32.png`" width="32" height="32" loading="lazy" aria-hidden="true" />
@@ -1616,7 +1472,7 @@ defineExpose({ el });
 		transition-property: grid-template-rows;
 		anchor-scope: all;
 		anchor-name: --scoreboard-item;
-		background: linear-gradient(var(--bg-direction, 90deg), oklch(from var(--damage-source-clr) l c h / 0.1), oklch(from var(--damage-source-clr) l c h / 0.1));
+		background: var(--card-bg);
 
 		@media (width < 512px) {
 			& {
@@ -1658,7 +1514,7 @@ defineExpose({ el });
 			@media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) {
 				& {
 					--at-apply: 'sticky inset-bs-0 z-10';
-					background: linear-gradient(var(--bg-direction, 90deg), oklch(from var(--damage-source-clr) l c h / 0.1), oklch(from var(--damage-source-clr) l c h / 0.1)), var(--mauve-bg);
+					background: inherit;
 				}
 			}
 
@@ -1678,27 +1534,7 @@ defineExpose({ el });
 		}
 
 		&.highlighted {
-			background: linear-gradient(
-				var(--bg-direction, 90deg),
-				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.35) 0%,
-				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.25) 12.5%,
-				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.2) 20%,
-				oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.15) 100%
-			);
-
-			@media ((((width < 1680px) and (width >= 1079px)) or (width < 840px)) and ((height < 660px) and (height >= 280px))) or ((width < 460px) and ((height < 800px) and (height >= 280px))) {
-				> .header {
-					background:
-						linear-gradient(
-							var(--bg-direction, 90deg),
-							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.35) 0%,
-							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.25) 12.5%,
-							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.2) 20%,
-							oklch(from var(--damage-source-clr) calc(l * 1.15) c h / 0.15) 100%
-						),
-						var(--mauve-bg);
-				}
-			}
+			background: linear-gradient(var(--bg-direction, 90deg), var(--card-hl-0) 0%, var(--card-hl-1) 12.5%, var(--card-hl-2) 20%, var(--card-hl-3) 100%);
 		}
 
 		> h3 {
