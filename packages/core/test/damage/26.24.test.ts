@@ -1403,3 +1403,252 @@ test('dmg mults block 17 | Corki passive (Hextech Munitions) & Runaan bolts', as
 		assertRoundedHit(lbSfRanduin.basicAttackVars.value.normal.physical + mRand + tRand, { floor: 337, round: 338 }, lbSfRanduin, 'Lich Bane + Shadowflame + E4 vs Randuin total');
 	});
 });
+
+test('dmg mults block 11 | Sundered Sky and Fiendhunter Bolts', async (t) => {
+	const neeko13: IOverrides<'Neeko'> = {
+		level: 13,
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+
+	const neeko18: IOverrides<'Neeko'> = {
+		...neeko13,
+		level: 18,
+	};
+
+	const randuinDummy: IOverrides<'TargetDummy'> = {
+		items: [ITEMS_BY_NAME.randuinsOmen],
+	};
+
+	const armor75Dummy: IOverrides<'TargetDummy'> = {
+		internalData: { armor: 75 } as IOverrides<'TargetDummy'>['internalData'],
+	};
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('11A | Sundered Sky (11-0 to 11-4)', async () => {
+		const { damageSource: plain } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.sunderedSky] }, 'TargetDummy');
+		assertItemDamage(plain, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 201, round: 202 }, '11-0 Sundered Sky plain');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertItemDamage(ie, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 370, round: 370 }, '11-1 Sundered Sky + IE plain');
+
+		const { damageSource: randuin } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.sunderedSky] }, 'TargetDummy', randuinDummy);
+		assertItemDamage(randuin, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 80, round: 81 }, '11-2 Sundered Sky vs Randuin');
+
+		const { damageSource: fullCrit } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan] }, 'TargetDummy');
+		assertItemDamage(fullCrit, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 201, round: 202 }, '11-3 Sundered Sky + 100% crit');
+
+		const { damageSource: fullCritIe } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{ ...neeko13, items: [ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan] },
+			'TargetDummy',
+		);
+		assertItemDamage(fullCritIe, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 370, round: 370 }, '11-4 Sundered Sky + IE + 100% crit');
+	});
+
+	await t.test('11B | Fiendhunter Bolts (11-5 to 11-11)', async () => {
+		const oBarrageOn = { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'>;
+		const oBarrageOff = { oBarrage: 0 } satisfies IInternalItemDataOf<'fiendhunterBolts'>;
+
+		const { damageSource: fhOff } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts], internalItemData: oBarrageOff }, 'TargetDummy');
+		assertItemDamage(fhOff, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 23 }, '11-5 CritStrikeTrueDamage with oBarrage off');
+
+		const { damageSource: fh } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts], internalItemData: oBarrageOn }, 'TargetDummy');
+		assertBasicAttackDamage(fh, { floor: { total: 120 }, round: { physical: 121, total: 121 } }, '11-5 Fiendhunter non-crit', 'normal');
+		assertBasicAttackDamage(fh, { floor: { total: 173 }, round: { physical: 151, true: 23, total: 173 } }, '11-5 Fiendhunter crit', 'crit');
+		assertItemDamage(fh, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 23 }, '11-5 CritStrikeTrueDamage');
+
+		const { damageSource: fhIe } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.infinityEdge], internalItemData: oBarrageOn }, 'TargetDummy');
+		assertBasicAttackDamage(fhIe, { floor: { total: 296 }, round: { physical: 297, total: 297 } }, '11-6 Fiendhunter + IE non-crit', 'normal');
+		assertBasicAttackDamage(fhIe, { floor: { total: 426 }, round: { physical: 371, true: 56, total: 426 } }, '11-6 Fiendhunter + IE crit', 'crit');
+		assertItemDamage(fhIe, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 56 }, '11-6 CritStrikeTrueDamage');
+
+		const { damageSource: fhRanduin } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts], internalItemData: oBarrageOn }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(fhRanduin, { floor: { total: 48 }, round: { physical: 48 } }, '11-7 Fiendhunter vs Randuin non-crit', 'normal');
+		assertBasicAttackDamage(fhRanduin, { floor: { total: 82 }, round: { physical: 60, true: 23 } }, '11-7 Fiendhunter vs Randuin crit', 'crit');
+		assertItemDamage(fhRanduin, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 23 }, '11-7 CritStrikeTrueDamage');
+
+		const { damageSource: fhArmor } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts], internalItemData: oBarrageOn }, 'TargetDummy', armor75Dummy);
+		assertBasicAttackDamage(fhArmor, { floor: { total: 68 }, round: { physical: 69, total: 69 } }, '11-8 Fiendhunter vs 75 armor non-crit', 'normal');
+		assertBasicAttackDamage(fhArmor, { floor: { total: 108 }, round: { physical: 86, true: 23, total: 109 } }, '11-8 Fiendhunter vs 75 armor crit', 'crit');
+
+		const horizonItems = [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.horizonFocus, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan];
+		const horizonData = { oBarrage: 1, hypershot: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts' | 'horizonFocus'>;
+		const { damageSource: fhHorizon } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: horizonItems, internalItemData: horizonData }, 'TargetDummy');
+		assertBasicAttackDamage(fhHorizon, { floor: { total: 190 }, round: { physical: 166, true: 25, total: 191 } }, '11-9 Fiendhunter + Horizon crit', 'crit');
+		assertBasicAttackDamage(fhHorizon, { floor: { total: 190 }, round: { physical: 166, true: 25, total: 191 } }, '11-9 Fiendhunter + Horizon average (100% crit)', 'average');
+		assertItemDamage(fhHorizon, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 25 }, '11-9 CritStrikeTrueDamage');
+
+		const { damageSource: fhHorizonRanduin } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: horizonItems, internalItemData: horizonData }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(fhHorizonRanduin, { floor: { total: 91 }, round: { physical: 66, true: 25 } }, '11-9 Fiendhunter + Horizon vs Randuin crit', 'crit');
+		assertItemDamage(fhHorizonRanduin, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 25 }, '11-9 Randuin CritStrikeTrueDamage');
+
+		const { damageSource: fhSf } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{ ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan], internalItemData: oBarrageOn },
+			'TargetDummy',
+			{ currentHealth: 394 },
+		);
+		assertBasicAttackDamage(fhSf, { round: { physical: 151, true: 27, total: 178 } }, '11-10 Fiendhunter + Shadowflame crit', 'crit');
+		assertItemDamage(fhSf, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 27 }, '11-10 CritStrikeTrueDamage');
+
+		const { damageSource: fhSs } = await setupDamagePair(fixture, 'Neeko', { ...neeko13, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.sunderedSky], internalItemData: oBarrageOn }, 'TargetDummy');
+		const firstStrike = itemVar(fhSs, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage');
+		const critTrue = itemVar(fhSs, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage');
+		assertRoundedHit(firstStrike, { round: 202 }, fhSs, '11-11 FirstStrikeDamage');
+		assertRoundedHit(critTrue, { round: 38 }, fhSs, '11-11 CritStrikeTrueDamage');
+		assertRoundedHit(firstStrike + critTrue, { floor: 239, round: 240 }, fhSs, '11-11 crit total');
+	});
+
+	await t.test('11C | Fiendhunter follow-ups (Hexoptics, Bloodsong, Shadowflame + Randuin)', async () => {
+		const { damageSource: hex } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neeko18,
+				items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.hexoptics],
+				internalItemData: { oBarrage: 1, magnification: 500, arcaneAim: 0 } satisfies IInternalItemDataOf<'fiendhunterBolts' | 'hexoptics'>,
+			},
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(hex, { floor: { total: 390 }, round: { physical: 344, true: 47, total: 391 } }, '11C A1 Hexoptics crit', 'crit');
+		assertItemDamage(hex, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 47 }, '11C A1 CritStrikeTrueDamage');
+
+		const { damageSource: hexBs } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neeko18,
+				roleQuest: 'support',
+				items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.hexoptics, ITEMS_BY_NAME.bloodsong],
+				internalItemData: { oBarrage: 1, magnification: 500, arcaneAim: 0, bloodsonged: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts' | 'hexoptics' | 'bloodsong'>,
+			},
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(hexBs, { round: { physical: 361, true: 49, total: 410 } }, '11C A2 2nd hit crit', 'crit');
+		assertItemDamage(hexBs, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 49 }, '11C A2 CritStrikeTrueDamage');
+		const hexBsHit1Phys = hexBs.basicAttackVars.value.crit.physical + itemVar(hexBs, ITEM_NAME_TO_ID.bloodsong, 'SpellbladeDamage');
+		assertRoundedHit(hexBsHit1Phys, { round: 456 }, hexBs, '11C A2 1st hit phys');
+		assertRoundedHit(hexBsHit1Phys + hexBs.basicAttackVars.value.crit.true, { round: 505 }, hexBs, '11C A2 1st hit total');
+
+		const { damageSource: bs } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neeko18,
+				roleQuest: 'support',
+				items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.bloodsong],
+				internalItemData: { oBarrage: 1, bloodsonged: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts' | 'bloodsong'>,
+			},
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(bs, { round: { physical: 190, true: 29, total: 219 } }, '11C A3 2nd hit crit', 'crit');
+		assertItemDamage(bs, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 29 }, '11C A3 CritStrikeTrueDamage');
+		const bsHit1Phys = bs.basicAttackVars.value.crit.physical + itemVar(bs, ITEM_NAME_TO_ID.bloodsong, 'SpellbladeDamage');
+		assertRoundedHit(bsHit1Phys, { round: 285 }, bs, '11C A3 1st hit phys');
+		assertRoundedHit(bsHit1Phys + bs.basicAttackVars.value.crit.true, { floor: 313, round: 314 }, bs, '11C A3 1st hit total');
+
+		const { damageSource: sfRanduin } = await setupDamagePair(
+			fixture,
+			'Neeko',
+			{
+				...neeko18,
+				items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.shadowflame],
+				internalItemData: { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'>,
+			},
+			'TargetDummy',
+			{ ...randuinDummy, currentHealth: 344 },
+		);
+		assertBasicAttackDamage(sfRanduin, { floor: { total: 103 }, round: { physical: 72, true: 31, total: 103 } }, '11C A4 Shadowflame + Randuin crit', 'crit');
+		assertItemDamage(sfRanduin, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 31 }, '11C A4 CritStrikeTrueDamage');
+	});
+});
+
+test('dmg mults block 12 | Fiora E2 and Essence Reaver', async (t) => {
+	const fioraBase: IOverrides<'Fiora'> = {
+		level: 18,
+		abilityLevels: { e: 1 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+
+	const randuinDummy: IOverrides<'TargetDummy'> = {
+		items: [ITEMS_BY_NAME.randuinsOmen],
+	};
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	function abilityVar(damageSource: DamageSource, abilityKey: 'e', variable: string): number {
+		return damageSource.computed.abilities.value[abilityKey][0]?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('12A | Fiora E2 forced crit, IE, Randuin, crit chance, and normal AA + Fiendhunter', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Fiora', fioraBase, 'TargetDummy');
+		assertAbilityDamage(bare, 'e', 'SecondAttackDamage', { floor: 212, round: 213 }, '12-0 Fiora E2 plain');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertAbilityDamage(ie, 'e', 'SecondAttackDamage', { floor: 332, round: 333 }, '12-1 Fiora E2 + IE plain');
+
+		const { damageSource: bareRanduin } = await setupDamagePair(fixture, 'Fiora', fioraBase, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(bareRanduin, 'e', 'SecondAttackDamage', { floor: 85, round: 85 }, '12-2 Fiora E2 vs Randuin');
+
+		const { damageSource: ieRanduin } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(ieRanduin, 'e', 'SecondAttackDamage', { floor: 133, round: 133 }, '12-3 Fiora E2 + IE vs Randuin');
+
+		const critItems = [ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan];
+		const { damageSource: critPlain } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: critItems }, 'TargetDummy');
+		assertAbilityDamage(critPlain, 'e', 'SecondAttackDamage', { floor: 212, round: 213 }, '12-4 Fiora E2 + 100% crit plain');
+
+		const { damageSource: critRanduin } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: critItems }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(critRanduin, 'e', 'SecondAttackDamage', { floor: 85, round: 85 }, '12-4 Fiora E2 + 100% crit vs Randuin');
+
+		const { damageSource: fh } = await setupDamagePair(
+			fixture,
+			'Fiora',
+			{
+				...fioraBase,
+				items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan],
+				internalItemData: { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'>,
+			},
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(fh, { round: { physical: 266, true: 40, total: 306 } }, '12-7 Fiora AA crit + Fiendhunter', 'crit');
+		assertItemDamage(fh, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 40 }, '12-7 CritStrikeTrueDamage');
+	});
+
+	await t.test('12B | Fiora E2 + Essence Reaver (12-8 to 12-12)', async () => {
+		const { damageSource: erPlain } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.essenceReaver] }, 'TargetDummy');
+		const sbEr = itemVar(erPlain, ITEM_NAME_TO_ID.essenceReaver, 'SpellbladeDamage');
+		assertRoundedHit(sbEr, { round: 165 }, erPlain, '12-8 ER SpellbladeDamage');
+		assertRoundedHit(erPlain.basicAttackVars.value.normal.physical + sbEr, { floor: 348, round: 348 }, erPlain, '12-8 normal AA + SB');
+		assertRoundedHit(abilityVar(erPlain, 'e', 'SecondAttackDamage') + sbEr, { floor: 457, round: 458 }, erPlain, '12-9 E2 + SB plain');
+
+		const { damageSource: erIePlain } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.essenceReaver, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		const sbErIe = itemVar(erIePlain, ITEM_NAME_TO_ID.essenceReaver, 'SpellbladeDamage');
+		assertRoundedHit(sbErIe, { round: 178 }, erIePlain, '12-10 ER + IE SpellbladeDamage');
+		assertRoundedHit(abilityVar(erIePlain, 'e', 'SecondAttackDamage') + sbErIe, { floor: 590, round: 590 }, erIePlain, '12-10 E2 + SB plain');
+
+		const { damageSource: erRanduin } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.essenceReaver] }, 'TargetDummy', randuinDummy);
+		assertRoundedHit(abilityVar(erRanduin, 'e', 'SecondAttackDamage') + itemVar(erRanduin, ITEM_NAME_TO_ID.essenceReaver, 'SpellbladeDamage'), { floor: 211, round: 211 }, erRanduin, '12-11 E2 + SB vs Randuin');
+
+		const { damageSource: erIeRanduin } = await setupDamagePair(fixture, 'Fiora', { ...fioraBase, items: [ITEMS_BY_NAME.essenceReaver, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertRoundedHit(abilityVar(erIeRanduin, 'e', 'SecondAttackDamage') + itemVar(erIeRanduin, ITEM_NAME_TO_ID.essenceReaver, 'SpellbladeDamage'), { floor: 266, round: 267 }, erIeRanduin, '12-12 E2 + SB vs Randuin');
+	});
+});
