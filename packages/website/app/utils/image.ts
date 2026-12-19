@@ -9,6 +9,7 @@ export function gameImageAttrs(data: IGameImageData, textureSize = 20) {
 				width: data[1],
 				height: data[2] ?? data[1],
 				loading: 'lazy' as const,
+				decoding: 'async' as const,
 			}
 		: textureBgImageAttrs(data, textureSize);
 }

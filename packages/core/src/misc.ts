@@ -1,7 +1,7 @@
 /*
  * this file shouldn't import anything from specifics in order to avoid circular imports as it's used throughout them
  */
-import { CHAMPION_IMAGES, CHAMPIONS, EFFECTS, ICON_ON_HIT_IMG, imgUrl, ITEMS, PATCH_VERSION, STAT_ICON, textureBgImageAttrs, UI, useChampion } from '@lolcalc/data';
+import { CHAMPION_IMAGES, CHAMPIONS, EFFECTS, getLoadedChampion, ICON_ON_HIT_IMG, imgUrl, ITEMS, PATCH_VERSION, STAT_ICON, textureBgImageAttrs, UI, useChampion } from '@lolcalc/data';
 import { ITEM_STAT_META } from '@lolcalc/data/meta.ts';
 import type { IChampionId } from '@lolcalc/data/types.js';
 import { AbilityType, CHAMPION_STAT_META, CUSTOM_EFFECT_IMAGES, ITEM_NAME_TO_ID } from '@lolcalc/shared';
@@ -67,8 +67,8 @@ export function replaceGameIcons(text: string, subpath?: string, addAlt = true):
 
 export type IGameImageData = [src: string, width: number, height?: number, abilityName?: string] | (ITexture & { abilityName?: string });
 
-/** @param imgIndex will be used for resolving champion ability image if it's an array */
-export async function gameAbilityImage(abilityId: IGameAbilityId, imgIndex?: number): Promise<IGameImageData> {
+/** synchronous counterpart to `gameAbilityImage`; returns `undefined` only when a champion JSON is not loaded yet */
+export function gameAbilityImageSync(abilityId: IGameAbilityId, imgIndex?: number): IGameImageData | undefined {
 	const imageAbilityId = abilityId.type === AbilityType.effect ? EFFECTS_META[abilityId.id].sourceAbility : abilityId;
 
 	if (!imageAbilityId) {
@@ -104,6 +104,29 @@ export async function gameAbilityImage(abilityId: IGameAbilityId, imgIndex?: num
 		}
 	}
 
+	const champion = getLoadedChampion(imageAbilityId.id);
+	if (!champion) {
+		return undefined;
+	}
+	const rawAbilityImage = champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.image;
+
+	return [
+		abilityImage(typeof rawAbilityImage === 'string' ? rawAbilityImage : (rawAbilityImage[imgIndex === undefined ? 0 : imgIndex] ?? rawAbilityImage[0]!), imageAbilityId.id),
+		abilityImageSize(imageAbilityId.id),
+		undefined,
+		champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.name,
+	];
+}
+
+/** @param imgIndex will be used for resolving champion ability image if it's an array */
+export async function gameAbilityImage(abilityId: IGameAbilityId, imgIndex?: number): Promise<IGameImageData> {
+	const syncResult = gameAbilityImageSync(abilityId, imgIndex);
+	if (syncResult) {
+		return syncResult;
+	}
+
+	const imageAbilityId = (abilityId.type === AbilityType.effect ? EFFECTS_META[abilityId.id].sourceAbility : abilityId) as Extract<IGameAbilityId, { type: 'champion' }>;
+	const { abilityImage, abilityImageSize } = CHAMPION_IMAGES;
 	const champion = await useChampion(imageAbilityId.id);
 	const rawAbilityImage = champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.image;
 

@@ -1,7 +1,7 @@
 import type { DamageSource, IDamageSource, IDamageSourceEffect } from '@lolcalc/core/DamageSource';
 import type { IEffectAbilityId, IGameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
-import { gameAbilityImage, replaceGameIcons } from '@lolcalc/core/misc';
+import { gameAbilityImage, gameAbilityImageSync, replaceGameIcons } from '@lolcalc/core/misc';
 import type { IGameImageData } from '@lolcalc/core/misc';
 import type { IEffectControlsProps, IExtraInactiveFn, IAbilityImgIndexGetter, IExtraOnValueUpdate, IGameAbilityData, ISelectEffectSourceProps } from '@lolcalc/core/specifics';
 import { AbilityType } from '@lolcalc/shared';
@@ -14,7 +14,7 @@ export function numberConfigEl<T extends IGameAbilityId>(
 	property: DataKeys<IGameAbilityData<T>>,
 	label: string,
 	min?: number,
-	max?: MaybeRef<number> | ((self: DamageSource) => Promise<MaybeRef<number>> | MaybeRef<number>),
+	max?: MaybeRef<number> | ((self: DamageSource) => Promise<number> | MaybeRef<number>),
 	step?: MaybeRef<number> | ((self: DamageSource) => MaybeRef<number>),
 	{
 		onUpdate,
@@ -31,12 +31,22 @@ export function numberConfigEl<T extends IGameAbilityId>(
 	} = {},
 ) {
 	return defineComponent<IExtraComponentProps>(
-		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
+		(props, ctx) => {
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
 
-			let localMax = max;
-			if (typeof localMax === 'function') {
-				localMax = await localMax(props.damageSource);
+			let localMax: MaybeRef<number | undefined>;
+			if (typeof max === 'function') {
+				const resolvedMax = max(props.damageSource);
+				if (resolvedMax instanceof Promise) {
+					localMax = shallowRef<number | undefined>();
+					resolvedMax.then((v) => {
+						(localMax as Ref<number>).value = v;
+					});
+				} else {
+					localMax = resolvedMax;
+				}
+			} else {
+				localMax = max;
 			}
 
 			let localStep = step;
@@ -50,7 +60,7 @@ export function numberConfigEl<T extends IGameAbilityId>(
 						() => [appliedEffect?.value?.data ?? props.damageSource.addEffect(abilityId).data, property as number]
 					: () => [props.damageSource[abilityId.type === AbilityType.champion ? 'internalData' : abilityId.type === AbilityType.dragon ? 'internalDragonData' : 'internalItemData'], property as string],
 				localStep === undefined || Number.isInteger(toValue(localStep)),
-				localMax,
+				localMax as MaybeRef<number> | undefined,
 			);
 			const usedNumberInput = function (event: Event) {
 				_usedNumberInput(event);
@@ -148,8 +158,8 @@ export function progressConfigEl<T extends IGameAbilityId>(
 	} = {},
 ) {
 	return defineComponent<IExtraComponentProps>(
-		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
+		(props, ctx) => {
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
 
 			const effectControlModel = effectControlsProps?.model ? computed(() => effectControlsProps.model!(props.damageSource)) : undefined;
 			function effectControlUpdateValue(val?: boolean | number) {
@@ -244,8 +254,8 @@ export function booleanConfigEl<T extends IGameAbilityId>(
 	} = {},
 ) {
 	return defineComponent<IExtraComponentProps>(
-		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, extraUpdateValue, appliedEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate, variantImgIndex });
+		(props, ctx) => {
+			const [imgSrc, stringifiedAbilityId, modelValue, extraUpdateValue, appliedEffect] = extraComponentData(abilityId, property, () => props.damageSource, { onUpdate, variantImgIndex });
 
 			const isInactive = inactive ? computed(() => inactive(props.damageSource)) : false;
 
@@ -340,8 +350,8 @@ export function enumConfigEl<T extends IGameAbilityId>(
 	} = {},
 ) {
 	return defineComponent<IExtraComponentProps>(
-		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { variantImgIndex, onUpdate });
+		(props, ctx) => {
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect] = extraComponentData(abilityId, property, () => props.damageSource, { variantImgIndex, onUpdate });
 
 			const selectEffectSourceInvalidMessage = selectEffectSourceProps?.invalidMessage && computed(() => appliedEffect?.value?.source.value && selectEffectSourceProps.invalidMessage(appliedEffect?.value?.source.value));
 			function updateEffectSource(value?: DamageSource) {
@@ -387,7 +397,7 @@ export function enumConfigEl<T extends IGameAbilityId>(
 	);
 }
 
-async function extraComponentData(
+function extraComponentData(
 	abilityId: IGameAbilityId,
 	property: PropertyKey,
 	getDamageSource: () => DamageSource,
@@ -398,7 +408,7 @@ async function extraComponentData(
 		onUpdate?: IExtraOnValueUpdate;
 		variantImgIndex?: IAbilityImgIndexGetter<any>;
 	} = {},
-): Promise<[imgSrc: MaybeRef<IGameImageData>, stringifiedAbilityId: string, value: ComputedRef<any>, updateValue: (value: any) => void, appliedEffect: ComputedRef<IDamageSourceEffect | undefined> | undefined, isEffect: boolean]> {
+): [imgSrc: MaybeRef<IGameImageData>, stringifiedAbilityId: string, value: ComputedRef<any>, updateValue: (value: any) => void, appliedEffect: ComputedRef<IDamageSourceEffect | undefined> | undefined, isEffect: boolean] {
 	const isEffect = abilityId.type === AbilityType.effect;
 	const appliedEffect = isEffect ? computed<IDamageSourceEffect | undefined>(() => getDamageSource()?.appliedEffects.value.find((effect) => effect.abilityId.id === abilityId.id)) : undefined;
 
@@ -406,16 +416,40 @@ async function extraComponentData(
 
 	let imgSrc: MaybeRef<IGameImageData>;
 	if (variantImgIndex) {
-		imgSrc = ref([] as unknown as IGameImageData);
+		const imgRef = shallowRef<IGameImageData>(['', 0]);
+		imgSrc = imgRef;
 		watch(
 			() => variantImgIndex[0](getDamageSource()),
-			(value) => {
-				gameAbilityImage(abilityId, variantImgIndex[1](value)).then((imgGameData) => ((imgSrc as Ref<IGameImageData>).value = imgGameData));
+			(value, _prev, onCleanup) => {
+				let cancelled = false;
+				onCleanup(() => {
+					cancelled = true;
+				});
+				const idx = variantImgIndex[1](value);
+				const syncImg = gameAbilityImageSync(abilityId, idx);
+				if (syncImg) {
+					imgRef.value = syncImg;
+				} else {
+					gameAbilityImage(abilityId, idx).then((imgGameData) => {
+						if (!cancelled) {
+							imgRef.value = imgGameData;
+						}
+					});
+				}
 			},
 			{ immediate: true },
 		);
 	} else {
-		imgSrc = await gameAbilityImage(abilityId);
+		const syncImg = gameAbilityImageSync(abilityId);
+		if (syncImg) {
+			imgSrc = syncImg;
+		} else {
+			const imgRef = shallowRef<IGameImageData>(['', 0]);
+			imgSrc = imgRef;
+			gameAbilityImage(abilityId).then((imgGameData) => {
+				imgRef.value = imgGameData;
+			});
+		}
 	}
 
 	return [

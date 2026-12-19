@@ -188,14 +188,12 @@ export const ITEM_COMPONENTS: Record<string, ISpecificComponents> = {
 		config: booleanConfigEl(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.zekesConvergence), 'fTempest', 'Frosfire Tempest', true, true),
 	},
 	...Object.fromEntries(
-		await Promise.all(
-			GRIEVOUS_WOUND_ITEMS.map(async (itemId): Promise<[string, ISpecificComponents]> => [
-				itemId,
-				{
-					config: booleanConfigEl(GameAbilityId.build(AbilityType.item, itemId), 'gWounds', 'Grievous Wounds', true, true),
-				},
-			]),
-		),
+		GRIEVOUS_WOUND_ITEMS.map((itemId): [string, ISpecificComponents] => [
+			itemId,
+			{
+				config: booleanConfigEl(GameAbilityId.build(AbilityType.item, itemId), 'gWounds', 'Grievous Wounds', true, true),
+			},
+		]),
 	),
 	[ITEM_NAME_TO_ID.redemption]: {
 		config: numberConfigEl(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.redemption), 'aLevel', 'Target ally level', CHAMPION_LEVEL.min, CHAMPION_LEVEL.topQuestMax),
