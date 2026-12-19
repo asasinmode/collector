@@ -154,6 +154,20 @@ async function promptEarlyAccessVersion(currentVersion: string, parsed: IEarlyAc
 	}
 }
 
+function runReleaseChecks(cwd: string) {
+	// Work around tinyexec@1.5.0 quoting bare command names on Windows, which breaks %~dp0 in corepack's pnpm.CMD shim.
+	const npmExecPath = process.env.npm_execpath;
+	if (npmExecPath && /\.(?:c|m)?js$/i.test(npmExecPath)) {
+		execFileSync(process.execPath, [npmExecPath, 'run', 'check:release'], { cwd, stdio: 'inherit' });
+		return;
+	}
+	if (npmExecPath) {
+		execFileSync(npmExecPath, ['run', 'check:release'], { cwd, stdio: 'inherit' });
+		return;
+	}
+	execFileSync('pnpm', ['run', 'check:release'], { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+}
+
 async function main() {
 	const args = process.argv.slice(2);
 	const noPush = args.includes('--no-push');
@@ -181,7 +195,10 @@ async function main() {
 		confirm: true,
 		noGitCheck,
 		printCommits: !earlyAccess,
-		execute: 'pnpm run check:release',
+		execute: (operation) => {
+			console.log('Executing script pnpm run check:release');
+			runReleaseChecks(operation.options.cwd);
+		},
 	};
 
 	await versionBump(options);
