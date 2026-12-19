@@ -32,7 +32,8 @@ const { reportAnIssue } = useReportIssueDialog();
 		}
 
 		&.warning {
-			--at-apply: 'b-amber-600 bg-amber-900/10 text-amber-400';
+			/* static amber-900/10 over --mauve-bg */
+			--at-apply: 'b-amber-600 bg-[#170d0b] text-amber-400';
 
 			&::after {
 				--at-apply: 'bg-amber-400';
@@ -48,7 +49,8 @@ const { reportAnIssue } = useReportIssueDialog();
 		}
 
 		&.error {
-			--at-apply: 'b-red-600 bg-red-900/10 text-red-400';
+			/* static red-900/10 over --mauve-bg */
+			--at-apply: 'b-red-600 bg-[#180a0d] text-red-400';
 
 			&::after {
 				--at-apply: 'bg-red-400';

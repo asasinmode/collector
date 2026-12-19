@@ -2876,7 +2876,8 @@ defineExpose({
 					}
 
 					&:nth-child(even) {
-						background-color: color-mix(in srgb, white 5%, var(--bg-clr));
+						/* static 5% white over --bg-clr (slate-950) */
+						background-color: #0f1224;
 					}
 				}
 
@@ -2886,7 +2887,7 @@ defineExpose({
 
 						input:not([type='checkbox']),
 						select {
-							--at-apply: 'ps-1.5 pe-1 leading-7 block-[--manipulate-btn-size] bg-black b b-op-70 b-[--type-clr]';
+							--at-apply: 'ps-1.5 pe-1 leading-7 block-[--manipulate-btn-size] bg-black b b-[--type-clr]/70';
 						}
 
 						input:not([type='checkbox']) {

@@ -17,35 +17,11 @@
 @layer page {
 	/* Atkinson Hyperlegible Next licensed under */
 	/* SIL Open Font License, Version 1.1 */
-	/* that can be found at /fonts/ofl.txt */
-	@font-face {
-		font-family: 'Atkinson Hyperlegible Next';
-		src: url('/fonts/AtkinsonHyperlegibleNext-Regular.ttf') format('truetype');
-		font-weight: 400;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'Atkinson Hyperlegible Next';
-		src: url('/fonts/AtkinsonHyperlegibleNext-Medium.ttf') format('truetype');
-		font-weight: 500;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'Atkinson Hyperlegible Next';
-		src: url('/fonts/AtkinsonHyperlegibleNext-Bold.ttf') format('truetype');
-		font-weight: 700;
-		font-style: normal;
-		font-display: swap;
-	}
-
+	/* that can be found at /fonts/OFL.txt */
 	@font-face {
 		font-family: 'Atkinson Hyperlegible Next Variable';
 		src: url('/fonts/AtkinsonHyperlegibleNext-VariableFont_wght.ttf') format('truetype');
-		font-weight: 100-900;
+		font-weight: 100 900;
 		font-style: normal;
 		font-display: swap;
 	}
@@ -66,13 +42,9 @@
 	}
 
 	body {
-		font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+		font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
 		min-block-size: 100%;
 		background-color: var(--mauve-bg);
-
-		@supports (font-variation-settings: 'wdth' 800) {
-			font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
-		}
 	}
 
 	#__nuxt {

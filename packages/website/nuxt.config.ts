@@ -15,6 +15,16 @@ export default defineNuxtConfig({
 		/* should be saved to remove when moving off of github pages */
 		ignore: ['/lolcalc/'],
 	},
+	hooks: {
+		'build:manifest'(manifest) {
+			/* avoid emitting <link rel="prefetch" as="image"> for lazy-loaded .webp screenshots (e.g. /guide) */
+			for (const entry of Object.values(manifest)) {
+				if (entry.assets?.length) {
+					entry.assets = entry.assets.filter((asset) => !asset.endsWith('.webp'));
+				}
+			}
+		},
+	},
 	vite: {
 		build: {
 			target: 'esnext',
@@ -58,16 +68,17 @@ export default defineNuxtConfig({
 			transformer: 'lightningcss',
 			lightningcss: {
 				/* most advanced used feature [field-sizing](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/field-sizing#specifications)
+				 * lightningcss encodes target versions as (major << 16) | (minor << 8) | patch.
 				 * `app.vue` has a `CSS.supports` check for some of the things the targets listed here should support and shows an alert if the requirements aren't met. Make sure to keep it in sync if any targets change */
 				targets: {
-					chrome: 125,
-					edge: 125,
-					firefox: 152,
-					opera: 111,
-					safari: 26,
-					android: 125,
-					samsung: 27,
-					ios_saf: 26,
+					chrome: 125 << 16,
+					edge: 125 << 16,
+					firefox: 152 << 16,
+					opera: 111 << 16,
+					safari: 26 << 16,
+					android: 125 << 16,
+					samsung: 27 << 16,
+					ios_saf: 26 << 16,
 				},
 				/* nesting, logical properties https://github.com/parcel-bundler/lightningcss/blob/master/node/flags.js */
 				exclude: 1 + 2 ** 19,

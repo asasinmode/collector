@@ -602,7 +602,8 @@ defineExpose({
 
 				&:nth-last-of-type(-n + 2) {
 					> button:last-child:after {
-						--at-apply: 'absolute pointer-events-none content-empty h-px start-[calc(var(--selected-path-width)_+_var(--selected-path-to-options-gap))] end-0 top-0 -translate-y-1/2 bg-yellow-800/60';
+						/* static yellow-800/60 over --cyan-bg */
+						--at-apply: 'absolute pointer-events-none content-empty h-px start-[calc(var(--selected-path-width)_+_var(--selected-path-to-options-gap))] end-0 top-0 -translate-y-1/2 bg-[#513c17]';
 					}
 				}
 
