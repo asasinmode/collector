@@ -1,6 +1,6 @@
 import type { TUi } from '@lolcalc/data';
 import { TEXT, textureBgImageAttrs, UI } from '@lolcalc/data';
-import type { IChampionStatName, INonPassiveAbilityKey } from '@lolcalc/shared';
+import type { IChampionStatName } from '@lolcalc/shared';
 import { CHAMPION_STAT_META } from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types';
 
@@ -137,7 +137,6 @@ export const SCOREBOARD_MAJOR_STAT_DEFS: IChampionStatDef[] = [
 ];
 
 export const SCOREBOARD_STAT_GROUPS: IChampionStatDef[][] = [SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_MAJOR_STAT_DEFS];
-export const NON_PASSIVE_ABILITY_KEYS: INonPassiveAbilityKey[] = ['q', 'w', 'e', 'r'];
 export const ROLE_QUEST_OPTIONS: [IChampionRole, string][] = Object.keys(TEXT.roleQuests).map((role) => [role as IChampionRole, role]);
 
 const levelOptionsCache = new Map<number, [number, string][]>();

@@ -17,7 +17,7 @@ import { ALL_DRAGON_NAMES, CHAMPION_IMAGES, ICON_GOLD, ICON_RUNE_SRC, imgUrl, MI
 import { SHAPESHIFTING_CHAMPION_IDS } from '@lolcalc/data/meta';
 import type { IChampionId, IDragonName, IItem, IRunePathName, IRuneShardSlotName, IRuneSlotName } from '@lolcalc/data/types';
 import type { EffectObjectName, IChampionAbilityKey, IChampionStatName, INonPassiveAbilityKey } from '@lolcalc/shared';
-import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, CHAMPION_STAT_META } from '@lolcalc/shared';
+import { AbilityType, ALL_CHAMPION_ABILITY_KEYS, CHAMPION_STAT_META, NON_PASSIVE_ABILITY_KEYS } from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import { toValue } from 'vue';
@@ -28,7 +28,7 @@ import { ITEM_COMPONENTS } from '~/components/Item';
 import { scoreboardCardBgStyles } from '~/utils/color';
 import { LoadingConfigEl } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
-import { getAbilityLevelOptions, getLevelOptions, NON_PASSIVE_ABILITY_KEYS, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
+import { getAbilityLevelOptions, getLevelOptions, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
 import type { IChampionStatDef } from '~/utils/scoreboard';
 import { tutorialEvent } from '~/utils/tutorial';
 
