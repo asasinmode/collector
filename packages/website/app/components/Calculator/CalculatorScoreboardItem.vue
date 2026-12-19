@@ -113,7 +113,7 @@ const runePathPrimary = computed(() => {
 			pathName,
 		};
 	}
-	return undefined;
+	return;
 });
 
 const runePathSecondary = computed(() => {
@@ -127,7 +127,6 @@ const runePathSecondary = computed(() => {
 			name,
 		};
 	}
-	return undefined;
 });
 
 const areRunesInvalid = computed(() => (enableRunePaths.value ? props.value.runesInvalid.value : props.value.runeShardsInvalid.value));
@@ -410,7 +409,7 @@ function getRuneSlotMeta(slotName: IRuneSlotName, slotNumber: number, path: IRun
 
 const hoveredRune = computed<IChampionRuneTooltip | undefined>(() => {
 	const slotIndex = hoveredRuneSlotIndex.value;
-	if (slotIndex === undefined) return undefined;
+	if (slotIndex === undefined) return;
 
 	if (slotIndex === 6) {
 		const { shards } = props.value.runes.value;
@@ -441,7 +440,7 @@ const hoveredRune = computed<IChampionRuneTooltip | undefined>(() => {
 	}
 
 	const slot = championRunes.value[slotIndex];
-	if (!slot?.slotName || !slot.path) return undefined;
+	if (!slot?.slotName || !slot.path) return;
 
 	const slotNumber = slot.isPrimary ? slotIndex : slotIndex - 4;
 	const rune = RUNES.paths[slot.path].slots[slot.isPrimary ? slotNumber : RUNE_SLOT_NAME_TO_NUMBER[slot.slotName]!]![slot.slotName]!;
@@ -531,7 +530,7 @@ const displayedStats = computed<Record<keyof TUi['playerStats'], IChampionStatDi
 
 const hoveredStat = computed<IChampionStatTooltip | undefined>(() => {
 	const def = hoveredStatDef.value;
-	if (!def) return undefined;
+	if (!def) return;
 
 	const stats = props.value.stats.value;
 	const values = def.values.map((v) => {

@@ -139,7 +139,7 @@ export const SCOREBOARD_MAJOR_STAT_DEFS: IChampionStatDef[] = [
 export const SCOREBOARD_STAT_GROUPS: IChampionStatDef[][] = [SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_MAJOR_STAT_DEFS];
 export const ROLE_QUEST_OPTIONS: [IChampionRole, string][] = Object.keys(TEXT.roleQuests).map((role) => [role as IChampionRole, role]);
 
-export const LEVEL_OPTIONS_20: [number, string][] = Array.from({ length: 20 }, (_, i) => [i + 1, `&nbsp;${i + 1}&nbsp;`]);
+export const LEVEL_OPTIONS_20: [number, string][] = Array.from({ length: 20 }, (_, i) => [i + 1, `\u00a0${i + 1}\u00a0`]);
 export const LEVEL_OPTIONS_18: [number, string][] = LEVEL_OPTIONS_20.slice(0, 18);
 
 const ALL_ABILITY_LEVEL_OPTIONS = Array.from({ length: 6 }, (_, i) => ({ level: i + 1 }));
