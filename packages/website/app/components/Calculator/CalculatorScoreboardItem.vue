@@ -25,7 +25,7 @@ import type { IScoreboardItemChampionAbilityTooltipShowData } from '@/utils/type
 import { getChampionConfigComponents } from '~/components/Champion';
 import { DRAGON_COMPONENTS } from '~/components/Dragon';
 import { ITEM_COMPONENTS } from '~/components/Item';
-import { scoreboardCardBgStyles } from '~/utils/color';
+import { scoreboardItemBgStyles } from '~/utils/color';
 import { LoadingConfigEl } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
 import { getAbilityLevelOptions, LEVEL_OPTIONS_18, LEVEL_OPTIONS_20, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
@@ -979,7 +979,7 @@ defineExpose({ el });
 		ref="el"
 		:id="`si-${value.id}`"
 		:data-scoreboard-item="value.listedChampion.value?.id || ''"
-		:style="scoreboardCardBgStyles(value.color)"
+		:style="scoreboardItemBgStyles(value.color)"
 		:class="{ highlighted: highlightedDamageSources.has(value.id) }"
 		@dblclick="doubleClickToggle"
 		@mouseenter="highlightedDamageSources.add(value.id)"

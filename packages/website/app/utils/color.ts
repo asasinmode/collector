@@ -37,11 +37,8 @@ function blendHex(fg: [number, number, number], bg: [number, number, number], al
 const MAUVE_BG_SRGB = oklchToSrgb(0.145, 0.008, 326);
 const cardBgStyleCache = new Map<string, string>();
 
-/**
- * Pre-blends a DamageSource `oklch(...)` palette color over static `--mauve-bg` into opaque hex
- * custom properties, avoiding runtime `oklch(from ...)` evaluation and alpha compositing on scoreboard cards.
- */
-export function scoreboardCardBgStyles(damageSourceColor: string): string {
+/** Pre-blends a DamageSource `oklch(...)` palette color over static `--mauve-bg` into opaque hex custom properties, avoiding runtime `oklch(from ...)` evaluation and alpha compositing on scoreboard cards. */
+export function scoreboardItemBgStyles(damageSourceColor: string): string {
 	const cached = cardBgStyleCache.get(damageSourceColor);
 	if (cached) return cached;
 
