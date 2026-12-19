@@ -3670,12 +3670,12 @@ export const ITEM_SPECIFICS = {
 				Heal: [],
 			},
 			calculate(self) {
-				const baseMelee = itemVariableValue('MeleeItemCalcValue', {
+				const baseMelee = itemVariableValue('HealADSplit', {
 					item: ITEMS_BY_NAME.sunderedSky,
 					damageSource: self,
 					isRanged: false,
 				});
-				const baseRanged = itemVariableValue('RangedItemCalcValue', {
+				const baseRanged = itemVariableValue('HealADSplit', {
 					item: ITEMS_BY_NAME.sunderedSky,
 					damageSource: self,
 					isRanged: true,
