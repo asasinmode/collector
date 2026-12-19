@@ -353,36 +353,69 @@ const {
 		hoveredItemShowMasterwork.value = showMasterwork;
 		if (event instanceof PointerEvent) {
 			itemTooltipAnchor = trigger;
-			trigger.addEventListener('mousemove', updateTooltipPosition, { passive: true });
-			updateTooltipPosition(event, false);
-		} else {
-			/* no cursor to follow, but --height is still needed */
-			nextTick(updateTooltipHeight);
+			trigger.addEventListener('mousemove', onTooltipMousemove, { passive: true });
+			updateTooltipPosition(event, true);
 		}
+		nextTick(() => updateTooltipHeight());
 	},
 	onHide() {
-		itemTooltipAnchor?.removeEventListener('mousemove', updateTooltipPosition);
+		itemTooltipAnchor?.removeEventListener('mousemove', onTooltipMousemove);
+		cancelTooltipPositionRaf();
 		removeItemTooltipViewListeners();
 		itemTooltipAnchor = undefined;
 	},
 });
 
-function updateTooltipHeight(event?: ToggleEvent) {
-	if (!event || event.newState === 'open') {
-		itemTooltip.value?.style.setProperty('--height', `${itemTooltip.value.clientHeight}px`);
+let pendingTooltipPos: [x: number, y: number] | undefined;
+let tooltipPosRafId: number | undefined;
+
+function cancelTooltipPositionRaf() {
+	if (tooltipPosRafId !== undefined) {
+		cancelAnimationFrame(tooltipPosRafId);
+		tooltipPosRafId = undefined;
+	}
+	pendingTooltipPos = undefined;
+}
+
+function flushTooltipPosition() {
+	tooltipPosRafId = undefined;
+	const pos = pendingTooltipPos;
+	const el = itemTooltip.value;
+	if (pos && el) {
+		el.style.setProperty('--left', `${pos[0] + 10}px`);
+		el.style.setProperty('--top', `${pos[1] + 10}px`);
 	}
 }
 
-function updateTooltipPosition(event: MouseEvent | TouchEvent, updateHeight = true) {
+function updateTooltipHeight(event?: ToggleEvent) {
+	const el = itemTooltip.value;
+	if (!el || (event ? event.newState !== 'open' : !el.matches(':popover-open'))) return;
+	el.style.setProperty('--height', `${el.clientHeight}px`);
+}
+
+function onTooltipMousemove(event: MouseEvent) {
+	updateTooltipPosition(event, false);
+}
+
+function updateTooltipPosition(event: MouseEvent | TouchEvent, immediate = false) {
 	if (!isTooltipPinned.value) {
 		const { clientX, clientY } = 'touches' in event ? (event.touches[0] ?? {}) : event;
-		clientX !== undefined && itemTooltip.value!.style.setProperty('--left', `${clientX + 10}px`);
-		clientY !== undefined && itemTooltip.value!.style.setProperty('--top', `${clientY + 10}px`);
-		updateHeight && updateTooltipHeight();
+		if (clientX !== undefined && clientY !== undefined) {
+			pendingTooltipPos = [clientX, clientY];
+			if (immediate) {
+				if (tooltipPosRafId !== undefined) {
+					cancelAnimationFrame(tooltipPosRafId);
+					tooltipPosRafId = undefined;
+				}
+				flushTooltipPosition();
+			} else if (tooltipPosRafId === undefined) {
+				tooltipPosRafId = requestAnimationFrame(flushTooltipPosition);
+			}
+		}
 	}
 }
 
-watch([isTooltipExpanded, itemHoverTooltipView], () => nextTick(updateTooltipHeight));
+watch([isTooltipExpanded, itemHoverTooltipView], () => nextTick(() => updateTooltipHeight()));
 
 const buildsIntoMoreList = useTemplateRef('buildsIntoMoreList');
 
@@ -403,6 +436,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+	cancelTooltipPositionRaf();
+	itemTooltipAnchor?.removeEventListener('mousemove', onTooltipMousemove);
 	window.removeEventListener('resize', updateBuildsIntoButtonsNumber);
 });
 

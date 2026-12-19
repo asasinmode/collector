@@ -118,15 +118,9 @@ defineExpose({
 		<ul :data-longest-name="longestName">
 			<li v-for="champion in computedChampions" :key="champion.id" :class="{ selected: selectedChampionId === champion.id }">
 				<button @click="(selectedChampionId = champion.id) && vDialog?.close()">
-					<img
-						:title="champion.name"
-						:src="championImages[champion.id][0]"
-						:style="`background-image: url(${championImages[champion.id][0]})`"
-						:width="championImages[champion.id][1]"
-						:height="championImages[champion.id][1]"
-						aria-hidden="true"
-						loading="lazy"
-					/>
+					<span>
+						<img :title="champion.name" :src="championImages[champion.id][0]" :width="championImages[champion.id][1]" :height="championImages[champion.id][1]" aria-hidden="true" loading="lazy" />
+					</span>
 					{{ champion.name }}
 				</button>
 			</li>
@@ -246,18 +240,17 @@ defineExpose({
 						}
 					}
 
-					> img {
-						--at-apply: 'b b-neutral-600 aspect-1 size-[--img-size] mx-[--img-mx] mb-1';
-						object-fit: none;
-						object-position: 100px 100px;
-						background-repeat: no-repeat;
-						background-size: 108%;
-						background-position: center;
+					> span {
+						--at-apply: 'b b-neutral-600 aspect-1 size-[--img-size] mx-[--img-mx] mb-1 of-hidden block';
+
+						> img {
+							--at-apply: 'size-full scale-108';
+						}
 					}
 
 					&:hover,
 					&:focus-visible {
-						> img {
+						> span > img {
 							--at-apply: 'brightness-115';
 						}
 					}
@@ -266,7 +259,7 @@ defineExpose({
 				&.selected > button {
 					--at-apply: 'of-visible';
 
-					> img {
+					> span > img {
 						--at-apply: 'saturate-0';
 					}
 

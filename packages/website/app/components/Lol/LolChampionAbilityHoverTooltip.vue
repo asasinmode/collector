@@ -94,6 +94,7 @@ defineExpose({ el });
 			:width="abilitySize"
 			:height="abilitySize"
 			aria-hidden="true"
+			loading="lazy"
 		/>
 		<h5
 			class="game-description"

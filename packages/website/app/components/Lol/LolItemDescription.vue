@@ -120,6 +120,7 @@ defineExpose({ header });
 					:width="typeof icon === 'string' ? 20 : icon[1]"
 					:height="typeof icon === 'string' ? 20 : (icon[2] ?? icon[1])"
 					aria-hidden="true"
+					loading="lazy"
 				/>
 				<span :data-increased="hoverTooltip && isInventoryView && increasedBy ? '' : undefined"> {{ hoverTooltip && isInventoryView ? totalValue : baseValue }} </span>{{ ITEM_STAT_META[statName].isPercentage ? '%' : '' }}
 				<span>{{ ITEM_STAT_META[statName].name }}</span>
