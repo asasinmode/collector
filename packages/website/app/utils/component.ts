@@ -32,7 +32,7 @@ export function numberConfigEl<T extends IGameAbilityId>(
 ) {
 	return defineComponent<IExtraComponentProps>(
 		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, props.damageSource, { onUpdate });
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
 
 			let localMax = max;
 			if (typeof localMax === 'function') {
@@ -48,7 +48,7 @@ export function numberConfigEl<T extends IGameAbilityId>(
 				abilityId.type === AbilityType.effect
 					? /* effect components are displayed in effects dialog even when not present on damage source so they should handle adding themselves onto it when changed */
 						() => [appliedEffect?.value?.data ?? props.damageSource.addEffect(abilityId).data, property as number]
-					: [props.damageSource[abilityId.type === AbilityType.champion ? 'internalData' : abilityId.type === AbilityType.dragon ? 'internalDragonData' : 'internalItemData'], property as string],
+					: () => [props.damageSource[abilityId.type === AbilityType.champion ? 'internalData' : abilityId.type === AbilityType.dragon ? 'internalDragonData' : 'internalItemData'], property as string],
 				localStep === undefined || Number.isInteger(toValue(localStep)),
 				localMax,
 			);
@@ -57,9 +57,11 @@ export function numberConfigEl<T extends IGameAbilityId>(
 				onUpdate?.(modelValue.value, props.damageSource);
 			};
 
-			const effectControlModel = effectControlsProps?.model?.(props.damageSource);
+			const effectControlModel = effectControlsProps?.model ? computed(() => effectControlsProps.model!(props.damageSource)) : undefined;
 			function effectControlUpdateValue(val?: boolean | number) {
-				effectControlModel!.value = val;
+				if (effectControlModel?.value) {
+					effectControlModel.value.value = val;
+				}
 			}
 			function effectControlRefresh(isSourceChange = false) {
 				effectControlsProps?.refresh(props.damageSource, isSourceChange);
@@ -105,7 +107,7 @@ export function numberConfigEl<T extends IGameAbilityId>(
 					effectControlsProps
 						? {
 								default: () => [
-									createEffectControls(props.idSuffix, effectControlModel?.value, effectControlUpdateValue, effectControlRefresh, ctx.slots, isEffect, effectControlSnapshot.value),
+									createEffectControls(props.idSuffix, effectControlModel?.value?.value, effectControlUpdateValue, effectControlRefresh, ctx.slots, isEffect, effectControlSnapshot.value),
 									selectEffectSourceInvalidMessage && createSelectEffectSource(props.idSuffix, appliedEffect?.value?.source.value, updateEffectSource, selectEffectSourceInvalidMessage),
 								],
 							}
@@ -147,11 +149,13 @@ export function progressConfigEl<T extends IGameAbilityId>(
 ) {
 	return defineComponent<IExtraComponentProps>(
 		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, props.damageSource, { onUpdate });
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect, isEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate });
 
-			const effectControlModel = effectControlsProps?.model?.(props.damageSource);
+			const effectControlModel = effectControlsProps?.model ? computed(() => effectControlsProps.model!(props.damageSource)) : undefined;
 			function effectControlUpdateValue(val?: boolean | number) {
-				effectControlModel!.value = val;
+				if (effectControlModel?.value) {
+					effectControlModel.value.value = val;
+				}
 			}
 			function effectControlRefresh(isSourceChange = false) {
 				effectControlsProps?.refresh(props.damageSource, isSourceChange);
@@ -175,7 +179,7 @@ export function progressConfigEl<T extends IGameAbilityId>(
 
 			const tooltipTriggerAttrs = typeof props.tooltipTriggerAttrs === 'function' ? props.tooltipTriggerAttrs(abilityId, () => ({ damageSource: props.overrideDamageSource })) : props.tooltipTriggerAttrs;
 
-			const isInactive = computed(() => inactive?.(props.damageSource) || (!isEffect && effectControlsProps && !effectControlModel?.value ? true : undefined));
+			const isInactive = computed(() => inactive?.(props.damageSource) || (!isEffect && effectControlsProps && !effectControlModel?.value?.value ? true : undefined));
 
 			const computedLabel = computeLabel(label, abilityId);
 			const dataEffectOnTarget = computedLabel.includes('on target');
@@ -199,7 +203,7 @@ export function progressConfigEl<T extends IGameAbilityId>(
 					effectControlsProps
 						? {
 								default: () => [
-									createEffectControls(props.idSuffix, effectControlModel?.value, effectControlUpdateValue, effectControlRefresh, ctx.slots, isEffect, effectControlSnapshot.value),
+									createEffectControls(props.idSuffix, effectControlModel?.value?.value, effectControlUpdateValue, effectControlRefresh, ctx.slots, isEffect, effectControlSnapshot.value),
 									selectEffectSourceInvalidMessage && createSelectEffectSource(props.idSuffix, appliedEffect?.value?.source.value, updateEffectSource, selectEffectSourceInvalidMessage),
 								],
 							}
@@ -241,13 +245,19 @@ export function booleanConfigEl<T extends IGameAbilityId>(
 ) {
 	return defineComponent<IExtraComponentProps>(
 		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, extraUpdateValue, appliedEffect] = await extraComponentData(abilityId, property, props.damageSource, { onUpdate, variantImgIndex });
+			const [imgSrc, stringifiedAbilityId, modelValue, extraUpdateValue, appliedEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { onUpdate, variantImgIndex });
 
 			const isInactive = inactive ? computed(() => inactive(props.damageSource)) : false;
 
 			/* kind of unusual but works for the things that use it atm (bloodmail, akali) */
-			const effectControlModel = effectControlsProps?.model?.(props.damageSource);
-			const updateValue = effectControlModel ? (value?: boolean | number) => (effectControlModel.value = value) : extraUpdateValue;
+			const effectControlModel = effectControlsProps?.model ? computed(() => effectControlsProps.model!(props.damageSource)) : undefined;
+			const updateValue = effectControlModel
+				? (value?: boolean | number) => {
+						if (effectControlModel.value) {
+							effectControlModel.value.value = value;
+						}
+					}
+				: extraUpdateValue;
 			function effectControlRefresh(isSourceChange = false) {
 				effectControlsProps?.refresh(props.damageSource, isSourceChange);
 			}
@@ -264,7 +274,7 @@ export function booleanConfigEl<T extends IGameAbilityId>(
 				}
 			}
 
-			const computedValue = computed(() => effectControlModel?.value ?? modelValue.value);
+			const computedValue = computed(() => (effectControlModel ? effectControlModel.value?.value : modelValue.value));
 
 			const tooltipTriggerAttrs = typeof props.tooltipTriggerAttrs === 'function' ? props.tooltipTriggerAttrs(abilityId, () => ({ damageSource: props.overrideDamageSource })) : props.tooltipTriggerAttrs;
 
@@ -292,7 +302,7 @@ export function booleanConfigEl<T extends IGameAbilityId>(
 					effectControlsProps
 						? {
 								default: () => [
-									createEffectControls(props.idSuffix, effectControlModel?.value, updateValue, effectControlRefresh, ctx.slots, true, effectControlSnapshot.value),
+									createEffectControls(props.idSuffix, effectControlModel?.value?.value, updateValue, effectControlRefresh, ctx.slots, true, effectControlSnapshot.value),
 									selectEffectSourceInvalidMessage && createSelectEffectSource(props.idSuffix, appliedEffect?.value?.source.value, updateEffectSource, selectEffectSourceInvalidMessage),
 								],
 							}
@@ -331,7 +341,7 @@ export function enumConfigEl<T extends IGameAbilityId>(
 ) {
 	return defineComponent<IExtraComponentProps>(
 		async (props, ctx) => {
-			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect] = await extraComponentData(abilityId, property, props.damageSource, { variantImgIndex, onUpdate });
+			const [imgSrc, stringifiedAbilityId, modelValue, updateValue, appliedEffect] = await extraComponentData(abilityId, property, () => props.damageSource, { variantImgIndex, onUpdate });
 
 			const selectEffectSourceInvalidMessage = selectEffectSourceProps?.invalidMessage && computed(() => appliedEffect?.value?.source.value && selectEffectSourceProps.invalidMessage(appliedEffect?.value?.source.value));
 			function updateEffectSource(value?: DamageSource) {
@@ -380,7 +390,7 @@ export function enumConfigEl<T extends IGameAbilityId>(
 async function extraComponentData(
 	abilityId: IGameAbilityId,
 	property: PropertyKey,
-	damageSource: DamageSource,
+	getDamageSource: () => DamageSource,
 	{
 		onUpdate,
 		variantImgIndex,
@@ -390,7 +400,7 @@ async function extraComponentData(
 	} = {},
 ): Promise<[imgSrc: MaybeRef<IGameImageData>, stringifiedAbilityId: string, value: ComputedRef<any>, updateValue: (value: any) => void, appliedEffect: ComputedRef<IDamageSourceEffect | undefined> | undefined, isEffect: boolean]> {
 	const isEffect = abilityId.type === AbilityType.effect;
-	const appliedEffect = isEffect ? computed<IDamageSourceEffect | undefined>(() => damageSource?.appliedEffects.value.find((effect) => effect.abilityId.id === abilityId.id)) : undefined;
+	const appliedEffect = isEffect ? computed<IDamageSourceEffect | undefined>(() => getDamageSource()?.appliedEffects.value.find((effect) => effect.abilityId.id === abilityId.id)) : undefined;
 
 	const dataProperty: keyof IDamageSource = abilityId.type === AbilityType.champion ? 'internalData' : abilityId.type === AbilityType.dragon ? 'internalDragonData' : 'internalItemData';
 
@@ -398,7 +408,7 @@ async function extraComponentData(
 	if (variantImgIndex) {
 		imgSrc = ref([] as unknown as IGameImageData);
 		watch(
-			() => variantImgIndex[0](damageSource),
+			() => variantImgIndex[0](getDamageSource()),
 			(value) => {
 				gameAbilityImage(abilityId, variantImgIndex[1](value)).then((imgGameData) => ((imgSrc as Ref<IGameImageData>).value = imgGameData));
 			},
@@ -411,8 +421,10 @@ async function extraComponentData(
 	return [
 		imgSrc,
 		GameAbilityId.stringify(abilityId),
-		computed(() => (isEffect ? (appliedEffect?.value?.data.value[property as number] ?? 0) : damageSource[dataProperty].value?.[property as string])),
+		computed(() => (isEffect ? (appliedEffect?.value?.data.value[property as number] ?? 0) : getDamageSource()?.[dataProperty].value?.[property as string])),
 		function updateValue(value: any) {
+			const damageSource = getDamageSource();
+			if (!damageSource) return;
 			if (isEffect) {
 				if (appliedEffect?.value) {
 					appliedEffect.value.data.value[property as number] = value;

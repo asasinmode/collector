@@ -97,6 +97,13 @@ export async function gameAbilityImage(abilityId: IGameAbilityId, imgIndex?: num
 
 	const { abilityImage, abilityImageSize } = CHAMPION_IMAGES;
 
+	if (abilityId.type === AbilityType.effect && imgIndex === undefined) {
+		const cachedImage = EFFECTS_META[abilityId.id].sourceAbilityImage;
+		if (cachedImage) {
+			return [abilityImage(cachedImage, imageAbilityId.id), abilityImageSize(imageAbilityId.id), undefined, EFFECTS_META[abilityId.id].label];
+		}
+	}
+
 	const champion = await useChampion(imageAbilityId.id);
 	const rawAbilityImage = champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.image;
 

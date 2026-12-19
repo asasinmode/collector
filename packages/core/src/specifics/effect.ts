@@ -1,5 +1,5 @@
 import type { IEffectData, TEffects } from '@lolcalc/data';
-import { CONSTS, EFFECTS, ITEMS_BY_NAME, STAT_ICON, useChampion } from '@lolcalc/data';
+import { CONSTS, EFFECTS, ITEMS_BY_NAME, STAT_ICON } from '@lolcalc/data';
 import type { IChampion, IChampionId } from '@lolcalc/data/types.js';
 import type { IDamageIOVars, IStatsCalculationEffectVars, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, EffectObjectName, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
@@ -10,7 +10,7 @@ import type { IEffectAbilityId, IGameAbilityId } from '../GameAbilityId.ts';
 import { GameAbilityId } from '../GameAbilityId.ts';
 import type { DetectItemVariables } from '../types';
 import { championAbilityVariableValue, itemVariableValue } from '../variables/game.ts';
-import { getLoadedChampionSpecific, useChampionSpecific } from './championLoader.ts';
+import { getLoadedChampionSpecific } from './championLoader.ts';
 import { DRAGON_SPECIFICS } from './dragon.ts';
 import { EFFECTS_META } from './effectsMeta.ts';
 import type { IDeriveProgressFn, IEffectControlsProps, IExtraOnValueUpdate, IInternalDataOf, IInternalDragonDataOf, IInternalItemDataOf, ISelectEffectSourceProps, ISpecificVariables } from './index.ts';
@@ -1033,9 +1033,9 @@ export const EFFECT_SPECIFICS = {
 	}),
 	[EffectObjectName.rellPBreakMold]: {
 		...defineEffectSpecific<[breakTheMoldStacks: number, totalArmor?: number, totalMR?: number]>({
-			async setupData(data, self): Promise<[number, number | undefined, number | undefined]> {
+			setupData(data, self): [number, number | undefined, number | undefined] {
 				const { armor, magicResist } = self.stats.value.total;
-				return [clamp(0, data?.[0] ?? 0, await EFFECT_SPECIFICS[EffectObjectName.rellPBreakMold].maxValue()), data?.[1] ?? armor, data?.[2] ?? magicResist];
+				return [clamp(0, data?.[0] ?? 0, EFFECT_SPECIFICS[EffectObjectName.rellPBreakMold].maxValue), data?.[1] ?? armor, data?.[2] ?? magicResist];
 			},
 			imgText(data) {
 				return data[0];
@@ -1135,12 +1135,8 @@ export const EFFECT_SPECIFICS = {
 				},
 			},
 		}),
-		maxValue: async (): Promise<number> => {
-			const [rell, rellSpecific] = await Promise.all([useChampion('Rell'), useChampionSpecific('Rell')]);
-			return rellSpecific!.passive.maxStacks({
-				champion: { value: rell },
-			} as DamageSource);
-		},
+		/* kept in sync with Rell.abilities.passive.variants[0].dataValues.MaxStacks[1] by invariants.test.ts */
+		maxValue: 5,
 	},
 	[EffectObjectName.viWDentingBlows]: defineEffectSpecific<[dentingBlows: number]>({
 		setupData(data) {
@@ -1513,8 +1509,8 @@ export const EFFECT_SPECIFICS = {
 	}),
 	[EffectObjectName.corkiEGatlingGun]: {
 		...defineEffectSpecific<[gatlingGunStacks: number]>({
-			async setupData(data): Promise<[number]> {
-				return [clamp(0, data?.[0] ?? 0, await EFFECT_SPECIFICS[EffectObjectName.corkiEGatlingGun].maxValue())];
+			setupData(data): [number] {
+				return [clamp(0, data?.[0] ?? 0, EFFECT_SPECIFICS[EffectObjectName.corkiEGatlingGun].maxValue)];
 			},
 			setupDataFromInternalData(damageSource) {
 				return [(damageSource.internalData.value as IInternalDataOf<'Corki'>).eStacksOnTarget];
@@ -1548,12 +1544,8 @@ export const EFFECT_SPECIFICS = {
 				},
 			},
 		}),
-		maxValue: async (): Promise<number> => {
-			const [corki, corkiSpecific] = await Promise.all([useChampion('Corki'), useChampionSpecific('Corki')]);
-			return corkiSpecific!.e.maxStacks({
-				champion: { value: corki },
-			} as DamageSource);
-		},
+		/* kept in sync with Corki.abilities.e.variants[0].dataValues.ShredCap[1] by invariants.test.ts */
+		maxValue: 4,
 	},
 	[EffectObjectName.ivernWBrushmaker]: defineEffectSpecific<[brushmaker: number]>({
 		setupData(data) {

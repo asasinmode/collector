@@ -1,17 +1,9 @@
 <script setup vapor lang="ts">
-const { _setup } = useReportIssueDialog();
-
 const vDialog = useTemplateRef('vDialog');
 
-function open() {
-	vDialog.value?.open();
-}
-
-const composableClose = _setup(() => open());
-
-function onClose() {
-	composableClose();
-}
+defineExpose({
+	open: () => vDialog.value?.open(),
+});
 
 const category = ref('calculations');
 
@@ -22,7 +14,7 @@ function submitIssue(_event: SubmitEvent) {
 </script>
 
 <template>
-	<VDialog id="dialog-report-issue" ref="vDialog" @close="onClose">
+	<VDialog id="dialog-report-issue" ref="vDialog">
 		<header>
 			<h1>report an issue</h1>
 			<form method="dialog">

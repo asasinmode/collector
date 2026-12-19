@@ -4,6 +4,10 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon.ts';
+import { EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect.ts';
+import { EFFECTS_META } from '@lolcalc/core/specifics/effectsMeta.ts';
+import { useChampion } from '@lolcalc/data';
+import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -98,5 +102,27 @@ test('@lolcalc/core architecture and serialization invariants', async (t) => {
 		const loaderSource = readFileSync(join(repoRoot, 'packages/core/src/specifics/championLoader.ts'), 'utf8');
 		const excludedChampions = [...loaderSource.matchAll(/'!\.\/champion\/([A-Z]\w+)\.ts'/g)].map((match) => match[1]!);
 		assert.deepStrictEqual(excludedChampions, [], `championLoader.ts must not exclude individual champions from its glob:\n${excludedChampions.join('\n')}`);
+	});
+
+	await t.test('EFFECTS_META champion sourceAbilityImage entries match @lolcalc/data', async () => {
+		const mismatches: string[] = [];
+
+		for (const [effectName, meta] of Object.entries(EFFECTS_META)) {
+			if (meta.sourceAbility.type !== AbilityType.champion) continue;
+			const champion = await useChampion(meta.sourceAbility.id);
+			const rawImage = champion.abilities[meta.sourceAbility.abilityKey].variants[meta.sourceAbility.abilityVariantIndex]?.image;
+			const expected = typeof rawImage === 'string' ? rawImage : rawImage?.[0];
+			if (meta.sourceAbilityImage !== expected) {
+				mismatches.push(`${effectName}: expected "${expected}", got "${meta.sourceAbilityImage}"`);
+			}
+		}
+
+		assert.deepStrictEqual(mismatches, [], `EFFECTS_META.sourceAbilityImage out of sync with champion data:\n${mismatches.join('\n')}`);
+	});
+
+	await t.test('static effect maxValue entries match champion dataValues', async () => {
+		const [rell, corki] = await Promise.all([useChampion('Rell'), useChampion('Corki')]);
+		assert.strictEqual(EFFECT_SPECIFICS[EffectObjectName.rellPBreakMold].maxValue, (rell.abilities.passive.variants[0]!.dataValues as Record<string, number[]>).MaxStacks![1]);
+		assert.strictEqual(EFFECT_SPECIFICS[EffectObjectName.corkiEGatlingGun].maxValue, (corki.abilities.e.variants[0]!.dataValues as Record<string, number[]>).ShredCap![1]);
 	});
 });

@@ -7,6 +7,8 @@ export const EFFECTS_META: Record<
 	{
 		sourceAbility: IGameAbilityId;
 		label: string;
+		/** cached ability icon path for champion-sourced effects so UI lists (e.g. effects dialog) avoid loading every champion JSON just for icons; verified against @lolcalc/data in invariants.test.ts */
+		sourceAbilityImage?: string;
 	}
 > = {
 	[EffectObjectName.ghost]: {
@@ -144,86 +146,107 @@ export const EFFECTS_META: Record<
 	[EffectObjectName.amumuPCursedTouch]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Amumu', 'passive', 0),
 		label: 'Cursed touch',
+		sourceAbilityImage: 'assets/characters/amumu/hud/icons2d/amumu_passive.png',
 	},
 	[EffectObjectName.jannaPTailwind]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Janna', 'passive', 0),
 		label: 'Tailwind',
+		sourceAbilityImage: 'assets/characters/janna/hud/icons2d/jannap.png',
 	},
 	[EffectObjectName.apheliosGravitumSlow]: {
 		/* 2 is the gravitum variant index; keep in sync with `Aphelios.ts` (`WEAPON_NAME_TO_VARIANT_INDEX.gravitum`) and `effect.ts` */
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', 2),
 		label: 'Gravitum',
+		sourceAbilityImage: 'assets/characters/aphelios/hud/icons2d/gravitum_l.png',
 	},
 	[EffectObjectName.ashePFrostShot]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Ashe', 'passive', 0),
 		label: 'Frost Shot',
+		sourceAbilityImage: 'assets/characters/ashe/hud/icons2d/ashe_p.png',
 	},
 	[EffectObjectName.lissandraPIcebornSubjugation]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lissandra', 'passive', 0),
 		label: 'Iceborn Subjugation',
+		sourceAbilityImage: 'assets/characters/lissandra/hud/icons2d/lissandra_passive.png',
 	},
 	[EffectObjectName.nunuPCallOfFreljord]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Nunu', 'passive', 0),
 		label: 'Call of the Freljord',
+		sourceAbilityImage: 'assets/characters/nunu/hud/icons2d/nunupassive.png',
 	},
 	[EffectObjectName.ornnPLivingForge]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0),
 		label: 'Masterwork item slot',
+		sourceAbilityImage: 'assets/characters/ornn/hud/icons2d/ornnp.png',
 	},
 	[EffectObjectName.rellPBreakMold]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Rell', 'passive', 0),
 		label: 'Break the Mold stacks',
+		sourceAbilityImage: 'assets/characters/rell/hud/icons2d/rellp.png',
 	},
 	[EffectObjectName.viWDentingBlows]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Vi', 'w', 0),
 		label: 'Denting Blows',
+		sourceAbilityImage: 'assets/characters/vi/hud/icons2d/viw.png',
 	},
 	[EffectObjectName.jayceRResistShred]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Jayce', 'r', 0),
 		label: 'Mercury Cannon',
+		sourceAbilityImage: 'assets/characters/jayce/hud/icons2d/jaycer_ranged.png',
 	},
 	[EffectObjectName.namiPSurgingTides]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Nami', 'passive', 0),
 		label: 'Surging Tides',
+		sourceAbilityImage: 'assets/characters/nami/hud/icons2d/namipassive.png',
 	},
 	[EffectObjectName.nasusWWither]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Nasus', 'w', 0),
 		label: 'Wither',
+		sourceAbilityImage: 'assets/characters/nasus/hud/icons2d/nasus_w.png',
 	},
 	[EffectObjectName.oriannaWMS]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Orianna', 'w', 0),
 		label: 'Static Push',
+		sourceAbilityImage: 'assets/characters/orianna/hud/icons2d/oriannaw.png',
 	},
 	[EffectObjectName.oriannaETheBall]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Orianna', 'e', 0),
 		label: 'The Ball',
+		sourceAbilityImage: 'assets/characters/orianna/hud/icons2d/oriannae.png',
 	},
 	[EffectObjectName.vladimirRHemoplague]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Vladimir', 'r', 0),
 		label: 'Hemoplague',
+		sourceAbilityImage: 'assets/characters/vladimir/hud/icons2d/vladimirr.png',
 	},
 	[EffectObjectName.corkiEGatlingGun]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Corki', 'e', 0),
 		label: 'Gatling Gun',
+		sourceAbilityImage: 'assets/characters/corki/hud/icons2d/corki_gatlinggun.png',
 	},
 	[EffectObjectName.ivernWBrushmaker]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Ivern', 'w', 0),
 		label: 'Brushmaker',
+		sourceAbilityImage: 'assets/characters/ivern/hud/icons2d/ivernw.png',
 	},
 	[EffectObjectName.luluWBuff]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'w', 0),
 		label: "Lulu's Assistance",
+		sourceAbilityImage: 'assets/characters/lulu/hud/icons2d/lulu_whimsy.png',
 	},
 	[EffectObjectName.luluEPixsAssistance]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'e', 0),
 		label: "Pix's Assistance",
+		sourceAbilityImage: 'assets/characters/lulu/hud/icons2d/lulu_commandpix.png',
 	},
 	[EffectObjectName.luluRWildGrowth]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Lulu', 'r', 0),
 		label: 'Wild Growth',
+		sourceAbilityImage: 'assets/characters/lulu/hud/icons2d/lulu_giantgrowth.png',
 	},
 	[EffectObjectName.fioraWRiposte]: {
 		sourceAbility: GameAbilityId.build(AbilityType.champion, 'Fiora', 'w', 0),
 		label: 'Riposte',
+		sourceAbilityImage: 'assets/characters/fiora/hud/icons2d/fiora_w.png',
 	},
 };

@@ -7,6 +7,7 @@ import type { IItem } from '@lolcalc/data/types';
 const globalKeyModifiers = useGlobalKeyModifiers();
 
 const { damageSources, damageTargets, sourcesTargetsRef } = useCalculatorState();
+const { clearEffectsDialogSource } = useEffectsDialog();
 
 const isSourcesMounted = ref(false);
 const isTargetsMounted = ref(false);
@@ -269,6 +270,7 @@ function remove(index: number, target: DamageSource[]) {
 	for (const unwatch of damageSource!.internalData.value._watchHandles || []) {
 		unwatch();
 	}
+	clearEffectsDialogSource(damageSource!);
 	nextTick(() => tutorialEvent('scoreboardItemRemoved', {}));
 }
 

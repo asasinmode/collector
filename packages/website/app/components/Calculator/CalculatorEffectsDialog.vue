@@ -1,6 +1,6 @@
 <script setup vapor lang="ts">
 import type { IDamageSourceEffect } from '@lolcalc/core/DamageSource';
-import { computeAbilityDescription, computeEffectDescription, DamageSource } from '@lolcalc/core/DamageSource';
+import { computeEffectDescription, DamageSource } from '@lolcalc/core/DamageSource';
 import type { IChampionAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
