@@ -118,9 +118,7 @@ defineExpose({
 		<ul :data-longest-name="longestName">
 			<li v-for="champion in computedChampions" :key="champion.id" :class="{ selected: selectedChampionId === champion.id }">
 				<button @click="(selectedChampionId = champion.id) && vDialog?.close()">
-					<span>
-						<img :title="champion.name" :src="championImages[champion.id][0]" :width="championImages[champion.id][1]" :height="championImages[champion.id][1]" aria-hidden="true" loading="lazy" />
-					</span>
+					<img :title="champion.name" :src="championImages[champion.id][0]" :width="championImages[champion.id][1]" :height="championImages[champion.id][1]" aria-hidden="true" loading="lazy" />
 					{{ champion.name }}
 				</button>
 			</li>
@@ -240,17 +238,18 @@ defineExpose({
 						}
 					}
 
-					> span {
-						--at-apply: 'b b-neutral-600 aspect-1 size-[--img-size] mx-[--img-mx] mb-1 of-hidden block';
+					> img {
+						--at-apply: 'aspect-1 size-[--img-size] mx-[--img-mx] mb-1 scale-108';
+						clip-path: inset(3.704%);
+					}
 
-						> img {
-							--at-apply: 'size-full scale-108';
-						}
+					&::after {
+						--at-apply: 'absolute size-[--img-size] top-0 start-1/2 -translate-x-1/2 content-empty z-1 pointer-events-none b b-neutral-600';
 					}
 
 					&:hover,
 					&:focus-visible {
-						> span > img {
+						> img {
 							--at-apply: 'brightness-115';
 						}
 					}
@@ -259,17 +258,12 @@ defineExpose({
 				&.selected > button {
 					--at-apply: 'of-visible';
 
-					> span > img {
+					> img {
 						--at-apply: 'saturate-0';
 					}
 
-					&::before,
-					&::after {
-						--at-apply: 'absolute size-[--img-size] top-0 start-1/2 -translate-x-1/2 content-empty z-1';
-					}
-
 					&::before {
-						--at-apply: 'size-[calc(var(--img-size)+2*var(--b-w))] -top-[--b-w]';
+						--at-apply: 'absolute size-[calc(var(--img-size)+2*var(--b-w))] -top-[--b-w] start-1/2 -translate-x-1/2 content-empty z-1 pointer-events-none';
 						--b-w: calc(0.5 * var(--spacing));
 						--corner-size: calc(3 * var(--spacing));
 						--clr: var(--ui-btn-border-clr);
