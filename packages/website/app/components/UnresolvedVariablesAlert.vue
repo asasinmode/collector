@@ -1,5 +1,5 @@
 <script setup vapor lang="ts">
-const { reportAnIssue } = useReportIssueDialog();
+const { reportAnIssue } = useDialogs();
 </script>
 
 <template>

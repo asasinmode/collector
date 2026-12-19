@@ -64,11 +64,7 @@ const enableRunePaths = useEnableRunePaths();
 const highlightedDamageSources = useHighlightedDamageSources();
 const { championImage, abilityImage, abilityImageSize, championImageSize } = CHAMPION_IMAGES;
 const { vSemver, vMinor } = PATCH_VERSION;
-const { selectChampion } = useChampSelect();
-const { selectRunes } = useRuneSelect();
-const { selectItems } = useItemShop();
-const { selectEffects } = useEffectsDialog();
-const { openDebugDialog } = useDamageSourceDebug();
+const { selectChampion, selectRunes, selectItems, selectEffects, openDebugDialog } = useDialogs();
 const globalKeyModifiers = useGlobalKeyModifiers();
 const { isTooltipExpanded } = useTooltipState();
 

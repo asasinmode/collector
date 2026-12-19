@@ -1822,7 +1822,7 @@ function removeCustomValueRow(rowIndex: number) {
 
 const anyColumnsLoading = computed(() => resultColumns.some((column) => column.source.value?.listedChampion.value && column.source.value.listedChampion.value.id !== column.source.value.champion.value?.id));
 
-const { openDebugDialog } = useDamageSourceDebug();
+const { openDebugDialog } = useDialogs();
 
 function openDebugOnDblclick(event: MouseEvent, damageSource?: DamageSource) {
 	if (damageSource && (event.ctrlKey || event.metaKey)) {

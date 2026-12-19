@@ -7,7 +7,7 @@ import { AbilityType, ITEM_NAME_TO_ID } from '@lolcalc/shared/index';
 
 useHashTargetHighlighting();
 const { championImageSize, championImage } = CHAMPION_IMAGES;
-const { reportAnIssue } = useReportIssueDialog();
+const { reportAnIssue } = useDialogs();
 
 const formattedImg = {
 	lulus: linkedFormattedChampionImage('Lulu', "Lulu's"),

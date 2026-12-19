@@ -7,7 +7,7 @@ import type { IItem } from '@lolcalc/data/types';
 const globalKeyModifiers = useGlobalKeyModifiers();
 
 const { damageSources, damageTargets, sourcesTargetsRef } = useCalculatorState();
-const { clearEffectsDialogSource } = useEffectsDialog();
+const { clearEffectsDialogSource } = useDialogs();
 
 const isSourcesMounted = ref(false);
 const isTargetsMounted = ref(false);

@@ -9,12 +9,7 @@ const runtimeConfig = useRuntimeConfig();
 const state = initCalculatorState();
 const { saveState, restoreState, isStateTooLargeForQuery } = useManageCalculatorState(state);
 const { vSemver } = PATCH_VERSION;
-const { reportAnIssue, _component: ReportIssueDialog } = useReportIssueDialog();
-const { _component: ChampSelect } = useChampSelect();
-const { _component: ItemShop } = useItemShop();
-const { _component: RuneSelect } = useRuneSelect();
-const { _component: EffectsDialog } = useEffectsDialog();
-const { _component: DamageSourceDebugDialog } = useDamageSourceDebug();
+const { reportAnIssue } = useDialogs();
 
 useHead({
 	htmlAttrs: { lang: 'en' },
@@ -319,14 +314,7 @@ onMounted(() => {
 			<NuxtLink :to="APP_RELEASE_URL" target="_blank">{{ APP_VERSION }}</NuxtLink>
 		</p>
 	</footer>
-	<ClientOnly>
-		<ReportIssueDialog />
-		<ChampSelect />
-		<ItemShop />
-		<RuneSelect />
-		<EffectsDialog />
-		<DamageSourceDebugDialog />
-	</ClientOnly>
+	<GlobalDialogs />
 </template>
 
 <style>
