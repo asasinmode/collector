@@ -379,9 +379,11 @@ export function imgUrl(url: string, isDDragon = false) {
 	return url.startsWith('http') ? url : isDDragon ? `https://ddragon.leagueoflegends.com/cdn/${PATCH_VERSION.vSemver}/${url}` : `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/${url}`;
 }
 
+const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 /**
  * some images use a texture, which is multiple images next to each other, and a position at which that image can be found and how large it is
- * this function accepts a `ITextuer` object and returns html attributes to be `v-binded` on a target <img>
+ * this function accepts a `ITexture` object and returns html attributes to be `v-binded` on a target <img>
  */
 export function textureBgImageAttrs(
 	{ resWidth, resHeight, spriteSheet, uv: [startX, startY, endX, endY] }: ITexture,
@@ -399,19 +401,18 @@ export function textureBgImageAttrs(
 	const scale = targetDim / largerDim;
 
 	return {
-		src,
+		src: TRANSPARENT_PIXEL,
 		loading: 'lazy',
+		decoding: 'async',
 		'aria-hidden': true,
 		'data-sprite-image': '',
 		style: {
 			'background-image': `url(${src})`,
-			'background-size': `calc(${resWidth}px * var(--txt-scale)) calc(${resHeight}px * var(--txt-scale))`,
-			'object-position': `calc(${width}px * var(--txt-scale)) calc(${height}px * var(--txt-scale))`,
+			'background-size': `${resWidth * scale}px ${resHeight * scale}px`,
+			'background-position': `${-startX! * scale}px ${-startY! * scale}px`,
 			'aspect-ratio': `${width} / ${height}`,
 			width: `${width * scale}px`,
 			'--txt-scale': `${scale}`,
-			'--txt-uv-start-x': `-${startX}px`,
-			'--txt-uv-start-y': `-${startY}px`,
 		},
 	};
 }
