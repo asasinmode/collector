@@ -536,7 +536,7 @@ function loadDragonImages() {
 				</li>
 			</ul>
 			<CalculatorDamageSourceThumbnail ref="dragPreview" />
-			<div ref="dropIndicator" class="scoreboard-drop-indicator" hidden />
+			<div ref="dropIndicator" class="scoreboard-drop-indicator" aria-hidden="true" hidden />
 		</div>
 	</section>
 </template>

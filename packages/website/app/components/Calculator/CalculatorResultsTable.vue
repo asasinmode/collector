@@ -377,10 +377,10 @@ function computeSectionRowColumn(section: IDamageResultTableSection, row: IDamag
 		}
 	}
 
-	if (rv.value !== value) rv.value = value;
-	if (rv.numberValue !== numberValue) rv.numberValue = numberValue;
-	if (rv.isIrrelevant !== isIrrelevant) rv.isIrrelevant = isIrrelevant;
-	if (rv.isUnknown !== isUnknown) rv.isUnknown = isUnknown;
+	rv.value = value;
+	rv.numberValue = numberValue;
+	rv.isIrrelevant = isIrrelevant;
+	rv.isUnknown = isUnknown;
 
 	return rv;
 }
@@ -532,7 +532,7 @@ const abilityVariableCellValue: IDamageResultTableSection['getCellValue'] = (sec
 const effectVariableCellValue: IDamageResultTableSection['getCellValue'] = (section, row, source, _target) => {
 	const effectObjectName = section.abilityId.id as EffectObjectName;
 	const effectSpecific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effectObjectName];
-	const isAppliedBySelf = Boolean(source && effectSpecific?.isAppliedBySelf?.(source));
+	const isAppliedBySelf = source && effectSpecific?.isAppliedBySelf?.(source);
 	/* accessing refs here directly because they have already been `toValue`d somewhere, not sure when */
 	const computedEffect = source?.computed.effects.value.find((effect) => effect.abilityId.id === effectObjectName);
 	if (!isAppliedBySelf && (!computedEffect || !computedEffect.isActive)) {
@@ -1027,10 +1027,7 @@ const activeHighlightedSourceIds = new Set<string>();
 
 function syncActiveColumnSources() {
 	const active = hoveredColumn ?? focusedColumn;
-	const nextId = active?.id;
-	if (highlightedColumnId.value !== nextId) {
-		highlightedColumnId.value = nextId;
-	}
+	highlightedColumnId.value = active?.id;
 
 	const nextSourceId = active?.source.value?.id;
 	const nextTargetId = active?.target.value?.id;
@@ -1068,16 +1065,13 @@ watchEffect(() => {
 	const activeSources = activeColId ? undefined : highlightedDamageSources.value.value;
 
 	for (const column of resultColumns) {
-		const isHighlighted = activeColId ? column.id === activeColId : Boolean((column.source.value && activeSources!.includes(column.source.value.id)) || (column.target.value && activeSources!.includes(column.target.value.id)));
+		const isHighlighted = activeColId ? column.id === activeColId : (column.source.value && activeSources!.includes(column.source.value.id)) || (column.target.value && activeSources!.includes(column.target.value.id));
 		const bg = ensureColumnHighlightBg(column.id);
 		if (isHighlighted) {
 			const srcClr = (flipped ? column.target.value?.color : column.source.value?.color) ?? 'white';
 			const tgtClr = (flipped ? column.source.value?.color : column.target.value?.color) ?? 'white';
-			const nextBg = `background-image:linear-gradient(to right,oklch(from ${srcClr} l c h / 0.12),oklch(from ${tgtClr} l c h / 0.12))`;
-			if (bg.value !== nextBg) {
-				bg.value = nextBg;
-			}
-		} else if (bg.value !== undefined) {
+			bg.value = `background-image:linear-gradient(to right,oklch(from ${srcClr} l c h / 0.12),oklch(from ${tgtClr} l c h / 0.12))`;
+		} else {
 			bg.value = undefined;
 		}
 	}
@@ -1944,14 +1938,7 @@ defineExpose({
 							</form>
 						</div>
 					</td>
-					<td
-						v-for="(column, index) in resultColumns"
-						:key="column.id"
-						:width="`${colW.result}px`"
-						:data-col-idx="index"
-						:class="{ highlighted: Boolean(ensureColumnHighlightBg(column.id).value) }"
-						:style="columnDamageSourcesColorStyles(column)"
-					>
+					<td v-for="(column, index) in resultColumns" :key="column.id" :width="`${colW.result}px`" :data-col-idx="index" :class="{ highlighted: ensureColumnHighlightBg(column.id).value }" :style="columnDamageSourcesColorStyles(column)">
 						<div>
 							<VSelect
 								:id="`results-table-column-source-${index}`"
@@ -2260,7 +2247,7 @@ defineExpose({
 				</tr>
 			</tfoot>
 		</table>
-		<div ref="dropIndicator" class="results-drop-indicator" hidden />
+		<div ref="dropIndicator" class="results-drop-indicator" aria-hidden="true" hidden />
 		<template #fallback>
 			<table id="results-table">
 				<caption>
