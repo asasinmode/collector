@@ -1,7 +1,7 @@
 import { defineConfig, presetIcons, presetWind4, transformerDirectives } from 'unocss';
 
-const UN_OPACITY_MIX_RE = /^color-mix\(in (?:srgb|oklab), (.+) var\(--un-[a-z-]+-opacity\), transparent\)$/;
-const UN_SRGB_MIX_RE = /^color-mix\(in srgb, (.+)\)$/;
+const UN_OPACITY_MIX_RE = /^color-mix\(in (?:srgb|oklab), (.+) var\(--un-[a-z-]+-opacity\), transparent\)(\s*\/\*[^*]*\*\/)?$/;
+const UN_SRGB_MIX_PREFIX = 'color-mix(in srgb,';
 
 export default defineConfig({
 	presets: [presetWind4({ preflights: { property: false } }), presetIcons()],
@@ -17,13 +17,18 @@ export default defineConfig({
 				util.entries.length = 0;
 				return;
 			}
-			for (const entry of util.entries) {
+			for (let i = util.entries.length - 1; i >= 0; i--) {
+				const entry = util.entries[i]!;
 				if (typeof entry[1] !== 'string') continue;
+				if (entry[0].startsWith('--un-') && entry[0].endsWith('-opacity') && entry[1].startsWith('var(--un-')) {
+					util.entries.splice(i, 1);
+					continue;
+				}
 				const opaqueMatch = entry[1].match(UN_OPACITY_MIX_RE);
 				if (opaqueMatch) {
-					entry[1] = opaqueMatch[1]!;
-				} else if (entry[1].startsWith('color-mix(in srgb,')) {
-					entry[1] = entry[1].replace(UN_SRGB_MIX_RE, 'color-mix(in oklab, $1)');
+					entry[1] = opaqueMatch[2] ? `${opaqueMatch[1]}${opaqueMatch[2]}` : opaqueMatch[1]!;
+				} else if (entry[1].startsWith(UN_SRGB_MIX_PREFIX)) {
+					entry[1] = `color-mix(in oklab,${entry[1].slice(UN_SRGB_MIX_PREFIX.length)}`;
 				}
 			}
 		},

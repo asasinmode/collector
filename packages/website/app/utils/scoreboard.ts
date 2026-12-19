@@ -139,24 +139,12 @@ export const SCOREBOARD_MAJOR_STAT_DEFS: IChampionStatDef[] = [
 export const SCOREBOARD_STAT_GROUPS: IChampionStatDef[][] = [SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_MAJOR_STAT_DEFS];
 export const ROLE_QUEST_OPTIONS: [IChampionRole, string][] = Object.keys(TEXT.roleQuests).map((role) => [role as IChampionRole, role]);
 
-const levelOptionsCache = new Map<number, [number, string][]>();
+export const LEVEL_OPTIONS_20: [number, string][] = Array.from({ length: 20 }, (_, i) => [i + 1, `&nbsp;${i + 1}&nbsp;`]);
+export const LEVEL_OPTIONS_18: [number, string][] = LEVEL_OPTIONS_20.slice(0, 18);
 
-export function getLevelOptions(maxLevel: number): [number, string][] {
-	let options = levelOptionsCache.get(maxLevel);
-	if (!options) {
-		options = Array.from({ length: maxLevel }, (_, i) => [i + 1, `&nbsp;${i + 1}&nbsp;`]);
-		levelOptionsCache.set(maxLevel, options);
-	}
-	return options;
-}
-
-const abilityLevelOptionsCache = new Map<number, { level: number }[]>();
+const ALL_ABILITY_LEVEL_OPTIONS = Array.from({ length: 6 }, (_, i) => ({ level: i + 1 }));
+const ABILITY_LEVEL_OPTIONS: { level: number }[][] = Array.from({ length: 7 }, (_, max) => ALL_ABILITY_LEVEL_OPTIONS.slice(0, max));
 
 export function getAbilityLevelOptions(maxLevel: number): { level: number }[] {
-	let options = abilityLevelOptionsCache.get(maxLevel);
-	if (!options) {
-		options = Array.from({ length: maxLevel }, (_, index) => ({ level: index + 1 }));
-		abilityLevelOptionsCache.set(maxLevel, options);
-	}
-	return options;
+	return (ABILITY_LEVEL_OPTIONS[maxLevel] ??= Array.from({ length: maxLevel }, (_, i) => ALL_ABILITY_LEVEL_OPTIONS[i] ?? { level: i + 1 }));
 }

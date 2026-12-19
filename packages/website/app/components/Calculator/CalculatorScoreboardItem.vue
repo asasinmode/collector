@@ -28,7 +28,7 @@ import { ITEM_COMPONENTS } from '~/components/Item';
 import { scoreboardCardBgStyles } from '~/utils/color';
 import { LoadingConfigEl } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
-import { getAbilityLevelOptions, getLevelOptions, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
+import { getAbilityLevelOptions, LEVEL_OPTIONS_18, LEVEL_OPTIONS_20, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
 import type { IChampionStatDef } from '~/utils/scoreboard';
 import { tutorialEvent } from '~/utils/tutorial';
 
@@ -1036,7 +1036,7 @@ defineExpose({ el });
 					label="level"
 					:model-value="value.level.value as unknown as string"
 					class="select-champion-level"
-					:options="getLevelOptions(value.maxLevel.value)"
+					:options="value.maxLevel.value === 20 ? LEVEL_OPTIONS_20 : LEVEL_OPTIONS_18"
 					@update:model-value="value.level.value = Number.parseInt($event!)"
 					:tooltip-trigger-attrs="levelSelectTriggerAttrs"
 				>
