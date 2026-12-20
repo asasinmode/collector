@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/core",
-	"version": "0.2.0-alpha",
+	"version": "0.3.0-alpha",
 	"private": true,
 	"description": "core, game calculation related functionality for lolcalc",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",
