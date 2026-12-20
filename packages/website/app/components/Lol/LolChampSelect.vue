@@ -118,7 +118,7 @@ defineExpose({
 		<ul :data-longest-name="longestName">
 			<li v-for="champion in computedChampions" :key="champion.id" :class="{ selected: selectedChampionId === champion.id }">
 				<button @click="(selectedChampionId = champion.id) && vDialog?.close()">
-					<img :title="champion.name" :src="championImages[champion.id][0]" :width="championImages[champion.id][1]" :height="championImages[champion.id][1]" aria-hidden="true" loading="lazy" />
+					<img :title="champion.name" :src="championImages[champion.id][0]" :width="championImages[champion.id][1]" :height="championImages[champion.id][1]" aria-hidden="true" loading="lazy" decoding="async" />
 					{{ champion.name }}
 				</button>
 			</li>

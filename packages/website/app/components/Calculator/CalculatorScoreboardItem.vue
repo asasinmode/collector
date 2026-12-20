@@ -1023,7 +1023,7 @@ defineExpose({ el });
 					<span>
 						{{ value.listedChampion.value ? `selected champion: ${value.listedChampion.value.name}` : 'select champion' }}
 					</span>
-					<img v-if="value.listedChampion.value" :src="computedChampionImage" loading="lazy" :width="imageSizes.champion" :height="imageSizes.champion" />
+					<img v-if="value.listedChampion.value" :src="computedChampionImage" loading="lazy" decoding="async" :width="imageSizes.champion" :height="imageSizes.champion" />
 					<img v-else :src="imgUrl('plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/-1.png')" width="256" height="256" />
 				</button>
 				<VSelect
@@ -1046,7 +1046,7 @@ defineExpose({ el });
 				</span>
 				<template v-if="runePathPrimary">
 					<span class="sr-only"> primary: {{ runePathPrimary.pathName }} - {{ runePathPrimary.name }} </span>
-					<img :src="runePathPrimary.icon" aria-hidden="true" width="32" height="32" loading="lazy" />
+					<img :src="runePathPrimary.icon" aria-hidden="true" width="32" height="32" loading="lazy" decoding="async" />
 				</template>
 				<img v-else :src="ICON_RUNE_SRC" aria-hidden="true" width="32" height="32" loading="lazy" />
 				<template v-if="runePathSecondary">
@@ -1085,7 +1085,7 @@ defineExpose({ el });
 						@dragstart="startItemDrag($event, i - 1)"
 					>
 						<span>{{ value.items.value[i - 1]?.name || `item ${i}` }}</span>
-						<img v-if="value.items.value[i - 1]" :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${value.items.value[i - 1]!.image}`" width="64" height="64" loading="lazy" />
+						<img v-if="value.items.value[i - 1]" :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${value.items.value[i - 1]!.image}`" width="64" height="64" loading="lazy" decoding="async" />
 						<span v-if="value.coComputed.itemImage.value[i - 1]?.text">
 							<span>{{ value.computed.itemSpecifics.value[i - 1]!.specific.imgTextLabel }}:</span>
 							{{ value.coComputed.itemImage.value[i - 1]!.text }}
@@ -1125,7 +1125,7 @@ defineExpose({ el });
 					<template v-for="(championRune, runeIndex) in championRunes" :key="championRune?.name || runeIndex">
 						<dt :inert="!enableRunePaths && runeIndex !== 6" v-bind="bindRuneTooltipAttrs(championRune)">
 							<span>{{ championRune?.name || `${runeIndex < 4 ? 'primary' : 'secondary'} rune slot ${runeIndex + 1}` }}</span>
-							<img v-if="championRune" :src="championRune.icon" :width="championRune.iconDimensions || 80" :height="championRune.iconDimensions || 80" loading="lazy" />
+							<img v-if="championRune" :src="championRune.icon" :width="championRune.iconDimensions || 80" :height="championRune.iconDimensions || 80" loading="lazy" decoding="async" />
 						</dt>
 						<dd :inert="!enableRunePaths && runeIndex !== 6" v-bind="bindRuneTooltipAttrs(championRune)">
 							{{ runeIndex === 6 ? '' : championRune ? 0 : '-' }}
@@ -1228,6 +1228,7 @@ defineExpose({ el });
 							:height="imageSizes.ability"
 							aria-hidden="true"
 							loading="lazy"
+							decoding="async"
 							v-bind="bindChampionAbilityTooltipAttrs({ key: 'passive' })"
 						/>
 						<NuxtLink v-show="value.champion.value" class="wiki-link" :to="`https://wiki.leagueoflegends.com/en-us/${value.champion.value?.name.replaceAll(' ', '_')}`" target="_blank">wiki</NuxtLink>
@@ -1241,6 +1242,7 @@ defineExpose({ el });
 							:height="imageSizes.ability"
 							aria-hidden="true"
 							loading="lazy"
+							decoding="async"
 							v-bind="bindChampionAbilityTooltipAttrs({ key: abilityKey })"
 						/>
 						<VButtonRadiogroup

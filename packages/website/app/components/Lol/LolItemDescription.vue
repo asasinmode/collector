@@ -199,7 +199,7 @@ defineExpose({ header });
 		}
 
 		&[data-show-subtitles],
-		:has(> a) {
+		&:has(> a) {
 			--at-apply: 'grid-cols-[max-content_1fr_auto]';
 
 			@media (width <= 460px) {

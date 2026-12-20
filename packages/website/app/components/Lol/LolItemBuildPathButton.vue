@@ -13,7 +13,7 @@ const { vSemver } = PATCH_VERSION;
 <template>
 	<button class="item-shop-item-btn" :data-has-components="shopItem.item.from?.length ? '' : undefined" :data-buyability="shopItem.buyability" :data-bought="shopItem.isBought ? '' : undefined">
 		<span>{{ shopItem.item.name }}</span>
-		<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" />
+		<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" decoding="async" />
 		<span class="sr-status">
 			{{ component ? `checked${shopItem.srStatus ? ', ' : ''}` : '' }}
 			{{ shopItem.srStatus }}
