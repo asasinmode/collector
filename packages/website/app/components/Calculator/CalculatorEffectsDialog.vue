@@ -13,7 +13,6 @@ import { CHAMPION_COMPONENTS } from '~/components/Champion';
 import { DRAGON_COMPONENTS } from '~/components/Dragon';
 import { EFFECT_COMPONENTS } from '~/components/Effect';
 import { ITEM_COMPONENTS } from '~/components/Item';
-import { LoadingConfigEl } from '~/utils/component';
 import { tutorialEvent } from '~/utils/tutorial';
 
 const damageSource = defineModel<DamageSource>();
@@ -138,6 +137,7 @@ const hoveredAppliedEffect = shallowRef<IDamageSourceEffect>();
 const hoveringApplied = ref(false);
 const hoveredEffectTooltipOverrideDamageSource = shallowRef<DamageSource>();
 const effectHoverTooltipEl = useTemplateRef<{ el: HTMLElement | null }>('effectHoverTooltip');
+let activeTooltipAnchorEl: HTMLElement | null = null;
 
 const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 	effectId: IEffectAbilityId;
@@ -145,9 +145,12 @@ const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 	appliedEffect?: IDamageSourceEffect;
 }>({
 	el: () => effectHoverTooltipEl.value?.el,
-	beforeShow({ effectId, isApplied }) {
-		if (effectHoverTooltipEl.value?.el) {
-			effectHoverTooltipEl.value?.el.style.setProperty('position-anchor', `--effect-${effectId.id}-${isApplied ? 'applied' : 'all'}`);
+	beforeShow(_data, trigger) {
+		const anchorEl = trigger.closest('li');
+		if (anchorEl !== activeTooltipAnchorEl) {
+			activeTooltipAnchorEl?.style.removeProperty('anchor-name');
+			activeTooltipAnchorEl = anchorEl;
+			activeTooltipAnchorEl?.style.setProperty('anchor-name', '--effect-dialog-tooltip-anchor');
 		}
 	},
 	onShow({ effectId, isApplied, appliedEffect }) {
@@ -181,7 +184,11 @@ const { bind: bindTooltipAttrs, hide: hideTooltip } = useHoverTooltip<{
 
 		specific.sourceAbility.type === AbilityType.item && addItemTooltipViewListeners();
 	},
-	onHide: removeItemTooltipViewListeners,
+	onHide() {
+		activeTooltipAnchorEl?.style.removeProperty('anchor-name');
+		activeTooltipAnchorEl = null;
+		removeItemTooltipViewListeners();
+	},
 });
 
 const search = ref('');
@@ -280,48 +287,38 @@ defineExpose({
 			<h2>loading...</h2>
 		</header>
 		<ul>
-			<li v-for="{ effect } in searchFilteredAppliedEffects" :key="effect.abilityId.id" :style="`anchor-name: --effect-${effect.abilityId.id}-applied`">
-				<Suspense>
-					<component
-						:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
-						:ability-id="effect.abilityId"
-						:damage-source
-						:data-ability-id="effect.abilityId.id"
-						id-suffix="effects-dialog-applied"
-						:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: true, appliedEffect: effect })"
-						@mouseenter="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
-						@focusin="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
-					>
-						<button class="pretend-ui-btn remove" title="remove" @click="damageSource?.removeEffect(effect.abilityId.id)">
-							<span>remove</span>
-							<Icon class="i-ph:trash" />
-						</button>
-					</component>
-					<template #fallback>
-						<LoadingConfigEl />
-					</template>
-				</Suspense>
+			<li v-for="{ effect } in searchFilteredAppliedEffects" :key="effect.abilityId.id">
+				<component
+					:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
+					:ability-id="effect.abilityId"
+					:damage-source
+					:data-ability-id="effect.abilityId.id"
+					id-suffix="effects-dialog-applied"
+					:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: true, appliedEffect: effect })"
+					@mouseenter="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
+					@focusin="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
+				>
+					<button class="pretend-ui-btn remove" title="remove" @click="damageSource?.removeEffect(effect.abilityId.id)">
+						<span>remove</span>
+						<Icon class="i-ph:trash" />
+					</button>
+				</component>
 			</li>
 		</ul>
 		<template v-for="group in effectOptionGroups" :key="group.type">
 			<h2>{{ group.label }}</h2>
 			<ul>
-				<li v-for="effect in damageSource && searchFilteredEffects[group.type]" :key="`${group.type}-${effect.abilityId.id}`" :style="`anchor-name: --effect-${effect.abilityId.id}-all`">
-					<Suspense>
-						<component
-							:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
-							:ability-id="effect.abilityId"
-							:damage-source
-							id-suffix="effects-dialog-all"
-							:data-ability-id="effect.abilityId.id"
-							:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: false })"
-							@mouseenter="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
-							@focusin="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
-						/>
-						<template #fallback>
-							<LoadingConfigEl />
-						</template>
-					</Suspense>
+				<li v-for="effect in damageSource && searchFilteredEffects[group.type]" :key="`${group.type}-${effect.abilityId.id}`">
+					<component
+						:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
+						:ability-id="effect.abilityId"
+						:damage-source
+						id-suffix="effects-dialog-all"
+						:data-ability-id="effect.abilityId.id"
+						:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: false })"
+						@mouseenter="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
+						@focusin="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
+					/>
 				</li>
 			</ul>
 		</template>
@@ -427,6 +424,7 @@ defineExpose({
 
 		> .effect-hover-tooltip-container {
 			--at-apply: 'items-center';
+			position-anchor: --effect-dialog-tooltip-anchor;
 			inset-block-start: calc(anchor(end) - 1px);
 			justify-self: anchor-center;
 		}
