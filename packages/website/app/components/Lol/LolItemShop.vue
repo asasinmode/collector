@@ -367,7 +367,21 @@ const {
 });
 
 let pendingTooltipPos: [x: number, y: number] | undefined;
+let lastTooltipPos: [x: number, y: number] | undefined;
 let tooltipPosRafId: number | undefined;
+let tooltipWidth = 640;
+let tooltipHeight = 0;
+let viewportClientW = 0;
+let viewportClientH = 0;
+let viewportInnerW = 0;
+let viewportInnerH = 0;
+
+function updateViewportSize() {
+	viewportClientW = document.documentElement.clientWidth;
+	viewportClientH = document.documentElement.clientHeight;
+	viewportInnerW = window.innerWidth;
+	viewportInnerH = window.innerHeight;
+}
 
 function cancelTooltipPositionRaf() {
 	if (tooltipPosRafId !== undefined) {
@@ -377,20 +391,32 @@ function cancelTooltipPositionRaf() {
 	pendingTooltipPos = undefined;
 }
 
+function applyTooltipTransform() {
+	const pos = lastTooltipPos;
+	const el = itemTooltip.value;
+	if (!pos || !el) return;
+	const maxX = Math.max(0, viewportClientW - Math.min(viewportInnerW, tooltipWidth));
+	const maxY = Math.max(0, viewportClientH - Math.min(viewportInnerH, tooltipHeight + 8));
+	const x = Math.max(0, Math.min(pos[0] + 10, maxX));
+	const y = Math.max(0, Math.min(pos[1] + 10, maxY));
+	el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+}
+
 function flushTooltipPosition() {
 	tooltipPosRafId = undefined;
 	const pos = pendingTooltipPos;
-	const el = itemTooltip.value;
-	if (pos && el) {
-		el.style.setProperty('--left', `${pos[0] + 10}px`);
-		el.style.setProperty('--top', `${pos[1] + 10}px`);
+	if (pos) {
+		lastTooltipPos = pos;
+		applyTooltipTransform();
 	}
 }
 
 function updateTooltipHeight(event?: ToggleEvent) {
 	const el = itemTooltip.value;
 	if (!el || (event ? event.newState !== 'open' : !el.matches(':popover-open'))) return;
-	el.style.setProperty('--height', `${el.clientHeight}px`);
+	tooltipWidth = el.offsetWidth;
+	tooltipHeight = el.offsetHeight;
+	applyTooltipTransform();
 }
 
 function onTooltipMousemove(event: MouseEvent) {
@@ -429,16 +455,38 @@ function closeBuildsIntoMoreListIfOutside(event: FocusEvent) {
 }
 
 const buildsIntoListButtons = ref(7);
+let resizeRafId: number | undefined;
+
+function onWindowResize() {
+	if (resizeRafId === undefined) {
+		resizeRafId = requestAnimationFrame(() => {
+			resizeRafId = undefined;
+			updateViewportSize();
+			updateBuildsIntoButtonsNumber();
+			updateIsShowingDetailsPanel();
+			if (itemTooltip.value?.matches(':popover-open')) {
+				updateTooltipHeight();
+			}
+		});
+	}
+}
 
 onMounted(() => {
-	window.addEventListener('resize', updateBuildsIntoButtonsNumber, { passive: true });
+	previousWindowWidth = window.innerWidth;
+	updateViewportSize();
+	window.addEventListener('resize', onWindowResize, { passive: true });
 	updateBuildsIntoButtonsNumber();
+	updateIsShowingDetailsPanel();
 });
 
 onBeforeUnmount(() => {
 	cancelTooltipPositionRaf();
+	if (resizeRafId !== undefined) {
+		cancelAnimationFrame(resizeRafId);
+		resizeRafId = undefined;
+	}
 	itemTooltipAnchor?.removeEventListener('mousemove', onTooltipMousemove);
-	window.removeEventListener('resize', updateBuildsIntoButtonsNumber);
+	window.removeEventListener('resize', onWindowResize);
 });
 
 /* build path needs at least 6 buttons' worth of width to fit */
@@ -529,16 +577,6 @@ let previousWindowWidth = 0;
 function toggleDetailsPanel() {
 	isShowingDetailsPanel.value = !isShowingDetailsPanel.value;
 }
-
-onMounted(() => {
-	window.addEventListener('resize', updateIsShowingDetailsPanel, { passive: true });
-	previousWindowWidth = window.innerWidth;
-	updateIsShowingDetailsPanel();
-});
-
-onBeforeUnmount(() => {
-	window.removeEventListener('resize', updateIsShowingDetailsPanel);
-});
 
 function updateIsShowingDetailsPanel() {
 	if (window.innerWidth >= 940) {
@@ -651,7 +689,7 @@ defineExpose({
 							@click.right.prevent="() => selectSearchResult(index, true)"
 							@dblclick="() => selectSearchResult(index, true)"
 						>
-							<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" class="item-shop-item-img" aria-hidden="true" loading="lazy" />
+							<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" class="item-shop-item-img" aria-hidden="true" loading="lazy" decoding="async" />
 							<span>{{ shopItem.item.name }}</span>
 							<span class="sr-status">{{ shopItem.srStatus }}</span>
 							<span>{{ shopItem.isBought && shopItem.buyability === -1 ? '' : shopItem.calculatedPrice }}</span>
@@ -757,7 +795,7 @@ defineExpose({
 								@dblclick="buyItem(shopItem.item, shopItem.buyability)"
 							>
 								<span>{{ shopItem.item.name }}</span>
-								<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" :alt="shopItem.item.name" width="64" height="64" aria-hidden="true" loading="lazy" />
+								<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" :alt="shopItem.item.name" width="64" height="64" aria-hidden="true" loading="lazy" decoding="async" />
 								<span class="sr-status">{{ shopItem.srStatus }}</span>
 								<span>{{ shopItem.calculatedPrice }}</span>
 							</button>
@@ -786,7 +824,7 @@ defineExpose({
 							@keydown.enter.prevent="buyItem(shopItem.item, shopItem.buyability)"
 						>
 							<span>{{ shopItem.item.name }}</span>
-							<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" />
+							<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" decoding="async" />
 							<span class="sr-status">{{ shopItem.srStatus }}</span>
 							<span>{{ shopItem.calculatedPrice }}</span>
 						</button>
@@ -826,6 +864,7 @@ defineExpose({
 							height="64"
 							aria-hidden="true"
 							loading="lazy"
+							decoding="async"
 						/>
 						<span class="sr-status">{{ buildsIntoItems[i - 1]?.srStatus }}</span>
 					</button>
@@ -852,6 +891,7 @@ defineExpose({
 							height="64"
 							aria-hidden="true"
 							loading="lazy"
+							decoding="async"
 						/>
 						<span class="sr-status">{{ buildsIntoItems[6]?.srStatus }}</span>
 					</button>
@@ -867,7 +907,16 @@ defineExpose({
 								@click.right.prevent="buyItem(shopItem.item, shopItem.buyability)"
 								@dblclick="buyItem(shopItem.item, shopItem.buyability)"
 							>
-								<img :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`" :alt="shopItem.item.name" class="item-shop-item-img" width="64" height="64" aria-hidden="true" loading="lazy" />
+								<img
+									:src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${shopItem.item.image}`"
+									:alt="shopItem.item.name"
+									class="item-shop-item-img"
+									width="64"
+									height="64"
+									aria-hidden="true"
+									loading="lazy"
+									decoding="async"
+								/>
 								<span class="sr-status">{{ shopItem.srStatus }}</span>
 								<span>{{ shopItem.item.name }}</span>
 							</button>
@@ -968,7 +1017,7 @@ defineExpose({
 								@dragstart="onItemDragstart($event, i - 1)"
 							>
 								<span>{{ targetShopItems[i - 1]?.item.name }}</span>
-								<img v-if="targetShopItems[i - 1]" :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${targetShopItems[i - 1]!.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" />
+								<img v-if="targetShopItems[i - 1]" :src="`https://ddragon.leagueoflegends.com/cdn/${vSemver}/img/item/${targetShopItems[i - 1]!.item.image}`" width="64" height="64" aria-hidden="true" loading="lazy" decoding="async" />
 							</component>
 						</li>
 					</ul>
