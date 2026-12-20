@@ -141,7 +141,6 @@ onMounted(() => {
 				table.computeCustomValueRow(cValueRow);
 			}
 			for (const column of state.resultColumns) {
-				table.addComputedColumn(column);
 				table.recalculateColumn(column);
 			}
 			state.restoreSavedCustomTotalRows.value &&

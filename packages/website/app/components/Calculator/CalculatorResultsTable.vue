@@ -1,6 +1,6 @@
 <script setup vapor lang="ts">
 import type { DamageSource, IComputedAppliedEffect } from '@lolcalc/core/DamageSource';
-import { computeAbilityDescription, computeDragonAbilityDescription, computeEffectResultVariables, computeItemDescription } from '@lolcalc/core/DamageSource';
+import { computeAbilityDescription, computeDragonAbilityDescription, computeEffectResultVariables, computeItemDescription, itemHasInterestingOrUnknownVariables } from '@lolcalc/core/DamageSource';
 import type { IDragonAbilityId, IGameAbilityId, IItemAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import type { IGameImageData } from '@lolcalc/core/misc';
@@ -23,7 +23,7 @@ import { AbilityType, CHAMPION_STAT_META, ITEM_NAME_TO_ID } from '@lolcalc/share
 import { roundNumber } from '@lolcalc/shared/utils';
 /* `toValue` and `ResultSectionId` imported manually, despite Nuxt autoimporting them, because when app is built they seem to not be available in the template. Started happening on vue@3.6-rc.13 and nuxt@4.6.0 */
 import { toValue } from 'vue';
-import type { ShallowRef, UnwrapRef, WatchHandle } from 'vue';
+import type { UnwrapRef, WatchHandle } from 'vue';
 import { ResultSectionId, RUNAAN_SECTION_ID, customSectionFromId } from '~/composables/useCalculatorState';
 import { gameImageAttrs } from '~/utils/image';
 import { tutorialEvent } from '~/utils/tutorial';
@@ -124,18 +124,27 @@ const damageSectionChampionAbilityOptions = computed<IDamageSectionOption<IGameA
 );
 
 const damageSectionItemAbilities = computed<IDamageSectionOption<IGameAbilityId>['abilities']>((): IDamageSectionOption<IGameAbilityId>['abilities'] => {
-	const itemIds = new Set(
-		damageSources
-			.concat(damageTargets)
-			.flatMap((damageSource) => damageSource.computed.items.value.map((item, index) => (item?.hasAnyInterestingVariables || item?.unknownVariables.length ? damageSource.items.value[index]!.id : undefined)))
-			.filter(Boolean),
-	);
+	const itemIds = new Set<string>();
+	for (const damageSource of damageSources) {
+		for (const item of damageSource.items.value) {
+			if (item && itemHasInterestingOrUnknownVariables(item)) {
+				itemIds.add(item.id);
+			}
+		}
+	}
+	for (const damageSource of damageTargets) {
+		for (const item of damageSource.items.value) {
+			if (item && itemHasInterestingOrUnknownVariables(item)) {
+				itemIds.add(item.id);
+			}
+		}
+	}
 
 	return itemIds
 		.values()
 		.map((itemId): IDamageSectionOption<IGameAbilityId>['abilities'][number] => ({
-			name: ITEMS[itemId!]!.name,
-			id: GameAbilityId.build(AbilityType.item, itemId!),
+			name: ITEMS[itemId]!.name,
+			id: GameAbilityId.build(AbilityType.item, itemId),
 		}))
 		.toArray()
 		.sort((a, b) => a.name.localeCompare(b.name));
@@ -264,6 +273,81 @@ interface IComputedSectionRowColumn {
 }
 
 const computedResults = new Map<string, IComputedSection>();
+const dirtySections = new Map<string, Set<string>>();
+
+function getCustomTotalReferencedSectionIds(): Set<string> {
+	const ids = new Set<string>();
+	for (const rowId of customTotalRowIds.value) {
+		const sep = rowId.indexOf('*');
+		if (sep > 0) {
+			ids.add(rowId.slice(0, sep));
+		}
+	}
+	return ids;
+}
+
+function markSectionDirty(sectionId: string, columnId: string): void {
+	let cols = dirtySections.get(sectionId);
+	if (!cols) {
+		cols = new Set();
+		dirtySections.set(sectionId, cols);
+	}
+	cols.add(columnId);
+}
+
+function clearColumnFromDirtySections(columnId: string): void {
+	for (const [sectionId, cols] of dirtySections) {
+		cols.delete(columnId);
+		if (!cols.size) {
+			dirtySections.delete(sectionId);
+		}
+	}
+}
+
+function flushDirtySection(sectionId: string): boolean {
+	if (sectionId === ResultSectionId.CustomTotal) {
+		let didFlush = false;
+		for (const refSectionId of getCustomTotalReferencedSectionIds()) {
+			if (flushDirtySection(refSectionId)) {
+				didFlush = true;
+			}
+		}
+		const dirtyCols = dirtySections.get(ResultSectionId.CustomTotal);
+		if (dirtyCols?.size) {
+			for (const columnId of dirtyCols) {
+				const column = resultColumns.find((col) => col.id === columnId);
+				if (column) {
+					computeCustomTotalColumn(column);
+					didFlush = true;
+				}
+			}
+			dirtySections.delete(ResultSectionId.CustomTotal);
+		}
+		return didFlush;
+	}
+
+	const dirtyCols = dirtySections.get(sectionId);
+	if (!dirtyCols?.size) {
+		return false;
+	}
+	const section = resultSections.find((s) => s.id === sectionId);
+	if (!section) {
+		dirtySections.delete(sectionId);
+		return false;
+	}
+	const rows = toValue(section.rows);
+	if (rows) {
+		for (const columnId of dirtyCols) {
+			const column = resultColumns.find((col) => col.id === columnId);
+			if (!column) continue;
+			for (const row of rows) {
+				computeSectionRowColumn(section, row, column);
+			}
+		}
+	}
+	dirtySections.delete(sectionId);
+	return true;
+}
 
 function ensureComputedSection(sectionId: string): IComputedSection {
 	let section = computedResults.get(sectionId);
@@ -308,6 +392,7 @@ function getCell(sectionId: string, rowId: string, columnId: string, rowSectionI
 function addComputedSection(sectionId: string) {
 	const section = resultSections.find((s) => s.id === sectionId)!;
 	computeSection(section);
+	dirtySections.delete(sectionId);
 	if (sectionId !== ResultSectionId.CustomTotal && customTotalRowIds.value.some((id) => id.startsWith(`${sectionId}*`))) {
 		recomputeCustomTotal();
 	}
@@ -398,16 +483,28 @@ function addResultsColumn() {
 }
 
 function addComputedColumn(column: IDamageResultTableColumn) {
+	const customTotalExpanded = expandedSectionSet.value.has(ResultSectionId.CustomTotal);
+	const customTotalRefs = customTotalExpanded ? getCustomTotalReferencedSectionIds() : undefined;
 	for (const section of resultSections) {
 		if (section.isCustomTotal) continue;
+		if (!expandedSectionSet.value.has(section.id) && !customTotalRefs?.has(section.id)) {
+			markSectionDirty(section.id, column.id);
+			continue;
+		}
 		const rows = toValue(section.rows);
 		if (rows) {
 			for (const row of rows) {
 				computeSectionRowColumn(section, row, column);
 			}
 		}
+		dirtySections.get(section.id)?.delete(column.id);
 	}
-	computeCustomTotalColumn(column);
+	if (customTotalExpanded) {
+		computeCustomTotalColumn(column);
+		dirtySections.get(ResultSectionId.CustomTotal)?.delete(column.id);
+	} else if (computedResults.has(ResultSectionId.CustomTotal)) {
+		markSectionDirty(ResultSectionId.CustomTotal, column.id);
+	}
 	refreshActiveRowComparisons();
 }
 
@@ -454,7 +551,7 @@ function removeResultsColumn(index: number) {
 				row.columns.delete(column.id);
 			}
 		}
-		columnHighlightBg.delete(column.id);
+		clearColumnFromDirtySections(column.id);
 		if (hoveredColumn === column) hoveredColumn = undefined;
 		if (focusedColumn === column) focusedColumn = undefined;
 		syncActiveColumnSources();
@@ -474,6 +571,9 @@ function toggleResultsSection(sectionId: string) {
 		expandedSections.value.splice(index, 1);
 	} else {
 		expandedSections.value.push(sectionId);
+		if (flushDirtySection(sectionId)) {
+			refreshActiveRowComparisons();
+		}
 	}
 	debouncedSaveState();
 }
@@ -482,19 +582,30 @@ function preventDoubleClickSelect(event: MouseEvent) {
 	event.detail > 1 && event.preventDefault();
 }
 
+const runaanBoltVarsCache = new WeakMap<DamageSource, { target: DamageSource | undefined; vars: ReturnType<(typeof ITEM_SPECIFICS)[typeof ITEM_NAME_TO_ID.runaan]['calculateBoltVars']> }>();
+const selfAppliedEffectVarsCache = new WeakMap<DamageSource, Map<EffectObjectName, ReturnType<typeof computeEffectResultVariables>>>();
+
 const itemVariableCellValue: IDamageResultTableSection['getCellValue'] = (section, row, source, _target) => {
-	const computedItem = source?.computed.items.value.find((item) => item?.item!.id === (section.abilityId as IItemAbilityId).id);
+	const itemId = (section.abilityId as IItemAbilityId).id;
+	const slotIndex = source?.items.value.findIndex((item) => item?.id === itemId) ?? -1;
+	const computedItem = slotIndex >= 0 ? source!.computed.items.value[slotIndex] : undefined;
 	return gameVariablesCellValue(row.id, computedItem?.variables);
 };
 
 const runaanItemVariableCellValue: IDamageResultTableSection['getCellValue'] = (_section, row, source, target) => {
-	const computedItem = source?.computed.items.value.find((item) => item?.item!.id === ITEM_NAME_TO_ID.runaan);
+	const slotIndex = source?.items.value.findIndex((item) => item?.id === ITEM_NAME_TO_ID.runaan) ?? -1;
+	const computedItem = slotIndex >= 0 ? source!.computed.items.value[slotIndex] : undefined;
 	if (!computedItem) {
 		return;
 	}
 	if ((row.id === 'TotalBoltDamage' || row.id === 'BoltDPS') && customSections.basicAttack.selectValue !== 'normal') {
 		const mode = customSections.basicAttack.selectValue as 'crit' | 'average';
-		const value = ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(source!, target)[mode][row.id === 'BoltDPS' ? 'dps' : 'total'];
+		let cached = runaanBoltVarsCache.get(source!);
+		if (!cached || cached.target !== target) {
+			cached = { target, vars: ITEM_SPECIFICS[ITEM_NAME_TO_ID.runaan].calculateBoltVars(source!, target) };
+			runaanBoltVarsCache.set(source!, cached);
+		}
+		const value = cached.vars[mode][row.id === 'BoltDPS' ? 'dps' : 'total'];
 		const meta = computedItem.variables.get(row.id)?.meta;
 		if (Number.isNaN(value)) {
 			return { value: '?', numberValue: value, isUnknown: true, meta };
@@ -538,7 +649,20 @@ const effectVariableCellValue: IDamageResultTableSection['getCellValue'] = (sect
 	if (!isAppliedBySelf && (!computedEffect || !computedEffect.isActive)) {
 		return;
 	}
-	const resultVariables = (computedEffect?.resultVariables as UnwrapRef<IComputedAppliedEffect['resultVariables']>) ?? (source && computeEffectResultVariables(source, effectObjectName));
+	let resultVariables = computedEffect?.resultVariables as UnwrapRef<IComputedAppliedEffect['resultVariables']>;
+	if (!resultVariables && source) {
+		let sourceCache = selfAppliedEffectVarsCache.get(source);
+		if (!sourceCache) {
+			sourceCache = new Map();
+			selfAppliedEffectVarsCache.set(source, sourceCache);
+		}
+		if (sourceCache.has(effectObjectName)) {
+			resultVariables = sourceCache.get(effectObjectName);
+		} else {
+			resultVariables = computeEffectResultVariables(source, effectObjectName);
+			sourceCache.set(effectObjectName, resultVariables);
+		}
+	}
 	const rv = gameVariablesCellValue(row.id, resultVariables);
 	/* other variable's values are rounded by `replaceGameVariables` but these are gotten raw from IEffectSpecifics.variables.calulate() so round them here */
 	if (typeof rv?.numberValue === 'number') {
@@ -811,6 +935,7 @@ function removeResultsSection(index: number, force = false) {
 			}
 		}
 		computedResults.delete(section!.id);
+		dirtySections.delete(section!.id);
 		if ((section!.id === ResultSectionId.BasicAttack || section!.id === RUNAAN_SECTION_ID) && !resultSections.some((s) => s.id === ResultSectionId.BasicAttack || s.id === RUNAAN_SECTION_ID)) {
 			customSections.basicAttack.selectValue = 'normal';
 		}
@@ -893,34 +1018,58 @@ function columnDamageSourcesColorStyles(column: Pick<IDamageResultTableColumn, '
 function recalculateAllColumns() {
 	/* for now it's only called when `flipResults` is flipped */
 	debouncedSaveState();
+	const customTotalExpanded = expandedSectionSet.value.has(ResultSectionId.CustomTotal);
+	const customTotalRefs = customTotalExpanded ? getCustomTotalReferencedSectionIds() : undefined;
 	for (const column of resultColumns) {
 		for (const section of resultSections) {
 			if (section.isCustomTotal) continue;
+			if (!expandedSectionSet.value.has(section.id) && !customTotalRefs?.has(section.id)) {
+				markSectionDirty(section.id, column.id);
+				continue;
+			}
 			const rows = toValue(section.rows);
 			if (rows) {
 				for (const row of rows) {
 					computeSectionRowColumn(section, row, column);
 				}
 			}
+			dirtySections.get(section.id)?.delete(column.id);
 		}
-		computeCustomTotalColumn(column);
+		if (customTotalExpanded) {
+			computeCustomTotalColumn(column);
+			dirtySections.get(ResultSectionId.CustomTotal)?.delete(column.id);
+		} else if (computedResults.has(ResultSectionId.CustomTotal)) {
+			markSectionDirty(ResultSectionId.CustomTotal, column.id);
+		}
 	}
 	refreshActiveRowComparisons();
 }
 
 function recalculateColumn(column: IDamageResultTableColumn) {
 	addComputedColumnSources(column);
+	const customTotalExpanded = expandedSectionSet.value.has(ResultSectionId.CustomTotal);
+	const customTotalRefs = customTotalExpanded ? getCustomTotalReferencedSectionIds() : undefined;
 
 	for (const section of resultSections) {
 		if (section.isCustomTotal) continue;
+		if (!expandedSectionSet.value.has(section.id) && !customTotalRefs?.has(section.id)) {
+			markSectionDirty(section.id, column.id);
+			continue;
+		}
 		const rows = toValue(section.rows);
 		if (rows) {
 			for (const row of rows) {
 				computeSectionRowColumn(section, row, column);
 			}
 		}
+		dirtySections.get(section.id)?.delete(column.id);
 	}
-	computeCustomTotalColumn(column);
+	if (customTotalExpanded) {
+		computeCustomTotalColumn(column);
+		dirtySections.get(ResultSectionId.CustomTotal)?.delete(column.id);
+	} else if (computedResults.has(ResultSectionId.CustomTotal)) {
+		markSectionDirty(ResultSectionId.CustomTotal, column.id);
+	}
 	refreshActiveRowComparisons();
 }
 
@@ -935,13 +1084,23 @@ function addComputedColumnSources(column: IDamageResultTableColumn) {
 	if (column.target.value) {
 		column._computedTarget = column.target.value.clone({}, true);
 		column._computedTarget.champion.value = column.target.value.champion.value;
+		column._computedTarget._seedComputedStatsFrom(column.target.value);
 		if (column.source.value) {
+			const revBeforeEffects = column._computedTarget._rev;
 			applyEffectsFromTo(column.source.value, column._computedTarget);
+			const effectsAdded = column._computedTarget._rev !== revBeforeEffects;
 			column._computedTarget.calculationDamageTarget.value = column.source.value;
 			column._computedSource!.calculationDamageTarget.value = column._computedTarget;
+			column._computedSource!._seedComputedStatsFrom(column.source.value);
+			if (!effectsAdded) {
+				column._computedTarget._seedComputedStatsFrom(column.target.value);
+			}
 		}
 	} else {
 		column._computedTarget = undefined;
+		if (column.source.value) {
+			column._computedSource!._seedComputedStatsFrom(column.source.value);
+		}
 	}
 }
 
@@ -984,7 +1143,7 @@ function cleanupUnused() {
 				row.columns.delete(column.id);
 			}
 		}
-		columnHighlightBg.delete(column.id);
+		clearColumnFromDirtySections(column.id);
 		if (hoveredColumn === column) hoveredColumn = undefined;
 		if (focusedColumn === column) focusedColumn = undefined;
 		resultColumns.splice(columnIndex, 1);
@@ -1048,33 +1207,49 @@ function syncActiveColumnSources() {
 	}
 }
 
-const columnHighlightBg = new Map<string, ShallowRef<string | undefined>>();
-
-function ensureColumnHighlightBg(columnId: string): ShallowRef<string | undefined> {
-	let bg = columnHighlightBg.get(columnId);
-	if (!bg) {
-		bg = shallowRef<string | undefined>();
-		columnHighlightBg.set(columnId, bg);
-	}
-	return bg;
-}
-
-watchEffect(() => {
+const highlightedColumnIds = computed<Set<string>>(() => {
 	const activeColId = highlightedColumnId.value;
-	const flipped = flipResults.value;
-	const activeSources = activeColId ? undefined : highlightedDamageSources.value.value;
-
+	const set = new Set<string>();
+	if (activeColId) {
+		set.add(activeColId);
+		return set;
+	}
+	const activeSources = highlightedDamageSources.value.value;
 	for (const column of resultColumns) {
-		const isHighlighted = activeColId ? column.id === activeColId : (column.source.value && activeSources!.includes(column.source.value.id)) || (column.target.value && activeSources!.includes(column.target.value.id));
-		const bg = ensureColumnHighlightBg(column.id);
-		if (isHighlighted) {
-			const srcClr = (flipped ? column.target.value?.color : column.source.value?.color) ?? 'white';
-			const tgtClr = (flipped ? column.source.value?.color : column.target.value?.color) ?? 'white';
-			bg.value = `background-image:linear-gradient(to right,oklch(from ${srcClr} l c h / 0.12),oklch(from ${tgtClr} l c h / 0.12))`;
-		} else {
-			bg.value = undefined;
+		if ((column.source.value && activeSources.includes(column.source.value.id)) || (column.target.value && activeSources.includes(column.target.value.id))) {
+			set.add(column.id);
 		}
 	}
+	return set;
+});
+
+const tableHighlightHeight = ref(0);
+
+const highlightedColumnOverlays = computed(() => {
+	const ids = highlightedColumnIds.value;
+	if (!ids.size) {
+		return [];
+	}
+	const flipped = flipResults.value;
+	const { controls, header, result } = colW.value;
+	const height = tableHighlightHeight.value || tableEl.value?.offsetHeight || 0;
+	const overlays: { id: string; left: number; width: number; height: number; backgroundImage: string }[] = [];
+	for (let i = 0; i < resultColumns.length; i++) {
+		const column = resultColumns[i]!;
+		if (!ids.has(column.id)) {
+			continue;
+		}
+		const srcClr = (flipped ? column.target.value?.color : column.source.value?.color) ?? 'white';
+		const tgtClr = (flipped ? column.source.value?.color : column.target.value?.color) ?? 'white';
+		overlays.push({
+			id: column.id,
+			left: controls + header + i * result,
+			width: result,
+			height,
+			backgroundImage: `linear-gradient(to right,oklch(from ${srcClr} l c h / 0.12),oklch(from ${tgtClr} l c h / 0.12))`,
+		});
+	}
+	return overlays;
 });
 
 let activeComparisonRowEl: HTMLTableRowElement | undefined;
@@ -1568,6 +1743,7 @@ function sectionHasTooltip(section: IDamageResultTableSection) {
 let hoveredSectionType: undefined | IDamageResultTableSection['abilityId']['type'];
 let hoveredSectionPopoverEl: HTMLElement | undefined;
 let hoveredSectionBodyEl: HTMLElement | undefined;
+let hoveredSectionHeaderRowEl: HTMLElement | undefined;
 
 const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResultTableSection; fromCustom?: boolean }>({
 	el: () => hoveredSectionPopoverEl,
@@ -1576,9 +1752,17 @@ const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResu
 		if (popover) {
 			if (fromCustom) {
 				popover.style.setProperty('position-anchor', '--custom-total-section-header');
+				hoveredSectionHeaderRowEl?.style.removeProperty('anchor-name');
+				hoveredSectionHeaderRowEl = undefined;
 			} else {
 				/* styles are applied based on `[style]` */
 				popover.removeAttribute('style');
+				const headerRowEl = document.getElementById(`results-header-row-${section.id}`) ?? undefined;
+				if (headerRowEl !== hoveredSectionHeaderRowEl) {
+					hoveredSectionHeaderRowEl?.style.removeProperty('anchor-name');
+					hoveredSectionHeaderRowEl = headerRowEl;
+					hoveredSectionHeaderRowEl?.style.setProperty('anchor-name', '--section-header-row');
+				}
 			}
 			const bodyEl = document.getElementById(`results-body-${fromCustom ? ResultSectionId.CustomTotal : section.id}`) ?? undefined;
 			if (bodyEl !== hoveredSectionBodyEl) {
@@ -1595,6 +1779,8 @@ const { bind: bindSectionHoverTooltip } = useHoverTooltip<{ section: IDamageResu
 		hoveredSectionType === 'item' && addItemTooltipViewListeners();
 	},
 	onHide() {
+		hoveredSectionHeaderRowEl?.style.removeProperty('anchor-name');
+		hoveredSectionHeaderRowEl = undefined;
 		hoveredSectionBodyEl?.style.removeProperty('anchor-name');
 		hoveredSectionBodyEl = undefined;
 		hoveredSectionPopoverEl = undefined;
@@ -1679,28 +1865,66 @@ function computeCustomTotalColumn(column: IDamageResultTableColumn) {
 
 function recomputeCustomTotal() {
 	if (!computedResults.has(ResultSectionId.CustomTotal)) return;
+	for (const refSectionId of getCustomTotalReferencedSectionIds()) {
+		flushDirtySection(refSectionId);
+	}
 	for (const column of resultColumns) {
 		computeCustomTotalColumn(column);
 	}
+	dirtySections.delete(ResultSectionId.CustomTotal);
 	refreshActiveRowComparisons();
 }
 
 const controlButtonSize = ref(28);
 const baseHeaderColWidth = ref(280);
+let resizeRafId: number | undefined;
 
 function updateColWidth() {
 	/* any element that uses --manipulate-btn-size var */
 	controlButtonSize.value = document.getElementById('results-remove-unused')?.getBoundingClientRect().height ?? 28;
-	baseHeaderColWidth.value = Math.max(160, Math.min(280, Math.round(window.innerWidth * 0.3)));
+	const controlsW = 2 * controlButtonSize.value + 12;
+	/* match --fluid-164-254-t940 on the top-left select + padding/gap/add button */
+	const selectW = 164 + Math.max(0, Math.min(1, (window.innerWidth - 320) / (940 - 320))) * 90;
+	baseHeaderColWidth.value = Math.max(200, Math.ceil(selectW) + 68 - controlsW, Math.min(280, Math.round(window.innerWidth * 0.3)));
 }
 
+function onWindowResize() {
+	if (resizeRafId === undefined) {
+		resizeRafId = requestAnimationFrame(() => {
+			resizeRafId = undefined;
+			updateColWidth();
+		});
+	}
+}
+
+watch(
+	tableEl,
+	(el, _prev, onCleanup) => {
+		if (!el) return;
+		tableHighlightHeight.value = el.offsetHeight;
+		const observer = new ResizeObserver((entries) => {
+			const entry = entries[0];
+			if (entry) {
+				tableHighlightHeight.value = Math.round(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height);
+			}
+		});
+		observer.observe(el);
+		onCleanup(() => observer.disconnect());
+	},
+	{ immediate: true },
+);
+
 onMounted(() => {
-	window.addEventListener('resize', updateColWidth, { passive: true });
+	window.addEventListener('resize', onWindowResize, { passive: true });
 	updateColWidth();
 });
 
 onBeforeUnmount(() => {
-	window.removeEventListener('resize', updateColWidth);
+	if (resizeRafId !== undefined) {
+		cancelAnimationFrame(resizeRafId);
+		resizeRafId = undefined;
+	}
+	window.removeEventListener('resize', onWindowResize);
 });
 
 const colW = computed(() => {
@@ -1714,6 +1938,8 @@ const colW = computed(() => {
 		result: Math.round(120 + (90 * n) / (growUpToCols + 1)),
 	};
 });
+
+const totalTableWidth = computed(() => colW.value.controls + colW.value.header + resultColumns.length * colW.value.result);
 
 const maxCols = computed(() => 2 + resultColumns.length);
 
@@ -1845,7 +2071,6 @@ for (const section of resultSections) {
 		computeCustomValueRow(cValueRow);
 	}
 	for (const column of resultColumns) {
-		addComputedColumn(column);
 		recalculateColumn(column);
 	}
 	restoreSavedCustomTotalRows.value &&
@@ -1871,6 +2096,7 @@ defineExpose({
 			ref="tableEl"
 			:aria-busy="anyColumnsLoading"
 			:data-flip-results="flipResults || undefined"
+			:style="{ width: `${totalTableWidth}px` }"
 			@mouseover="onTableMouseover"
 			@mouseleave="onTableMouseleave"
 			@focusin="onTableFocusin"
@@ -1883,6 +2109,11 @@ defineExpose({
 			<caption>
 				comparison table
 			</caption>
+			<colgroup>
+				<col :style="{ width: `${colW.controls}px` }" />
+				<col :style="{ width: `${colW.header}px` }" />
+				<col v-for="column in resultColumns" :key="column.id" :style="{ width: `${colW.result}px` }" />
+			</colgroup>
 			<thead>
 				<tr>
 					<th :width="`${colW.controls}px`" scope="col">
@@ -1938,7 +2169,7 @@ defineExpose({
 							</form>
 						</div>
 					</td>
-					<td v-for="(column, index) in resultColumns" :key="column.id" :width="`${colW.result}px`" :data-col-idx="index" :class="{ highlighted: ensureColumnHighlightBg(column.id).value }" :style="columnDamageSourcesColorStyles(column)">
+					<td v-for="(column, index) in resultColumns" :key="column.id" :width="`${colW.result}px`" :data-col-idx="index" :class="{ highlighted: highlightedColumnIds.has(column.id) }" :style="columnDamageSourcesColorStyles(column)">
 						<div>
 							<VSelect
 								:id="`results-table-column-source-${index}`"
@@ -2210,7 +2441,6 @@ defineExpose({
 									unknown: getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).isUnknown,
 									irrelevant: getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).isIrrelevant,
 								}"
-								:style="ensureColumnHighlightBg(column.id).value"
 							>
 								<span>
 									{{ getCell(section.id, row.id, column.id, (row as ICustomTotalSectionRow).sectionId).value }}
@@ -2247,12 +2477,29 @@ defineExpose({
 				</tr>
 			</tfoot>
 		</table>
+		<div
+			v-for="overlay in highlightedColumnOverlays"
+			:key="overlay.id"
+			class="results-col-highlight"
+			aria-hidden="true"
+			:style="{
+				width: `${overlay.width}px`,
+				height: `${overlay.height}px`,
+				transform: `translate3d(${overlay.left}px, 0, 0)`,
+				backgroundImage: overlay.backgroundImage,
+			}"
+		/>
 		<div ref="dropIndicator" class="results-drop-indicator" aria-hidden="true" hidden />
 		<template #fallback>
-			<table id="results-table">
+			<table id="results-table" :style="{ width: `${colW.controls + colW.header + colW.result}px` }">
 				<caption>
 					comparison table
 				</caption>
+				<colgroup>
+					<col :style="{ width: `${colW.controls}px` }" />
+					<col :style="{ width: `${colW.header}px` }" />
+					<col :style="{ width: `${colW.result}px` }" />
+				</colgroup>
 				<thead>
 					<tr>
 						<th :width="`${colW.controls}px`" scope="col">
@@ -2323,6 +2570,11 @@ defineExpose({
 		--at-apply: 'of-auto max-block-[calc(100svb-var(--mbe)-var(--section-header-my)-var(--text-xl-fontSize))] mbe-10 inline-min max-inline-full mx-auto b b-[--b-clr] relative';
 		--mbe: calc(10 * var(--spacing));
 		--b-clr: theme('colors.neutral.600');
+
+		> .results-col-highlight {
+			--at-apply: 'pointer-events-none absolute top-0 start-0 z-1 will-change-transform';
+			contain: layout style;
+		}
 
 		> .results-drop-indicator {
 			--at-apply: 'pointer-events-none absolute top-0 start-0 will-change-transform';
@@ -2420,7 +2672,8 @@ defineExpose({
 	}
 
 	#results-table {
-		--at-apply: 'border-separate border-spacing-0 bg-[--bg-clr] block-px inline-max';
+		--at-apply: 'border-separate border-spacing-0 bg-[--bg-clr] block-px';
+		table-layout: fixed;
 		--bg-clr: theme('colors.slate.950');
 		--table-ps: calc(3 * var(--spacing));
 		--header-row-gap-y: calc(3 * var(--spacing));
@@ -2647,15 +2900,13 @@ defineExpose({
 		}
 
 		> tbody {
-			anchor-scope: --section-header-row, --results-section-name;
+			anchor-scope: --section-header-row;
 
 			&:not([aria-labelledby]) {
 				--at-apply: 'sticky inset-bs-[calc(var(--header-h)-0.5px)] z-4 bg-[--bg-clr]';
 				--tooltip-offset-y: 0px;
 
 				> tr {
-					anchor-name: --section-header-row;
-
 					&#results-header-row-a-cTtl {
 						anchor-name: --custom-total-section-header;
 					}
@@ -2692,11 +2943,10 @@ defineExpose({
 
 					> th {
 						--at-apply: 'relative';
-						anchor-scope: --results-section-name, --parent;
+						anchor-scope: --parent;
 
 						> div {
 							--at-apply: 'sticky inset-s-0 ps-3 inline-fit';
-							anchor-name: --results-section-name;
 
 							> span,
 							> select {
@@ -2777,6 +3027,10 @@ defineExpose({
 
 					&.info-row {
 						--at-apply: 'text-neutral-400 font-600';
+
+						> td {
+							--at-apply: 'relative z-2 bg-inherit';
+						}
 					}
 
 					&:where(:not(.info-row, #results-new-custom-v-row)):hover {
@@ -2792,6 +3046,8 @@ defineExpose({
 
 								&::after {
 									content: '+' attr(data-higher);
+									/* static text-green-400 with brightness-70 */
+									color: #049c50;
 								}
 							}
 
@@ -2800,6 +3056,8 @@ defineExpose({
 
 								&::after {
 									content: attr(data-lower);
+									/* static text-red-400 with brightness-70 */
+									color: #b24648;
 								}
 							}
 						}
@@ -2870,7 +3128,7 @@ defineExpose({
 							--at-apply: 'relative';
 
 							&::after {
-								--at-apply: 'absolute text-xs top-1/2 -translate-y-1/2 -end-1.5 translate-x-full whitespace-nowrap brightness-70';
+								--at-apply: 'absolute text-xs top-1/2 -translate-y-1/2 -end-1.5 translate-x-full whitespace-nowrap';
 							}
 						}
 					}
@@ -2921,6 +3179,10 @@ defineExpose({
 						}
 
 						&:last-child {
+							> td {
+								--at-apply: 'relative z-2 bg-inherit';
+							}
+
 							button {
 								--at-apply: 'leading-7 block-[--manipulate-btn-size] px-2 absolute inset-be-[--row-py] inset-s-[calc(var(--table-ps)*0.5+50%+1px)] -translate-x-1/2';
 							}
@@ -2967,7 +3229,7 @@ defineExpose({
 
 		> tfoot {
 			> tr > td {
-				--at-apply: 'pb-[--header-row-pt] text-neutral-300 font-500 text-start px-[--table-ps]';
+				--at-apply: 'pb-[--header-row-pt] text-neutral-300 font-500 text-start px-[--table-ps] bg-[--bg-clr] relative z-2';
 
 				&.empty {
 					--at-apply: 'py-[--vfluid-12-20]';
