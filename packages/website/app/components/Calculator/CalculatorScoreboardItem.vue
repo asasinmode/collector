@@ -212,8 +212,10 @@ const isExpanded = ref(false);
 function toggleExpanded(fromDblclick?: boolean) {
 	if (detailsContainer.value!.getAttribute('open') === null) {
 		detailsContainer.value!.setAttribute('open', '');
+		isExpanded.value = true;
 	} else {
 		detailsContainer.value!.removeAttribute('open');
+		isExpanded.value = false;
 	}
 	fromDblclick !== undefined && tutorialEvent(fromDblclick ? 'scoreboardItemDblclickToggled' : 'scoreboardItemButtonToggled', { damageSource: props.value.id });
 }
@@ -581,11 +583,45 @@ const {
 } = healthResourceSliderEvents(props.value.currentAbilityResource, props.value.maxAbilityResource, resourceBarEl);
 
 function healthResourceSliderEvents(target: Ref<number>, max: MaybeRefOrGetter<number>, element: Ref<HTMLElement | null>) {
+	let barLeft = 0;
+	let barRight = 0;
+	let dragRafId: number | undefined;
+	let pendingClientX: number | undefined;
+
+	function cacheBarRect() {
+		const rect = element.value!.getBoundingClientRect();
+		barLeft = rect.left;
+		barRight = rect.right;
+	}
+
+	function cancelDragRaf() {
+		if (dragRafId !== undefined) {
+			cancelAnimationFrame(dragRafId);
+			dragRafId = undefined;
+		}
+		pendingClientX = undefined;
+	}
+
+	function scheduleUpdateValue(clientX: number) {
+		pendingClientX = clientX;
+		if (dragRafId === undefined) {
+			dragRafId = requestAnimationFrame(() => {
+				dragRafId = undefined;
+				if (pendingClientX !== undefined) {
+					const x = pendingClientX;
+					pendingClientX = undefined;
+					updateValue(x);
+				}
+			});
+		}
+	}
+
 	function onMousedown(event: MouseEvent) {
 		if (!toValue(max) || event.button !== 0 || event.target !== element.value) {
 			return;
 		}
 		tutorialEvent('hpAbilityResourceBarsInteracted', { damageSource: props.value.id });
+		cacheBarRect();
 		document.addEventListener('mousemove', onMousemove);
 		document.addEventListener('mouseup', onMouseup);
 		updateValue(event.clientX);
@@ -596,6 +632,7 @@ function healthResourceSliderEvents(target: Ref<number>, max: MaybeRefOrGetter<n
 		if (!toValue(max) || !event.touches[0] || event.target !== element.value) {
 			return;
 		}
+		cacheBarRect();
 		document.addEventListener('touchmove', onTouchmove);
 		document.addEventListener('touchend', onTouchend);
 		updateValue(event.touches[0].clientX);
@@ -603,24 +640,30 @@ function healthResourceSliderEvents(target: Ref<number>, max: MaybeRefOrGetter<n
 	}
 
 	function onMousemove(event: MouseEvent) {
-		updateValue(event.clientX);
+		scheduleUpdateValue(event.clientX);
 	}
 
 	function onMouseup(event: MouseEvent) {
+		cancelDragRaf();
 		updateValue(event.clientX);
 		cleanup();
 	}
 
 	function onTouchmove(event: TouchEvent) {
-		updateValue(event.touches[0]!.clientX);
+		scheduleUpdateValue(event.touches[0]!.clientX);
 	}
 
 	function onTouchend(event: TouchEvent) {
-		event.touches[0] && updateValue(event.touches[0].clientX);
+		const finalClientX = event.changedTouches[0]?.clientX ?? pendingClientX;
+		cancelDragRaf();
+		if (finalClientX !== undefined) {
+			updateValue(finalClientX);
+		}
 		cleanup();
 	}
 
 	function cleanup() {
+		cancelDragRaf();
 		document.removeEventListener('mousemove', onMousemove);
 		document.removeEventListener('mouseup', onMouseup);
 		document.removeEventListener('touchmove', onTouchmove);
@@ -635,9 +678,12 @@ function healthResourceSliderEvents(target: Ref<number>, max: MaybeRefOrGetter<n
 			clearTimeout(debounceTimeout);
 		}
 
-		const { left, right } = element.value!.getBoundingClientRect();
-		mousePosition = Math.max(left, Math.min(right, mousePosition));
-		const fillPercentage = (mousePosition - left) / (right - left);
+		const width = barRight - barLeft;
+		if (width <= 0) {
+			return;
+		}
+		mousePosition = Math.max(barLeft, Math.min(barRight, mousePosition));
+		const fillPercentage = (mousePosition - barLeft) / width;
 		const value = Math.max(0, Math.min(toValue(max), Math.round(fillPercentage * toValue(max))));
 		dragValueRef.value = value;
 
@@ -978,6 +1024,7 @@ defineExpose({ el });
 		ref="el"
 		:id="`si-${value.id}`"
 		:data-scoreboard-item="value.listedChampion.value?.id || ''"
+		:data-open="isExpanded || undefined"
 		:style="scoreboardItemBgStyles(value.color)"
 		:class="{ highlighted: highlightedDamageSources.has(value.id) }"
 		@dblclick="doubleClickToggle"
@@ -2040,6 +2087,7 @@ defineExpose({ el });
 				> dl {
 					--at-apply: 'grid grid-rows-[repeat(var(--runes-stats-rows),var(--runes-stats-row-h))] items-center whitespace-nowrap bg-[--cyan-bg] py-[--runes-stats-py] px-[--runes-stats-px] inline-fit row-span-2 box-content';
 					grid-template-columns: repeat(2, var(--runes-stats-img-w) var(--runes-stats-text-w));
+					contain: layout style;
 
 					> dt {
 						--at-apply: 'py-0.5 ps-0.5';
@@ -2738,7 +2786,7 @@ defineExpose({ el });
 			}
 		}
 
-		&:has(> details[open]) {
+		&[data-open] {
 			--at-apply: 'grid-rows-[var(--header-h)_minmax(0,_1fr)]';
 
 			.expand-collapse {
@@ -2797,6 +2845,7 @@ defineExpose({ el });
 			--p: calc(2 * var(--spacing));
 			anchor-scope: --config-els-container, --parent;
 			anchor-name: --config-els-container;
+			contain: layout style;
 			--ctl-btn-size: var(--fluid-28-22-t600);
 			--glow-duration: 3s;
 
