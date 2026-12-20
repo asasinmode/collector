@@ -108,6 +108,8 @@ interface IBaseVariableParams {
 	damageSource?: DamageSource;
 	/** usually `damageSource.stats.value.isRanged` but here for easier overriding when getting values for `isRanged: undefined` since then the variable value function is called with `true` and `false` replacing it */
 	isRanged?: boolean;
+	/** @internal opt-in fast path skipping `calculatesFrom` construction in `VARIABLE_CALCULATION_FNS` */
+	skipCalculatesFrom?: boolean;
 }
 
 interface IItemVariableParams extends IBaseVariableParams {
@@ -227,7 +229,7 @@ export function itemVariableValue(
 			rv.value = [melee.value as number | undefined, ranged.value as number | undefined];
 			rv.roundReplaced ??= melee?.roundReplaced || ranged?.roundReplaced;
 			rv.meta ??= Object.assign(melee.meta ?? {}, ranged.meta);
-			if (melee.calculatesFrom?.length || ranged.calculatesFrom?.length) {
+			if (!params.skipCalculatesFrom && (melee.calculatesFrom?.length || ranged.calculatesFrom?.length)) {
 				if (melee.calculatesFrom?.length === ranged.calculatesFrom?.length) {
 					addCalculatesFrom((rv.calculatesFrom ??= []), melee.calculatesFrom!, ranged.calculatesFrom!);
 				} else {
@@ -239,7 +241,7 @@ export function itemVariableValue(
 			const meleeRangedV = itemVariableValue(item.stringCalculations[variable][key].slice(1, -1), params, overrideDynamicVariables, variable);
 			for (const key in meleeRangedV) {
 				if (key === 'calculatesFrom') {
-					if (meleeRangedV.calculatesFrom?.length) {
+					if (!params.skipCalculatesFrom && meleeRangedV.calculatesFrom?.length) {
 						addCalculatesFrom((rv.calculatesFrom ??= []), meleeRangedV.calculatesFrom);
 					}
 				} else if (key !== 'meta') {
@@ -255,12 +257,13 @@ export function itemVariableValue(
 			variableValueFn: itemVariableValue,
 			variableValueParams: params,
 			accessedVariables: getAccessedVariablesSet(params.accessedVariables, accessedFrom ?? variable),
+			skipCalculatesFrom: params.skipCalculatesFrom,
 		});
 
 		if (value) {
 			for (const key in value) {
 				if (key === 'calculatesFrom') {
-					if (value.calculatesFrom?.length) {
+					if (!params.skipCalculatesFrom && value.calculatesFrom?.length) {
 						addCalculatesFrom((rv.calculatesFrom ??= []), value.calculatesFrom);
 					}
 				} else if (key !== 'meta') {
@@ -425,6 +428,7 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 				allAbilitiesVariants,
 				damageSource,
 				sourceVariableName: variable,
+				skipCalculatesFrom: params.skipCalculatesFrom,
 			});
 		} else {
 			console.warn(`[championAbilityVariableValue] variant referenced in ${variable} not found`);
@@ -546,12 +550,13 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 				variableValueFn: championAbilityVariableValue,
 				variableValueParams: resolveParams,
 				accessedVariables: getAccessedVariablesSet(params.accessedVariables, variable),
+				skipCalculatesFrom: resolveParams.skipCalculatesFrom,
 			});
 
 			if (value) {
 				for (const key in value) {
 					if (key === 'calculatesFrom') {
-						if (value.calculatesFrom?.length) {
+						if (!resolveParams.skipCalculatesFrom && value.calculatesFrom?.length) {
 							addCalculatesFrom((rv.calculatesFrom ??= []), value.calculatesFrom);
 						}
 					} else if (key !== 'meta') {
@@ -594,6 +599,7 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 				variableValueFn: championAbilityVariableValue,
 				variableValueParams: resolveParams,
 				accessedVariables: getAccessedVariablesSet(params.accessedVariables, variable),
+				skipCalculatesFrom: resolveParams.skipCalculatesFrom,
 			})!;
 		}
 		if ('mFormulaParts' in rv.value) {
@@ -601,6 +607,7 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 				variableValueFn: championAbilityVariableValue,
 				variableValueParams: resolveParams,
 				accessedVariables: getAccessedVariablesSet(params.accessedVariables, variable),
+				skipCalculatesFrom: resolveParams.skipCalculatesFrom,
 			});
 			Object.assign(rv, formulaValue);
 		}
@@ -637,6 +644,7 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 					accessedVariables: params.accessedVariables,
 					isRanged: params.isRanged,
 					sourceVariableName: params.sourceVariableName,
+					skipCalculatesFrom: params.skipCalculatesFrom,
 				});
 			}
 		}
@@ -715,6 +723,260 @@ function pushUnknownVariable(unknownVariables: IReplaceGameVariablesRV['unknownV
 	}
 }
 
+export interface IExtractedTooltipToken {
+	name: string;
+	variableName: string;
+	multiplier: number;
+	optionalPercent: boolean;
+}
+
+export function extractTooltipTokensFromTexts(texts: (string | undefined)[]): IExtractedTooltipToken[] {
+	const tokens: IExtractedTooltipToken[] = [];
+	const seen = new Set<string>();
+	const regex = /@(.+?)@(%?(?!i:))/g;
+	for (let i = 0; i < texts.length; i++) {
+		const text = texts[i];
+		if (!text || !text.includes('@')) {
+			continue;
+		}
+		regex.lastIndex = 0;
+		let match: RegExpExecArray | null;
+		while ((match = regex.exec(text)) !== null) {
+			const token = match[0]!;
+			if (seen.has(token)) {
+				continue;
+			}
+			seen.add(token);
+			const name = match[1]!;
+			const optionalPercent = Boolean(match[2]);
+			let variableName = name;
+			let multiplier = 1;
+			const multiplierIndex = name.indexOf('*');
+			if (~multiplierIndex) {
+				multiplier = Number.parseFloat(name.slice(multiplierIndex + 1));
+				variableName = name.slice(0, multiplierIndex);
+			}
+			tokens.push({ name, variableName, multiplier, optionalPercent });
+		}
+	}
+	return tokens;
+}
+
+interface IVariableOnlyEvalContext {
+	variableValueFn: typeof itemVariableValue | typeof championAbilityVariableValue | typeof runeVariableValue;
+	evalParams: IItemVariableParams | IRuneVariableParams | IChampionAbilityVariableParams;
+	overrideVariables: IDynamicVariables | undefined;
+	defaultDamageSourceKind: IDamageSourceKind;
+	modifyVariableFunctions: IModifyVariableFunctions;
+	variables: IReplaceGameVariablesRV['variables'];
+	unknownVariables: IReplaceGameVariablesRV['unknownVariables'];
+	deduplicateUnknown: boolean;
+}
+
+function evaluateVariableOnlyToken(token: IExtractedTooltipToken, ctx: IVariableOnlyEvalContext): void {
+	const { name, variableName, optionalPercent } = token;
+	const { variableValueFn, evalParams, overrideVariables, defaultDamageSourceKind, modifyVariableFunctions, variables, unknownVariables, deduplicateUnknown } = ctx;
+	let multiplier = token.multiplier;
+	let { value: variable, actualVariableName, meta, isUninteresting, isPercentage, multiplier: variableMultiplier } = variableValueFn(variableName, evalParams as any, overrideVariables);
+
+	isPercentage ??= meta?.isPercentage || optionalPercent;
+
+	if (meta && Array.isArray(variable)) {
+		variable = [...variable];
+	}
+
+	if (typeof variable !== 'string' && (Array.isArray(variable) ? variable.some((v) => typeof v !== 'number' || Number.isNaN(v)) : typeof variable !== 'number' || Number.isNaN(variable))) {
+		variable = Array.isArray(variable) ? (variable.map((v) => (typeof v !== 'number' || Number.isNaN(v) ? undefined : v)) as typeof variable) : undefined;
+	}
+
+	if (meta?.multiplier) {
+		multiplier = meta.multiplier;
+	} else if (variableMultiplier) {
+		multiplier = variableMultiplier;
+	}
+
+	if (variable === undefined) {
+		pushUnknownVariable(unknownVariables, deduplicateUnknown, name, actualVariableName, evalParams.accessedVariables?.get(variableName));
+		return;
+	}
+
+	if (typeof variable === 'string') {
+		return;
+	}
+
+	const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
+	const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta?.modifyMeta, evalParams);
+
+	if (Array.isArray(variable)) {
+		if (variable[0] === undefined || variable[1] === undefined) {
+			pushUnknownVariable(unknownVariables, deduplicateUnknown, name, actualVariableName, evalParams.accessedVariables?.get(variableName));
+			return;
+		}
+
+		const isV1Number = typeof variable[0] === 'number';
+		const isV2Number = typeof variable[1] === 'number';
+
+		const baseValue = [isV1Number ? roundNumber((variable[0] as number) * multiplier) : variable[0], isV2Number ? roundNumber((variable[1] as number) * multiplier) : variable[1]] as [string | number, string | number];
+
+		if (modifyVariableFns?.length) {
+			if (isV1Number) {
+				variable[0] = modifyVariableFns.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, variable[0]!);
+			} else {
+				console.warn("[replaceGameVariables] tried to apply modify function to variable but it's not a number", variableName, variable[0]);
+			}
+			if (isV2Number) {
+				variable[1] = modifyVariableFns.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, variable[1]!);
+			} else {
+				console.warn("[replaceGameVariables] tried to apply modify function to variable but it's not a number", variableName, variable[1]);
+			}
+		}
+
+		if (isV1Number) {
+			variable[0] = roundNumber((variable[0] as number) * multiplier);
+		}
+		if (isV2Number) {
+			variable[1] = roundNumber((variable[1] as number) * multiplier);
+		}
+
+		variables.set(variableName, {
+			baseValue,
+			value: variable as [string | number, string | number],
+			meta,
+			modifyMeta,
+			isPercentage,
+			isUninteresting,
+			actualName: actualVariableName,
+		});
+		return;
+	}
+
+	const baseValue = roundNumber(variable * multiplier);
+
+	if (modifyVariableFns?.length) {
+		variable = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, variable);
+	}
+
+	variable = roundNumber(variable * multiplier);
+	variables.set(variableName, {
+		baseValue,
+		value: variable,
+		meta,
+		modifyMeta,
+		isUninteresting,
+		isPercentage,
+		actualName: actualVariableName,
+	});
+}
+
+function appendCustomVariablesOnly(
+	dynamicVariables: IDynamicVariables,
+	variableValueFunctionParams: IItemVariableParams | IRuneVariableParams | IChampionAbilityVariableParams,
+	defaultDamageSourceKind: IDamageSourceKind,
+	modifyVariableFunctions: IModifyVariableFunctions,
+	variables: IReplaceGameVariablesRV['variables'],
+): void {
+	for (const variableName in dynamicVariables.meta) {
+		const meta = dynamicVariables.meta[variableName];
+		if (!meta?.isCustom) {
+			continue;
+		}
+		const dynamicVariable = dynamicVariables.values?.[variableName];
+		if (dynamicVariable !== undefined) {
+			const dynamicValue = Array.isArray(dynamicVariable) ? [(dynamicVariable as IVariableValueResult[])[0]!.value, (dynamicVariable as IVariableValueResult[])[1]!.value] : dynamicVariable.value;
+			let value: IVariableValueResult['value'] = Number.NaN;
+			let baseValue: number | [number, number] = Number.NaN;
+
+			if (dynamicValue === undefined) {
+				console.warn('[replaceGameVariables] custom got undefined dynamic value', variableName, dynamicVariable, variableValueFunctionParams);
+			} else if (Array.isArray(dynamicValue)) {
+				if (typeof dynamicValue[0] === 'number' && typeof dynamicValue[1] === 'number') {
+					value = [dynamicValue[0], dynamicValue[1]];
+					baseValue = [dynamicValue[0], dynamicValue[1]];
+				} else if (Array.isArray(dynamicValue[0]) || Array.isArray(dynamicValue[1])) {
+					console.warn('[replaceGameVariables] custom got nested melee/ranged values', variableName, dynamicVariable, variableValueFunctionParams);
+				} else {
+					console.warn('[replaceGameVariables] custom ARRAY got non-number values', variableName, dynamicVariable, variableValueFunctionParams);
+				}
+			} else {
+				if (typeof dynamicValue === 'number') {
+					value = dynamicValue;
+					baseValue = dynamicValue;
+				} else {
+					value = dynamicValue;
+				}
+			}
+
+			if (Array.isArray(value) && variableValueFunctionParams.isRanged !== undefined) {
+				value = variableValueFunctionParams.isRanged ? (value as number[])[1] : (value as number[])[0];
+			}
+
+			const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta.modifyMeta, variableValueFunctionParams);
+			const modifyVariableFns = meta.type && modifyVariableFunctions[meta.type];
+			if (modifyVariableFns) {
+				if (Array.isArray(value)) {
+					value[0] = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value[0] as number);
+					value[1] = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value[1] as number);
+				} else if (typeof value === 'number') {
+					value = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value as number);
+				}
+			}
+
+			variables.set(variableName, {
+				baseValue,
+				value: value!,
+				meta,
+				modifyMeta,
+				isPercentage: meta.isPercentage,
+			});
+		}
+	}
+}
+
+export function evaluateTooltipTokens(
+	tokens: IExtractedTooltipToken[],
+	variableType: IGameVariableType,
+	variableValueFunctionParams: IItemVariableParams | IRuneVariableParams | IChampionAbilityVariableParams,
+	modifyVariableFunctions: IModifyVariableFunctions = EMPTY_MODIFY_VARIABLE_FUNCTIONS,
+	options: Partial<IReplaceGameVariablesOptions> = EMPTY_REPLACE_OPTIONS,
+): { variables: IReplaceGameVariablesRV['variables']; unknownVariables: IReplaceGameVariablesRV['unknownVariables'] } {
+	const deduplicateUnknown = options.targetUnknownVariables !== undefined;
+	const unknownVariables: IReplaceGameVariablesRV['unknownVariables'] = options.targetUnknownVariables ?? [];
+	const variables: IReplaceGameVariablesRV['variables'] = options.targetVariables ?? new Map();
+	const dynamicVariables = options.overrideVariables ?? variableValueFunctionParams.dynamicVariables;
+	const includeCustomVariables = !options.skipCustomVariables && Boolean(dynamicVariables?.meta);
+
+	if (!tokens.length && !includeCustomVariables) {
+		return { variables, unknownVariables };
+	}
+
+	const defaultDamageSourceKind: IDamageSourceKind =
+		options.defaultDamageSourceKind ?? (variableType === 'item' ? 'item' : variableType === 'championAbility' ? ((variableValueFunctionParams as IChampionAbilityVariableParams).abilityKey === 'passive' ? 'passive' : 'ability') : 'custom');
+	const variableValueFn = variableType === 'item' ? itemVariableValue : variableType === 'championAbility' ? championAbilityVariableValue : runeVariableValue;
+	const evalParams = variableValueFunctionParams.accessedVariables || variableValueFunctionParams.skipCalculatesFrom ? variableValueFunctionParams : { ...variableValueFunctionParams, skipCalculatesFrom: true };
+
+	if (tokens.length) {
+		const evalCtx: IVariableOnlyEvalContext = {
+			variableValueFn,
+			evalParams,
+			overrideVariables: options.overrideVariables,
+			defaultDamageSourceKind,
+			modifyVariableFunctions,
+			variables,
+			unknownVariables,
+			deduplicateUnknown,
+		};
+		for (let i = 0; i < tokens.length; i++) {
+			evaluateVariableOnlyToken(tokens[i]!, evalCtx);
+		}
+	}
+
+	if (includeCustomVariables) {
+		appendCustomVariablesOnly(dynamicVariables!, evalParams, defaultDamageSourceKind, modifyVariableFunctions, variables);
+	}
+
+	return { variables, unknownVariables };
+}
+
 export function replaceGameVariables(
 	text: string,
 	variableType: 'item',
@@ -765,6 +1027,17 @@ export function replaceGameVariables(
 		replaced = '';
 		if (hasAt) {
 			const seenTokens = options.seenTokens;
+			const evalParams = variableValueFunctionParams.accessedVariables || variableValueFunctionParams.skipCalculatesFrom ? variableValueFunctionParams : { ...variableValueFunctionParams, skipCalculatesFrom: true };
+			const evalCtx: IVariableOnlyEvalContext = {
+				variableValueFn,
+				evalParams,
+				overrideVariables: options.overrideVariables,
+				defaultDamageSourceKind,
+				modifyVariableFunctions,
+				variables,
+				unknownVariables,
+				deduplicateUnknown,
+			};
 			const regex = /@(.+?)@(%?(?!i:))/g;
 			let match: RegExpExecArray | null;
 			while ((match = regex.exec(text)) !== null) {
@@ -776,7 +1049,7 @@ export function replaceGameVariables(
 					seenTokens.add(token);
 				}
 				const name = match[1]!;
-				const optionalPercent = match[2]!;
+				const optionalPercent = Boolean(match[2]);
 				let variableName = name;
 				let multiplier = 1;
 
@@ -786,95 +1059,7 @@ export function replaceGameVariables(
 					variableName = name.slice(0, multiplierIndex);
 				}
 
-				let { value: variable, actualVariableName, meta, isUninteresting, isPercentage, multiplier: variableMultiplier } = variableValueFn(variableName, variableValueFunctionParams as any, options.overrideVariables);
-
-				isPercentage ??= meta?.isPercentage || Boolean(optionalPercent);
-
-				if (meta && Array.isArray(variable)) {
-					variable = [...variable];
-				}
-
-				if (typeof variable !== 'string' && (Array.isArray(variable) ? variable.some((v) => typeof v !== 'number' || Number.isNaN(v)) : typeof variable !== 'number' || Number.isNaN(variable))) {
-					variable = Array.isArray(variable) ? (variable.map((v) => (typeof v !== 'number' || Number.isNaN(v) ? undefined : v)) as typeof variable) : undefined;
-				}
-
-				if (meta?.multiplier) {
-					multiplier = meta.multiplier;
-				} else if (variableMultiplier) {
-					multiplier = variableMultiplier;
-				}
-
-				if (variable === undefined) {
-					pushUnknownVariable(unknownVariables, deduplicateUnknown, name, actualVariableName, variableValueFunctionParams.accessedVariables?.get(variableName));
-					continue;
-				}
-
-				if (typeof variable === 'string') {
-					continue;
-				}
-
-				const modifyVariableFns = meta?.type && modifyVariableFunctions[meta.type];
-				const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta?.modifyMeta, variableValueFunctionParams);
-
-				if (Array.isArray(variable)) {
-					if (variable[0] === undefined || variable[1] === undefined) {
-						pushUnknownVariable(unknownVariables, deduplicateUnknown, name, actualVariableName, variableValueFunctionParams.accessedVariables?.get(variableName));
-						continue;
-					}
-
-					const isV1Number = typeof variable[0] === 'number';
-					const isV2Number = typeof variable[1] === 'number';
-
-					const baseValue = [isV1Number ? roundNumber((variable[0] as number) * multiplier) : variable[0], isV2Number ? roundNumber((variable[1] as number) * multiplier) : variable[1]] as [string | number, string | number];
-
-					if (modifyVariableFns?.length) {
-						if (isV1Number) {
-							variable[0] = modifyVariableFns.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, variable[0]!);
-						} else {
-							console.warn("[replaceGameVariables] tried to apply modify function to variable but it's not a number", variableName, variable[0]);
-						}
-						if (isV2Number) {
-							variable[1] = modifyVariableFns.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, variable[1]!);
-						} else {
-							console.warn("[replaceGameVariables] tried to apply modify function to variable but it's not a number", variableName, variable[1]);
-						}
-					}
-
-					if (isV1Number) {
-						variable[0] = roundNumber((variable[0] as number) * multiplier);
-					}
-					if (isV2Number) {
-						variable[1] = roundNumber((variable[1] as number) * multiplier);
-					}
-
-					variables.set(variableName, {
-						baseValue,
-						value: variable as [string | number, string | number],
-						meta,
-						modifyMeta,
-						isPercentage,
-						isUninteresting,
-						actualName: actualVariableName,
-					});
-					continue;
-				}
-
-				const baseValue = roundNumber(variable * multiplier);
-
-				if (modifyVariableFns?.length) {
-					variable = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, variable);
-				}
-
-				variable = roundNumber(variable * multiplier);
-				variables.set(variableName, {
-					baseValue,
-					value: variable,
-					meta,
-					modifyMeta,
-					isUninteresting,
-					isPercentage,
-					actualName: actualVariableName,
-				});
+				evaluateVariableOnlyToken({ name, variableName, multiplier, optionalPercent }, evalCtx);
 			}
 		}
 	} else {
@@ -1042,61 +1227,7 @@ export function replaceGameVariables(
 	}
 
 	if (includeCustomVariables && dynamicVariables?.meta) {
-		for (const variableName in dynamicVariables.meta) {
-			const meta = dynamicVariables.meta[variableName];
-			if (!meta?.isCustom) {
-				continue;
-			}
-			const dynamicVariable = dynamicVariables.values?.[variableName];
-			if (dynamicVariable !== undefined) {
-				const dynamicValue = Array.isArray(dynamicVariable) ? [(dynamicVariable as IVariableValueResult[])[0]!.value, (dynamicVariable as IVariableValueResult[])[1]!.value] : dynamicVariable.value;
-				let value: IVariableValueResult['value'] = Number.NaN;
-				let baseValue: number | [number, number] = Number.NaN;
-
-				if (dynamicValue === undefined) {
-					console.warn('[replaceGameVariables] custom got undefined dynamic value', variableName, dynamicVariable, variableValueFunctionParams);
-				} else if (Array.isArray(dynamicValue)) {
-					if (typeof dynamicValue[0] === 'number' && typeof dynamicValue[1] === 'number') {
-						value = [dynamicValue[0], dynamicValue[1]];
-						baseValue = [dynamicValue[0], dynamicValue[1]];
-					} else if (Array.isArray(dynamicValue[0]) || Array.isArray(dynamicValue[1])) {
-						console.warn('[replaceGameVariables] custom got nested melee/ranged values', variableName, dynamicVariable, variableValueFunctionParams);
-					} else {
-						console.warn('[replaceGameVariables] custom ARRAY got non-number values', variableName, dynamicVariable, variableValueFunctionParams);
-					}
-				} else {
-					if (typeof dynamicValue === 'number') {
-						value = dynamicValue;
-						baseValue = dynamicValue;
-					} else {
-						value = dynamicValue;
-					}
-				}
-
-				if (Array.isArray(value) && variableValueFunctionParams.isRanged !== undefined) {
-					value = variableValueFunctionParams.isRanged ? (value as number[])[1] : (value as number[])[0];
-				}
-
-				const modifyMeta = resolveModifyMeta(defaultDamageSourceKind, meta.modifyMeta, variableValueFunctionParams);
-				const modifyVariableFns = meta.type && modifyVariableFunctions[meta.type];
-				if (modifyVariableFns) {
-					if (Array.isArray(value)) {
-						value[0] = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value[0] as number);
-						value[1] = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value[1] as number);
-					} else if (typeof value === 'number') {
-						value = modifyVariableFns.reduce((acc, modify) => modify(acc, modifyMeta) as number, value as number);
-					}
-				}
-
-				variables.set(variableName, {
-					baseValue,
-					value: value!,
-					meta,
-					modifyMeta,
-					isPercentage: meta.isPercentage,
-				});
-			}
-		}
+		appendCustomVariablesOnly(dynamicVariables, variableValueFunctionParams, defaultDamageSourceKind, modifyVariableFunctions, variables);
 	}
 
 	return { replaced, variables, unknownVariables, variablesAllValues, anyExtendedVariables };
@@ -1406,11 +1537,20 @@ function resolveByCharLevelBreakpoint(
 	};
 }
 
-function calculateByCharLevelBreakpoints(mLevel1Value: number | undefined, mInitialBonusPerLevel: number | undefined, breakpoints: NormalizedBreakpoint[] | undefined, sourceLevel: number, warnContext: string): IVariableValueResult {
-	const rv: IVariableValueResult = {
-		value: mLevel1Value ?? 0,
-		calculatesFrom: [],
-	};
+function calculateByCharLevelBreakpoints(
+	mLevel1Value: number | undefined,
+	mInitialBonusPerLevel: number | undefined,
+	breakpoints: NormalizedBreakpoint[] | undefined,
+	sourceLevel: number,
+	warnContext: string,
+	skipCalculatesFrom?: boolean,
+): IVariableValueResult {
+	const rv: IVariableValueResult = skipCalculatesFrom
+		? { value: mLevel1Value ?? 0 }
+		: {
+				value: mLevel1Value ?? 0,
+				calculatesFrom: [],
+			};
 	const min = rv.value as number;
 	let max = min;
 
@@ -1420,11 +1560,13 @@ function calculateByCharLevelBreakpoints(mLevel1Value: number | undefined, mInit
 			maxInitialBonusLevel = breakpoints[0].level - 1;
 		}
 
-		max = min + mInitialBonusPerLevel * (Math.min(maxInitialBonusLevel, CHAMPION_LEVEL.max) - 1);
-		rv.calculatesFrom![0] = {
-			value: { min, max },
-			stat: 'level',
-		};
+		if (!skipCalculatesFrom) {
+			max = min + mInitialBonusPerLevel * (Math.min(maxInitialBonusLevel, CHAMPION_LEVEL.max) - 1);
+			rv.calculatesFrom![0] = {
+				value: { min, max },
+				stat: 'level',
+			};
+		}
 
 		(rv.value as number) += mInitialBonusPerLevel * (Math.min(maxInitialBonusLevel, sourceLevel) - 1);
 	}
@@ -1448,15 +1590,17 @@ function calculateByCharLevelBreakpoints(mLevel1Value: number | undefined, mInit
 				}
 			}
 
-			if (CHAMPION_LEVEL.max >= level) {
+			if (!skipCalculatesFrom && CHAMPION_LEVEL.max >= level) {
 				const effectiveMaxEnd = nextLevel ? Math.min(CHAMPION_LEVEL.max, nextLevel - 1) : CHAMPION_LEVEL.max;
 				max += bonusPerLevelAtAndAfter === undefined ? (additionalBonusAtThisLevel ?? 0) : bonusPerLevelAtAndAfter * (effectiveMaxEnd + 1 - level);
 			}
 		}
-		rv.calculatesFrom![0] = {
-			value: { min, max },
-			stat: 'level',
-		};
+		if (!skipCalculatesFrom) {
+			rv.calculatesFrom![0] = {
+				value: { min, max },
+				stat: 'level',
+			};
+		}
 	}
 
 	return rv;
@@ -1487,7 +1631,7 @@ export const VARIABLE_CALCULATION_FNS = {
 			let partValue: IVariableValueResult['value'];
 			if (resolveFn) {
 				const resolved = resolveFn(part, whole, meta);
-				if (resolved?.calculatesFrom?.length) {
+				if (!meta.skipCalculatesFrom && resolved?.calculatesFrom?.length) {
 					addCalculatesFrom((rv.calculatesFrom ??= []), resolved.calculatesFrom);
 				}
 				if (resolved?.roundReplaced) {
@@ -1592,7 +1736,10 @@ export const VARIABLE_CALCULATION_FNS = {
 
 		return rv;
 	},
-	NumberCalculationPart(variable: IGameVariablesByType['NumberCalculationPart']) {
+	NumberCalculationPart(variable: IGameVariablesByType['NumberCalculationPart'], _whole, meta) {
+		if (meta?.skipCalculatesFrom) {
+			return { value: variable.mNumber };
+		}
 		return {
 			value: variable.mNumber,
 			calculatesFrom: [
@@ -1614,6 +1761,9 @@ export const VARIABLE_CALCULATION_FNS = {
 			value = value[(meta?.variableValueParams as IChampionAbilityVariableParams).abilityLevel ?? 1];
 		}
 
+		if (meta?.skipCalculatesFrom) {
+			return { value };
+		}
 		return {
 			value,
 			calculatesFrom: [{ value, stat: 'const' }],
@@ -1622,6 +1772,12 @@ export const VARIABLE_CALCULATION_FNS = {
 	StatByCoefficientCalculationPart(variable: IGameVariablesByType['StatByCoefficientCalculationPart'], _whole, meta) {
 		const statValue = resolveMStatWithFormula(variable, meta.variableValueParams.damageSource?.stats.value);
 		if (statValue !== undefined && variable.mCoefficient) {
+			if (meta.skipCalculatesFrom) {
+				return {
+					value: statValue.value * variable.mCoefficient,
+					roundReplaced: true,
+				};
+			}
 			return {
 				value: statValue.value * variable.mCoefficient,
 				roundReplaced: true,
@@ -1643,8 +1799,12 @@ export const VARIABLE_CALCULATION_FNS = {
 	AbilityResourceByCoefficientCalculationPart(variable: IGameVariablesByType['AbilityResourceByCoefficientCalculationPart'], _whole, meta) {
 		const statsKey = mStatFormulaStatKey(variable);
 		if (statsKey) {
+			const value = meta.variableValueParams.damageSource?.stats.value ? meta.variableValueParams.damageSource.stats.value[statsKey].mana * (variable.mCoefficient ?? 1) : 0;
+			if (meta.skipCalculatesFrom) {
+				return { value };
+			}
 			return {
-				value: meta.variableValueParams.damageSource?.stats.value ? meta.variableValueParams.damageSource.stats.value[statsKey].mana * (variable.mCoefficient ?? 1) : 0,
+				value,
 				calculatesFrom: [
 					{
 						value: variable.mCoefficient ?? 1,
@@ -1670,6 +1830,12 @@ export const VARIABLE_CALCULATION_FNS = {
 			}
 
 			if (statValue !== undefined) {
+				if (meta.skipCalculatesFrom) {
+					return {
+						value: statValue.value * dataValue,
+						roundReplaced: true,
+					};
+				}
 				return {
 					value: statValue.value * dataValue,
 					roundReplaced: true,
@@ -1696,6 +1862,7 @@ export const VARIABLE_CALCULATION_FNS = {
 			variable.mBreakpoints?.map((bp) => resolveByCharLevelBreakpoint(bp, meta)),
 			meta.variableValueParams.damageSource?.level.value ?? 1,
 			'ByCharLevelBreakpointsCalculationPart',
+			meta.skipCalculatesFrom,
 		);
 	},
 	/** hashed `ByCharLevelBreakpointsCalculationPart` */
@@ -1712,6 +1879,7 @@ export const VARIABLE_CALCULATION_FNS = {
 			variable['{9823b29a}']?.map((bp) => resolveByCharLevelBreakpoint(bp, meta)),
 			meta.variableValueParams.damageSource?.level.value ?? 1,
 			'{4ce08984}',
+			meta.skipCalculatesFrom,
 		);
 	},
 	/** calculates the value between `mStartValue` and `mEndValue` based on damage source's level. Formula taken from [Protoplasm Harness' wiki](https://wiki.leagueoflegends.com/en-us/Protoplasm_Harness) */
@@ -1722,8 +1890,12 @@ export const VARIABLE_CALCULATION_FNS = {
 			level = Math.min(CHAMPION_LEVEL.max, level);
 		}
 
+		const value = mStartValue + ((mEndValue - mStartValue) / (CHAMPION_LEVEL.max - 1)) * (level - 1) * (mScaleByStatProgressionMultiplier ? CONSTS.statGfm(level) : 1);
+		if (meta.skipCalculatesFrom) {
+			return { value };
+		}
 		return {
-			value: mStartValue + ((mEndValue - mStartValue) / (CHAMPION_LEVEL.max - 1)) * (level - 1) * (mScaleByStatProgressionMultiplier ? CONSTS.statGfm(level) : 1),
+			value,
 			calculatesFrom: [
 				{
 					stat: 'level',
@@ -1769,9 +1941,13 @@ export const VARIABLE_CALCULATION_FNS = {
 
 		if (typeof baseValue.value === 'number' && typeof perLevelValue.value === 'number') {
 			const fromLevelValue = ((meta.variableValueParams.damageSource?.level.value ?? 1) - 1) * perLevelValue.value;
+			const value = baseValue.value + fromLevelValue;
 
+			if (meta.skipCalculatesFrom) {
+				return { value };
+			}
 			return {
-				value: baseValue.value + fromLevelValue,
+				value,
 				calculatesFrom: [
 					{
 						stat: 'level',
@@ -1788,6 +1964,9 @@ export const VARIABLE_CALCULATION_FNS = {
 		const { values } = variable;
 		if (values) {
 			const value = values[meta.variableValueParams.damageSource?.level.value ?? 1]!;
+			if (meta.skipCalculatesFrom) {
+				return { value };
+			}
 			return {
 				value,
 				calculatesFrom: [
@@ -1835,6 +2014,12 @@ export const VARIABLE_CALCULATION_FNS = {
 
 		if (typeof multiplier === 'number') {
 			if (statValue !== undefined) {
+				if (meta.skipCalculatesFrom) {
+					return {
+						value: statValue.value * multiplier,
+						roundReplaced: true,
+					};
+				}
 				return {
 					value: statValue.value * multiplier,
 					roundReplaced: true,
@@ -1878,10 +2063,12 @@ export const VARIABLE_CALCULATION_FNS = {
 			}
 			sum += resolved.value;
 
-			if (resolved.calculatesFrom?.length) {
-				addCalculatesFrom((rv.calculatesFrom ??= []), resolved.calculatesFrom);
-			} else {
-				totalCalculatesFromConst += resolved.value;
+			if (!meta.skipCalculatesFrom) {
+				if (resolved.calculatesFrom?.length) {
+					addCalculatesFrom((rv.calculatesFrom ??= []), resolved.calculatesFrom);
+				} else {
+					totalCalculatesFromConst += resolved.value;
+				}
 			}
 		}
 
@@ -1915,24 +2102,26 @@ export const VARIABLE_CALCULATION_FNS = {
 			roundReplaced: left.roundReplaced || right.roundReplaced,
 		};
 
-		const leftHasCalcFrom = left.calculatesFrom?.length;
-		const rightHasCalcFrom = right.calculatesFrom?.length;
-		if (leftHasCalcFrom && !rightHasCalcFrom) {
-			rv.calculatesFrom = left.calculatesFrom!;
-			for (const part of rv.calculatesFrom) {
-				multiplyCalculatePartValues(part, right.value);
-			}
-		} else if (!leftHasCalcFrom && rightHasCalcFrom) {
-			rv.calculatesFrom = right.calculatesFrom!;
-			for (const part of rv.calculatesFrom) {
-				multiplyCalculatePartValues(part, left.value);
-			}
-		} else if (leftHasCalcFrom && rightHasCalcFrom) {
-			const [nonConstPart, constPart] = right.calculatesFrom![0]!.stat === 'const' ? [left.calculatesFrom!, right.calculatesFrom!] : [right.calculatesFrom!, left.calculatesFrom!];
-			rv.calculatesFrom = nonConstPart;
-			const constValue = sumAndRemoveConstCalculateFromParts(constPart);
-			for (const part of rv.calculatesFrom) {
-				multiplyCalculatePartValues(part, constValue);
+		if (!meta.skipCalculatesFrom) {
+			const leftHasCalcFrom = left.calculatesFrom?.length;
+			const rightHasCalcFrom = right.calculatesFrom?.length;
+			if (leftHasCalcFrom && !rightHasCalcFrom) {
+				rv.calculatesFrom = left.calculatesFrom!;
+				for (const part of rv.calculatesFrom) {
+					multiplyCalculatePartValues(part, right.value);
+				}
+			} else if (!leftHasCalcFrom && rightHasCalcFrom) {
+				rv.calculatesFrom = right.calculatesFrom!;
+				for (const part of rv.calculatesFrom) {
+					multiplyCalculatePartValues(part, left.value);
+				}
+			} else if (leftHasCalcFrom && rightHasCalcFrom) {
+				const [nonConstPart, constPart] = right.calculatesFrom![0]!.stat === 'const' ? [left.calculatesFrom!, right.calculatesFrom!] : [right.calculatesFrom!, left.calculatesFrom!];
+				rv.calculatesFrom = nonConstPart;
+				const constValue = sumAndRemoveConstCalculateFromParts(constPart);
+				for (const part of rv.calculatesFrom) {
+					multiplyCalculatePartValues(part, constValue);
+				}
 			}
 		}
 
@@ -1952,10 +2141,12 @@ export const VARIABLE_CALCULATION_FNS = {
 	},
 	BuffCounterByNamedDataValueCalculationPart(variable: IGameVariablesByType['BuffCounterByNamedDataValueCalculationPart'], whole, meta) {
 		const { mBuffName, mDataValue } = variable;
-		const rv: IVariableValueResult = {
-			value: whole.dataValues?.[mDataValue],
-			calculatesFrom: [],
-		};
+		const rv: IVariableValueResult = meta.skipCalculatesFrom
+			? { value: whole.dataValues?.[mDataValue] }
+			: {
+					value: whole.dataValues?.[mDataValue],
+					calculatesFrom: [],
+				};
 
 		meta.accessedVariables?.add(mDataValue);
 		meta.accessedVariables?.add(mBuffName);
@@ -1968,7 +2159,7 @@ export const VARIABLE_CALCULATION_FNS = {
 			rv.value = rv.value[(meta.variableValueParams as IChampionAbilityVariableParams).abilityLevel ?? 1];
 		}
 
-		if (typeof rv.value === 'number' && variable.mIconKey) {
+		if (!meta.skipCalculatesFrom && typeof rv.value === 'number' && variable.mIconKey) {
 			rv.calculatesFrom!.push({
 				value: rv.value,
 				isPercentage: true,
@@ -1992,9 +2183,7 @@ export const VARIABLE_CALCULATION_FNS = {
 	},
 	BuffCounterByCoefficientCalculationPart(variable: IGameVariablesByType['BuffCounterByCoefficientCalculationPart'], _whole, meta) {
 		const { mBuffName, mCoefficient } = variable;
-		const rv: IVariableValueResult = {
-			calculatesFrom: [],
-		};
+		const rv: IVariableValueResult = meta.skipCalculatesFrom ? {} : { calculatesFrom: [] };
 
 		meta.accessedVariables?.add(mBuffName);
 
@@ -2005,12 +2194,14 @@ export const VARIABLE_CALCULATION_FNS = {
 			rv.value = 0;
 		}
 
-		rv.calculatesFrom!.push({
-			value: mCoefficient,
-			isPercentage: true,
-			iconKey: variable.mIconKey,
-			overrideTag: variable.mScalingTagKey ?? fallbackOverrideTag,
-		});
+		if (!meta.skipCalculatesFrom) {
+			rv.calculatesFrom!.push({
+				value: mCoefficient,
+				isPercentage: true,
+				iconKey: variable.mIconKey,
+				overrideTag: variable.mScalingTagKey ?? fallbackOverrideTag,
+			});
+		}
 
 		return rv;
 	},
@@ -2056,6 +2247,7 @@ interface IVariableCalculationFnMeta {
 	variableValueParams: IItemVariableParams | IRuneVariableParams | IChampionAbilityVariableParams;
 	isRanged?: boolean;
 	accessedVariables?: Set<string>;
+	skipCalculatesFrom?: boolean;
 }
 
 type IHypotheticalVariableCalculationFns = Record<string, (variable: any, whole: any, meta: IVariableCalculationFnMeta) => IVariableValueResult | undefined>;
