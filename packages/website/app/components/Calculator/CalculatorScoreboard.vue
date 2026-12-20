@@ -416,8 +416,19 @@ function notifyTutorialLayoutChanged() {
 	tutorialEvent('scoreboardLayoutChanged', {}, false);
 }
 
+let resizeRafId: number | undefined;
+
+function onResize() {
+	if (resizeRafId === undefined) {
+		resizeRafId = requestAnimationFrame(() => {
+			resizeRafId = undefined;
+			updateSmallScreenScrollX();
+		});
+	}
+}
+
 onMounted(() => {
-	window.addEventListener('resize', updateSmallScreenScrollX, { passive: true });
+	window.addEventListener('resize', onResize, { passive: true });
 	separateGroupLayoutMQ = window.matchMedia('(width < 1079px)');
 	separateGroupLayoutMQ.addEventListener('change', notifyTutorialLayoutChanged);
 	updateSmallScreenScrollX();
@@ -425,7 +436,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	endDrag();
-	window.removeEventListener('resize', updateSmallScreenScrollX);
+	if (resizeRafId !== undefined) {
+		cancelAnimationFrame(resizeRafId);
+		resizeRafId = undefined;
+	}
+	window.removeEventListener('resize', onResize);
 	separateGroupLayoutMQ?.removeEventListener('change', notifyTutorialLayoutChanged);
 });
 
