@@ -648,3 +648,59 @@ _\*`12-4` originally listed `plain` in the dummy column with the Randuin values 
 | 12-10 | Essence Reaver + IE | plain                | E2 + SB                   | 590    | 590      | 590     |
 | 12-11 | Essence Reaver      | Randuin (`75` armor) | E2 + SB                   | 211    | 262      | 211     |
 | 12-12 | Essence Reaver + IE | Randuin (`75` armor) | E2 + SB                   | 267    | 337      | 266     |
+
+---
+
+### Block 13: Shaco Passive (Backstab), Q (Deceive), and Sheen (Patch 26.24)
+
+Shaco level 18 (`114` base AD, `10.8` shard bonus AD from `2` adaptive + `1` flat HP shards), Q rank 5 (`65 + 60% bonus AD` = `71.48` bare, `116.48` with IE), Passive `BasicAttackDamage` (`35 + 20% bonus AD` = `37.16` bare, `52.16` with IE; header originally wrote `35` before shard bonus AD), Q bonus crit damage (`QCritDamageMod`): `160%` base / `178%` with IE. Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 13A: Passive and Q Baseline, Crits, IE, and Randuin
+
+| Step  | Position & Attacker items                              | Dummy                | Hit       | Screen | Last hit | HP lost |
+| ----- | ------------------------------------------------------ | -------------------- | --------- | ------ | -------- | ------- |
+| 13-0  | Front, no items (`0%` crit)                            | plain                | AA        | 124    | 125      | 124     |
+| 13-1  | Behind, no items (`0%` crit)                           | plain                | AA        | 161    | 162      | 161     |
+| 13-2  | Front, `100%` crit (cloaks, no IE)                     | plain                | AA crit   | 250    | 250      | 249     |
+| 13-3  | Behind, `100%` crit (cloaks, no IE)                    | plain                | AA crit   | 324    | 324      | 323     |
+| 13-4  | Front, Q, no items (`0%` crit)                         | plain                | Q AA      | 196    | 196      | 196     |
+| 13-5  | Front, Q, `100%` crit (cloaks, no IE)                  | plain                | Q AA crit | 393    | 393      | 392     |
+| 13-6  | Behind, Q, no items (`0%` crit)                        | plain                | Q AA      | 374    | 374      | 373     |
+| 13-7  | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain                | Q AA      | 656    | 656      | 655     |
+| 13-8  | Behind, Q, IE (`< 100%` crit, or note if natural crit) | plain                | Q AA      | 847    | 847      | 847     |
+| 13-9  | Front, Q, IE (`< 100%` crit, or note if natural crit)  | plain                | Q AA crit | 727    | 727      | 727     |
+| 13-10 | Behind, Q, `100%` crit (cloaks, no IE)                 | plain                | Q AA      | 467    | 467      | 466     |
+| 13-11 | Behind, Q, no items (`0%` crit)                        | Randuin (`75` armor) | Q AA      | 213    | 213      | 213     |
+| 13-12 | Behind, Q, IE + crit cloaks (`100%` crit)              | Randuin (`75` armor) | Q AA crit | 339    | 484      | 338     |
+| 13-13 | Front, Q, IE + crit cloaks (`100%` crit)               | Randuin (`75` armor) | Q AA crit | 291    | 416      | 290     |
+
+_\*`13-7` (`656`) and `13-8` (`847`) were the two numbers observed with Behind Q + IE (`< 100%` crit), corresponding to a non-natural crit roll (`178%`) and a natural crit roll (`230%`); the original note cited `(13-8, 13-9)` by typo._
+
+#### 13B: Shaco Q and Sheen Spellblade
+
+Same Shaco setup with Sheen (`SpellbladeDamage` = `114`, `100%` base AD). All AAs except `13-20` were taken with Sheen ready.
+
+| Step  | Position & Attacker items                                  | Dummy   | Hit       | Screen | Last hit | HP lost |
+| ----- | ---------------------------------------------------------- | ------- | --------- | ------ | -------- | ------- |
+| 13-14 | Front, sheen                                               | plain   | AA        | 238    | 239      | 238     |
+| 13-15 | Back, sheen                                                | plain   | AA        | 275    | 276      | 275     |
+| 13-16 | Front, Q, sheen                                            | plain   | Q AA      | 310    | 310      | 310     |
+| 13-17 | Back, Q, sheen                                             | plain   | Q AA      | 488    | 488      | 487     |
+| 13-18 | Front, Q, sheen + IE + cloaks (`100%` crit)                | plain   | Q AA crit | 841    | 841      | 841     |
+| 13-19 | Back, Q, sheen + IE + cloaks (`100%` crit)                 | plain   | Q AA crit | 961    | 961      | 961     |
+| 13-20 | Unsure ? check notes, Q, sheen + IE + cloaks (`100%` crit) | plain   | Q AA crit | 847    | 847      | 847     |
+| 13-21 | Front, Q, sheen + IE + cloaks (`100%` crit)                | Randuin | Q AA crit | 356    | 481      | 356     |
+| 13-22 | Back, Q, sheen + IE + cloaks (`100%` crit)                 | Randuin | Q AA crit | 404    | 549      | 404     |
+
+_\*`13-20` (`847`) matches Behind Q + IE natural crit without Sheen (`13-8`), indicating Sheen was on its `1.5s` internal cooldown._
+
+#### 13C: Follow-Up Checks (IE vs Randuin, Shojin, and Plated Steelcaps)
+
+| Position & Attacker items | Dummy                   | Hit       | Screen | Last hit | HP lost |
+| ------------------------- | ----------------------- | --------- | ------ | -------- | ------- |
+| Behind, Q, IE (`< 100%`)  | Randuin (`75` armor)    | Q AA      | 375    | 375      | 374     |
+| Behind, Q, IE (`< 100%`)  | Randuin (`75` armor)    | Q AA crit | 339    | 484      | 338     |
+| Behind, Q, Shojin (`4`)   | plain                   | Q AA      | 503    | 503      | 503     |
+| Front, Q, Shojin (`4`)    | plain                   | Q AA      | 268    | 268      | 268     |
+| Behind, Q, bare           | Plated Steelcaps (`25`) | Q AA      | 269    | 269      | 269     |
+| Front, Q, bare            | Plated Steelcaps (`25`) | Q AA      | 141    | 141      | 141     |

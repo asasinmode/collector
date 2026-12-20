@@ -1652,3 +1652,96 @@ test('dmg mults block 12 | Fiora E2 and Essence Reaver', async (t) => {
 		assertRoundedHit(abilityVar(erIeRanduin, 'e', 'SecondAttackDamage') + itemVar(erIeRanduin, ITEM_NAME_TO_ID.essenceReaver, 'SpellbladeDamage'), { floor: 266, round: 267 }, erIeRanduin, '12-12 E2 + SB vs Randuin');
 	});
 });
+
+test('dmg mults block 13 | Shaco Passive (Backstab), Q (Deceive), and Sheen', async (t) => {
+	const shacoBase: IOverrides<'Shaco'> = {
+		level: 18,
+		abilityLevels: { q: 5 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+
+	const randuinDummy: IOverrides<'TargetDummy'> = {
+		items: [ITEMS_BY_NAME.randuinsOmen],
+	};
+
+	const steelcapsDummy: IOverrides<'TargetDummy'> = {
+		items: [ITEMS_BY_NAME.platedSteelcaps],
+	};
+
+	const critItems = [ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan];
+	const critIeItems = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan, ITEMS_BY_NAME.runaan];
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	function abilityVar(damageSource: DamageSource, abilityKey: 'passive' | 'q', variable: string): number {
+		return damageSource.computed.abilities.value[abilityKey][0]?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('13A | Passive and Q baseline, crits, IE, and Randuin (13-0 to 13-13)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Shaco', shacoBase, 'TargetDummy');
+		assertBasicAttackDamage(bare, { floor: { physical: 124 }, round: { physical: 125 } }, '13-0 Front AA');
+		assertAbilityDamage(bare, 'passive', 'TotalAttackDamage', { floor: 161, round: 162 }, '13-1 Behind AA');
+		assertAbilityDamage(bare, 'q', 'FrontAttackDamage', { floor: 196, round: 196 }, '13-4 Front Q AA');
+		assertAbilityDamage(bare, 'q', 'BackstabAttackDamage', { floor: 373, round: 374 }, '13-6 Behind Q AA (0% crit)');
+
+		const { damageSource: critNoIe } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: critItems }, 'TargetDummy');
+		assertBasicAttackDamage(critNoIe, { floor: { physical: 249 }, round: { physical: 250 } }, '13-2 Front AA crit', 'crit');
+		assertAbilityDamage(critNoIe, 'passive', 'TotalAttackCritDamage', { floor: 323, round: 324 }, '13-3 Behind AA crit');
+		assertAbilityDamage(critNoIe, 'q', 'FrontCritDamage', { floor: 392, round: 393 }, '13-5 Front Q AA crit');
+		assertAbilityDamage(critNoIe, 'q', 'BackstabCritDamage', { floor: 466, round: 467 }, '13-10 Behind Q 100% crit');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertAbilityDamage(ie, 'q', 'BackstabAttackDamage', { floor: 655, round: 656 }, '13-7 Behind Q IE non-natural crit');
+		assertAbilityDamage(ie, 'q', 'BackstabCritDamage', { floor: 847, round: 847 }, '13-8 Behind Q IE natural crit');
+		assertAbilityDamage(ie, 'q', 'FrontCritDamage', { floor: 727, round: 727 }, '13-9 Front Q IE crit');
+
+		const { damageSource: bareRanduin } = await setupDamagePair(fixture, 'Shaco', shacoBase, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(bareRanduin, 'q', 'BackstabAttackDamage', { floor: 213, round: 213 }, '13-11 Behind Q vs Randuin (no cut)');
+
+		const { damageSource: critIeRanduin } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: critIeItems }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(critIeRanduin, 'q', 'BackstabCritDamage', { floor: 338, round: 339 }, '13-12 Behind Q IE crit vs Randuin');
+		assertAbilityDamage(critIeRanduin, 'q', 'FrontCritDamage', { floor: 290, round: 291 }, '13-13 Front Q IE crit vs Randuin');
+	});
+
+	await t.test('13B | Sheen Spellblade (13-14 to 13-22)', async () => {
+		const { damageSource: sheenPlain } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.sheen] }, 'TargetDummy');
+		const sb = itemVar(sheenPlain, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		assertRoundedHit(sheenPlain.basicAttackVars.value.normal.physical + sb, { floor: 238, round: 239 }, sheenPlain, '13-14 Front Sheen AA');
+		assertRoundedHit(abilityVar(sheenPlain, 'passive', 'TotalAttackDamage') + sb, { floor: 275, round: 276 }, sheenPlain, '13-15 Back Sheen AA');
+		assertRoundedHit(abilityVar(sheenPlain, 'q', 'FrontAttackDamage') + sb, { floor: 310, round: 310 }, sheenPlain, '13-16 Front Q Sheen AA');
+		assertRoundedHit(abilityVar(sheenPlain, 'q', 'BackstabAttackDamage') + sb, { floor: 487, round: 488 }, sheenPlain, '13-17 Back Q Sheen AA');
+
+		const { damageSource: sheenCritIePlain } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.sheen, ...critIeItems] }, 'TargetDummy');
+		const sbCrit = itemVar(sheenCritIePlain, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		assertRoundedHit(abilityVar(sheenCritIePlain, 'q', 'FrontCritDamage') + sbCrit, { floor: 841, round: 841 }, sheenCritIePlain, '13-18 Front Q Sheen IE crit');
+		assertRoundedHit(abilityVar(sheenCritIePlain, 'q', 'BackstabCritDamage') + sbCrit, { floor: 961, round: 961 }, sheenCritIePlain, '13-19 Back Q Sheen IE crit');
+		assertAbilityDamage(sheenCritIePlain, 'q', 'BackstabCritDamage', { floor: 847, round: 847 }, '13-20 Back Q IE crit without Sheen');
+
+		const { damageSource: sheenCritIeRanduin } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.sheen, ...critIeItems] }, 'TargetDummy', randuinDummy);
+		const sbRanduin = itemVar(sheenCritIeRanduin, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		assertRoundedHit(abilityVar(sheenCritIeRanduin, 'q', 'FrontCritDamage') + sbRanduin, { floor: 356, round: 356 }, sheenCritIeRanduin, '13-21 Front Q Sheen IE crit vs Randuin');
+		assertRoundedHit(abilityVar(sheenCritIeRanduin, 'q', 'BackstabCritDamage') + sbRanduin, { floor: 404, round: 404 }, sheenCritIeRanduin, '13-22 Back Q Sheen IE crit vs Randuin');
+	});
+
+	await t.test('13C | Follow-ups (IE vs Randuin non-natural crit, Shojin 4, Plated Steelcaps)', async () => {
+		const { damageSource: ieRanduin } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(ieRanduin, 'q', 'BackstabAttackDamage', { floor: 374, round: 375 }, '13C Behind Q IE non-natural crit vs Randuin');
+		assertAbilityDamage(ieRanduin, 'q', 'BackstabCritDamage', { floor: 338, round: 339 }, '13C Behind Q IE natural crit vs Randuin');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Shaco', { ...shacoBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy');
+		assertAbilityDamage(shojin4, 'q', 'FrontAttackDamage', { floor: 268, round: 268 }, '13C Shojin 4 Front Q AA');
+		assertAbilityDamage(shojin4, 'q', 'BackstabAttackDamage', { floor: 503, round: 503 }, '13C Shojin 4 Behind Q AA');
+
+		const { damageSource: steelcaps } = await setupDamagePair(fixture, 'Shaco', shacoBase, 'TargetDummy', steelcapsDummy);
+		assertAbilityDamage(steelcaps, 'q', 'FrontAttackDamage', { floor: 141, round: 141 }, '13C Steelcaps Front Q AA');
+		assertAbilityDamage(steelcaps, 'q', 'BackstabAttackDamage', { round: 269 }, '13C Steelcaps Behind Q AA');
+	});
+});
