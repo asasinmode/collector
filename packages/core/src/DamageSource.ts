@@ -48,15 +48,15 @@ import { DRAGON_SPECIFICS } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
 import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
 import type { IGameAbilityData, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
-import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES } from './specifics/index.ts';
+import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES, specificKnownVariables } from './specifics/index.ts';
 import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from './specifics/item';
 import { consumeItemComponents, ITEM_SPECIFICS, itemBuyability } from './specifics/item.ts';
 import type { IHypotheticalRuneSpecifics } from './specifics/rune';
 import { RUNE_SPECIFICS, runesEmpty, runesInvalid, runeShardsInvalid } from './specifics/rune.ts';
-import type { IDynamicVariables, IModifyVariableFunction, IReplacedGameVariable, IReplaceGameVariablesOptions, IReplaceGameVariablesRV } from './variables/game.ts';
-import { championAbilityVariableValue, itemVariableValue, replaceGameVariables } from './variables/game.ts';
+import type { IDynamicVariables, IExtractedTooltipToken, IModifyVariableFunction, IReplacedGameVariable, IReplaceGameVariablesOptions, IReplaceGameVariablesRV } from './variables/game.ts';
+import { championAbilityVariableValue, evaluateTooltipTokens, extractTooltipTokensFromTexts, itemVariableValue, replaceGameVariables } from './variables/game.ts';
 import type { IReplaceStringtableVariablesRV } from './variables/stringtable.ts';
-import { replaceStringtableVariables } from './variables/stringtable.ts';
+import { hasDynamicStringtablePlaceholder, replaceStringtableVariables } from './variables/stringtable.ts';
 
 /* maps used for stringifying properties */
 const RUNE_PATH_INDEX_MAP = createKeyIndexMap(RUNES.paths);
@@ -113,6 +113,10 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	readonly _nonReactive: boolean;
 	/** @internal cache-invalidation revision counter bumped on state mutations (`NonReactiveRef` writes and mutating methods) so `NonReactiveComputed` getters know when to recompute */
 	_rev = 0;
+	/** @internal optional seeded stats from an unmodified scoreboard `DamageSource` on `isResultsCopy` clones */
+	_seededStats?: IStatsCalculationResult;
+	_seededFormattedStatTotals?: Record<IChampionStatName, number>;
+	_seededStatsRev = -1;
 	listedChampion: ShallowRef<IListedChampion | undefined>;
 	champion: ShallowRef<IChampion | undefined>;
 
@@ -326,7 +330,12 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		this.fromStringifiedInternalData = undefined;
 
 		this.maxLevel = this._createComputed((): number => (this.roleQuest.value === 'top' ? 20 : 18));
-		this.stats = this._createComputed((): IStatsCalculationResult => calculateChampionStats(this));
+		this.stats = this._createComputed((): IStatsCalculationResult => {
+			if (this._seededStats && this._seededStatsRev === this._rev) {
+				return this._seededStats;
+			}
+			return calculateChampionStats(this);
+		});
 		this.isRanged = this._createComputed((): boolean | undefined => this.stats.value.isRanged);
 		this.effectsOntoTargetVars = this._createComputed((): IEffectOntoTargetVars => calculateEffectsOntoTargetVars(this));
 		this.damageIOVars = this._createComputed((): IDamageIOVars => sourceDamageIOVars(this));
@@ -529,6 +538,9 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		this.computed = {
 			/** the stats shown in the "panel" on extended scoreboard item & results table */
 			formattedStatTotals: this._createComputed((): UnwrapRef<IDamageSourceComputed['formattedStatTotals']> => {
+				if (this._seededFormattedStatTotals && this._seededStatsRev === this._rev) {
+					return this._seededFormattedStatTotals;
+				}
 				const rv = Object.fromEntries(ALL_CHAMPION_STATS.map((statName) => [statName, formatChampionStatValue(statName, this.stats.value.total[statName as IChampionStatName])])) as UnwrapRef<IDamageSourceComputed['formattedStatTotals']>;
 				return rv;
 			}),
@@ -1241,6 +1253,16 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				];
 
 		markRaw(this);
+	}
+
+	/** reuses scoreboard `stats` and `formattedStatTotals` on an unmodified `isResultsCopy` when the champion's stats do not depend on the target */
+	_seedComputedStatsFrom(base: DamageSource): void {
+		if (!this.isResultsCopy || base.isLoading.value || this.champion.value !== base.champion.value || this.championSpecific.value?.statsDependOnTarget) {
+			return;
+		}
+		this._seededStats = base.stats.value;
+		this._seededFormattedStatTotals = base.computed.formattedStatTotals.value;
+		this._seededStatsRev = this._rev;
 	}
 
 	clone(overrides: IOverrides = {}, noWatch?: boolean): DamageSource<Id> {
@@ -2034,54 +2056,64 @@ export function computeItemDescription(item?: IItem, damageSource?: DamageSource
 			isRanged,
 			damageSource,
 		};
-		const extractOptions: IReplaceGameVariablesOptions = {
-			...replaceOptions,
-			variablesOnly: true,
-			skipCustomVariables: true,
-			targetVariables: variables,
-			targetUnknownVariables: unknownVariables,
-			seenTokens: new Set(),
-		};
 
-		/** runs variable replacement functions on passed segments to collect variables into `extractOptions.targetVariables`and `extractOptions.targetUnknownVariables` */
-		function extractFromSegment(segment: string | undefined, isHeading = false) {
-			if (!segment) {
-				return;
-			}
-			let text = isHeading && segment.includes('Item_Cooldown') ? segment.replace(ITEM_COOLDOWN_REGEX, '') : segment;
-			if (text.includes('{{')) {
-				text = replaceStringtableVariables(text, TEXT.stringtable).replaced;
-			}
-			if (text.includes('@')) {
-				replaceGameVariables(text, 'item', params, modifyVariableFunctions, extractOptions);
-			}
-		}
+		const staticEntry = getItemStaticTooltipTokens(item.id, tooltipShop, tooltipInventory, extended, footerLeft, keywordDefinitions);
+		if (staticEntry.isStatic) {
+			evaluateTooltipTokens(staticEntry.tokens, 'item', params, modifyVariableFunctions, {
+				...replaceOptions,
+				skipCustomVariables: true,
+				targetVariables: variables,
+				targetUnknownVariables: unknownVariables,
+			});
+		} else {
+			const extractOptions: IReplaceGameVariablesOptions = {
+				...replaceOptions,
+				variablesOnly: true,
+				skipCustomVariables: true,
+				targetVariables: variables,
+				targetUnknownVariables: unknownVariables,
+				seenTokens: new Set(),
+			};
 
-		/** calls `extractFromSegment` with passed sections */
-		function extractFromSections(sections: ITextData['items'][keyof ITextData['items']]['tooltipShop']) {
-			if (!sections) {
-				return;
-			}
-			for (let i = 0; i < sections.length; i++) {
-				const section = sections[i]!;
-				extractFromSegment(section[0], true);
-				for (let j = 1; j < section.length; j++) {
-					extractFromSegment(section[j]);
+			/** runs variable replacement functions on passed segments to collect variables into `extractOptions.targetVariables`and `extractOptions.targetUnknownVariables` */
+			function extractFromSegment(segment: string | undefined, isHeading = false) {
+				if (!segment) {
+					return;
+				}
+				let text = isHeading && segment.includes('Item_Cooldown') ? segment.replace(ITEM_COOLDOWN_REGEX, '') : segment;
+				if (text.includes('{{')) {
+					text = replaceStringtableVariables(text, TEXT.stringtable).replaced;
+				}
+				if (text.includes('@')) {
+					replaceGameVariables(text, 'item', params, modifyVariableFunctions, extractOptions);
 				}
 			}
-		}
 
-		extractFromSections(tooltipShop);
-		extractFromSections(tooltipInventory);
-		extractFromSegment(extended);
-		extractFromSegment(footerLeft);
-		extractFromSegment(keywordDefinitions);
+			/** calls `extractFromSegment` with passed sections */
+			function extractFromSections(sections: ITextData['items'][keyof ITextData['items']]['tooltipShop']) {
+				if (!sections) {
+					return;
+				}
+				for (let i = 0; i < sections.length; i++) {
+					const section = sections[i]!;
+					extractFromSegment(section[0], true);
+					for (let j = 1; j < section.length; j++) {
+						extractFromSegment(section[j]);
+					}
+				}
+			}
+
+			extractFromSections(tooltipShop);
+			extractFromSections(tooltipInventory);
+			extractFromSegment(extended);
+			extractFromSegment(footerLeft);
+			extractFromSegment(keywordDefinitions);
+		}
 
 		const effectiveDynamicVariables = replaceOptions?.overrideVariables ?? dynamicVariables;
 		if (effectiveDynamicVariables?.meta) {
-			replaceGameVariables('', 'item', params, modifyVariableFunctions, {
+			evaluateTooltipTokens([], 'item', params, modifyVariableFunctions, {
 				...replaceOptions,
-				variablesOnly: true,
 				targetVariables: variables,
 				targetUnknownVariables: unknownVariables,
 			});
@@ -2213,6 +2245,161 @@ function additionalItemText(
 	return { replaced, anyExtendedVariables };
 }
 
+interface IItemStaticTokensCacheEntry {
+	tooltipShop: unknown;
+	tooltipInventory: unknown;
+	extended: unknown;
+	footerLeft: unknown;
+	keywordDefinitions: unknown;
+	stringtable: unknown;
+	isStatic: boolean;
+	tokens: IExtractedTooltipToken[];
+}
+
+const itemStaticTokensCache = new Map<string, IItemStaticTokensCacheEntry>();
+
+function getItemStaticTooltipTokens(
+	itemId: string,
+	tooltipShop: ITextData['items'][keyof ITextData['items']]['tooltipShop'],
+	tooltipInventory: ITextData['items'][keyof ITextData['items']]['tooltipInventory'],
+	extended: string | undefined,
+	footerLeft: string | undefined,
+	keywordDefinitions: string | undefined,
+): IItemStaticTokensCacheEntry {
+	const cached = itemStaticTokensCache.get(itemId);
+	if (
+		cached &&
+		cached.tooltipShop === tooltipShop &&
+		cached.tooltipInventory === tooltipInventory &&
+		cached.extended === extended &&
+		cached.footerLeft === footerLeft &&
+		cached.keywordDefinitions === keywordDefinitions &&
+		cached.stringtable === TEXT.stringtable
+	) {
+		return cached;
+	}
+
+	const expandedTexts: string[] = [];
+	let isStatic = true;
+
+	function pushSegment(segment: string | undefined, isHeading = false): void {
+		if (!segment || !isStatic) {
+			return;
+		}
+		let text = isHeading && segment.includes('Item_Cooldown') ? segment.replace(ITEM_COOLDOWN_REGEX, '') : segment;
+		if (text.includes('{{')) {
+			if (hasDynamicStringtablePlaceholder(text, TEXT.stringtable)) {
+				isStatic = false;
+				return;
+			}
+			text = replaceStringtableVariables(text, TEXT.stringtable).replaced;
+		}
+		if (text.includes('@')) {
+			expandedTexts.push(text);
+		}
+	}
+
+	function pushSections(sections: ITextData['items'][keyof ITextData['items']]['tooltipShop']): void {
+		if (!sections || !isStatic) {
+			return;
+		}
+		for (let i = 0; i < sections.length; i++) {
+			const section = sections[i]!;
+			pushSegment(section[0], true);
+			for (let j = 1; j < section.length; j++) {
+				pushSegment(section[j]);
+			}
+		}
+	}
+
+	pushSections(tooltipShop);
+	pushSections(tooltipInventory);
+	pushSegment(extended);
+	pushSegment(footerLeft);
+	pushSegment(keywordDefinitions);
+
+	const entry: IItemStaticTokensCacheEntry = {
+		tooltipShop,
+		tooltipInventory,
+		extended,
+		footerLeft,
+		keywordDefinitions,
+		stringtable: TEXT.stringtable,
+		isStatic,
+		tokens: isStatic ? extractTooltipTokensFromTexts(expandedTexts) : [],
+	};
+	itemStaticTokensCache.set(itemId, entry);
+	return entry;
+}
+
+const itemInterestingCache = new Map<string, { itemRef: IItem; dataValuesRef: unknown; itemCalcsRef: unknown; result: boolean }>();
+
+/** statically checks whether an item exposes any interesting or unknown variables in the results table without instantiating a live `DamageSource` description */
+export function itemHasInterestingOrUnknownVariables(item: IItem): boolean {
+	const cached = itemInterestingCache.get(item.id);
+	if (cached && cached.itemRef === item && cached.dataValuesRef === item.dataValues && cached.itemCalcsRef === item.itemCalculations) {
+		return cached.result;
+	}
+	const desc = computeItemDescription(item, undefined, {
+		overrideVariables: specificKnownVariables((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.variables),
+	});
+	const result = Boolean(desc?.hasAnyInterestingVariables || desc?.unknownVariables.length);
+	itemInterestingCache.set(item.id, { itemRef: item, dataValuesRef: item.dataValues, itemCalcsRef: item.itemCalculations, result });
+	return result;
+}
+
+interface IAbilityStaticTokensCacheEntry {
+	tooltip: unknown;
+	tooltipExtended: unknown;
+	tooltipExtendedBelowLine: unknown;
+	stringtable: unknown;
+	isStatic: boolean;
+	tokens: IExtractedTooltipToken[];
+}
+
+const abilityVariantStaticTokensCache = new WeakMap<IChampionAbilityVariant, IAbilityStaticTokensCacheEntry>();
+
+function getAbilityVariantStaticTooltipTokens(variant: IChampionAbilityVariant, stringtable: Record<string, string>): IAbilityStaticTokensCacheEntry {
+	const cached = abilityVariantStaticTokensCache.get(variant);
+	if (cached && cached.tooltip === variant.tooltip && cached.tooltipExtended === variant.tooltipExtended && cached.tooltipExtendedBelowLine === variant.tooltipExtendedBelowLine && cached.stringtable === stringtable) {
+		return cached;
+	}
+
+	const rawTexts = [variant.tooltip, variant.tooltipExtended, variant.tooltipExtendedBelowLine];
+	let isStatic = true;
+	const expandedTexts: string[] = [];
+
+	for (let i = 0; i < rawTexts.length; i++) {
+		const rawText = rawTexts[i];
+		if (!rawText) {
+			continue;
+		}
+		if (rawText.includes('{{')) {
+			if (hasDynamicStringtablePlaceholder(rawText, stringtable)) {
+				isStatic = false;
+				break;
+			}
+			const replaced = replaceStringtableVariables(rawText, stringtable).replaced;
+			if (replaced.includes('@')) {
+				expandedTexts.push(replaced);
+			}
+		} else if (rawText.includes('@')) {
+			expandedTexts.push(rawText);
+		}
+	}
+
+	const entry: IAbilityStaticTokensCacheEntry = {
+		tooltip: variant.tooltip,
+		tooltipExtended: variant.tooltipExtended,
+		tooltipExtendedBelowLine: variant.tooltipExtendedBelowLine,
+		stringtable,
+		isStatic,
+		tokens: isStatic ? extractTooltipTokensFromTexts(expandedTexts) : [],
+	};
+	abilityVariantStaticTokensCache.set(variant, entry);
+	return entry;
+}
+
 const allChampionAbilitiesVariantsCache = new WeakMap<IChampion, [IChampionAbilityVariant, IChampionAbilityKey, variantIndex: number][]>();
 
 function allChampionAbilitiesVariants(champion?: IChampion): [IChampionAbilityVariant, IChampionAbilityKey, variantIndex: number][] {
@@ -2267,34 +2454,44 @@ export function computeAbilityDescription(champion: IChampion, gameAbilityId: IC
 			damageSource,
 			champion,
 		};
-		const extractOptions: IReplaceGameVariablesOptions = {
-			...replaceOptions,
-			variablesOnly: true,
-			skipCustomVariables: true,
-			targetVariables: variables,
-			targetUnknownVariables: unknownVariables,
-			seenTokens: new Set(),
-		};
 
-		/** runs variable replacement functions on passed segments to collect variables into `extractOptions.targetVariables`and `extractOptions.targetUnknownVariables` */
-		function extractFromText(rawText: string | undefined) {
-			if (!rawText) {
-				return;
-			}
-			const text = rawText.includes('{{') ? replaceStringtableVariables(rawText, champion.stringtable, stringtableDynamicVars).replaced : rawText;
-			if (text.includes('@')) {
-				replaceGameVariables(text, 'championAbility', params, modifyVariableFunctions, extractOptions);
-			}
-		}
-
-		extractFromText(variant.tooltip);
-		extractFromText(variant.tooltipExtended);
-		extractFromText(variant.tooltipExtendedBelowLine);
-
-		if (stringtableDynamicVars?.meta) {
-			replaceGameVariables('', 'championAbility', params, modifyVariableFunctions, {
+		const staticEntry = getAbilityVariantStaticTooltipTokens(variant, champion.stringtable);
+		if (staticEntry.isStatic) {
+			evaluateTooltipTokens(staticEntry.tokens, 'championAbility', params, modifyVariableFunctions, {
+				...replaceOptions,
+				skipCustomVariables: true,
+				targetVariables: variables,
+				targetUnknownVariables: unknownVariables,
+			});
+		} else {
+			const extractOptions: IReplaceGameVariablesOptions = {
 				...replaceOptions,
 				variablesOnly: true,
+				skipCustomVariables: true,
+				targetVariables: variables,
+				targetUnknownVariables: unknownVariables,
+				seenTokens: new Set(),
+			};
+
+			/** runs variable replacement functions on passed segments to collect variables into `extractOptions.targetVariables`and `extractOptions.targetUnknownVariables` */
+			function extractFromText(rawText: string | undefined) {
+				if (!rawText) {
+					return;
+				}
+				const text = rawText.includes('{{') ? replaceStringtableVariables(rawText, champion.stringtable, stringtableDynamicVars).replaced : rawText;
+				if (text.includes('@')) {
+					replaceGameVariables(text, 'championAbility', params, modifyVariableFunctions, extractOptions);
+				}
+			}
+
+			extractFromText(variant.tooltip);
+			extractFromText(variant.tooltipExtended);
+			extractFromText(variant.tooltipExtendedBelowLine);
+		}
+
+		if (stringtableDynamicVars?.meta) {
+			evaluateTooltipTokens([], 'championAbility', params, modifyVariableFunctions, {
+				...replaceOptions,
 				targetVariables: variables,
 				targetUnknownVariables: unknownVariables,
 			});
@@ -2933,6 +3130,8 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 	);
 }
 
+const dragonStaticTokensCache = new Map<string, { raw: string; tokens: IExtractedTooltipToken[] }>();
+
 export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stack' | 'soul', damageSource?: DamageSource, checkIfValid = false, replaceOptions?: IReplaceGameVariablesOptions): IComputedDragonAbilityDescription {
 	const ability = MISC.dragons[dragon][type] as IChampionAbilityVariant;
 	const string = TEXT.dragons[dragon][type];
@@ -2944,9 +3143,15 @@ export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stac
 	const getStringtableData = createLazyGetter(undefined, () => replaceStringtableVariables(string));
 
 	const getVariablesData = createLazyGetter(damageSource, () => {
-		const { replaced: stringtableReplaced } = getStringtableData();
-		const { variables, unknownVariables } = replaceGameVariables(
-			stringtableReplaced,
+		const cacheKey = `${dragon}:${type}`;
+		let cached = dragonStaticTokensCache.get(cacheKey);
+		if (!cached || cached.raw !== string) {
+			const { replaced: stringtableReplaced } = getStringtableData();
+			cached = { raw: string, tokens: extractTooltipTokensFromTexts([stringtableReplaced]) };
+			dragonStaticTokensCache.set(cacheKey, cached);
+		}
+		return evaluateTooltipTokens(
+			cached.tokens,
 			'championAbility',
 			{
 				abilityKey: 'passive',
@@ -2957,9 +3162,8 @@ export function computeDragonAbilityDescription(dragon: IDragonName, type: 'stac
 				dynamicVariables: damageSource?.computed.variables.value.dragonSoulAbility,
 			},
 			damageSource?.modifyVariableFunctions.value,
-			{ ...replaceOptions, defaultDamageSourceKind: 'dragon', variablesOnly: true },
+			{ ...replaceOptions, defaultDamageSourceKind: 'dragon' },
 		);
-		return { variables, unknownVariables };
 	});
 
 	const getTextData = createLazyGetter(damageSource, () => {

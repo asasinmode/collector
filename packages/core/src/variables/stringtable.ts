@@ -95,6 +95,30 @@ export function replaceStringtableVariables(
 	return { replaced, stringtableVariables, unknownStringtableVariables };
 }
 
+/** for detecting stringtable variables with nested game variables like `{{ Spell_AkshanW_Tooltip_@GameModeInteger@ }}` or `{{Spell_KarmaW_Tooltip_@spell.KarmaQ:IsEmpowered@}}` */
+export function hasDynamicStringtablePlaceholder(text: string, stringtable: Record<string, string> = {}, visited: Set<string> = new Set()): boolean {
+	if (!text.includes('{{')) {
+		return false;
+	}
+	const regex = /\{\{ ?(.+?) ?\}\}/g;
+	let match: RegExpExecArray | null;
+	while ((match = regex.exec(text)) !== null) {
+		const name = match[1]!;
+		if (name.includes('@')) {
+			return true;
+		}
+		const key = name.toLowerCase();
+		if (!visited.has(key)) {
+			visited.add(key);
+			const value = stringtable[key];
+			if (value && hasDynamicStringtablePlaceholder(value, stringtable, visited)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 function addUnknownStringtableVariable(map: Map<string, Set<string>>, rawName: string, resolvedName: string) {
 	const set = map.get(rawName);
 	set ? set.add(resolvedName) : map.set(rawName, new Set([resolvedName]));

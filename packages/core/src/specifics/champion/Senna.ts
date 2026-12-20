@@ -7,6 +7,7 @@ import type { IChampionSpecific } from '../champion.ts';
 import { defineChampionVariables } from './shared.ts';
 
 export default {
+	statsDependOnTarget: true,
 	setupData(self) {
 		return {
 			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),

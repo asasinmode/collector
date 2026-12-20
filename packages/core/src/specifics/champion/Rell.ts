@@ -47,6 +47,7 @@ function passiveStolenResists(
 }
 
 export default {
+	statsDependOnTarget: true,
 	setupData(self) {
 		return {
 			passiveStacksOnTarget: clamp(0, Math.round(self.internalData.value.passiveStacksOnTarget ?? 0), passiveMaxStacks(self)),
