@@ -1050,7 +1050,6 @@ defineExpose({
 
 	[data-sprite-image] {
 		--at-apply: object-none bg-no-repeat;
-		background-position: calc(var(--txt-uv-start-x) * var(--txt-scale)) calc(var(--txt-uv-start-y) * var(--txt-scale));
 	}
 
 	#dialog-item-shop {
@@ -1476,8 +1475,7 @@ defineExpose({
 					}
 
 					&:checked + label > img {
-						--txt-uv-start-x: var(--txt-selected-uv-start-x) !important;
-						--txt-uv-start-y: var(--txt-selected-uv-start-y) !important;
+						background-position: calc(var(--txt-selected-uv-start-x) * var(--txt-scale)) calc(var(--txt-selected-uv-start-y) * var(--txt-scale)) !important;
 					}
 				}
 
@@ -1508,20 +1506,18 @@ defineExpose({
 		#item-shop-clear-stat-filters:hover,
 		#item-shop-clear-stat-filters:focus-visible {
 			img {
-				--txt-uv-start-x: var(--txt-hover-uv-start-x) !important;
-				--txt-uv-start-y: var(--txt-hover-uv-start-y) !important;
+				background-position: calc(var(--txt-hover-uv-start-x) * var(--txt-scale)) calc(var(--txt-hover-uv-start-y) * var(--txt-scale)) !important;
 			}
 		}
 
 		#item-shop-panel-boots,
 		#item-shop-panel-eq {
 			/* y translate to move both panels vertically when screen is shorter to delay moving the boots panel to the rest of the items */
-			--at-apply: 'bg-[--bg-clr] b b-[--ui-btn-border-clr] p-[--side-panel-p] ps-[--side-panel-collapsed-p] start-0 absolute z-10 -translate-x-full translate-y-[--vfluid-f485-40-0-t525]';
+			--at-apply: 'bg-[--bg-clr] b b-[--ui-btn-border-clr] p-[--side-panel-p] ps-[--side-panel-collapsed-p] start-0 absolute z-10 -translate-x-full translate-y-[--vfluid-f485-40-0-t525] shadow-xl shadow-black/30';
 
 			:where(&[data-pinned]) {
 				> .pin-button img {
-					--txt-uv-start-x: var(--txt-hover-uv-start-x) !important;
-					--txt-uv-start-y: var(--txt-hover-uv-start-y) !important;
+					background-position: calc(var(--txt-hover-uv-start-x) * var(--txt-scale)) calc(var(--txt-hover-uv-start-y) * var(--txt-scale)) !important;
 				}
 			}
 		}
@@ -1623,8 +1619,7 @@ defineExpose({
 
 				&:hover img,
 				&:focus-visible img {
-					--txt-uv-start-x: var(--txt-slcHover-uv-start-x) !important;
-					--txt-uv-start-y: var(--txt-slcHover-uv-start-y) !important;
+					background-position: calc(var(--txt-slcHover-uv-start-x) * var(--txt-scale)) calc(var(--txt-slcHover-uv-start-y) * var(--txt-scale)) !important;
 				}
 
 				> span {
@@ -1699,14 +1694,14 @@ defineExpose({
 
 		.item-shop-item-btn > img,
 		.item-shop-item-img {
-			--size: calc(var(--item-img-size) - 2 * var(--item-button-img-b-w));
-			--at-apply: 'size-[--size] min-w-[--size] m-[--item-button-img-b-w] text-xs text-center break-words';
+			--size: calc(var(--item-img-size) - 2px);
+			--at-apply: 'size-[--size] min-w-[--size] m-px text-xs text-center break-words';
+			border: 2px solid var(--inner-border, theme('colors.neutral.600'));
+			outline: 1px solid black;
 		}
 
 		#item-shop-panel-eq > div > ul > li > *,
-		#item-shop-panel-eq > div > div,
-		.item-shop-item-btn img,
-		.item-shop-item-img {
+		#item-shop-panel-eq > div > div {
 			box-shadow:
 				0 0 0 2px var(--inner-border, theme('colors.neutral.600')),
 				0 0 0 var(--item-button-img-b-w) black;
@@ -1782,14 +1777,26 @@ defineExpose({
 		}
 
 		#item-shop-hover-tooltip {
-			--at-apply: 'w-(--width) fixed p-[--default-hover-tooltip-p]';
+			--at-apply: 'w-(--width) fixed p-[--default-hover-tooltip-p] will-change-transform';
 			--width: 40rem;
 			max-block-size: calc(100dvb - 2.5 * var(--hover-tooltip-margin));
-			inset-inline-start: clamp(0px, var(--left), calc(100svi - min(100vw, var(--width))));
-			inset-block-start: clamp(0px, var(--top), calc(100svb - min(100vh, var(--height) + 2 * var(--spacing))));
+			inset-inline-start: 0;
+			inset-block-start: 0;
+			inset-inline-end: auto;
+			inset-block-end: auto;
+			justify-self: start;
+			contain: layout style;
 		}
 
-		:is(#item-shop-search-listbox > li, #builds-into-more-list > li > button, #item-shop-builds-into-list > li > button, .item-shop-item-btn):where([data-bought], [data-buyability='0'], [data-buyability='-1']) > img,
+		> section:nth-of-type(1) .item-shop-item-btn:where([data-bought], [data-buyability='0'], [data-buyability='-1'])::before {
+			--at-apply: 'content-empty absolute pointer-events-none z-1 bg-black/40 start-1/2 -translate-x-1/2 inset-bs-[calc(var(--item-shop-btn-p)+1px)] size-[calc(var(--item-img-size)-2px)]';
+		}
+
+		#item-shop-builds-into-list > li > button:where([data-bought], [data-buyability='0'], [data-buyability='-1']) > img {
+			opacity: 0.6;
+		}
+
+		:is(#item-shop-search-listbox > li, #builds-into-more-list > li > button, #item-shop-build-path .item-shop-item-btn):where([data-bought], [data-buyability='0'], [data-buyability='-1']) > img,
 		#item-shop-build-path ul .item-shop-item-btn[data-bought] > img,
 		#item-shop-build-path .item-shop-item-btn[data-bought] + ul .item-shop-item-btn > img {
 			--at-apply: 'brightness-60';
@@ -1805,8 +1812,8 @@ defineExpose({
 		}
 
 		.item-shop-item-btn {
-			--check-icon-start: var(--p);
-			--check-icon-top: var(--p);
+			--check-icon-start: var(--item-shop-btn-p);
+			--check-icon-top: var(--item-shop-btn-p);
 
 			&.selected {
 				--at-apply: 'z-1';
@@ -1828,12 +1835,14 @@ defineExpose({
 			--at-apply: 'relative';
 
 			&::before {
-				--at-apply: 'content-empty absolute rounded-1/2 size-5 bg-neutral-900 b b-2 b-[--ui-btn-border-clr] brightness-80';
+				/* static bg-neutral-900 b-[--ui-btn-border-clr] with brightness-80 */
+				--at-apply: 'content-empty absolute rounded-1/2 size-5 bg-[#121212] b b-2 b-[#ab925e]';
 				box-shadow: 0 2px var(--item-button-img-b-w) 2px theme('colors.black/0.45');
 			}
 
 			&::after {
-				--at-apply: 'content-empty absolute size-3.5 bg-amber-100 saturate-60 brightness-80';
+				/* static bg-amber-100 with saturate-60 brightness-80 */
+				--at-apply: 'content-empty absolute size-3.5 bg-[#c7bfab]';
 				mask: var(--lock-icon-url) center / 100% 100% no-repeat;
 			}
 		}
@@ -1867,11 +1876,11 @@ defineExpose({
 		#builds-into-more-list > li > button[data-buyability='-1']:where(:hover, :focus-visible),
 		.item-shop-item-btn[data-buyability='-1']:where(:hover, :focus-visible) > span:last-of-type {
 			&::before {
-				--at-apply: 'brightness-100';
+				--at-apply: 'bg-neutral-900 b-[--ui-btn-border-clr]';
 			}
 
 			&::after {
-				--at-apply: 'bg-white saturate-100 brightness-100';
+				--at-apply: 'bg-white';
 			}
 		}
 
@@ -2121,7 +2130,7 @@ defineExpose({
 		/* vertical breakpoint related to --v-fluid-f485-40-0-t525 */
 		@media (height < 492px) or (width < 1224px) {
 			#item-shop-panel-boots {
-				--at-apply: 'static p-0 translate-0 z-auto b-0';
+				--at-apply: 'static p-0 translate-0 z-auto b-0 shadow-none';
 				grid-area: boots;
 
 				.pin-button {
@@ -2149,7 +2158,7 @@ defineExpose({
 
 		@media (width < 1224px) {
 			#item-shop-panel-eq {
-				--at-apply: 'static p-0 translate-0 z-auto b-0';
+				--at-apply: 'static p-0 translate-0 z-auto b-0 shadow-none';
 
 				.pin-button {
 					--at-apply: 'hidden';
