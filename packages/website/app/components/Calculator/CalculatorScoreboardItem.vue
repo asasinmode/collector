@@ -25,7 +25,6 @@ import type { IScoreboardItemChampionAbilityTooltipShowData } from '@/utils/type
 import { getChampionConfigComponents } from '~/components/Champion';
 import { DRAGON_COMPONENTS } from '~/components/Dragon';
 import { ITEM_COMPONENTS } from '~/components/Item';
-import { scoreboardItemBgStyles } from '~/utils/color';
 import { LoadingConfigEl } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
 import { getAbilityLevelOptions, LEVEL_OPTIONS_18, LEVEL_OPTIONS_20, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
@@ -1025,7 +1024,7 @@ defineExpose({ el });
 		:id="`si-${value.id}`"
 		:data-scoreboard-item="value.listedChampion.value?.id || ''"
 		:data-open="isExpanded || undefined"
-		:style="scoreboardItemBgStyles(value.color)"
+		:style="`--damage-source-clr: ${value.color};`"
 		:class="{ highlighted: highlightedDamageSources.has(value.id) }"
 		@dblclick="doubleClickToggle"
 		@mouseenter="highlightedDamageSources.add(value.id)"
@@ -1516,7 +1515,7 @@ defineExpose({ el });
 		transition-property: grid-template-rows;
 		anchor-scope: all;
 		anchor-name: --scoreboard-item;
-		background: var(--card-bg);
+		background: color-mix(in srgb, var(--damage-source-clr) 10%, var(--mauve-bg));
 
 		@media (width < 512px) {
 			& {
@@ -1578,7 +1577,13 @@ defineExpose({ el });
 		}
 
 		&.highlighted {
-			background: linear-gradient(var(--bg-direction, 90deg), var(--card-hl-0) 0%, var(--card-hl-1) 12.5%, var(--card-hl-2) 20%, var(--card-hl-3) 100%);
+			background: linear-gradient(
+				var(--bg-direction, 90deg),
+				color-mix(in srgb, oklch(from var(--damage-source-clr) calc(l * 1.15) c h) 35%, var(--mauve-bg)) 0%,
+				color-mix(in srgb, oklch(from var(--damage-source-clr) calc(l * 1.15) c h) 25%, var(--mauve-bg)) 12.5%,
+				color-mix(in srgb, oklch(from var(--damage-source-clr) calc(l * 1.15) c h) 20%, var(--mauve-bg)) 20%,
+				color-mix(in srgb, oklch(from var(--damage-source-clr) calc(l * 1.15) c h) 15%, var(--mauve-bg)) 100%
+			);
 		}
 
 		> h3 {
