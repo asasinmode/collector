@@ -1,8 +1,8 @@
-# Damage Multiplier Test Observations
+# Damage Test Observations
 
-Raw in-game practice-tool and custom-game observations backing [damage_mults.md](../damage_mults.md). Automated tests covering these blocks live in [test/damage](../../test/damage) and [test/variables](../../test/variables).
+Raw in-game practice-tool and custom-game observations backing [damage.md](../damage.md) and [special_mechanics.md](../special_mechanics.md). Automated tests covering these blocks live in [test/damage](../../test/damage) and [test/variables](../../test/variables).
 
-Heal and shield observations (Blocks 9, 10, and M6, including Warwick passive damage + heal) live in [heal_shield_mults.md](heal_shield_mults.md).
+Heal and shield observations (Blocks 9, 10, and M6, including Warwick passive damage + heal) live in [heal_shield.md](heal_shield.md).
 
 ## Reading the Test Tables
 

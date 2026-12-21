@@ -27,6 +27,7 @@ export default {
 				EmpoweredHealing: [],
 			},
 			calculate(self) {
+				/* scales off post-mitigation passive damage and still benefits from Actualizer on the heal; see `packages/core/docs/special_mechanics.md#warwick`. */
 				let Healing = Number.NaN;
 				let EmpoweredHealing = Number.NaN;
 

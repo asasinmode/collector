@@ -28,14 +28,15 @@ Monorepo for [lolcalc.app](https://lolcalc.app), a League of Legends build-compa
 
 ## Read before touching an area
 
-| Area                                                                          | Read first                                                                                                             |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `DamageSource`, `isResultsCopy`, serialization, CI/release workflows          | [.agents/architecture.md](.agents/architecture.md)                                                                     |
-| Champion, item, effect, or dragon specifics                                   | [.agents/specifics.md](.agents/specifics.md)                                                                           |
-| `@lolcalc/website` UI, Vapor mode, config elements, styling, typecheck        | [.agents/website.md](.agents/website.md)                                                                               |
-| Tests, patch fixtures, `updateData.ts`, and `scripts/agent/` tools            | [.agents/testing-and-data.md](.agents/testing-and-data.md), [scripts/agent/README.md](scripts/agent/README.md)         |
-| Damage or heal/shield multipliers and reductions                              | [damage_mults.md](packages/core/docs/damage_mults.md), [heal_shield_mults.md](packages/core/docs/heal_shield_mults.md) |
-| Designing/analyzing/folding in-game mechanics tests (`remaining_dmg_mult.md`) | [.agents/skills/game-mechanics-testing/SKILL.md](.agents/skills/game-mechanics-testing/SKILL.md)                       |
+| Area                                                                       | Read first                                                                                                        |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `DamageSource`, `isResultsCopy`, serialization, CI/release workflows       | [.agents/architecture.md](.agents/architecture.md)                                                                |
+| Champion, item, effect, or dragon specifics                                | [.agents/specifics.md](.agents/specifics.md)                                                                      |
+| `@lolcalc/website` UI, Vapor mode, config elements, styling, typecheck     | [.agents/website.md](.agents/website.md)                                                                          |
+| Tests, patch fixtures, `updateData.ts`, and `scripts/agent/` tools         | [.agents/testing-and-data.md](.agents/testing-and-data.md), [scripts/agent/README.md](scripts/agent/README.md)    |
+| General damage or heal/shield pipelines                                    | [damage.md](packages/core/docs/damage.md), [heal_shield.md](packages/core/docs/heal_shield.md)                    |
+| Verified quirks for a specific champion or bespoke item                    | [special_mechanics.md](packages/core/docs/special_mechanics.md) (search/read only the relevant section on demand) |
+| Designing/analyzing/folding in-game mechanics tests (`remaining_tests.md`) | [.agents/skills/game-mechanics-testing/SKILL.md](.agents/skills/game-mechanics-testing/SKILL.md)                  |
 
 ## Verifying
 
@@ -57,6 +58,7 @@ pnpm --filter @lolcalc/website build
 - **Minimal dependencies:** Avoid adding libraries or general-purpose utility suites (like VueUse); write small, focused helpers tailored to `lolcalc`.
 - **Cohesive files:** Large self-contained files (`DamageSource.ts`, `item.ts`, `effect.ts`) **MAY** stay unsplit unless asked or required for a concrete technical reason.
 - **Functions & types:** Named functions **SHOULD** use classic `function name() {}` declarations over `const name = () => {}` (arrow functions are fine for callbacks, object properties/hooks, lexical `this`, or variables typed against an existing function type). New types/interfaces **SHOULD** use the `I` prefix (`T` for `typeof`-derived concrete types).
+- **Comments:** Prefer block/JSDoc comments (`/* ... */` / `/** ... */`) over `//` line comments.
 - **Formatting & commits:** Tabs, single quotes, semicolons, trailing commas, `printWidth: 240`, sorted imports (`.oxfmtrc.json`). `lint-staged` runs `oxlint --fix` and `oxfmt` on commit. Commits follow Conventional Commits (`changelogithub` generates release notes on `v*` tags).
 - **Punctuation:** Comments, docs, and UI text **MUST NOT** use em dashes or en dashes; use standard ASCII punctuation (commas, colons, parentheses, periods, or hyphens `-`).
 - **Mechanics docs:** `packages/core/docs/` **SHOULD** stay human-readable and strictly about game mechanics and in-game observations (no code or implementation details).

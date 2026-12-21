@@ -82,6 +82,7 @@ export default {
 						isRanged: self.stats.value.isRanged,
 					});
 					if (typeof attackConversion?.value === 'number' && typeof rawSpellblade.value === 'number') {
+						/* uses Stage 2 damage and takes 1x universal target amps on Spellblade procs (unlike AA procs); see `packages/core/docs/special_mechanics.md#corki`. */
 						const out: { stage2Damage?: number } = {};
 						calculateModifiedDamage(rawSpellblade.value, spellblade.damageType, self, target, { source: 'item' }, { out });
 						SpellbladeTrueDamage = (out.stage2Damage ?? 0) * attackConversion.value * (target?.damageIOVars.value.taken.ampMult.all ?? 1);

@@ -1,8 +1,8 @@
-# Heal and Shield Multiplier Test Observations
+# Heal and Shield Test Observations
 
-Raw in-game practice-tool and custom-game observations backing [heal_shield_mults.md](../heal_shield_mults.md). Automated tests covering these blocks live in [test/variables](../../test/variables) and [test/damage](../../test/damage).
+Raw in-game practice-tool and custom-game observations backing [heal_shield.md](../heal_shield.md) and [special_mechanics.md](../special_mechanics.md). Automated tests covering these blocks live in [test/variables](../../test/variables) and [test/damage](../../test/damage).
 
-Damage-only observations live in [damage_mults.md](damage_mults.md).
+Damage-only observations live in [damage.md](damage.md).
 
 ## Test Results
 

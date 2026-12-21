@@ -11,6 +11,7 @@ Before implementing a non-trivial champion, item, or effect specific, read the e
 - Keep `calculate/` and `DamageSource.ts` generic; isolate champion/item/effect quirks inside `specifics/`.
 - `calculate/` **MUST NOT** runtime-import from `specifics/` (native ESM hits TDZ circular-init errors on `HOOK_PRIORITIES`; collect hooks on `DamageSource` instead).
 - **Preserve concrete types:** Keep `CHAMPION_SPECIFICS`, `ITEM_SPECIFICS`, `EFFECT_SPECIFICS`, and `DRAGON_SPECIFICS` typed via `satisfies` rather than widening them to `: Record<...>`. Downstream code relies on concrete inferred properties (e.g. `TChampionSpecifics['Akali']['passive']['extraControls']`, `TChampionSpecifics['MonkeyKing']['passive']['maxStacks']`).
+- **Mechanics comments:** For non-obvious verified in-game quirks, leave a brief inline comment linking to `packages/core/docs/special_mechanics.md#<anchor>` rather than duplicating full mechanics writeups in code.
 
 ## Champion specifics & lazy loading
 

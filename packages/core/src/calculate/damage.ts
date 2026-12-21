@@ -31,7 +31,7 @@ export interface IModifiedDamageOptions {
 }
 
 /**
- * 6-stage damage calculation pipeline matching in-game observations (see `packages/core/docs/damage_mults.md`).
+ * 6-stage damage calculation pipeline matching in-game observations (see `packages/core/docs/damage.md`).
  * used by both ability/item/dragon variables (`GLOBAL_MODIFY_VARIABLE_FNS`) and basic attacks (`sourceDamageBasicAttackVars`).
  */
 export function calculateModifiedDamage(

@@ -83,6 +83,7 @@ export default {
 				MixedBladeMagicDamage: {
 					isCustom: true,
 					type: VariableType.magic,
+					/* 2nd AA magic half takes Steelcaps and skips Shadowflame and Warden's Mail; see `packages/core/docs/special_mechanics.md#yone`. */
 					modifyMeta: {
 						source: 'basicAttack',
 					},

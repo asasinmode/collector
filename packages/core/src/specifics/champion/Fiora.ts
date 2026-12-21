@@ -148,6 +148,7 @@ export default {
 				SecondAttackDamage: {
 					type: VariableType.physical,
 					isCustom: true,
+					/* fixed rank-based forced crit that ignores IE and 100% crit chance; see `packages/core/docs/special_mechanics.md#fiora`. */
 					modifyMeta: {
 						source: 'basicAttack',
 						isNativeCrit: true,

@@ -33,7 +33,8 @@ For non-trivial mechanics, read the closest existing reference before designing 
 - **Stat snapshots:** If a scaling stat can feed back into itself or snapshots on cast, use `IStatSnapshot` + `effectControls` (`model`, `refresh`, `currentlySnapshot`).
 - **Lazy loading:** Add champion IDs to `IMPLEMENTED_CHAMPION_IDS` in `championLoader.ts` once QWER are implemented. Never statically import individual champion specifics in runtime code (`effect.ts` and `DamageSource.ts` read them via `getLoadedChampionSpecific` / `useChampionSpecific`).
 - **Items:** Use plain optional chaining `ITEMS_BY_NAME.<item>?.` (no defensive `?? 0` guards). Always provide a fallback in `variables.calculate` when reading `self.stats.value.variables.*` so unequipped shop tooltips compute correctly.
-- **Damage/heal multipliers:** Consult `packages/core/docs/damage_mults.md` and `packages/core/docs/heal_shield_mults.md` before changing `damageIOVars` or damage/heal pipelines.
+- **Damage/heal pipelines:** Consult `packages/core/docs/damage.md` or `packages/core/docs/heal_shield.md` before changing `damageIOVars` or damage/heal pipelines.
+- **Special mechanics (on demand):** If working on a champion or bespoke item that may have verified quirks, search `packages/core/docs/special_mechanics.md` for its `###` section rather than reading the whole file.
 
 ## 4. Wire UI in `@lolcalc/website` (if configurable)
 
