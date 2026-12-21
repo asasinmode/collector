@@ -22,10 +22,11 @@ import type { IChampionRole } from '@lolcalc/shared/types';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import { toValue } from 'vue';
 import type { IScoreboardItemChampionAbilityTooltipShowData } from '@/utils/types';
-import { getChampionConfigComponents } from '~/components/Champion';
-import { DRAGON_COMPONENTS } from '~/components/Dragon';
-import { ITEM_COMPONENTS } from '~/components/Item';
-import { LoadingConfigEl } from '~/utils/component';
+import { CHAMPION_CONFIG_ELS } from '~/components/Champion';
+import { DRAGON_CONFIG_ELS } from '~/components/Dragon';
+import { ITEM_CONFIG_ELS } from '~/components/Item';
+import type { IConfigElDef, IConfigElEntry } from '~/utils/component';
+import { isConfigElDef } from '~/utils/component';
 import { gameImageAttrs } from '~/utils/image';
 import { getAbilityLevelOptions, LEVEL_OPTIONS_18, LEVEL_OPTIONS_20, ROLE_QUEST_OPTIONS, SCOREBOARD_MAJOR_STAT_DEFS, SCOREBOARD_MINOR_STAT_DEFS, SCOREBOARD_STAT_GROUPS } from '~/utils/scoreboard';
 import type { IChampionStatDef } from '~/utils/scoreboard';
@@ -289,18 +290,18 @@ function startItemDrag(event: DragEvent, index: number) {
 	emit('itemDragstart', event, index);
 }
 
-const championConfigEls = computed<Component[]>((): Component[] => {
+const championConfigEls = computed<IConfigElEntry[]>((): IConfigElEntry[] => {
 	if (props.value.champion.value) {
-		return getChampionConfigComponents(props.value.champion.value.id as IChampionId);
+		return CHAMPION_CONFIG_ELS.get(props.value.champion.value.id as IChampionId);
 	}
 	return [];
 });
 
-type IDragonComponent = [Component, IDragonAbilityId, abilityComponentIndex: number];
+type IDragonComponent = [IConfigElDef, IDragonAbilityId, abilityComponentIndex: number];
 const dragonConfigEls = computed<IDragonComponent[]>((): IDragonComponent[] => {
 	const components: IDragonComponent[] = [];
 	for (const stack of new Set(props.value.dragonStacks.value)) {
-		const stackComponents = stack && DRAGON_COMPONENTS[stack]?.stack?.config;
+		const stackComponents = stack && DRAGON_CONFIG_ELS[stack]?.stack;
 		if (stackComponents) {
 			const abilityId = GameAbilityId.build(AbilityType.dragon, stack, 'stack');
 			if (Array.isArray(stackComponents)) {
@@ -313,7 +314,7 @@ const dragonConfigEls = computed<IDragonComponent[]>((): IDragonComponent[] => {
 		}
 	}
 	if (props.value.dragonSoul.value) {
-		const soulComponents = DRAGON_COMPONENTS[props.value.dragonSoul.value]?.soul?.config;
+		const soulComponents = DRAGON_CONFIG_ELS[props.value.dragonSoul.value]?.soul;
 		if (soulComponents) {
 			const abilityId = GameAbilityId.build(AbilityType.dragon, props.value.dragonSoul.value, 'soul');
 			if (Array.isArray(soulComponents)) {
@@ -328,13 +329,13 @@ const dragonConfigEls = computed<IDragonComponent[]>((): IDragonComponent[] => {
 	return components;
 });
 
-type IItemComponent = [is: Component, itemId: string, itemIndex: number, itemComponentIndex: number];
+type IItemComponent = [entry: IConfigElEntry, itemId: string, itemIndex: number, itemComponentIndex: number];
 const itemConfgEls = computed<IItemComponent[]>(() =>
 	props.value.items.value.flatMap((item, index): IItemComponent[] => {
-		const component = item && ITEM_COMPONENTS[item.id]?.config;
-		if (component) {
-			const components = Array.isArray(component) ? component : [component];
-			return components.map((c, i) => [c, item.id, index, i]);
+		const entry = item && ITEM_CONFIG_ELS[item.id];
+		if (entry) {
+			const entries = Array.isArray(entry) ? entry : [entry];
+			return entries.map((c, i) => [c, item.id, index, i]);
 		}
 		return [];
 	}),
@@ -1431,30 +1432,35 @@ defineExpose({ el });
 				</section>
 			</div>
 			<section ref="configEls" class="config-els" :inert="value.isLoading.value" @focusin="tutorialEvent('configElFocused', { damageSource: value.id })">
-				<Suspense v-for="(is, componentIndex) in championConfigEls" :key="`${value.champion.value?.id ?? ''}-${componentIndex}`">
-					<component :is :id-suffix :damage-source="value" :tooltip-trigger-attrs="configElBindChampionAbilityTooltipAttrs" />
-					<template #fallback>
-						<LoadingConfigEl />
-					</template>
-				</Suspense>
-				<component
-					:is
-					v-for="[is, abilityId, componentIndex] in dragonConfigEls"
+				<template v-for="(entry, componentIndex) in championConfigEls" :key="`${value.champion.value?.id ?? ''}-${componentIndex}`">
+					<CalculatorConfigEl v-if="isConfigElDef(entry)" :config="entry" :id-suffix :damage-source="value" :tooltip-trigger-attrs="configElBindChampionAbilityTooltipAttrs" />
+					<Suspense v-else>
+						<component :is="entry" :id-suffix :damage-source="value" :tooltip-trigger-attrs="configElBindChampionAbilityTooltipAttrs" />
+						<template #fallback>
+							<article class="loading" aria-busy="true">loading...</article>
+						</template>
+					</Suspense>
+				</template>
+				<CalculatorConfigEl
+					v-for="[config, abilityId, componentIndex] in dragonConfigEls"
 					:key="`${abilityId.id}-${abilityId.subtype}-${componentIndex}`"
+					:config
 					:id-suffix
 					:damage-source="value"
 					:ability-id
 					:tooltip-trigger-attrs="bindDragonTooltipAttrs({ dragonName: abilityId.id, subtype: abilityId.subtype, fromConfig: true })"
 				/>
-				<component
-					:is
-					v-for="[is, itemId, itemIndex, componentIndex] in itemConfgEls"
-					:key="`${itemId}-${componentIndex}`"
-					:id-suffix
-					:damage-source="value"
-					:ability-id="GameAbilityId.build(AbilityType.item, itemId)"
-					:tooltip-trigger-attrs="bindItemTooltip({ index: itemIndex, fromConfig: true })"
-				/>
+				<template v-for="[entry, itemId, itemIndex, componentIndex] in itemConfgEls" :key="`${itemId}-${componentIndex}`">
+					<CalculatorConfigEl
+						v-if="isConfigElDef(entry)"
+						:config="entry"
+						:id-suffix
+						:damage-source="value"
+						:ability-id="GameAbilityId.build(AbilityType.item, itemId)"
+						:tooltip-trigger-attrs="bindItemTooltip({ index: itemIndex, fromConfig: true })"
+					/>
+					<component v-else :is="entry" :id-suffix :damage-source="value" :ability-id="GameAbilityId.build(AbilityType.item, itemId)" :tooltip-trigger-attrs="bindItemTooltip({ index: itemIndex, fromConfig: true })" />
+				</template>
 			</section>
 		</details>
 	</li>

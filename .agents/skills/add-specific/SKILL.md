@@ -31,7 +31,7 @@ For non-trivial mechanics, read the closest existing reference before designing 
 - **State & serialization:** Declare champion state fields in `IChampionInternalDataMap` (`packages/core/src/specifics/champion.ts`), initialize and clamp in `setupData`, and append new keys at the end (prefix non-serialized fields with `_`). For new effects, assign the next unused ID in `EFFECT_STRINGIFY_IDS` (`packages/shared/src/effect.ts`).
 - **Hook ordering:** Add explicit entries with dependency comments in `HOOK_PRIORITIES` (`packages/core/src/specifics/index.ts`) whenever execution order matters.
 - **Stat snapshots:** If a scaling stat can feed back into itself or snapshots on cast, use `IStatSnapshot` + `effectControls` (`model`, `refresh`, `currentlySnapshot`).
-- **Lazy loading:** Add champion IDs to `IMPLEMENTED_CHAMPION_IDS` in `championLoader.ts` once QWER are implemented. If `effect.ts` statically imports a champion specific, also register it with `registerLoadedChampionSpecifics` and exclude it from `championLoader.ts`'s `import.meta.glob` list.
+- **Lazy loading:** Add champion IDs to `IMPLEMENTED_CHAMPION_IDS` in `championLoader.ts` once QWER are implemented. Never statically import individual champion specifics in runtime code (`effect.ts` and `DamageSource.ts` read them via `getLoadedChampionSpecific` / `useChampionSpecific`).
 - **Items:** Use plain optional chaining `ITEMS_BY_NAME.<item>?.` (no defensive `?? 0` guards). Always provide a fallback in `variables.calculate` when reading `self.stats.value.variables.*` so unequipped shop tooltips compute correctly.
 - **Damage/heal multipliers:** Consult `packages/core/docs/damage_mults.md` and `packages/core/docs/heal_shield_mults.md` before changing `damageIOVars` or damage/heal pipelines.
 
@@ -39,7 +39,7 @@ For non-trivial mechanics, read the closest existing reference before designing 
 
 Read [.agents/website.md](../../website.md):
 
-- Wire controls in `packages/website/app/components/{Champion,Item,Dragon}/index.ts` (use `lazyChampionConfig` for champion specifics that read specific properties; never value-import `CHAMPION_SPECIFICS`).
+- Wire controls in `packages/website/app/components/{Champion,Item,Dragon}/index.ts` (use `(id, Champ) => ...` callbacks in `defineChampionConfigEls` for champion specifics; never value-import `CHAMPION_SPECIFICS`).
 - Effects in `EFFECT_SPECIFICS` + `EFFECTS_META` auto-generate their UI controls.
 - Keep Vue components in `<script setup vapor lang="ts">` and put UnoCSS styles in `<style>` via `--at-apply` (no utility classes in `<template>`).
 

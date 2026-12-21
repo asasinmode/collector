@@ -12,7 +12,7 @@ defineProps<{
 	disabled?: boolean;
 }>();
 
-const value = defineModel<number>();
+const value = defineModel<number | boolean>();
 </script>
 
 <template>

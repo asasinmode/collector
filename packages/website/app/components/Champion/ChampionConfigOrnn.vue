@@ -6,12 +6,11 @@ import { AbilityType, EffectObjectName } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
-const OrnnSpecific = getLoadedChampionSpecific('Ornn')!;
 
-const maxUpgradedAllies = computed(() => OrnnSpecific.passive.calculateMaxUpgradedAllies(props.damageSource));
+const maxUpgradedAllies = computed(() => getLoadedChampionSpecific('Ornn')?.passive.calculateMaxUpgradedAllies(props.damageSource) ?? 0);
 
 /* the `-1` value is set when the applied effect is  */
-const SlotIndexComponent = enumConfigEl(
+const SlotIndexConfig = enumConfigEl(
 	GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0),
 	'masterworkItemSlot',
 	'Masterwork item slot',
@@ -34,7 +33,7 @@ const SlotIndexComponent = enumConfigEl(
 		},
 	},
 );
-const UpgradedAlliesComponent = enumConfigEl(
+const UpgradedAlliesConfig = enumConfigEl(
 	GameAbilityId.build(AbilityType.champion, 'Ornn', 'passive', 0),
 	'passiveUpgradedAllies',
 	'Allies with masterwork item',
@@ -45,12 +44,12 @@ const masterworkLevel = (props.damageSource as DamageSource<'Ornn'>).internalDat
 </script>
 
 <template>
-	<SlotIndexComponent v-bind="$props" :disabled="damageSource.level.value < masterworkLevel">
+	<CalculatorConfigEl :config="SlotIndexConfig" v-bind="$props" :disabled="damageSource.level.value < masterworkLevel">
 		<p>needs level {{ masterworkLevel }}+</p>
-	</SlotIndexComponent>
-	<UpgradedAlliesComponent v-bind="$props" :disabled="damageSource.level.value < masterworkLevel + 1">
+	</CalculatorConfigEl>
+	<CalculatorConfigEl :config="UpgradedAlliesConfig" v-bind="$props" :disabled="damageSource.level.value < masterworkLevel + 1">
 		<p>needs level {{ masterworkLevel + 1 }}+</p>
-	</UpgradedAlliesComponent>
+	</CalculatorConfigEl>
 </template>
 
 <style>

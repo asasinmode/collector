@@ -140,17 +140,12 @@ export interface IExtraComponentProps<BindData = unknown> {
 	abilityId?: IGameAbilityId;
 	/** either the return value of `useHoverTooltip().bind` or a function that will call it */
 	tooltipTriggerAttrs?:
-		| Record<string, never>
+		| Record<string, any>
 		| ((
 				abilityId: IGameAbilityId,
 				/** any data the component wants to pass to `useHoverTooltip().show`, in addition to whatever parent decides to pass */
 				additionalData?: MaybeRefOrGetter<Partial<BindData>>,
 		  ) => any);
-}
-
-export interface ISpecificComponents {
-	config?: Component | Component[];
-	effects?: Partial<Record<EffectObjectName, Component>>;
 }
 
 export interface IScoreboardItemChampionAbilityTooltipShowData {

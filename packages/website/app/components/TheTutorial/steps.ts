@@ -2,7 +2,7 @@ import { simpleDescriptionFormatting, linkedFormattedItemImage } from '@lolcalc/
 import { EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect.ts';
 import type { IHypotheticalEffectSpecifics } from '@lolcalc/core/specifics/effect.ts';
 import { AbilityType } from '@lolcalc/shared/index';
-import { CHAMPION_COMPONENTS } from '~/components/Champion/index.ts';
+import { CHAMPION_CONFIG_ELS } from '~/components/Champion/index.ts';
 import type { ITutorialStepId, TutorialEvents } from '~/utils/tutorial';
 import type { IDamageResultTableSection } from '~/utils/types';
 
@@ -81,14 +81,14 @@ export const tutorialSteps: Record<ITutorialStepId, ITutorialStepDef> = {
 		text: 'some abilities, items or effects are configurable through elements that will be shown below the general configuration<br> <rules>if you\'re unsure of what a config element\'s part does, take a look at their <a href="guide#config-element" target="_blank">guide page entry</a></rules>',
 		anchor: '.config-els > :first-child',
 		pendingIf: (calculatorState) =>
-			calculatorState.damageSources.some((source) => source.champion.value?.id && source.champion.value.id in CHAMPION_COMPONENTS) ||
-			calculatorState.damageTargets.some((source) => source.champion.value?.id && source.champion.value.id in CHAMPION_COMPONENTS),
+			calculatorState.damageSources.some((source) => source.champion.value?.id && CHAMPION_CONFIG_ELS.has(source.champion.value.id)) ||
+			calculatorState.damageTargets.some((source) => source.champion.value?.id && CHAMPION_CONFIG_ELS.has(source.champion.value.id)),
 		showOn: {
 			scoreboardItemExpanded([championId]) {
-				return championId ? championId in CHAMPION_COMPONENTS : false;
+				return championId ? CHAMPION_CONFIG_ELS.has(championId) : false;
 			},
 			damageSourceChampionLoaded(championId) {
-				return championId in CHAMPION_COMPONENTS;
+				return CHAMPION_CONFIG_ELS.has(championId);
 			},
 		},
 		completeOn: ['configElFocused'],

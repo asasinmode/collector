@@ -6,9 +6,8 @@ import { AbilityType } from '@lolcalc/shared';
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
-const KaynSpecific = getLoadedChampionSpecific('Kayn')!;
 
-const DmgAmpComponent = booleanConfigEl(
+const DmgAmpConfig = booleanConfigEl(
 	GameAbilityId.build(AbilityType.champion, 'Kayn', 'passive', 0),
 	'shadowDmgAmp',
 	'Shadow Assassin additional dmg',
@@ -18,13 +17,13 @@ const DmgAmpComponent = booleanConfigEl(
 	{ variantImgIndex: [() => void 0, () => 1] },
 );
 
-const disabled = computed(() => (props.damageSource as DamageSource<'Kayn'>).internalData.value.form !== KaynSpecific.passive.formOptions.assassin);
+const disabled = computed(() => (props.damageSource as DamageSource<'Kayn'>).internalData.value.form !== getLoadedChampionSpecific('Kayn')?.passive.formOptions.assassin);
 </script>
 
 <template>
-	<DmgAmpComponent v-bind="$props" :disabled>
+	<CalculatorConfigEl :config="DmgAmpConfig" v-bind="$props" :disabled>
 		<p>needs <b>Shadow Asassin</b> form</p>
-	</DmgAmpComponent>
+	</CalculatorConfigEl>
 </template>
 
 <style>

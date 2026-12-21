@@ -11,10 +11,10 @@
 
 ## Config UI wiring
 
-- Declarative config controls live in `app/components/{Champion,Item,Dragon,Effect}/index.ts`, built with helpers in [app/utils/component.ts](packages/website/app/utils/component.ts) (`booleanConfigEl`, `numberConfigEl`, `progressConfigEl`, `enumConfigEl`) and `app/components/Calculator/ConfigEl/*`, plus custom Vue components for complex cases.
-- Check `app/utils/component.ts` and `ConfigEl/*` before wiring a new prop (like tooltips or snapshot refresh), because config helpers were extended on demand and do not all support the exact same props.
-- In `app/components/Champion/index.ts`, any config that reads fields from a champion specific **MUST** use `lazyChampionConfig` (never value-import `CHAMPION_SPECIFICS`) so per-champion code splitting stays intact.
-- Effects registered in `EFFECT_SPECIFICS` + `EFFECTS_META` auto-generate their UI controls at the end of `app/components/Effect/index.ts`.
+- Declarative config controls live in `app/components/{Champion,Item,Dragon,Effect}/index.ts`, built with typed descriptor helpers in [app/utils/component.ts](packages/website/app/utils/component.ts) (`booleanConfigEl`, `numberConfigEl`, `progressConfigEl`, `enumConfigEl`) and rendered by the Vapor wrapper `app/components/Calculator/ConfigEl/CalculatorConfigEl.vue` (delegating to `ConfigEl/*`), plus custom Vue components for complex cases.
+- Check `app/utils/component.ts`, `CalculatorConfigEl.vue`, and `ConfigEl/*` before wiring a new prop (like tooltips or snapshot refresh), because config helpers were extended on demand and do not all support the exact same props.
+- In `app/components/Champion/index.ts`, define configs inside `defineChampionConfigEls` using `(id, Champ) => ...` callbacks (or bare custom SFCs); never value-import `CHAMPION_SPECIFICS`, so per-champion code splitting stays intact.
+- Effects registered in `EFFECT_SPECIFICS` + `EFFECTS_META` (champion, item, dragon, and standalone) auto-generate their UI controls in `app/components/Effect/index.ts`.
 
 ## State, persistence, and game text tags
 

@@ -8,7 +8,7 @@ import { ALL_CHAMPION_STATS_ENTRIES, CHAMPION_STAT_META } from '@lolcalc/shared'
 import type { IExtraComponentProps } from '~/utils/types';
 
 const props = defineProps<IExtraComponentProps>();
-const { bonusImitatingStats } = getLoadedChampionSpecific('TargetDummy')!;
+const bonusImitatingStats = computed(() => getLoadedChampionSpecific('TargetDummy')?.bonusImitatingStats ?? []);
 
 const el = useTemplateRef('el');
 

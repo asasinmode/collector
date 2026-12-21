@@ -9,10 +9,7 @@ import { CHAMPIONS, ITEMS, useChampion } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
 import type { EffectObjectName, TAbilityType } from '@lolcalc/shared';
 import { AbilityType } from '@lolcalc/shared';
-import { CHAMPION_COMPONENTS } from '~/components/Champion';
-import { DRAGON_COMPONENTS } from '~/components/Dragon';
-import { EFFECT_COMPONENTS } from '~/components/Effect';
-import { ITEM_COMPONENTS } from '~/components/Item';
+import { EFFECT_CONFIG_ELS } from '~/components/Effect';
 import { tutorialEvent } from '~/utils/tutorial';
 
 const damageSource = defineModel<DamageSource>();
@@ -109,27 +106,6 @@ const effectOptionGroups = computed((): IEffectOptionGroup[] => {
 
 	return groups.filter((group) => group.options.length);
 });
-
-const UnknownComponent = defineComponent(
-	(props, _ctx) => {
-		console.warn('[CalculatorEffectsDialog] unknown effect component', props.abilityId);
-		return () => h('article', { class: 'unknown' }, [h('span', 'unknown'), h('span', props.abilityId.id)]);
-	},
-	{ props: ['abilityId', 'damageSource', 'idSuffix', 'tooltipTriggerAttrs'] },
-);
-
-const effectComponents = new Map<EffectObjectName, Component | Component[]>();
-for (const [effectObjectName, effectSpecific] of EFFECT_SPECIFICS_OBJECT_ENTRIES) {
-	const component =
-		effectSpecific.sourceAbility.type === AbilityType.item
-			? ITEM_COMPONENTS[effectSpecific.sourceAbility.id]?.effects?.[effectObjectName]
-			: effectSpecific.sourceAbility.type === AbilityType.champion
-				? CHAMPION_COMPONENTS[effectSpecific.sourceAbility.id]?.effects?.[effectObjectName]
-				: effectSpecific.sourceAbility.type === AbilityType.dragon
-					? DRAGON_COMPONENTS[effectSpecific.sourceAbility.id]?.[effectSpecific.sourceAbility.subtype]?.effects?.[effectObjectName]
-					: EFFECT_COMPONENTS[effectObjectName];
-	component && effectComponents.set(effectObjectName, component);
-}
 
 const { addItemTooltipViewListeners, removeItemTooltipViewListeners } = useItemHoverTooltipView('Inventory');
 const hoveredEffectId = shallowRef<IEffectAbilityId>();
@@ -288,10 +264,11 @@ defineExpose({
 		</header>
 		<ul>
 			<li v-for="{ effect } in searchFilteredAppliedEffects" :key="effect.abilityId.id">
-				<component
-					:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
+				<CalculatorConfigEl
+					v-if="EFFECT_CONFIG_ELS[effect.abilityId.id]"
+					:config="EFFECT_CONFIG_ELS[effect.abilityId.id]!"
 					:ability-id="effect.abilityId"
-					:damage-source
+					:damage-source="damageSource!"
 					:data-ability-id="effect.abilityId.id"
 					id-suffix="effects-dialog-applied"
 					:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: true, appliedEffect: effect })"
@@ -302,23 +279,32 @@ defineExpose({
 						<span>remove</span>
 						<Icon class="i-ph:trash" />
 					</button>
-				</component>
+				</CalculatorConfigEl>
+				<article v-else class="unknown">
+					<span>unknown</span>
+					<span>{{ effect.abilityId.id }}</span>
+				</article>
 			</li>
 		</ul>
 		<template v-for="group in effectOptionGroups" :key="group.type">
 			<h2>{{ group.label }}</h2>
 			<ul>
 				<li v-for="effect in damageSource && searchFilteredEffects[group.type]" :key="`${group.type}-${effect.abilityId.id}`">
-					<component
-						:is="effectComponents.get(effect.abilityId.id) ?? UnknownComponent"
+					<CalculatorConfigEl
+						v-if="EFFECT_CONFIG_ELS[effect.abilityId.id]"
+						:config="EFFECT_CONFIG_ELS[effect.abilityId.id]!"
 						:ability-id="effect.abilityId"
-						:damage-source
+						:damage-source="damageSource!"
 						id-suffix="effects-dialog-all"
 						:data-ability-id="effect.abilityId.id"
 						:tooltip-trigger-attrs="bindTooltipAttrs({ effectId: effect.abilityId, isApplied: false })"
 						@mouseenter="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
 						@focusin="tutorialEvent('effectDialogConfigElEntered', { effectId: effect.abilityId.id }, effect.abilityId.id)"
 					/>
+					<article v-else class="unknown">
+						<span>unknown</span>
+						<span>{{ effect.abilityId.id }}</span>
+					</article>
 				</li>
 			</ul>
 		</template>

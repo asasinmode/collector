@@ -22,7 +22,7 @@ function resetAbilityLevel(event: MouseEvent, ability: INonPassiveAbilityKey) {
 const { gravitum: gravitumVariantIndex } = ApheliosSpecific.WEAPON_NAME_TO_VARIANT_INDEX;
 const showGravitumComponent = computed(() => props.damageSource.abilityVariantsIndexes.value.q === gravitumVariantIndex || props.damageSource.abilityVariantsIndexes.value.w === gravitumVariantIndex);
 
-const GravitumSlowComponent = progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', gravitumVariantIndex), 'gravitumSlowProgress', 'apply Gravitum slow on target', ApheliosSpecific.q.derivedGravitumSlow);
+const GravitumSlowConfig = progressConfigEl(GameAbilityId.build(AbilityType.champion, 'Aphelios', 'e', gravitumVariantIndex), 'gravitumSlowProgress', 'apply Gravitum slow on target', ApheliosSpecific.q.derivedGravitumSlow);
 
 const gravitumDamageSource = shallowRef<DamageSource>(props.damageSource);
 
@@ -72,7 +72,7 @@ const tooltipTriggerBind = (props.tooltipTriggerAttrs as Extract<IExtraComponent
 		</VButtonRadiogroup>
 		<span aria-hidden="true">ability levels</span>
 	</article>
-	<GravitumSlowComponent v-if="showGravitumComponent" v-bind="$props" :override-damage-source="gravitumDamageSource" class="config-el-aphelios-gravitum-slow" />
+	<CalculatorConfigEl v-if="showGravitumComponent" :config="GravitumSlowConfig" v-bind="$props" :override-damage-source="gravitumDamageSource" class="config-el-aphelios-gravitum-slow" />
 </template>
 
 <style>
