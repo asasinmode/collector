@@ -466,8 +466,8 @@ export interface IDamageIOVars {
 			physical: IFlatDamageReduction[];
 			magic: IFlatDamageReduction[];
 		};
-		/** multiplier on post-resist physical basic attacks (steelcaps / armored advance 0.90) */
-		basicAttackPhysicalMult: number;
+		/** multiplier on post-resist non-true basic attack damage (both physical and magic, e.g. Plated Steelcaps / Armored Advance 0.90; ignores on-hit effects) */
+		basicAttackMult: number;
 		/** post-resist flat reduction on physical basic attacks (Warden's Mail 15, cap 20%) */
 		basicAttackPostResistFlatReduction: IFlatDamageReduction[];
 		/** critical strike damage reduction (Randuin's Omen 0.30) */

@@ -3691,11 +3691,15 @@ export interface IBasicAttackOnHitEntry {
 	primaryTargetOnly?: boolean;
 }
 
+export type IBasicAttackHit = Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;
+
 export interface IBasicAttackVarsHook<Id extends IChampionId | undefined = any> {
 	(
 		self: DamageSource<Id>,
 		vars: {
-			attack: Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;
+			attack: IBasicAttackHit;
+			/** optional sequence of attack hits to evaluate independently and average (e.g. Yone alternating 1st physical blade and 2nd mixed blade) */
+			attacks?: IBasicAttackHit[];
 			onHit: IBasicAttackOnHitEntry[];
 			/** when set, non-crit basic attacks are forced to crit for `critDamageMultiplier * normalForcedCritMultiplier` (e.g. Fiendhunter Bolts `0.80`) */
 			normalForcedCritMultiplier?: number;

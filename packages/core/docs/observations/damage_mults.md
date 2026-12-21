@@ -704,3 +704,101 @@ _\*`13-20` (`847`) matches Behind Q + IE natural crit without Sheen (`13-8`), in
 | Front, Q, Shojin (`4`)    | plain                   | Q AA      | 268    | 268      | 268     |
 | Behind, Q, bare           | Plated Steelcaps (`25`) | Q AA      | 269    | 269      | 269     |
 | Front, Q, bare            | Plated Steelcaps (`25`) | Q AA      | 141    | 141      | 141     |
+
+---
+
+### Block 14: Yasuo (Passive `190%` Crit Damage & Q `Steel Tempest`, Patch 26.24)
+
+Yasuo level 18 (`102.5` base AD, `2x` adaptive + flat HP shards; `10.8` shard AD or `18` shard AP when Shadowflame's `110` AP exceeds item AD), Q rank 5 (`120 + 100%` total AD), E rank 5 (`130 + 60%` AP `+ 20%` bonus AD). Note: Yasuo doubles crit chance (`3x Cloak` = `90%` crit, `IE` alone = `50%` crit, `IE + Phantom Dancer` = `100%` crit; `0` excess AD in all listed setups). Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 14A: Passive Crit Damage (`190%`), IE, Randuin's, and Shadowflame
+
+Use Yasuo E at `0` stacks (first dash) for `14-5` to `14-7`.
+
+| Step  | Attacker items          | Dummy                | Hit       | Screen | Last hit | HP lost                                |
+| ----- | ----------------------- | -------------------- | --------- | ------ | -------- | -------------------------------------- |
+| 14-0  | No items (`0%` crit)    | plain                | AA        | 113    | 113      | 113                                    |
+| 14-1  | `3x Cloak` (`90%` crit) | plain                | AA crit   | 215    | 215      | 215                                    |
+| 14-2  | IE (`50%` crit)         | plain                | AA crit   | 411    | 411      | 411                                    |
+| 14-3  | `3x Cloak` (`90%` crit) | Randuin (`75` armor) | AA crit   | 86     | 123      | 86                                     |
+| 14-4  | IE (`50%` crit)         | Randuin (`75` armor) | AA crit   | 165    | 235      | 164                                    |
+| 14-5  | Shadowflame             | plain (`< 40%` HP)   | E (magic) | 248    | 248      | from 368 to 120                        |
+| 14-6  | Shadowflame + IE        | plain (`< 40%` HP)   | E (magic) | 279    | 279      | from 315 to 36                         |
+| 14-6b | Shadowflame + IE        | plain (`< 40%` HP)   | E (magic) | 349    | 349      | from 315 to 1 (min, couldn't go lower) |
+| 14-7  | Shadowflame + IE        | Randuin (`< 40%` HP) | E (magic) | 262    | 262      | from 479 to 217                        |
+
+_\*`14-6b` (`349`) is `14-6` (`279.468`) with `1` stack of Yasuo E (`x 1.25` = `349.335`). Out of 4 attempts, 3 were `14-6` and 1 was `14-6b`._
+
+#### 14B: Yasuo Q (`Steel Tempest`) - Crit Scaling, On-Hits, and Modifiers (2 Dummies)
+
+Two identical dummies in a line (`D1` in front, `D2` directly behind) pierced by a single Q cast. When Screen / Last hit / HP lost were identical, a single value was recorded.
+
+| Step  | Attacker items                      | Both dummies         | Hit            | D1 (Screen / Last hit / HP lost) | D2 (Screen / Last hit / HP lost) |
+| ----- | ----------------------------------- | -------------------- | -------------- | -------------------------------- | -------------------------------- |
+| 14-8  | No items (`0%` crit)                | plain                | Q1/Q2          | 233                              | 233                              |
+| 14-9  | `3x Cloak` (`90%` crit)             | plain                | Q1/Q2 crit     | 335                              | 335                              |
+| 14-10 | IE + Phantom Dancer (`100%` crit)   | plain                | Q1/Q2 crit     | 521*                             | 531                              |
+| 14-11 | Wit's End + Sheen                   | plain                | Q1/Q2          | 335 phys + 45 magic / 381 / 380  | 233                              |
+| 14-12 | Wit's End + Sheen                   | plain                | Q3 tornado     | 335 phys + 45 magic / 381 / 380  | 233                              |
+| 14-13 | Shojin (`4` stacks)                 | plain                | Q1/Q2          | 278                              | 311/312/311                      |
+| 14-14 | No items (`0%` crit)                | Steelcaps (`25` arm) | Q1/Q2          | 167/168/167                      | 186/187/186                      |
+| 14-15 | No items (`0%` crit)                | Warden (`40` arm)    | Q1/Q2          | 151 (-15)/152/151                | 166/167/166                      |
+| 14-16 | IE + Phantom Dancer (`100%` crit)   | Randuin (`75` arm)   | Q1/Q2 crit     | 213/304/212                      | 213/304/212                      |
+| 14-17 | (optional) Sundered Sky (`0%` crit) | plain                | AA, then Q1/Q2 | 233                              | 233                              |
+| 14-18 | (optional) Wit's End + Sheen        | plain                | EQ spin        | 335 phys + 45 magic / 381 / 380  | 233                              |
+
+_\*`14-10` `D1` was recorded as `521` (confirmed typo for `531`; `120 + 188.3 x 2.185 = 531.436`). For Sheen tests, Q cast instantly activated and consumed Sheen. With Shojin (both Yasuo and Yone), hitting a single dummy let stacks keep ticking down, while hitting 2 dummies refreshed stacks. For `14-17`, Q did not proc Sundered Sky; recorded `233` is the Sundered Sky basic attack (`153.3 x 1.9 x 0.8 = 233.016`)._
+
+---
+
+### Block 15: Yone (Passive `50/50` Magic Split & Q `Mortal Steel`, Patch 26.24)
+
+Yone level 18 (`96` base AD, `2x` adaptive + flat HP shards; `10.8` shard AD or `18` shard AP when Shadowflame's `110` AP exceeds item AD), Q rank 5 (`125 + 105%` total AD), W rank 5 (`50` base `+ 12%` target max HP, split `50%` physical / `50%` magic). Shares Yasuo's doubled crit chance and `0.95x` crit damage modifier. Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 15A: Passive 1st AA vs 2nd AA (`50/50` Split), Crits, Resists, and Modifiers
+
+| Step  | Attacker items          | Dummy                  | Hit                           | Screen (phys / magic / white) | Last hit      | HP lost                                                           |
+| ----- | ----------------------- | ---------------------- | ----------------------------- | ----------------------------- | ------------- | ----------------------------------------------------------------- |
+| 15-0  | No items (`0%` crit)    | plain                  | 1st AA, then 2nd AA           | 106, 53/53                    | 107, 107      | 106, 106                                                          |
+| 15-1  | `3x Cloak` (`90%` crit) | plain                  | 1st AA crit, then 2nd AA crit | 203, 101/101                  | 203, 203      | 202, 202                                                          |
+| 15-2  | IE (`50%` crit)         | plain                  | 1st AA crit, then 2nd AA crit | 397, 199/199                  | 397, 397      | 397, 397                                                          |
+| 15-3  | No items (`0%` crit)    | `100` armor & `100` MR | 2nd AA                        | 53, 26/26                     | 53, 53        | 53, 53                                                            |
+| 15-4  | Abyssal Mask            | plain                  | 2nd AA                        | 53/59                         | 113           | 113                                                               |
+| 15-5  | Shojin (`4` stacks)     | plain                  | 2nd AA                        | 75/75                         | 152           | 151                                                               |
+| 15-6  | No items (`0%` crit)    | Steelcaps (`25` armor) | 2nd AA                        | 38/48                         | 87            | 86                                                                |
+| 15-7  | No items (`0%` crit)    | Warden (`40` armor)    | 2nd AA                        | 30/53 (-8)                    | 84            | 83                                                                |
+| 15-8  | `3x Cloak` (`90%` crit) | Randuin (`75` armor)   | 2nd AA crit                   | 41/71                         | 151*          | 111                                                               |
+| 15-9  | Shadowflame (`0%` crit) | plain (`< 40%` HP)     | 2nd AA                        | 48/48                         | 96            | from 227 to 131                                                   |
+| 15-10 | Shadowflame + IE        | plain (`< 40%` HP)     | 2nd AA, 2nd AA crit, W        | 85/85, 187/187, 85/107        | 171, 374, 192 | from 291 to 120, unknown - dummy already at 1 hp, from 483 to 291 |
+| 15-11 | Sheen                   | plain                  | 1st AA (SB), then 2nd AA (SB) | 202, 149/53                   | 202, 203      | 202, 202                                                          |
+
+_\*`15-8` Last hit was recorded as `151` (confirmed typo for `159`; pre-Randuin sum is `57.977 + 101.460 = 159.437`). In `15-10`, Yone W started at `483` HP; its `85` physical half dropped the dummy to `398` HP (below `40%`), allowing Shadowflame + IE (`x 1.26`) to crit the `85` magic half for `107.1 -> 107`._
+
+#### 15B: Yone Q (`Mortal Steel`) - Crit Scaling, On-Hits, and Modifiers (2 Dummies)
+
+Same 2-dummy setup as `14B`. For `15-12`, Q was cast after a `1st AA` (while Yone's Azakana blade was primed for `2nd AA`), confirming Q stays `100%` physical.
+
+| Step  | Attacker items                                | Both dummies         | Hit        | D1 (Screen / Last hit / HP lost)          | D2 (Screen / Last hit / HP lost) |
+| ----- | --------------------------------------------- | -------------------- | ---------- | ----------------------------------------- | -------------------------------- |
+| 15-12 | No items (`0%` crit)                          | plain                | Q1/Q2      | 237                                       | 237                              |
+| 15-13 | `3x Cloak` (`90%` crit)                       | plain                | Q1/Q2 crit | 338                                       | 338                              |
+| 15-14 | IE + Phantom Dancer (`100%` crit)             | plain                | Q1/Q2 crit | 542/542/541                               | 542/542/541                      |
+| 15-15 | Wit's End + Sheen                             | plain                | Q1/Q2      | 333 phys + 45 magic/378/378               | 237/237/237                      |
+| 15-16 | Wit's End + Sheen                             | plain                | Q3 wave    | 333 phys + 45 magic/378/378               | 237/237/237                      |
+| 15-17 | Shojin (`4` stacks)                           | plain                | Q1/Q2      | 284                                       | 318/319/318                      |
+| 15-18 | No items (`0%` crit)                          | Steelcaps (`25` arm) | Q1/Q2      | 170/171/170                               | 189/190/189                      |
+| 15-19 | No items (`0%` crit)                          | Warden (`40` arm)    | Q1/Q2      | 154(-15)/154/154                          | 169                              |
+| 15-20 | IE + Phantom Dancer (`100%` crit)             | Randuin (`75` arm)   | Q1/Q2 crit | 217/310/216                               | 217/310/216                      |
+| 15-21 | IE + Phantom Dancer + Wit's End               | Randuin (`75` arm)   | Q1/Q2 crit | 217 phys + 45 magic / 355 / 261           | 217/310/216                      |
+| 15-22 | IE + Phantom Dancer + Wit's End + Shadowflame | Randuin (`75` arm)   | Q1/Q2 crit | 207 phys + 53 magic, 349, from 478 to 218 | 207, 296, from 388 to 181        |
+
+#### 15C: Follow-Up - Yone with Fiendhunter Bolts + Sundered Sky (`100%` crit)
+
+Same level 18 Yone setup on a plain dummy with Fiendhunter Bolts (`Opening Barrage` active) and Sundered Sky.
+
+| Attacker items              | Hit    | Screen                         | Last hit | HP lost |
+| --------------------------- | ------ | ------------------------------ | -------- | ------- |
+| Fiendhunter + Sundered + PD | 1st AA | 223 phys + 42 true             | 265      | 264     |
+| Fiendhunter + Sundered + PD | 2nd AA | 112 phys + 112 magic + 42 true | 265      | 264     |
+| Fiendhunter + Sundered + IE | 1st AA | 388 phys + 73 true             | 460      | 460     |
+| Fiendhunter + Sundered + IE | 2nd AA | 194 phys + 194 magic + 73 true | 460      | 460     |

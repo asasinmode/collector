@@ -1,10 +1,9 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import { STAT_ICON } from '@lolcalc/data';
 import type IShaco from '@lolcalc/data/files/champion/Shaco.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, beforeOnHitDisclaimer } from './shared.ts';
 
 function getPassiveBasicAttackDamage(self: DamageSource<'Shaco'>): number {
 	const passiveDamage = championAbilityVariableValue('BasicAttackDamage', {
@@ -18,8 +17,6 @@ function getPassiveBasicAttackDamage(self: DamageSource<'Shaco'>): number {
 	console.warn('[CHAMPION_SPECIFICS shaco] failed to calculate passive basic attack damage', passiveDamage);
 	return Number.NaN;
 }
-
-const beforeOnHitDisclaimer = `(before <onhit>%i:${STAT_ICON.OnHit}% On-Hit</onhit> and <keywordmajor>Spellblade</keywordmajor> effects)`;
 
 export default {
 	passive: {

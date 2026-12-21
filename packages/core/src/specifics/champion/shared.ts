@@ -1,6 +1,7 @@
 import type { ICalculateChampionStatsHookSource } from '@lolcalc/core/DamageSource.ts';
 import type { IChampionAbilityVariableParams, IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
+import { STAT_ICON } from '@lolcalc/data';
 import { CONSTS } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
@@ -85,3 +86,5 @@ export function windBrotherCritDamageCalculatesFrom(brother: IChampionId) {
 		}
 	};
 }
+
+export const beforeOnHitDisclaimer = `(before <onhit>%i:${STAT_ICON.OnHit}% On-Hit</onhit> and <keywordmajor>Spellblade</keywordmajor> effects)`;

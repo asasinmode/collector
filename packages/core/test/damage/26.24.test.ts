@@ -1745,3 +1745,339 @@ test('dmg mults block 13 | Shaco Passive (Backstab), Q (Deceive), and Sheen', as
 		assertAbilityDamage(steelcaps, 'q', 'BackstabAttackDamage', { round: 269 }, '13C Steelcaps Behind Q AA');
 	});
 });
+
+test('dmg mults block 14 | Yasuo Passive (190% crit) and Q (Steel Tempest)', async (t) => {
+	const yasuoBase: IOverrides<'Yasuo'> = {
+		level: 18,
+		abilityLevels: { q: 5, e: 5 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+
+	const threeCloaks = [ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
+	const iePd = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.phantomDancer];
+	const randuinDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.randuinsOmen] };
+	const steelcapsDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.platedSteelcaps] };
+	const wardenDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.wardensMail] };
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	function abilityVar(damageSource: DamageSource, abilityKey: 'q' | 'e', variable: string): number {
+		return damageSource.computed.abilities.value[abilityKey][0]?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('14A | Passive crit damage (190%), IE, Randuin, and Shadowflame (14-0 to 14-7)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Yasuo', yasuoBase, 'TargetDummy');
+		assertBasicAttackDamage(bare, { floor: { physical: 113 }, round: { physical: 113 } }, '14-0 AA plain');
+
+		const { damageSource: cloaks } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: threeCloaks }, 'TargetDummy');
+		assertBasicAttackDamage(cloaks, { floor: { physical: 215 }, round: { physical: 215 } }, '14-1 3x Cloak AA crit', 'crit');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertBasicAttackDamage(ie, { floor: { physical: 411 }, round: { physical: 411 } }, '14-2 IE AA crit', 'crit');
+
+		const { damageSource: cloaksRanduin } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: threeCloaks }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(cloaksRanduin, { floor: { physical: 86 }, round: { physical: 86 } }, '14-3 3x Cloak AA crit vs Randuin', 'crit');
+
+		const { damageSource: ieRanduin } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(ieRanduin, { floor: { physical: 164 }, round: { physical: 165 } }, '14-4 IE AA crit vs Randuin', 'crit');
+
+		const { damageSource: sf } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.shadowflame] }, 'TargetDummy', { currentHealth: 368 });
+		assertAbilityDamage(sf, 'e', 'TotalDamage', { floor: 248, round: 248 }, '14-5 Shadowflame E');
+
+		const { damageSource: sfIe } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', { currentHealth: 315 });
+		assertAbilityDamage(sfIe, 'e', 'TotalDamage', { floor: 279, round: 279 }, '14-6 Shadowflame + IE E (0 stacks)');
+		assertRoundedHit(abilityVar(sfIe, 'e', 'TotalDamage') + abilityVar(sfIe, 'e', 'BonusDamagePerStack'), { floor: 349, round: 349 }, sfIe, '14-6b Shadowflame + IE E (1 stack)');
+
+		const { damageSource: sfIeRanduin } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', {
+			...randuinDummy,
+			currentHealth: 479,
+		});
+		assertAbilityDamage(sfIeRanduin, 'e', 'TotalDamage', { floor: 262, round: 262 }, '14-7 Shadowflame + IE E vs Randuin');
+	});
+
+	await t.test('14B | Q Steel Tempest (14-8 to 14-18)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Yasuo', yasuoBase, 'TargetDummy');
+		assertAbilityDamage(bare, 'q', 'TotalDamage', { floor: 233, round: 233 }, '14-8 D1 Q plain');
+		assertAbilityDamage(bare, 'q', 'SubsequentDamage', { floor: 233, round: 233 }, '14-8 D2 Q plain');
+
+		const { damageSource: cloaks } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: threeCloaks }, 'TargetDummy');
+		assertAbilityDamage(cloaks, 'q', 'TotalDamageCrit', { floor: 335, round: 335 }, '14-9 D1 Q crit');
+		assertAbilityDamage(cloaks, 'q', 'SubsequentCritDamage', { floor: 335, round: 335 }, '14-9 D2 Q crit');
+
+		const { damageSource: iePdPlain } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: iePd }, 'TargetDummy');
+		assertAbilityDamage(iePdPlain, 'q', 'TotalDamageCrit', { floor: 531, round: 531 }, '14-10 D1 Q IE+PD crit');
+		assertAbilityDamage(iePdPlain, 'q', 'SubsequentCritDamage', { floor: 531, round: 531 }, '14-10 D2 Q IE+PD crit');
+
+		const { damageSource: witsSheen } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.sheen] }, 'TargetDummy');
+		const qD1 = abilityVar(witsSheen, 'q', 'TotalDamage');
+		const sb = itemVar(witsSheen, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		const wit = witsSheen.basicAttackVars.value.onHit.magic;
+		assertRoundedHit(qD1 + sb, { floor: 335 }, witsSheen, '14-11/12/18 D1 Q + Sheen');
+		assertRoundedHit(wit, { floor: 45, round: 45 }, witsSheen, "14-11/12/18 D1 Wit's End");
+		assertRoundedHit(qD1 + sb + wit, { floor: 380, round: 381 }, witsSheen, "14-11/12/18 D1 Q + Sheen + Wit's End");
+		assertAbilityDamage(witsSheen, 'q', 'SubsequentDamage', { floor: 233, round: 233 }, '14-11/12/18 D2 Q');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy');
+		assertAbilityDamage(shojin4, 'q', 'TotalDamage', { floor: 278, round: 278 }, '14-13 D1 Q Shojin 4');
+		assertAbilityDamage(shojin4, 'q', 'SubsequentDamage', { floor: 311, round: 312 }, '14-13 D2 Q Shojin 4');
+
+		const { damageSource: steelcaps } = await setupDamagePair(fixture, 'Yasuo', yasuoBase, 'TargetDummy', steelcapsDummy);
+		assertAbilityDamage(steelcaps, 'q', 'TotalDamage', { floor: 167, round: 168 }, '14-14 D1 Q Steelcaps');
+		assertAbilityDamage(steelcaps, 'q', 'SubsequentDamage', { floor: 186, round: 187 }, '14-14 D2 Q Steelcaps');
+
+		const { damageSource: warden } = await setupDamagePair(fixture, 'Yasuo', yasuoBase, 'TargetDummy', wardenDummy);
+		assertAbilityDamage(warden, 'q', 'TotalDamage', { floor: 151, round: 152 }, '14-15 D1 Q Warden');
+		assertAbilityDamage(warden, 'q', 'SubsequentDamage', { floor: 166, round: 167 }, '14-15 D2 Q Warden');
+
+		const { damageSource: iePdRanduin } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: iePd }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(iePdRanduin, 'q', 'TotalDamageCrit', { floor: 212, round: 213 }, '14-16 D1 Q IE+PD crit vs Randuin');
+		assertAbilityDamage(iePdRanduin, 'q', 'SubsequentCritDamage', { floor: 212, round: 213 }, '14-16 D2 Q IE+PD crit vs Randuin');
+
+		const { damageSource: sundered } = await setupDamagePair(fixture, 'Yasuo', { ...yasuoBase, items: [ITEMS_BY_NAME.sunderedSky] }, 'TargetDummy');
+		assertItemDamage(sundered, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage', { floor: 233, round: 233 }, '14-17 Sundered Sky AA');
+	});
+});
+
+test('dmg mults block 15 | Yone Passive (50/50 split) and Q (Mortal Steel)', async (t) => {
+	const yoneBase: IOverrides<'Yone'> = {
+		level: 18,
+		abilityLevels: { q: 5, w: 5 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+	};
+	const bladeAvg = { passiveBlade: 0 };
+	const bladePhys = { passiveBlade: 1 };
+	const bladeMixed = { passiveBlade: 2 };
+
+	const threeCloaks = [ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
+	const iePd = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.phantomDancer];
+	const randuinDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.randuinsOmen] };
+	const steelcapsDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.platedSteelcaps] };
+	const wardenDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.wardensMail] };
+	const resists100Dummy: IOverrides<'TargetDummy'> = { internalData: { armor: 100, magicResist: 100 } as IOverrides<'TargetDummy'>['internalData'] };
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	function abilityVar(damageSource: DamageSource, abilityKey: 'passive' | 'q' | 'w', variable: string): number {
+		return damageSource.computed.abilities.value[abilityKey][0]?.variables.get(variable)?.value as number;
+	}
+
+	function assertBladeAverage(phys: DamageSource, mixed: DamageSource, avg: DamageSource, key: 'normal' | 'crit', label: string) {
+		for (const part of ['physical', 'magic', 'total'] as const) {
+			const expected = phys.basicAttackVars.value[key][part] + mixed.basicAttackVars.value[key][part];
+			const actual = 2 * avg.basicAttackVars.value[key][part];
+			assert.ok(Math.abs(actual - expected) < 1e-9, `${label} ${key}.${part}: 2*avg=${actual} vs phys+mixed=${expected}`);
+		}
+	}
+
+	await t.test('15A | Passive 1st AA vs 2nd AA (50/50 split) and W (15-0 to 15-11)', async () => {
+		const { damageSource: barePhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy');
+		const { damageSource: bareMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeMixed }, 'TargetDummy');
+		const { damageSource: bareAvg } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeAvg }, 'TargetDummy');
+		assertBasicAttackDamage(barePhys, { floor: { physical: 106 }, round: { physical: 107 } }, '15-0 1st AA');
+		assertBasicAttackDamage(bareMixed, { floor: { physical: 53, magic: 53, total: 106 }, round: { total: 107 } }, '15-0 2nd AA');
+		assertAbilityDamage(barePhys, 'passive', 'MixedBladePhysicalDamage', { floor: 53 }, '15-0 MixedBladePhysicalDamage');
+		assertAbilityDamage(barePhys, 'passive', 'MixedBladeMagicDamage', { floor: 53 }, '15-0 MixedBladeMagicDamage');
+		assertBladeAverage(barePhys, bareMixed, bareAvg, 'normal', '15-0');
+
+		const { damageSource: cloaksPhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladePhys }, 'TargetDummy');
+		const { damageSource: cloaksMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladeMixed }, 'TargetDummy');
+		const { damageSource: cloaksAvg } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladeAvg }, 'TargetDummy');
+		assertBasicAttackDamage(cloaksPhys, { floor: { physical: 202 }, round: { physical: 203 } }, '15-1 1st AA crit', 'crit');
+		assertBasicAttackDamage(cloaksMixed, { floor: { total: 202 }, round: { physical: 101, magic: 101, total: 203 } }, '15-1 2nd AA crit', 'crit');
+		assertBladeAverage(cloaksPhys, cloaksMixed, cloaksAvg, 'crit', '15-1');
+
+		const { damageSource: iePhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.infinityEdge], internalData: bladePhys }, 'TargetDummy');
+		const { damageSource: ieMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.infinityEdge], internalData: bladeMixed }, 'TargetDummy');
+		assertBasicAttackDamage(iePhys, { floor: { physical: 397 }, round: { physical: 397 } }, '15-2 1st AA crit', 'crit');
+		assertBasicAttackDamage(ieMixed, { floor: { total: 397 }, round: { physical: 199, magic: 199, total: 397 } }, '15-2 2nd AA crit', 'crit');
+
+		const { damageSource: resPhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy', resists100Dummy);
+		const { damageSource: resMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeMixed }, 'TargetDummy', resists100Dummy);
+		assertBasicAttackDamage(resPhys, { floor: { physical: 53 }, round: { physical: 53 } }, '15-3 1st AA 100/100');
+		assertBasicAttackDamage(resMixed, { floor: { physical: 26, magic: 26, total: 53 }, round: { total: 53 } }, '15-3 2nd AA 100/100');
+		assertAbilityDamage(resPhys, 'passive', 'MixedBladePhysicalDamage', { floor: 26 }, '15-3 MixedBladePhysicalDamage');
+		assertAbilityDamage(resPhys, 'passive', 'MixedBladeMagicDamage', { floor: 26 }, '15-3 MixedBladeMagicDamage');
+
+		const { damageSource: abyssal } = await setupDamagePair(
+			fixture,
+			'Yone',
+			{ ...yoneBase, items: [ITEMS_BY_NAME.abyssalMask], internalItemData: { unmake: 1 } satisfies IInternalItemDataOf<'abyssalMask'>, internalData: bladeMixed },
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(abyssal, { floor: { physical: 53, magic: 59, total: 113 }, round: { total: 113 } }, '15-4 Abyssal 2nd AA');
+		assertAbilityDamage(abyssal, 'passive', 'MixedBladePhysicalDamage', { floor: 53 }, '15-4 MixedBladePhysicalDamage');
+		assertAbilityDamage(abyssal, 'passive', 'MixedBladeMagicDamage', { floor: 59 }, '15-4 MixedBladeMagicDamage');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'>, internalData: bladeMixed }, 'TargetDummy');
+		assertBasicAttackDamage(shojin4, { floor: { physical: 75, magic: 75, total: 151 }, round: { total: 152 } }, '15-5 Shojin 4 2nd AA');
+		assertAbilityDamage(shojin4, 'passive', 'MixedBladePhysicalDamage', { floor: 75 }, '15-5 MixedBladePhysicalDamage');
+		assertAbilityDamage(shojin4, 'passive', 'MixedBladeMagicDamage', { floor: 75 }, '15-5 MixedBladeMagicDamage');
+
+		const { damageSource: scPhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy', steelcapsDummy);
+		const { damageSource: scMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeMixed }, 'TargetDummy', steelcapsDummy);
+		const { damageSource: scAvg } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeAvg }, 'TargetDummy', steelcapsDummy);
+		assertBasicAttackDamage(scMixed, { floor: { physical: 38, magic: 48, total: 86 }, round: { total: 87 } }, '15-6 Steelcaps 2nd AA');
+		assertAbilityDamage(scPhys, 'passive', 'MixedBladePhysicalDamage', { floor: 38 }, '15-6 MixedBladePhysicalDamage');
+		assertAbilityDamage(scPhys, 'passive', 'MixedBladeMagicDamage', { floor: 48 }, '15-6 MixedBladeMagicDamage');
+		assertBladeAverage(scPhys, scMixed, scAvg, 'normal', '15-6');
+
+		const { damageSource: wdPhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy', wardenDummy);
+		const { damageSource: wdMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeMixed }, 'TargetDummy', wardenDummy);
+		const { damageSource: wdAvg } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladeAvg }, 'TargetDummy', wardenDummy);
+		assertBasicAttackDamage(wdMixed, { floor: { physical: 30, magic: 53, total: 83 }, round: { total: 84 } }, '15-7 Warden 2nd AA');
+		assertAbilityDamage(wdPhys, 'passive', 'MixedBladePhysicalDamage', { floor: 30 }, '15-7 MixedBladePhysicalDamage');
+		assertAbilityDamage(wdPhys, 'passive', 'MixedBladeMagicDamage', { floor: 53 }, '15-7 MixedBladeMagicDamage');
+		assertBladeAverage(wdPhys, wdMixed, wdAvg, 'normal', '15-7');
+
+		const { damageSource: rdPhys } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladePhys }, 'TargetDummy', randuinDummy);
+		const { damageSource: rdMixed } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladeMixed }, 'TargetDummy', randuinDummy);
+		const { damageSource: rdAvg } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladeAvg }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(rdMixed, { floor: { total: 111 }, round: { physical: 41, magic: 71 } }, '15-8 3x Cloak Randuin 2nd AA crit', 'crit');
+		assertBladeAverage(rdPhys, rdMixed, rdAvg, 'crit', '15-8');
+
+		const { damageSource: sf } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.shadowflame], internalData: bladeMixed }, 'TargetDummy', { currentHealth: 227 });
+		assertBasicAttackDamage(sf, { floor: { physical: 48, magic: 48, total: 96 }, round: { total: 96 } }, '15-9 Shadowflame 2nd AA');
+		assertAbilityDamage(sf, 'passive', 'MixedBladePhysicalDamage', { floor: 48 }, '15-9 MixedBladePhysicalDamage');
+		assertAbilityDamage(sf, 'passive', 'MixedBladeMagicDamage', { floor: 48 }, '15-9 MixedBladeMagicDamage');
+
+		const { damageSource: sfIe } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge], internalData: bladeMixed }, 'TargetDummy', { currentHealth: 291 });
+		assertBasicAttackDamage(sfIe, { floor: { physical: 85, magic: 85, total: 171 }, round: { total: 171 } }, '15-10 Shadowflame + IE 2nd AA');
+		assertBasicAttackDamage(sfIe, { round: { physical: 187, magic: 187, total: 374 } }, '15-10 Shadowflame + IE 2nd AA crit', 'crit');
+		assertAbilityDamage(sfIe, 'passive', 'MixedBladePhysicalDamage', { floor: 85 }, '15-10 MixedBladePhysicalDamage');
+		assertAbilityDamage(sfIe, 'passive', 'MixedBladeMagicDamage', { floor: 85 }, '15-10 MixedBladeMagicDamage');
+
+		const { damageSource: sfIeW } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge], internalData: bladeMixed }, 'TargetDummy', { currentHealth: 398 });
+		assertAbilityDamage(sfIeW, 'w', 'PhysicalDamage', { floor: 85, round: 85 }, '15-10 W PhysicalDamage');
+		assertAbilityDamage(sfIeW, 'w', 'MagicDamage', { round: 107 }, '15-10 W MagicDamage');
+		assertRoundedHit(abilityVar(sfIeW, 'w', 'PhysicalDamage') + abilityVar(sfIeW, 'w', 'MagicDamage'), { floor: 192, round: 192 }, sfIeW, '15-10 W total');
+
+		const { damageSource: sheen } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.sheen], internalData: bladePhys }, 'TargetDummy');
+		const sb = itemVar(sheen, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		const mixedPhys = abilityVar(sheen, 'passive', 'MixedBladePhysicalDamage');
+		const mixedMagic = abilityVar(sheen, 'passive', 'MixedBladeMagicDamage');
+		assertRoundedHit(sheen.basicAttackVars.value.normal.physical + sb, { floor: 202 }, sheen, '15-11 1st AA + Sheen');
+		assertRoundedHit(mixedPhys + sb, { floor: 149 }, sheen, '15-11 2nd AA phys + Sheen');
+		assertRoundedHit(mixedMagic, { floor: 53 }, sheen, '15-11 2nd AA magic');
+		assertRoundedHit(mixedPhys + sb + mixedMagic, { floor: 202, round: 203 }, sheen, '15-11 2nd AA + Sheen total');
+	});
+
+	await t.test('15B | Q Mortal Steel (15-12 to 15-22)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy');
+		assertAbilityDamage(bare, 'q', 'QDamage', { floor: 237, round: 237 }, '15-12 D1 Q plain');
+		assertAbilityDamage(bare, 'q', 'SubsequentDamage', { floor: 237, round: 237 }, '15-12 D2 Q plain');
+
+		const { damageSource: cloaks } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: threeCloaks, internalData: bladePhys }, 'TargetDummy');
+		assertAbilityDamage(cloaks, 'q', 'TotalDamageCrit', { floor: 338, round: 338 }, '15-13 D1 Q crit');
+		assertAbilityDamage(cloaks, 'q', 'SubsequentCritDamage', { floor: 338, round: 338 }, '15-13 D2 Q crit');
+
+		const { damageSource: iePdPlain } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: iePd, internalData: bladePhys }, 'TargetDummy');
+		assertAbilityDamage(iePdPlain, 'q', 'TotalDamageCrit', { round: 542 }, '15-14 D1 Q IE+PD crit');
+		assertAbilityDamage(iePdPlain, 'q', 'SubsequentCritDamage', { round: 542 }, '15-14 D2 Q IE+PD crit');
+
+		const { damageSource: witsSheen } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.sheen], internalData: bladePhys }, 'TargetDummy');
+		const qD1 = abilityVar(witsSheen, 'q', 'QDamage');
+		const sb = itemVar(witsSheen, ITEM_NAME_TO_ID.sheen, 'SpellbladeDamage');
+		const wit = witsSheen.basicAttackVars.value.onHit.magic;
+		assertRoundedHit(qD1 + sb, { floor: 333 }, witsSheen, '15-15/16 D1 Q + Sheen');
+		assertRoundedHit(wit, { floor: 45, round: 45 }, witsSheen, "15-15/16 D1 Wit's End");
+		assertRoundedHit(qD1 + sb + wit, { floor: 378, round: 378 }, witsSheen, "15-15/16 D1 Q + Sheen + Wit's End");
+		assertAbilityDamage(witsSheen, 'q', 'SubsequentDamage', { floor: 237, round: 237 }, '15-15/16 D2 Q');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'>, internalData: bladePhys }, 'TargetDummy');
+		assertAbilityDamage(shojin4, 'q', 'QDamage', { floor: 284, round: 284 }, '15-17 D1 Q Shojin 4');
+		assertAbilityDamage(shojin4, 'q', 'SubsequentDamage', { floor: 318, round: 319 }, '15-17 D2 Q Shojin 4');
+
+		const { damageSource: steelcaps } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy', steelcapsDummy);
+		assertAbilityDamage(steelcaps, 'q', 'QDamage', { floor: 170, round: 171 }, '15-18 D1 Q Steelcaps');
+		assertAbilityDamage(steelcaps, 'q', 'SubsequentDamage', { floor: 189, round: 190 }, '15-18 D2 Q Steelcaps');
+
+		const { damageSource: warden } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, internalData: bladePhys }, 'TargetDummy', wardenDummy);
+		assertAbilityDamage(warden, 'q', 'QDamage', { floor: 154, round: 154 }, '15-19 D1 Q Warden');
+		assertAbilityDamage(warden, 'q', 'SubsequentDamage', { floor: 169, round: 169 }, '15-19 D2 Q Warden');
+
+		const { damageSource: iePdRanduin } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: iePd, internalData: bladePhys }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(iePdRanduin, 'q', 'TotalDamageCrit', { floor: 216, round: 217 }, '15-20 D1 Q IE+PD crit vs Randuin');
+		assertAbilityDamage(iePdRanduin, 'q', 'SubsequentCritDamage', { floor: 216, round: 217 }, '15-20 D2 Q IE+PD crit vs Randuin');
+
+		const { damageSource: iePdWitRanduin } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [...iePd, ITEMS_BY_NAME.witsEnd], internalData: bladePhys }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(iePdWitRanduin, 'q', 'TotalDamageCrit', { round: 217 }, '15-21 D1 Q vs Randuin');
+		assertRoundedHit(iePdWitRanduin.basicAttackVars.value.onHit.magic, { floor: 45, round: 45 }, iePdWitRanduin, "15-21 D1 Wit's End");
+		assertRoundedHit(abilityVar(iePdWitRanduin, 'q', 'TotalDamageCrit') + iePdWitRanduin.basicAttackVars.value.onHit.magic, { floor: 261 }, iePdWitRanduin, "15-21 D1 Q + Wit's End vs Randuin");
+		assertAbilityDamage(iePdWitRanduin, 'q', 'SubsequentCritDamage', { floor: 216, round: 217 }, '15-21 D2 Q vs Randuin');
+
+		const { damageSource: iePdWitSfRanduin } = await setupDamagePair(fixture, 'Yone', { ...yoneBase, items: [...iePd, ITEMS_BY_NAME.witsEnd, ITEMS_BY_NAME.shadowflame], internalData: bladePhys }, 'TargetDummy', {
+			...randuinDummy,
+			currentHealth: 388,
+		});
+		assertAbilityDamage(iePdWitSfRanduin, 'q', 'TotalDamageCrit', { round: 207 }, '15-22 D1 Q vs Randuin');
+		assertRoundedHit(iePdWitSfRanduin.basicAttackVars.value.onHit.magic, { round: 53 }, iePdWitSfRanduin, "15-22 D1 Wit's End SF");
+		assertRoundedHit(abilityVar(iePdWitSfRanduin, 'q', 'TotalDamageCrit') + iePdWitSfRanduin.basicAttackVars.value.onHit.magic, { floor: 260 }, iePdWitSfRanduin, "15-22 D1 Q + Wit's End SF vs Randuin");
+		assertAbilityDamage(iePdWitSfRanduin, 'q', 'SubsequentCritDamage', { round: 207 }, '15-22 D2 Q vs Randuin');
+	});
+
+	await t.test('15C | Fiendhunter Bolts + Sundered Sky on Yone', async () => {
+		const oBarrageOn = { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'>;
+
+		const { damageSource: pdPhys } = await setupDamagePair(
+			fixture,
+			'Yone',
+			{ ...yoneBase, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.phantomDancer], internalItemData: oBarrageOn, internalData: bladePhys },
+			'TargetDummy',
+		);
+		const pdFirst = itemVar(pdPhys, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage');
+		const pdTrue = itemVar(pdPhys, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage');
+		assertRoundedHit(pdFirst, { round: 223 }, pdPhys, '15C PD AA1 FirstStrikeDamage');
+		assertRoundedHit(pdTrue, { round: 42 }, pdPhys, '15C PD AA1 CritStrikeTrueDamage');
+		assertRoundedHit(pdFirst + pdTrue, { floor: 264, round: 265 }, pdPhys, '15C PD AA1 total');
+		assertBasicAttackDamage(pdPhys, { round: { true: 42 } }, '15C PD AA1 crit true', 'crit');
+
+		const { damageSource: pdMixed } = await setupDamagePair(
+			fixture,
+			'Yone',
+			{ ...yoneBase, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.phantomDancer], internalItemData: oBarrageOn, internalData: bladeMixed },
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(pdMixed, { round: { physical: 112, magic: 112, total: 223 } }, '15C PD AA2 forced crit', 'normal');
+		assertBasicAttackDamage(pdMixed, { round: { true: 42 } }, '15C PD AA2 crit true', 'crit');
+		assertRoundedHit(pdMixed.basicAttackVars.value.normal.total + pdMixed.basicAttackVars.value.crit.true, { floor: 264, round: 265 }, pdMixed, '15C PD AA2 total');
+
+		const { damageSource: iePhys } = await setupDamagePair(
+			fixture,
+			'Yone',
+			{ ...yoneBase, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.infinityEdge], internalItemData: oBarrageOn, internalData: bladePhys },
+			'TargetDummy',
+		);
+		const ieFirst = itemVar(iePhys, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage');
+		const ieTrue = itemVar(iePhys, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage');
+		assertRoundedHit(ieFirst, { round: 388 }, iePhys, '15C IE AA1 FirstStrikeDamage');
+		assertRoundedHit(ieTrue, { round: 73 }, iePhys, '15C IE AA1 CritStrikeTrueDamage');
+		assertRoundedHit(ieFirst + ieTrue, { floor: 460, round: 460 }, iePhys, '15C IE AA1 total');
+		assertBasicAttackDamage(iePhys, { round: { true: 73 } }, '15C IE AA1 crit true', 'crit');
+
+		const { damageSource: ieMixed } = await setupDamagePair(
+			fixture,
+			'Yone',
+			{ ...yoneBase, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.infinityEdge], internalItemData: oBarrageOn, internalData: bladeMixed },
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(ieMixed, { round: { physical: 194, magic: 194, total: 388 } }, '15C IE AA2 forced crit', 'normal');
+		assertBasicAttackDamage(ieMixed, { round: { true: 73 } }, '15C IE AA2 crit true', 'crit');
+		assertRoundedHit(ieMixed.basicAttackVars.value.normal.total + ieMixed.basicAttackVars.value.crit.true, { floor: 460, round: 460 }, ieMixed, '15C IE AA2 total');
+	});
+});

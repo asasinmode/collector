@@ -1490,7 +1490,7 @@ export const ITEM_SPECIFICS = {
 			if ((self.internalItemData.value as IInternalItemDataOf<'fiendhunterBolts'>).oBarrage) {
 				vars.normalForcedCritMultiplier = (vars.normalForcedCritMultiplier ?? 1) * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.CritModifier;
 				vars.critBonusTrueDamage.push({
-					value: vars.attack.physical * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
+					value: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
 					modifyMeta: { source: 'item' },
 				});
 			}
@@ -3424,7 +3424,7 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.platedSteelcaps]: {
 		damageIOVars(_self, vars) {
-			vars.taken.basicAttackPhysicalMult *= 1 - ITEMS_BY_NAME.platedSteelcaps?.effectAmount[0]!;
+			vars.taken.basicAttackMult *= 1 - ITEMS_BY_NAME.platedSteelcaps?.effectAmount[0]!;
 		},
 	},
 	[ITEM_NAME_TO_ID.armoredAdvance]: {
@@ -3450,7 +3450,7 @@ export const ITEM_SPECIFICS = {
 			uninteresting: ['f5', 'ShieldDuration', 'DamageReduction'],
 		}),
 		damageIOVars(_self, vars) {
-			vars.taken.basicAttackPhysicalMult *= 1 - ITEMS_BY_NAME.armoredAdvance?.dataValues.DamageReduction;
+			vars.taken.basicAttackMult *= 1 - ITEMS_BY_NAME.armoredAdvance?.dataValues.DamageReduction;
 		},
 	},
 	[ITEM_NAME_TO_ID.umbralGlaive]: {

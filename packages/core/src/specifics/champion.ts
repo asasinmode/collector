@@ -186,6 +186,7 @@ export interface IChampionInternalDataMap {
 	Volibear: { passiveStacks: number };
 	Warwick: { wVariantActive: number; isEActive: number };
 	XinZhao: { isEASActive: number };
+	Yone: { passiveBlade: number };
 	Zaahen: { passiveStacks: number };
 	Zeri: { rActive: number; rStacks: number };
 }
