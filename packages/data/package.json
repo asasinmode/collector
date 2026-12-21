@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/data",
-	"version": "0.3.0-alpha",
+	"version": "0.4.0-alpha",
 	"private": true,
 	"description": "data used by lolcalc and its types",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",

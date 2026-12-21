@@ -1,6 +1,6 @@
 {
 	"name": "@lolcalc/monorepo",
-	"version": "0.3.0-alpha",
+	"version": "0.4.0-alpha",
 	"private": true,
 	"description": "collection of tools and apps related to lolcalc",
 	"license": "AGPL-3.0-only",
