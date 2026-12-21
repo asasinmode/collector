@@ -1,5 +1,4 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import { STAT_ICON } from '@lolcalc/data';
 import type IShaco from '@lolcalc/data/files/champion/Shaco.json';

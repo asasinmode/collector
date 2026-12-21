@@ -6,23 +6,23 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 
 ## finish alpha
 
+- rest of auto attack modifiers (on hit, passives, etc.)
+- service worker cache lolcalc files too
+- PWA
+- remaining dmg tests // TODO rename to tests
+- crit modifying passives (~~yasuo~~, senna jhin) damage mults doc
+- vladimir hemoplague effect
+- kayn passive
+- tests for jinx Q, draven Q, cait headshot
+- gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
 - submit feedback on page / report issues
   - rust wasm cloudflare worker server
   - github issue template
   - champion stats/damage is off (make sure to check no passives, runes, and so on...)
   - update contributing.md with rust package
-- rest of auto attack modifiers (on hit, passives, etc.)
-- service worker cache lolcalc files too
-- PWA
 - move to lolcalc.app, replace readme and other links
-- crit modifying passives (senna jhin) damage mults doc
-- vladimir hemoplague effect
-- kayn passive
-- gragas, katarina, sion, volibear, vel'koz, pantheon, irelia, gangplank ability vars
-- remaining dmg mults + jinx Q, draven Q, cait headshot, warwick and malzahar (or other "tick" damages) fizz passive/amumu E interaction
-- update [wiki damage modifier article](https://wiki.leagueoflegends.com/en-us/Damage_modifier/)
-- do performance improvements on website and cleanup the ones done for core. "public" facing api can be changed, do not do unintuitive stuff like `_buildLazyConfig`, it's okay to move stuff around
 - cleanup any alpha mentions on the website/roadmap
+- update [wiki damage modifier article](https://wiki.leagueoflegends.com/en-us/Damage_modifier/)
 
 ## finish beta (first release)
 
