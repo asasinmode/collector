@@ -428,6 +428,9 @@ export const ITEM_SPECIFICS = {
 			meta: {
 				BurnDamagePerSecondCalc: {
 					type: VariableType.magic,
+					modifyMeta: {
+						ticks: 1 / ITEMS_BY_NAME.blackfireTorch?.dataValues.TickFrequency,
+					},
 				},
 			},
 			uninteresting: ['MinionBurnCalc', 'MonsterBurnCalc', 'f2', 'APPerStack', 'BurnDuration'],
