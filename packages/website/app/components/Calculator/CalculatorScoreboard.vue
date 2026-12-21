@@ -383,9 +383,15 @@ function onItemDrop(event: DragEvent, target: DamageSource, slotIndex?: number) 
 const expandOnMounted = computed(() => damageSources.length === 1 && damageTargets.length === 1);
 
 const mirrorLayout = ref(false);
+const enableRunePaths = useEnableRunePaths();
 
 onMounted(() => {
 	mirrorLayout.value = localStorage.getItem('lolcalc-mirror-scoreboard-layout') === 'true';
+
+	const savedValue = localStorage.getItem('lolcalc-enable-rune-paths');
+	if (savedValue === 'false') {
+		enableRunePaths.value = false;
+	}
 });
 
 function setLocalMirrorLayout(event: Event) {

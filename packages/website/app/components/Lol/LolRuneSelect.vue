@@ -12,13 +12,6 @@ const { vMinor } = PATCH_VERSION;
 const value = defineModel<IChampionRunes>();
 const vDialog = useTemplateRef('vDialog');
 
-onMounted(() => {
-	const savedValue = localStorage.getItem('lolcalc-enable-rune-paths');
-	if (savedValue === 'false') {
-		enableRunePaths.value = false;
-	}
-});
-
 function setLocalEnableRunePaths(event: Event) {
 	localStorage.setItem('lolcalc-enable-rune-paths', (event.target as HTMLInputElement).checked.toString());
 }
