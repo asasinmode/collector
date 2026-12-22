@@ -41,6 +41,144 @@ export default {
 			uninteresting: ['MaxChannelDuration', 'ManaRefund', 'FalloffPercent', 'MinDamagePercent', 'MaxChannelAmp'],
 		}),
 	},
+	w: {
+		variables: defineChampionVariables<'Varus', typeof IVarus, 'w'>()({
+			known: {
+				PercentHPDamagePerStack: [],
+				MaxPercentHPDamage: [],
+				QEmpowerDamage: [],
+				MaxQEmpowerDamage: [],
+			},
+			calculate(self, target) {
+				let PercentHPDamagePerStack = Number.NaN;
+				let MaxPercentHPDamage = Number.NaN;
+				let QEmpowerDamage = Number.NaN;
+				let MaxQEmpowerDamage = Number.NaN;
+
+				const wParams: IGameVariableValueParameters['championAbility'] = {
+					abilityKey: 'w',
+					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
+					damageSource: self,
+				};
+				const targetMaxHP = target?.stats.value.total.hp ?? 0;
+				const targetCurrentHP = target ? Math.min(targetMaxHP, target.currentHealth.value) : 0;
+				const targetMissingHP = targetMaxHP - targetCurrentHP;
+
+				const percentHPPerStack = championAbilityVariableValue('PercentHPPerStack', wParams);
+				if (typeof percentHPPerStack.value === 'number') {
+					PercentHPDamagePerStack = percentHPPerStack.value * targetMaxHP;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS varus] failed to calculate w percent hp per stack', percentHPPerStack);
+				}
+
+				const maxPercentHPPerStack = championAbilityVariableValue('MaxPercentHPPerStack', wParams);
+				if (typeof maxPercentHPPerStack.value === 'number') {
+					MaxPercentHPDamage = maxPercentHPPerStack.value * targetMaxHP;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS varus] failed to calculate w max percent hp', maxPercentHPPerStack);
+				}
+
+				const qEmpowerPercentHP = championAbilityVariableValue('QEmpowerPercentHP', wParams);
+				if (typeof qEmpowerPercentHP.value === 'number') {
+					QEmpowerDamage = qEmpowerPercentHP.value * targetMissingHP;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS varus] failed to calculate w q empower percent hp', qEmpowerPercentHP);
+				}
+
+				const maxQEmpowerPercentHP = championAbilityVariableValue('MaxQEmpowerPercentHP', wParams);
+				if (typeof maxQEmpowerPercentHP.value === 'number') {
+					MaxQEmpowerDamage = maxQEmpowerPercentHP.value * targetMissingHP;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS varus] failed to calculate w max q empower percent hp', maxQEmpowerPercentHP);
+				}
+
+				return {
+					PercentHPDamagePerStack: {
+						value: PercentHPDamagePerStack,
+					},
+					MaxPercentHPDamage: {
+						value: MaxPercentHPDamage,
+					},
+					QEmpowerDamage: {
+						value: QEmpowerDamage,
+					},
+					MaxQEmpowerDamage: {
+						value: MaxQEmpowerDamage,
+					},
+				};
+			},
+			meta: {
+				OnHitDamage: {
+					type: VariableType.magic,
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
+				},
+				PercentHPDamagePerStack: {
+					isCustom: true,
+					type: VariableType.magic,
+				},
+				MaxPercentHPDamage: {
+					isCustom: true,
+					type: VariableType.magic,
+				},
+				QEmpowerDamage: {
+					isCustom: true,
+					type: VariableType.magic,
+				},
+				MaxQEmpowerDamage: {
+					isCustom: true,
+					type: VariableType.magic,
+				},
+			},
+			uninteresting: ['DebuffDuration', 'MaxStacks', 'CDRPerBlightStack', 'MaxMonsterDamage'],
+		}),
+	},
+	e: {
+		variables: defineChampionVariables<'Varus', typeof IVarus, 'e'>()({
+			meta: {
+				TotalDamage: {
+					type: VariableType.physical,
+				},
+				SlowPercent: {
+					type: VariableType.affectedBySlowResist,
+				},
+			},
+			uninteresting: ['GroundDuration', 'GrievousAmount'],
+		}),
+	},
+	r: {
+		variables: defineChampionVariables<'Varus', typeof IVarus, 'r'>()({
+			meta: {
+				RootDuration: {
+					type: VariableType.affectedByTenacity,
+				},
+				TotalDamage: {
+					type: VariableType.magic,
+				},
+			},
+			uninteresting: ['PassiveStacks'],
+		}),
+	},
+	basicAttackVars(self, { onHit }) {
+		if (self.abilityLevels.value.w <= 0) {
+			return;
+		}
+		const variant = self.champion.value?.abilities.w.variants[0];
+		if (!variant) {
+			return;
+		}
+		const onHitDamage = championAbilityVariableValue('OnHitDamage', {
+			abilityKey: 'w',
+			abilityVariant: variant,
+			damageSource: self,
+		});
+		if (typeof onHitDamage.value === 'number') {
+			onHit.push({ type: VariableType.magic, value: onHitDamage.value, modifyMeta: { source: 'abilityOnHit' } });
+		} else {
+			console.warn('[CHAMPION_SPECIFICS varus] failed to calculate w on-hit damage', onHitDamage);
+		}
+	},
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { calculatedVariables }) {
