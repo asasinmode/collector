@@ -3,6 +3,7 @@ import { imgUrl, PATCH_VERSION } from '@lolcalc/data';
 import { acquireClickEater } from '~/composables/useClickEater';
 import { _setupGlobalKeyModifiers } from '~/composables/useGlobalKeyModifiers';
 import type PageIndex from '~/pages/index.vue';
+import { APP_RELEASE_URL, APP_VERSION } from '~/utils/version';
 import type { IDamageResultTableSectionCustomValueRow } from './utils/types';
 
 const runtimeConfig = useRuntimeConfig();

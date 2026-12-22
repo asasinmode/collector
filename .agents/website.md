@@ -24,6 +24,5 @@
 
 ## Typechecking & building
 
-- `pnpm typecheck:website` (`nuxt typecheck` via `vue-tsc` + `tsgo`) currently emits known false-positive template errors (`Cannot find name`, implicit `any`) on large `<script setup vapor>` components (notably `LolItemShop.vue`, `CalculatorScoreboardItem.vue`, `LolItemDescription.vue`, `ChampionApheliosAbilities.vue`, `CalculatorScoreboard.vue`).
-- Filter `pnpm typecheck:website` diagnostics to the files you touched and judge whether each error is real; prefer `cclsp` `get_diagnostics` on edited `.vue` files for cleaner per-file signal.
+- `pnpm typecheck:website` runs `nuxt typecheck` via `vue-tsc` + `tsgo`. Prefer `cclsp` `get_diagnostics` on edited `.vue` files for fast per-file signal.
 - Run `pnpm --filter @lolcalc/website build` (alias for `nuxt generate`) when verifying website bundles or code splitting.
