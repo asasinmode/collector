@@ -1,3 +1,5 @@
+import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
+import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
 import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISenna from '@lolcalc/data/files/champion/Senna.json';
@@ -5,6 +7,19 @@ import { VariableType } from '@lolcalc/shared';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { defineChampionVariables } from './shared.ts';
+
+function getPassiveBonusOnHitDamage(self: DamageSource<'Senna'>): number {
+	const bonusOnHit = championAbilityVariableValue('BonusOnHitDamage', {
+		abilityKey: 'passive',
+		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
+		damageSource: self,
+	});
+	if (typeof bonusOnHit.value === 'number') {
+		return bonusOnHit.value;
+	}
+	console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive bonus on-hit damage', bonusOnHit);
+	return Number.NaN;
+}
 
 export default {
 	statsDependOnTarget: true,
@@ -23,6 +38,7 @@ export default {
 				SoulsAD: [],
 				SoulsRange: [],
 				SoulsLifesteal: [],
+				BonusOnHitDamageOnCrit: [],
 			},
 			calculate(self, target) {
 				const passiveVarParams: IGameVariableValueParameters['championAbility'] = {
@@ -56,6 +72,9 @@ export default {
 					SoulsLifesteal: {
 						value: self.stats.value.championPassive.lifeSteal ?? 0,
 					},
+					BonusOnHitDamageOnCrit: {
+						value: getPassiveBonusOnHitDamage(self),
+					},
 				};
 			},
 			meta: {
@@ -79,6 +98,20 @@ export default {
 				},
 				BonusOnHitDamage: {
 					type: VariableType.physical,
+					/* ability/passive-based on-hit (boosted by Shojin, ignores Hexoptics/Steelcaps/Warden's Mail); see `packages/core/docs/special_mechanics.md#senna` */
+					modifyMeta: {
+						source: 'abilityOnHit',
+					},
+				},
+				BonusOnHitDamageOnCrit: {
+					isCustom: true,
+					type: VariableType.physical,
+					/* does not crit, but Randuin's Omen still cuts it on crits (including Sundered Sky); see `packages/core/docs/special_mechanics.md#senna` */
+					modifyMeta: {
+						source: 'abilityOnHit',
+						isNativeCrit: true,
+					},
+					additionalInfo: `Same as <var>BonusOnHitDamage</var> but reduced by ${linkedFormattedItemImage('randuinsOmen')} (the damage it deals when the basic attack crits)`,
 				},
 				'{e88568f8}': {
 					isCustom: true,
@@ -87,6 +120,18 @@ export default {
 			},
 			uninteresting: ['ADPerStack', 'StacksForBonus', 'BonusRange', 'BonusCritChance', 'CritToLifestealConversionPercent'],
 		}),
+	},
+	basicAttackVars(self, vars) {
+		const bonusOnHit = getPassiveBonusOnHitDamage(self);
+		if (!Number.isNaN(bonusOnHit)) {
+			/* see `packages/core/docs/special_mechanics.md#senna` */
+			vars.onHit.push({
+				type: VariableType.physical,
+				value: bonusOnHit,
+				modifyMeta: { source: 'abilityOnHit' },
+				affectedByCritDamageReduction: true,
+			});
+		}
 	},
 	calculateHooks: {
 		postInit: {
@@ -99,8 +144,10 @@ export default {
 
 				const critDamageMod = championAbilityVariableValue('CritDamageMod', params);
 				if (typeof critDamageMod.value === 'number') {
-					// TODO on patch 16.17 seems to actually be 0.75, revisit when calculating aa dmg
+					/* base crit damage uses `CritDamageMod` (`0.80`), while bonus crit damage (IE) scales at `0.75` (`182.5%`); see `packages/core/docs/special_mechanics.md#senna`.
+					 * Suspected bug - if it's fixed, make sure to update the https://wiki.leagueoflegends.com/en-us/Senna */
 					calculatedVariables.critMultiplierMod = critDamageMod.value;
+					calculatedVariables.bonusCritMultiplierMod = 0.75;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate crit damage multiplier', critDamageMod);
 				}

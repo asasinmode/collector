@@ -3689,6 +3689,8 @@ export interface IBasicAttackOnHitEntry {
 	everyNAttacks?: number;
 	/** when true, this on-hit effect only applies to the primary attack target and not Runaan's Hurricane bolts (e.g. Lulu Pix, Kraken Slayer) */
 	primaryTargetOnly?: boolean;
+	/** when true, critical strike damage reduction (Randuin's Omen) also reduces this on-hit damage when the triggering basic attack critically strikes (e.g. Senna passive `20% AD`) */
+	affectedByCritDamageReduction?: boolean;
 }
 
 export type IBasicAttackHit = Pick<IBasicAttackVars['raw'], 'physical' | 'magic' | 'true'>;

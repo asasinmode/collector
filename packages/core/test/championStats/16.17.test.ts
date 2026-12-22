@@ -843,7 +843,7 @@ test('16.17 Senna', async (t) => {
 				critChance: 100,
 				attackRange: 640,
 				lifeSteal: 7,
-				critDamageMultiplier: 184,
+				critDamageMultiplier: 183,
 			},
 			damageSource,
 		);

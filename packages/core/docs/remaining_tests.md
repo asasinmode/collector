@@ -14,26 +14,6 @@ Setup reminders (unless a block says otherwise):
 
 ## Part 1: Solo
 
-### Block 16: Senna (`160%` Crit Damage & Passive On-Hit)
-
-Senna level: ______. Mist stacks: ______. Shards: ______. Magic item used in `16-4`/`16-5` (e.g. Wit's End or Hextech Gunblade): ______.
-
-Note: `16-0` establishes the baseline for Senna's `20% AD` passive physical bonus on-hit so `16-1` to `16-3` show whether it crits or is cut by Randuin's alongside the main attack.
-
-| Step | Attacker items                      | Dummy                | Hit     | Screen | Last hit | HP lost |
-| ---- | ----------------------------------- | -------------------- | ------- | ------ | -------- | ------- |
-| 16-0 | No items (`0%` crit)                | plain                | AA      |        |          |         |
-| 16-1 | `4x Cloak` (no IE)                  | plain                | AA crit |        |          |         |
-| 16-2 | IE                                  | plain                | AA crit |        |          |         |
-| 16-3 | `4x Cloak` (no IE)                  | Randuin (`75` armor) | AA crit |        |          |         |
-| 16-4 | Shadowflame + magic item            | plain (`< 40%` HP)   | magic   |        |          |         |
-| 16-5 | Shadowflame + IE + magic item       | plain (`< 40%` HP)   | magic   |        |          |         |
-| 16-6 | (optional) Sundered Sky (`0%` crit) | plain                | AA      |        |          |         |
-
-Notes:
-
----
-
 ### Block 17: Jhin (`-25%` Crit Damage & 4th Shot)
 
 Jhin level: ______. E rank: ______. Shards: ______.

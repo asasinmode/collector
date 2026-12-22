@@ -49,6 +49,7 @@ function calculateRunaanBoltVars(self: DamageSource, target?: DamageSource): Rec
 	const { total: totalStats } = self.stats.value;
 	const attackBonusTrueRatio = self.damageIOVars.value.dealt.attackBonusTrueDamageRatio;
 	const onHitTotal = self.basicAttackVars.value.onHit.boltTotal;
+	const onHitCritTotal = self.basicAttackVars.value.onHit.boltCritTotal;
 
 	const normalOut: { stage2Damage?: number } = {};
 	const critOut: { stage2Damage?: number } = {};
@@ -58,7 +59,7 @@ function calculateRunaanBoltVars(self: DamageSource, target?: DamageSource): Rec
 	const critBonusTrue = attackBonusTrueRatio > 0 ? (critOut.stage2Damage ?? 0) * attackBonusTrueRatio : 0;
 
 	const normalTotal = normalPhysical + normalBonusTrue + onHitTotal;
-	const critTotal = critPhysical + critBonusTrue + onHitTotal;
+	const critTotal = critPhysical + critBonusTrue + onHitCritTotal;
 	const averageTotal = normalTotal * (1 - totalStats.critChance) + critTotal * totalStats.critChance;
 
 	return {

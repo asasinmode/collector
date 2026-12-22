@@ -2081,3 +2081,101 @@ test('dmg mults block 15 | Yone Passive (50/50 split) and Q (Mortal Steel)', asy
 		assertRoundedHit(ieMixed.basicAttackVars.value.normal.total + ieMixed.basicAttackVars.value.crit.true, { floor: 460, round: 460 }, ieMixed, '15C IE AA2 total');
 	});
 });
+
+test('dmg mults block 16 | Senna Passive (160% crit, 182.5% IE, 20% AD on-hit)', async (t) => {
+	const sennaBase: IOverrides<'Senna'> = {
+		level: 18,
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+		internalData: { passiveStacks: 0, passiveStealTargetMS: 0 },
+	};
+
+	const fourCloaks = [ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
+	const randuinDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.randuinsOmen] };
+	const steelcapsDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.platedSteelcaps] };
+	const wardenDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.wardensMail] };
+
+	function itemVar(damageSource: DamageSource, itemId: string, variable: string): number {
+		return damageSource.computed.items.value.find((entry) => entry?.item.id === itemId)?.variables.get(variable)?.value as number;
+	}
+
+	function passiveVar(damageSource: DamageSource, variable: string): number {
+		return damageSource.computed.abilities.value.passive[0]?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('16A | Crit damage, IE, Randuin, Shadowflame, and Sundered Sky (16-0 to 16-7)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Senna', sennaBase, 'TargetDummy');
+		assertBasicAttackDamage(bare, { floor: { physical: 72 }, round: { physical: 73 } }, '16-0 AA plain');
+
+		const { damageSource: cloaks } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: fourCloaks }, 'TargetDummy');
+		assertBasicAttackDamage(cloaks, { floor: { physical: 109 }, round: { physical: 109 } }, '16-1 4x Cloak AA crit', 'crit');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertBasicAttackDamage(ie, { floor: { physical: 274 }, round: { physical: 275 } }, '16-2 IE AA crit', 'crit');
+
+		const { damageSource: cloaksRanduin } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: fourCloaks }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(cloaksRanduin, { floor: { physical: 43 }, round: { physical: 44 } }, '16-3 4x Cloak AA crit vs Randuin', 'crit');
+
+		const { damageSource: sfGb, damageTarget: sfGbTarget } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.hextechGunblade] }, 'TargetDummy', {
+			internalData: { hp: 2000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 2000,
+		});
+		assertItemDamage(sfGb, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 315 }, '16-4 pre-SF Gunblade zap');
+		sfGbTarget.currentHealth.value = 739;
+		assertItemDamage(sfGb, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 378, round: 378 }, '16-4 Shadowflame + Gunblade');
+
+		const { damageSource: sfIeGb } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.hextechGunblade] }, 'TargetDummy', {
+			internalData: { hp: 2000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 739,
+		});
+		assertItemDamage(sfIeGb, ITEM_NAME_TO_ID.hextechGunblade, 'ActiveDamage', { floor: 397, round: 397 }, '16-5 Shadowflame + IE + Gunblade');
+
+		const { damageSource: sundered } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.sunderedSky] }, 'TargetDummy');
+		assertRoundedHit(itemVar(sundered, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage') + passiveVar(sundered, 'BonusOnHitDamageOnCrit'), { floor: 149, round: 149 }, sundered, '16-6 Sundered Sky plain');
+
+		const { damageSource: sunderedIeRanduin } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.sunderedSky, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertRoundedHit(
+			itemVar(sunderedIeRanduin, ITEM_NAME_TO_ID.sunderedSky, 'FirstStrikeDamage') + passiveVar(sunderedIeRanduin, 'BonusOnHitDamageOnCrit'),
+			{ floor: 116, round: 117 },
+			sunderedIeRanduin,
+			'16-7 Sundered Sky + IE vs Randuin',
+		);
+	});
+
+	await t.test('16B | Passive 20% AD modifiers (16-8 to 16-13)', async () => {
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy');
+		assertBasicAttackDamage(shojin4, { floor: { physical: 129 }, round: { physical: 129 } }, '16-8 Shojin 4 AA');
+
+		const { damageSource: hexoptics } = await setupDamagePair(
+			fixture,
+			'Senna',
+			{ ...sennaBase, items: [ITEMS_BY_NAME.hexoptics], internalItemData: { magnification: 500, arcaneAim: 0 } satisfies IInternalItemDataOf<'hexoptics'> },
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(hexoptics, { floor: { physical: 150 }, round: { physical: 151 } }, '16-9 Hexoptics 500+ non-crit AA');
+
+		const { damageSource: steelcaps } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.bfSword] }, 'TargetDummy', steelcapsDummy);
+		assertBasicAttackDamage(steelcaps, { floor: { physical: 88 }, round: { physical: 89 } }, '16-10 BF Sword vs Steelcaps AA');
+
+		const { damageSource: warden } = await setupDamagePair(fixture, 'Senna', sennaBase, 'TargetDummy', wardenDummy);
+		assertBasicAttackDamage(warden, { floor: { physical: 43 }, round: { physical: 43 } }, '16-11 bare vs Warden AA');
+
+		const { damageSource: runaan } = await setupDamagePair(fixture, 'Senna', { ...sennaBase, items: [ITEMS_BY_NAME.runaan] }, 'TargetDummy');
+		assertItemDamage(runaan, ITEM_NAME_TO_ID.runaan, 'TotalBoltDamage', { floor: 48, round: 49 }, '16-12 Runaan non-crit bolt');
+
+		const { damageSource: fhIe } = await setupDamagePair(
+			fixture,
+			'Senna',
+			{ ...sennaBase, items: [ITEMS_BY_NAME.fiendhunterBolts, ITEMS_BY_NAME.infinityEdge], internalItemData: { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'> },
+			'TargetDummy',
+		);
+		assertBasicAttackDamage(fhIe, { floor: { physical: 225 }, round: { physical: 225 } }, '16-13 Fiendhunter + IE forced non-crit', 'normal');
+		assertBasicAttackDamage(fhIe, { round: { physical: 275, true: 37, total: 312 }, floor: { total: 312 } }, '16-13 Fiendhunter + IE natural crit', 'crit');
+		assertItemDamage(fhIe, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 37 }, '16-13 CritStrikeTrueDamage');
+	});
+});

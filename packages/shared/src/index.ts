@@ -192,6 +192,8 @@ export interface IStatsCalculationVariables {
 	additionalAdaptiveForceCheckAp: number;
 	/** for champion passives that reduce champion's critical strike damage, like Jhin or Senna */
 	critMultiplierMod: number;
+	/** optional multiplier specifically for bonus crit damage (e.g. Infinity Edge); defaults to `critMultiplierMod` when omitted (used by Senna, whose `0.80x` passive scales base crit damage while IE's bonus crit damage scales at `0.75x`) */
+	bonusCritMultiplierMod?: number;
 	/** armor present in the stats the dragon mutliplier affects that shouldn't be included */
 	ignoredMountainArmor: number;
 	/** magic resists present in the stats the dragon mutliplier affects that shouldn't be included */
@@ -501,6 +503,8 @@ export interface IBasicAttackVars {
 	onHit: IBasicAttackResultVar & {
 		/** total on-hit damage that also applies to Runaan's Hurricane bolts (excludes primary-target-only effects such as Lulu Pix and Kraken Slayer, and includes Amumu's Curse true damage from bolt-applicable magic on-hit) */
 		boltTotal: number;
+		/** same as `boltTotal`, evaluated with critical-strike damage reduction applied to on-hit entries that inherit it (e.g. Senna passive `20% AD` vs Randuin's Omen) */
+		boltCritTotal: number;
 	};
 }
 

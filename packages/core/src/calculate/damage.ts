@@ -223,7 +223,7 @@ export interface IBasicAttackVarsOptions {
 //   check tiamat items damage
 // champions
 //   sion passive, ashe passive, akshan passive, braum passive, graves passive, irelia passive, jinx Q, locke passive, orianna passive, rell passive, tahm kench passive, volibear passive, ekko W, elise passive
-//   jhin passive, senna passive
+//   jhin passive
 //   kayn passive assassin at the start of combat
 /** everything needed for basic attacks results section */
 export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasicAttackVarsOptions): IBasicAttackVars {
@@ -268,11 +268,17 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	const amumuCurseRatio = target?.damageIOVars.value.taken.amumuCurseTrueDamageRatio ?? 0;
 	let selfOnHitPreResistMagic = 0;
 	let externalAmumuCurseTrueDamage = 0;
+	const normalForcedMult = hookVars.normalForcedCritMultiplier;
 	let boltOnHitTotal = 0;
+	let boltCritOnHitTotal = 0;
 	let boltSelfOnHitPreResistMagic = 0;
 	let boltExternalAmumuCurseTrueDamage = 0;
 	let periodicRawPerAttack = 0;
 	let periodicOnHitPerAttack = 0;
+	let periodicNormalOnHitPerAttack = 0;
+	let periodicCritOnHitPerAttack = 0;
+	const normalOnHit = { physical: 0, magic: 0, true: 0 };
+	const critOnHit = { physical: 0, magic: 0, true: 0 };
 	const onHit: IBasicAttackVars['onHit'] = {
 		physical: 0,
 		magic: 0,
@@ -280,24 +286,18 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		total: 0,
 		dps: 0,
 		boltTotal: 0,
+		boltCritTotal: 0,
 	};
 
 	for (const entry of onHitEntries) {
 		const everyN = entry.everyNAttacks;
 		const modifyMeta: IVariableModifyMeta = { source: 'onHit', ...entry.modifyMeta };
 		const entrySource = options?.killingBlow ? self : (entry.source ?? self);
+		let entryDamage: number;
 		if (entry.type === VariableType.magic) {
 			const entryOut: { preResistDamage?: number } = {};
-			const magicDamage = calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
-			if (everyN && everyN > 1) {
-				periodicRawPerAttack += entry.value / everyN;
-				periodicOnHitPerAttack += magicDamage / everyN;
-			} else {
-				raw.magic += entry.value;
-				onHit.magic += magicDamage;
-				if (!entry.primaryTargetOnly) {
-					boltOnHitTotal += magicDamage;
-				}
+			entryDamage = calculateModifiedDamage(entry.value, VariableType.magic, entrySource, target, modifyMeta, { out: entryOut });
+			if (!(everyN && everyN > 1)) {
 				const preResist = entryOut.preResistDamage ?? 0;
 				if (entrySource === self) {
 					selfOnHitPreResistMagic += preResist;
@@ -313,16 +313,23 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 				}
 			}
 		} else {
-			const entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
-			if (everyN && everyN > 1) {
-				periodicRawPerAttack += entry.value / everyN;
-				periodicOnHitPerAttack += entryDamage / everyN;
-			} else {
-				raw[entry.type] += entry.value;
-				onHit[entry.type] += entryDamage;
-				if (!entry.primaryTargetOnly) {
-					boltOnHitTotal += entryDamage;
-				}
+			entryDamage = calculateModifiedDamage(entry.value, entry.type, entrySource, target, modifyMeta);
+		}
+		const critEntryDamage = entry.affectedByCritDamageReduction ? calculateModifiedDamage(entry.value, entry.type, entrySource, target, { ...modifyMeta, isNativeCrit: true }) : entryDamage;
+		const normalEntryDamage = normalForcedMult !== undefined ? critEntryDamage : entryDamage;
+		if (everyN && everyN > 1) {
+			periodicRawPerAttack += entry.value / everyN;
+			periodicOnHitPerAttack += entryDamage / everyN;
+			periodicNormalOnHitPerAttack += normalEntryDamage / everyN;
+			periodicCritOnHitPerAttack += critEntryDamage / everyN;
+		} else {
+			raw[entry.type] += entry.value;
+			onHit[entry.type] += entryDamage;
+			normalOnHit[entry.type] += normalEntryDamage;
+			critOnHit[entry.type] += critEntryDamage;
+			if (!entry.primaryTargetOnly) {
+				boltOnHitTotal += entryDamage;
+				boltCritOnHitTotal += critEntryDamage;
 			}
 		}
 	}
@@ -335,7 +342,6 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	raw.total = raw.physical + raw.magic + raw.true;
 	raw.dps = (raw.total + periodicRawPerAttack) * totalStats.attackSpeed;
 
-	const normalForcedMult = hookVars.normalForcedCritMultiplier;
 	const normalModifyMeta: IVariableModifyMeta = normalForcedMult !== undefined ? { source: 'basicAttack', isNativeCrit: true } : { source: 'basicAttack' };
 	const critModifyMeta: IVariableModifyMeta = { source: 'basicAttack', isNativeCrit: true };
 	let attackNormalPhysical = 0;
@@ -402,19 +408,20 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 				? calculateModifiedDamage(boltSelfOnHitPreResistMagic * amumuCurseRatio, VariableType.true, self, target, { source: 'onHit' }, { skipTargetAmps: true })
 				: 0;
 	onHit.boltTotal = boltOnHitTotal + boltSelfAmumuCurseTrueDamage + boltExternalAmumuCurseTrueDamage;
+	onHit.boltCritTotal = boltCritOnHitTotal + boltSelfAmumuCurseTrueDamage + boltExternalAmumuCurseTrueDamage;
 
 	const normal: IBasicAttackVars['normal'] = {
-		physical: attackNormalPhysical + onHit.physical,
-		magic: attackNormalMagic + onHit.magic,
-		true: attackTrue + attackNormalBonusTrue + onHit.true + normalAmumuCurse,
+		physical: attackNormalPhysical + normalOnHit.physical,
+		magic: attackNormalMagic + normalOnHit.magic,
+		true: attackTrue + attackNormalBonusTrue + normalOnHit.true + normalAmumuCurse,
 		total: 0,
 		dps: 0,
 	};
 
 	const crit: IBasicAttackVars['crit'] = {
-		physical: attackCritPhysical + onHit.physical,
-		magic: attackCritMagic + onHit.magic,
-		true: attackTrue + attackCritBonusTrue + extraCritTrue + onHit.true + critAmumuCurse,
+		physical: attackCritPhysical + critOnHit.physical,
+		magic: attackCritMagic + critOnHit.magic,
+		true: attackTrue + attackCritBonusTrue + extraCritTrue + critOnHit.true + critAmumuCurse,
 		total: 0,
 		dps: 0,
 	};
@@ -427,10 +434,15 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		dps: 0,
 	};
 
-	for (const obj of [normal, crit, average, onHit]) {
-		obj.total = obj.physical + obj.magic + obj.true;
-		obj.dps = (obj.total + periodicOnHitPerAttack) * totalStats.attackSpeed;
-	}
+	const periodicAverageOnHitPerAttack = periodicNormalOnHitPerAttack * (1 - totalStats.critChance) + periodicCritOnHitPerAttack * totalStats.critChance;
+	normal.total = normal.physical + normal.magic + normal.true;
+	normal.dps = (normal.total + periodicNormalOnHitPerAttack) * totalStats.attackSpeed;
+	crit.total = crit.physical + crit.magic + crit.true;
+	crit.dps = (crit.total + periodicCritOnHitPerAttack) * totalStats.attackSpeed;
+	average.total = average.physical + average.magic + average.true;
+	average.dps = (average.total + periodicAverageOnHitPerAttack) * totalStats.attackSpeed;
+	onHit.total = onHit.physical + onHit.magic + onHit.true;
+	onHit.dps = (onHit.total + periodicOnHitPerAttack) * totalStats.attackSpeed;
 
 	return { raw, normal, crit, average, onHit };
 }
@@ -451,6 +463,7 @@ export const IMPLEMENTED_BASIC_ATTACK_THINGS: IGameAbilityId[] = [
 	GameAbilityId.build(AbilityType.champion, 'Corki', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Fizz', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Kassadin', 'passive', 0),
+	GameAbilityId.build(AbilityType.champion, 'Senna', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Warwick', 'passive', 0),
 	GameAbilityId.build(AbilityType.champion, 'Yone', 'passive', 0),
 ];

@@ -802,3 +802,37 @@ Same level 18 Yone setup on a plain dummy with Fiendhunter Bolts (`Opening Barra
 | Fiendhunter + Sundered + PD | 2nd AA | 112 phys + 112 magic + 42 true | 265      | 264     |
 | Fiendhunter + Sundered + IE | 1st AA | 388 phys + 73 true             | 460      | 460     |
 | Fiendhunter + Sundered + IE | 2nd AA | 194 phys + 194 magic + 73 true | 460      | 460     |
+
+---
+
+### Block 16: Senna (`160%` Crit Damage & Passive On-Hit, Patch 26.24)
+
+Senna level 18 (`50` base AD, `0` Mist stacks, `2x` adaptive + flat HP shards; `10.8` shard AD or `18` shard AP when Shadowflame + Gunblade AP exceeds item AD). Magic item used in `16-4`/`16-5`: Hextech Gunblade. Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 16A: Crit Damage, IE, Randuin's, Shadowflame, and Sundered Sky
+
+| Step | Attacker items                | Dummy                | Hit     | Screen | Last hit | HP lost         |
+| ---- | ----------------------------- | -------------------- | ------- | ------ | -------- | --------------- |
+| 16-0 | No items (`0%` crit)          | plain                | AA      | 72     | 73       | 72              |
+| 16-1 | `4x Cloak` (no IE)            | plain                | AA crit | 109    | 109      | 109             |
+| 16-2 | IE                            | plain                | AA crit | 275    | 275      | 274             |
+| 16-3 | `4x Cloak` (no IE)            | Randuin (`75` armor) | AA crit | 44     | 63       | 43              |
+| 16-4 | Shadowflame + magic item      | plain (`< 40%` HP)   | magic   | 378    | 378      | from 739 to 360 |
+| 16-5 | Shadowflame + IE + magic item | plain (`< 40%` HP)   | magic   | 397    | 397      | from 739 to 341 |
+| 16-6 | Sundered Sky (`0%` crit)      | plain                | AA      | 149    | 149      | 149             |
+| 16-7 | Sundered Sky + IE             | Randuin              | AA      | 117    | 167      | 116             |
+
+_Notes: For 16-4 and 16-5 dummy was at 2000 hp and gunblade zapped for 315 per zap to get it this low._
+
+#### 16B: Senna Passive `20% AD` Modifiers (Follow-Up)
+
+Same setup (Senna level 18, `0` Mist stacks, `2x` adaptive + flat HP). For `16-11`, Warden's Mail's negative white popup is included in `Screen`. For `16-12`, recorded the secondary dummy (`D2`, bolt hit). For `16-13`, cast R then recorded both a forced non-crit hit and a natural crit hit (including the white true-damage popup).
+
+| Step  | Attacker items         | Dummy                    | Hit                                     | Screen                   | Last hit  | HP lost   |
+| ----- | ---------------------- | ------------------------ | --------------------------------------- | ------------------------ | --------- | --------- |
+| 16-8  | Shojin (`4` stacks)    | plain                    | AA                                      | 129                      | 129       | 129       |
+| 16-9  | Hexoptics (`500+` rng) | plain                    | non-crit AA                             | 150                      | 151       | 150       |
+| 16-10 | BF Sword               | Steelcaps (`25` armor)   | AA                                      | 88                       | 89        | 88        |
+| 16-11 | No items               | Warden's Mail (`40` arm) | AA                                      | 43 (-9)                  | 43        | 43        |
+| 16-12 | Runaan's Hurricane     | 2 plain dummies          | non-crit AA (D2 bolt)                   | 48                       | 49        | 48        |
+| 16-13 | Fiendhunter Bolts + IE | plain                    | after R: forced non-crit / natural crit | 225 / 275 phys + 37 true | 225 / 312 | 225 / 312 |

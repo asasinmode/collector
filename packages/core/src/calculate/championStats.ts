@@ -452,7 +452,11 @@ export function calculateChampionStats(source: DamageSource): IStatsCalculationR
 	totalStats.attackSpeed = Math.min(totalStats.attackSpeed, calculatedVariables.attackSpeedCap);
 	totalStats.tenacity = Math.min(1, totalStats.tenacity);
 	totalStats.critChance = Math.min(1, totalStats.critChance);
-	totalStats.critDamageMultiplier *= calculatedVariables.critMultiplierMod;
+	if (calculatedVariables.bonusCritMultiplierMod !== undefined) {
+		totalStats.critDamageMultiplier = baseOnLevelStats.critDamageMultiplier * calculatedVariables.critMultiplierMod + (totalStats.critDamageMultiplier - baseOnLevelStats.critDamageMultiplier) * calculatedVariables.bonusCritMultiplierMod;
+	} else {
+		totalStats.critDamageMultiplier *= calculatedVariables.critMultiplierMod;
+	}
 
 	{
 		/* stat related heal multipliers */
