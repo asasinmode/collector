@@ -145,7 +145,7 @@ export default {
 				const critDamageMod = championAbilityVariableValue('CritDamageMod', params);
 				if (typeof critDamageMod.value === 'number') {
 					/* base crit damage uses `CritDamageMod` (`0.80`), while bonus crit damage (IE) scales at `0.75` (`182.5%`); see `packages/core/docs/special_mechanics.md#senna`.
-					 * Suspected bug - if it's fixed, make sure to update the https://wiki.leagueoflegends.com/en-us/Senna */
+					 * suspected bug - if it's fixed, make sure to update the https://wiki.leagueoflegends.com/en-us/Senna */
 					calculatedVariables.critMultiplierMod = critDamageMod.value;
 					calculatedVariables.bonusCritMultiplierMod = 0.75;
 				} else {

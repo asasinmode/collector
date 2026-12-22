@@ -1,11 +1,22 @@
 import { combineCompounding } from '@lolcalc/core/calculate/util.ts';
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
+import type { IChampionAbilityVariableParams } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IBriar from '@lolcalc/data/files/champion/Briar.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
 import { defineChampionVariables } from './shared.ts';
+
+function bleedTicks(params: IChampionAbilityVariableParams): number | undefined {
+	const duration = championAbilityVariableValue('BleedDuration', params);
+	const tickRate = championAbilityVariableValue('BleedTickRate', params);
+	if (typeof duration.value === 'number' && typeof tickRate.value === 'number' && tickRate.value > 0) {
+		return duration.value / tickRate.value;
+	}
+	console.warn('[CHAMPION_SPECIFICS briar] failed to resolve passive bleed ticks', duration, tickRate);
+	return undefined;
+}
 
 export default {
 	passive: {
@@ -21,6 +32,18 @@ export default {
 				};
 			},
 			meta: {
+				BleedDamageOverDurationTooltip: {
+					type: VariableType.physical,
+					modifyMeta(params) {
+						return { ticks: bleedTicks(params) };
+					},
+				},
+				BleedMaxDamageOverDurationTooltip: {
+					type: VariableType.physical,
+					modifyMeta(params) {
+						return { ticks: bleedTicks(params) };
+					},
+				},
 				HealIncrease: {
 					isCustom: true,
 					resultsMultiplier: 100,
