@@ -57,4 +57,26 @@ export default {
 			uninteresting: ['ExecuteThreshold', 'HealingPercent'],
 		}),
 	},
+	basicAttackVars(self, { onHit }, damageTarget) {
+		if (!damageTarget) {
+			return;
+		}
+		const variant = self.champion.value?.abilities.passive.variants[0];
+		if (!variant) {
+			return;
+		}
+		const cutsPercent = championAbilityVariableValue('PercentHealth1000Cuts', {
+			abilityKey: 'passive',
+			abilityVariant: variant,
+			damageSource: self,
+		});
+		if (typeof cutsPercent.value === 'number') {
+			const targetMaxHP = damageTarget.stats.value.total.hp;
+			if (targetMaxHP > 0) {
+				onHit.push({ type: VariableType.magic, value: cutsPercent.value * targetMaxHP, modifyMeta: { source: 'abilityOnHit' } });
+			}
+		} else {
+			console.warn('[CHAMPION_SPECIFICS gwen] failed to calculate passive on-hit damage', cutsPercent);
+		}
+	},
 } satisfies IChampionSpecific<'Gwen'>;
