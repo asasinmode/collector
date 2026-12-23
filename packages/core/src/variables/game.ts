@@ -1543,7 +1543,6 @@ function calculateByCharLevelBreakpoints(
 	mInitialBonusPerLevel: number | undefined,
 	breakpoints: NormalizedBreakpoint[] | undefined,
 	sourceLevel: number,
-	warnContext: string,
 	skipCalculatesFrom?: boolean,
 ): IVariableValueResult {
 	const rv: IVariableValueResult = skipCalculatesFrom
@@ -1578,17 +1577,9 @@ function calculateByCharLevelBreakpoints(
 			const nextLevel = breakpoints[i + 1]?.level;
 
 			if (sourceLevel >= level) {
-				if (bonusPerLevelAtAndAfter !== undefined || additionalBonusAtThisLevel !== undefined) {
-					if (bonusPerLevelAtAndAfter === undefined) {
-						(rv.value as number) += additionalBonusAtThisLevel!;
-					} else {
-						const effectiveEnd = nextLevel ? Math.min(sourceLevel, nextLevel - 1) : sourceLevel;
-						(rv.value as number) += bonusPerLevelAtAndAfter * (effectiveEnd + 1 - level);
-					}
-				} else {
-					console.warn(`[variables/game ${warnContext}] unknown mBreakpoints structure`, breakpoints);
-					rv.value = undefined;
-				}
+				const effectiveEnd = nextLevel ? Math.min(sourceLevel, nextLevel - 1) : sourceLevel;
+				/* zero-valued breakpoint fields (e.g. a level cap stopping per-level scaling) are omitted in the source data */
+				(rv.value as number) += bonusPerLevelAtAndAfter === undefined ? (additionalBonusAtThisLevel ?? 0) : bonusPerLevelAtAndAfter * (effectiveEnd + 1 - level);
 			}
 
 			if (!skipCalculatesFrom && CHAMPION_LEVEL.max >= level) {
@@ -1862,7 +1853,6 @@ export const VARIABLE_CALCULATION_FNS = {
 			variable.mInitialBonusPerLevel,
 			variable.mBreakpoints?.map((bp) => resolveByCharLevelBreakpoint(bp, meta)),
 			meta.variableValueParams.damageSource?.level.value ?? 1,
-			'ByCharLevelBreakpointsCalculationPart',
 			meta.skipCalculatesFrom,
 		);
 	},
@@ -1879,7 +1869,6 @@ export const VARIABLE_CALCULATION_FNS = {
 			initialBonusPerLevelResult?.value as number | undefined,
 			variable['{9823b29a}']?.map((bp) => resolveByCharLevelBreakpoint(bp, meta)),
 			meta.variableValueParams.damageSource?.level.value ?? 1,
-			'{4ce08984}',
 			meta.skipCalculatesFrom,
 		);
 	},
