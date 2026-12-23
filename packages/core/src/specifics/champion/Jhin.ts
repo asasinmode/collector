@@ -2,6 +2,7 @@ import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IJhin from '@lolcalc/data/files/champion/Jhin.json';
+import { VariableType } from '@lolcalc/shared';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
@@ -17,11 +18,30 @@ export default {
 		variables: defineChampionVariables<'Jhin', typeof IJhin, 'passive'>()({
 			known: {
 				BonusAD: [],
+				FourthShotExecuteDamage: [],
 			},
-			calculate(self) {
+			calculate(self, target) {
+				let FourthShotExecuteDamage = Number.NaN;
+				const executePercent = championAbilityVariableValue('FourthShotExecutePercent', {
+					abilityKey: 'passive',
+					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
+					damageSource: self,
+				});
+				if (typeof executePercent.value === 'number') {
+					const targetMaxHP = target?.stats.value.total.hp ?? 0;
+					const targetCurrentHP = target ? Math.min(targetMaxHP, target.currentHealth.value) : 0;
+					const targetMissingHP = targetMaxHP - targetCurrentHP;
+					FourthShotExecuteDamage = executePercent.value * targetMissingHP;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate passive fourth shot execute damage', executePercent);
+				}
+
 				return {
 					BonusAD: {
 						value: self.stats.value.championPassive.attackDamage,
+					},
+					FourthShotExecuteDamage: {
+						value: FourthShotExecuteDamage,
 					},
 				};
 			},
@@ -29,8 +49,161 @@ export default {
 				BonusAD: {
 					isCustom: true,
 				},
+				FourthShotExecuteDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+				},
 			},
 			uninteresting: ['MaxAmmo', 'CritReductionPercent', 'HasteDuration'],
+		}),
+	},
+	q: {
+		variables: defineChampionVariables<'Jhin', typeof IJhin, 'q'>()({
+			known: {
+				BonusPerBounceDamage: [],
+				MaxDamage: [],
+			},
+			calculate(self) {
+				let BonusPerBounceDamage = Number.NaN;
+				let MaxDamage = Number.NaN;
+				const qParams: IGameVariableValueParameters['championAbility'] = {
+					abilityKey: 'q',
+					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
+					damageSource: self,
+				};
+				const totalDamage = championAbilityVariableValue('TotalDamage', qParams);
+				const percentAmpOnKill = championAbilityVariableValue('PercentAmpOnKill', qParams);
+				const numberOfBounces = championAbilityVariableValue('NumberOfBounces', qParams);
+				if (typeof totalDamage.value === 'number' && typeof percentAmpOnKill.value === 'number' && typeof numberOfBounces.value === 'number') {
+					BonusPerBounceDamage = totalDamage.value * percentAmpOnKill.value;
+					/* additive +35% per kill is pending in-game confirmation (Block 17D) */
+					MaxDamage = totalDamage.value + BonusPerBounceDamage * numberOfBounces.value;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate q max damage', { totalDamage, percentAmpOnKill, numberOfBounces });
+				}
+
+				return {
+					BonusPerBounceDamage: {
+						value: BonusPerBounceDamage,
+					},
+					MaxDamage: {
+						value: MaxDamage,
+					},
+				};
+			},
+			meta: {
+				TotalDamage: {
+					type: VariableType.physical,
+				},
+				BonusPerBounceDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+					additionalInfo: 'Bonus damage gained per enemy killed by a previous bounce',
+				},
+				MaxDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+					additionalInfo: 'Damage on the 4th bounce after 3 kills',
+				},
+			},
+			uninteresting: ['TooltipMaxTargetsHit', 'PercentAmpOnKill'],
+		}),
+	},
+	w: {
+		variables: defineChampionVariables<'Jhin', typeof IJhin, 'w'>()({
+			meta: {
+				TotalDamage: {
+					type: VariableType.physical,
+				},
+				RootDuration: {
+					type: VariableType.affectedByTenacity,
+				},
+			},
+			uninteresting: ['SpottingDuration', 'MinionMod'],
+		}),
+	},
+	e: {
+		cdIsAmmo: true,
+		variables: defineChampionVariables<'Jhin', typeof IJhin, 'e'>()({
+			meta: {
+				TrapSlowAmount: {
+					type: VariableType.affectedBySlowResist,
+				},
+				TotalDamage: {
+					type: VariableType.magic,
+				},
+				AmmoRechargeRateTooltip: {
+					roundReplaced: 2,
+				},
+			},
+			uninteresting: ['TrapDuration', 'TrapDetonationTime', 'ReducedDamagePercent'],
+		}),
+	},
+	r: {
+		variables: defineChampionVariables<'Jhin', typeof IJhin, 'r'>()({
+			known: {
+				ShotDamage: [],
+				FourthShotDamage: [],
+			},
+			calculate(self, target) {
+				let ShotDamage = Number.NaN;
+				let FourthShotDamage = Number.NaN;
+				const rParams: IGameVariableValueParameters['championAbility'] = {
+					abilityKey: 'r',
+					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
+					damageSource: self,
+				};
+				const damageMin = championAbilityVariableValue('DamageCalc', rParams);
+				const damageMax = championAbilityVariableValue('MaxIncreaseCalc', rParams);
+				const fourthShotMultiplier = championAbilityVariableValue('FourthShotMultiplier', rParams);
+				if (typeof damageMin.value === 'number' && typeof damageMax.value === 'number' && typeof fourthShotMultiplier.value === 'number') {
+					const targetMaxHP = target?.stats.value.total.hp ?? 0;
+					const targetCurrentHP = target ? Math.min(targetMaxHP, target.currentHealth.value) : 0;
+					const targetMissingHPPercent = targetMaxHP > 0 ? (targetMaxHP - targetCurrentHP) / targetMaxHP : 0;
+					ShotDamage = damageMin.value + (damageMax.value - damageMin.value) * targetMissingHPPercent;
+					/* raw tooltip 200% multiplier and isNativeCrit: true are pending in-game confirmation for IE, Jhin passive -25%, and Randuin's (Block 17C) */
+					FourthShotDamage = ShotDamage * fourthShotMultiplier.value;
+				} else {
+					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate r damage', { damageMin, damageMax, fourthShotMultiplier });
+				}
+
+				return {
+					ShotDamage: {
+						value: ShotDamage,
+					},
+					FourthShotDamage: {
+						value: FourthShotDamage,
+					},
+				};
+			},
+			meta: {
+				DamageCalc: {
+					type: VariableType.physical,
+				},
+				MaxIncreaseCalc: {
+					type: VariableType.physical,
+				},
+				ShotDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+					additionalInfo: "Damage of shots 1-3 based on the <u>target's</u> missing health",
+				},
+				FourthShotDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+					modifyMeta: {
+						isNativeCrit: true,
+					},
+					additionalInfo: "Damage of the 4th shot based on the <u>target's</u> missing health",
+				},
+				SlowPercent: {
+					type: VariableType.affectedBySlowResist,
+				},
+				SlowDuration: {
+					type: VariableType.affectedByTenacity,
+				},
+			},
+			uninteresting: ['FourthShotMultiplier'],
 		}),
 	},
 	calculateHooks: {

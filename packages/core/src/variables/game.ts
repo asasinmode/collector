@@ -3,6 +3,7 @@ import type { IChampion, IChampionAbilityVariant, IItem, IItemStat, IRune } from
 import type { IChampionAbilityKey, IChampionStatName, IDamageSourceKind, INonPassiveAbilityKey, IStatsCalculationResult, IVariableModifyMeta, VariableType } from '@lolcalc/shared';
 import { CHAMPION_LEVEL } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
+import { cooldownReductionPercentageFromHaste } from '../calculate/util.ts';
 import type { DamageSource } from '../DamageSource.ts';
 import type { ICalculatesFromPart, ISpecificVariables, IVariableValueResult } from '../specifics/index';
 
@@ -2438,7 +2439,8 @@ function resolveMStatWithFormula(
 	const targetStat = stat.mStat ? MSTAT_TO_NAMED_STAT[stat.mStat as keyof typeof MSTAT_TO_NAMED_STAT] : 'abilityPower';
 	/* resolved to 0 if `stats` are undefined because "known" (in this case ones with handled `mStatFormula` and which `mStat` is handled in `MSTAT_TO_NAMED_STAT`) variables must be resolved to something, even if to an incorrect/placeholder value, to not be marked as unknown in `updateData` */
 	if (statsKey && targetStat) {
-		const value = stats ? stats[statsKey][targetStat] : 0;
+		/* mStat 10 is CooldownMod (-CDR = -AH / (100 + AH)), used by Jhin E's AmmoRechargeRateTooltip */
+		const value = stats ? (stat.mStat === 10 ? -cooldownReductionPercentageFromHaste(stats[statsKey][targetStat]) / 100 : stats[statsKey][targetStat]) : 0;
 		/*
 		 * some vars use crit damage multiplier as a value multiplier which would make them show up as `0` in result tooltips, which do not pass a damage source = multiplier is 0
 		 * this does mean that the extended equals for a variable (what it scales with) will be different between scoreboard item hover and results hover but it shouldn't matter too much, as long as they shown value in column is correct
