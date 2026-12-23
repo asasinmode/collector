@@ -56,7 +56,7 @@ export const tutorialSteps: Record<ITutorialStepId, ITutorialStepDef> = {
 	openChampSelect: {
 		title: 'select a champion',
 		type: 'damageSource',
-		text: 'open champ select by clicking on the portrait',
+		text: "open champ select by clicking on the portrait<br> <rules>There is quite a few tutorial steps ahead. Do your own thing and just let them hang until you're ready to move on, no need to rush.</rules>",
 		anchor: '.select-champion',
 		completeOn: ['champSelectClosed', 'champSelectOpened'],
 	},
@@ -106,7 +106,7 @@ export const tutorialSteps: Record<ITutorialStepId, ITutorialStepDef> = {
 	changeChampionLevel: {
 		title: 'champion level',
 		type: 'damageSource',
-		text: 'can be changed by clicking the number next to their portrait',
+		text: 'can be changed by clicking the number next to their portrait<br> <rules>For most steps, you don\'t need to press the <b>"ok"</b> button either. Steps will complete if you do the action they are describing.</rules>',
 		anchor: '.select-champion-level',
 		completeOn: ['sourceLevelSelectFocused'],
 	},
