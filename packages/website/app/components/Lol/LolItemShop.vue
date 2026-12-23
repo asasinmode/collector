@@ -621,6 +621,10 @@ function closeCleanup() {
 	}
 }
 
+function onOpen() {
+	tutorialEvent('itemShopOpened', { damageSource: damageSource.value?.id });
+}
+
 defineExpose({
 	open: () => vDialog.value?.open(),
 });
@@ -632,6 +636,7 @@ defineExpose({
 		ref="vDialog"
 		:style="`--lock-icon-url: url(https://raw.communitydragon.org/${vMinor}/plugins/rcp-fe-lol-champion-details/global/default/mastery/lock-icon-closed.svg); --details-btns: ${buildsIntoListButtons}`"
 		:data-showing-details="isShowingDetailsPanel ? '' : undefined"
+		@open="onOpen"
 		@close="closeCleanup"
 	>
 		<header>

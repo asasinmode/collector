@@ -978,7 +978,6 @@ function openChampSelect() {
 }
 
 function openItemShop() {
-	tutorialEvent('itemShopOpened', { damageSource: props.value.id });
 	selectItems(props.value).then(() => tutorialEvent('itemShopClosed', { damageSource: props.value.id }, props.value));
 }
 
