@@ -9,8 +9,6 @@ Most of the features listed here aren't set in stone and may be discarded. If yo
 - rest of auto attack modifiers (on hit, passives, etc.)
 - service worker cache lolcalc files too
 - PWA
-- remaining dmg tests // TODO rename to tests
-- crit modifying passives (~~yasuo~~, senna jhin) damage mults doc
 - vladimir hemoplague effect
 - kayn passive
 - tests for jinx Q, draven Q, cait headshot
