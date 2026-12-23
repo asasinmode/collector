@@ -2350,13 +2350,13 @@ test('dmg mults block 17 | Jhin (Passive -25% crit & 4th shot, R, and Q)', async
 	await t.test('17D | Q Dancing Grenade additive bounce kill amp (17-21 to 17-23)', async () => {
 		const { damageSource: bare } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy');
 		assertAbilityDamage(bare, 'q', 'TotalDamage', { floor: 300, round: 300 }, '17-21 Q 0 kills');
-		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + abilityVar(bare, 'q', 'BonusPerBounceDamage'), { floor: 405 }, bare, '17-22 Q 1 kill');
-		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + 2 * abilityVar(bare, 'q', 'BonusPerBounceDamage'), { floor: 510, round: 510 }, bare, '17-22 Q 2 kills');
+		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + abilityVar(bare, 'q', 'BonusDamagePerBounce'), { floor: 405 }, bare, '17-22 Q 1 kill');
+		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + 2 * abilityVar(bare, 'q', 'BonusDamagePerBounce'), { floor: 510, round: 510 }, bare, '17-22 Q 2 kills');
 
 		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy');
 		assertAbilityDamage(shojin4, 'q', 'TotalDamage', { floor: 389 }, '17-23 Q Shojin 4 0 kills');
-		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + abilityVar(shojin4, 'q', 'BonusPerBounceDamage'), { floor: 526 }, shojin4, '17-23 Q Shojin 4 1 kill');
-		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + 2 * abilityVar(shojin4, 'q', 'BonusPerBounceDamage'), { floor: 662 }, shojin4, '17-23 Q Shojin 4 2 kills');
+		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + abilityVar(shojin4, 'q', 'BonusDamagePerBounce'), { floor: 526 }, shojin4, '17-23 Q Shojin 4 1 kill');
+		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + 2 * abilityVar(shojin4, 'q', 'BonusDamagePerBounce'), { floor: 662 }, shojin4, '17-23 Q Shojin 4 2 kills');
 		assertAbilityDamage(shojin4, 'q', 'MaxDamage', { floor: 799, round: 799 }, '17-23 Q Shojin 4 3 kills');
 	});
 });

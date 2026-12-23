@@ -104,7 +104,8 @@ const effectControlValue = computed(() => effectControlModel?.value?.value);
 const booleanModelValue = computed(() => (effectControlModel ? effectControlModel.value?.value : modelValue.value));
 const booleanUpdateValue = effectControlModel ? effectControlUpdateValue : extraUpdateValue;
 
-const selectEffectSourceInvalidMessage = config.selectEffectSourceProps?.invalidMessage && computed(() => appliedEffect?.value?.source.value && config.selectEffectSourceProps!.invalidMessage(appliedEffect.value.source.value));
+const selectEffectSourceProps = config.selectEffectSourceProps;
+const selectEffectSourceInvalidMessage = selectEffectSourceProps ? computed(() => appliedEffect?.value?.source.value && selectEffectSourceProps.invalidMessage(appliedEffect.value.source.value)) : undefined;
 
 function updateEffectSource(value?: DamageSource) {
 	if (appliedEffect) {
@@ -227,7 +228,7 @@ function computeLabel(def: IConfigElDef): string {
 			</template>
 		</CalculatorEffectControls>
 		<slot v-else />
-		<CalculatorEffectSourceSelect v-if="selectEffectSourceInvalidMessage" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
+		<CalculatorEffectSourceSelect v-if="selectEffectSourceProps" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
 	</CalculatorConfigElNumber>
 	<CalculatorConfigElProgress
 		v-else-if="config.kind === 'progress'"
@@ -257,7 +258,7 @@ function computeLabel(def: IConfigElDef): string {
 			</template>
 		</CalculatorEffectControls>
 		<slot v-else />
-		<CalculatorEffectSourceSelect v-if="selectEffectSourceInvalidMessage" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
+		<CalculatorEffectSourceSelect v-if="selectEffectSourceProps" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
 	</CalculatorConfigElProgress>
 	<CalculatorConfigElBoolean
 		v-else-if="config.kind === 'boolean'"
@@ -278,7 +279,7 @@ function computeLabel(def: IConfigElDef): string {
 			</template>
 		</CalculatorEffectControls>
 		<slot v-else />
-		<CalculatorEffectSourceSelect v-if="selectEffectSourceInvalidMessage" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
+		<CalculatorEffectSourceSelect v-if="selectEffectSourceProps" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
 	</CalculatorConfigElBoolean>
 	<CalculatorConfigElEnum
 		v-else
@@ -294,6 +295,6 @@ function computeLabel(def: IConfigElDef): string {
 		@update:model-value="extraUpdateValue"
 	>
 		<slot />
-		<CalculatorEffectSourceSelect v-if="selectEffectSourceInvalidMessage" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
+		<CalculatorEffectSourceSelect v-if="selectEffectSourceProps" :id-suffix :model-value="appliedEffect?.source.value" :invalid-message="selectEffectSourceInvalidMessage" @update:model-value="updateEffectSource" />
 	</CalculatorConfigElEnum>
 </template>
