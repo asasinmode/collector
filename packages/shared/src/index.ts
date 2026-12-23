@@ -505,6 +505,8 @@ export interface IBasicAttackVars {
 		boltTotal: number;
 		/** same as `boltTotal`, evaluated with critical-strike damage reduction applied to on-hit entries that inherit it (e.g. Senna passive `20% AD` vs Randuin's Omen) */
 		boltCritTotal: number;
+		/** per-attack average damage of periodic on-hit procs (`everyNAttacks > 1`, e.g. Kraken Slayer `damage / 3`); already included in `dps`, excluded from `total` */
+		periodicTotal: number;
 	};
 }
 

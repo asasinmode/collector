@@ -287,6 +287,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 		dps: 0,
 		boltTotal: 0,
 		boltCritTotal: 0,
+		periodicTotal: 0,
 	};
 
 	for (const entry of onHitEntries) {
@@ -442,6 +443,7 @@ export function sourceDamageBasicAttackVars(self: DamageSource, options?: IBasic
 	average.total = average.physical + average.magic + average.true;
 	average.dps = (average.total + periodicAverageOnHitPerAttack) * totalStats.attackSpeed;
 	onHit.total = onHit.physical + onHit.magic + onHit.true;
+	onHit.periodicTotal = periodicOnHitPerAttack;
 	onHit.dps = (onHit.total + periodicOnHitPerAttack) * totalStats.attackSpeed;
 
 	return { raw, normal, crit, average, onHit };

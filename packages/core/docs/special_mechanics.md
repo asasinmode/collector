@@ -46,6 +46,7 @@ Reference for champion-specific and bespoke-item mechanics verified in-game. Thi
 ### Warwick
 
 - **Eternal Hunger (passive, Patch 26.24):** Warwick's passive on-hit counts as an ability/passive-based on-hit effect (boosted by Spear of Shojin, not by Actualizer). Its damage-derived self-heal scales off **post-mitigation / multiplied** passive damage (after MR, additive amps, Shojin, Abyssal Mask, Shadowflame, Celestial Opposition, and Chemtech Soul), then multiplies separately with heal amps (HSP, Spirit Visage, and Actualizer, even though Actualizer does not boost Warwick's passive on-hit damage itself).
+- **Infinite Duress (R, Patch 26.24):** Deals its listed magic damage across 6 alternating ticks (`2/9, 1/9, 2/9, 1/9, 2/9, 1/9`) and applies on-hit effects 3 times (on the three `2/9` ticks), so flat pre-resist reductions like Fizz's Nimble Fighter apply to all 6 ticks separately. Warwick heals for 100% of all R damage and all 3 on-hit procs (tested with Wit's End, Kraken Slayer, and Terminus), plus Eternal Hunger's own separate passive heal on each of the 3 on-hit procs checked per tick against his current HP (100% below 50% HP, 250% below 25% HP). Each `2/9` tick bundles its R damage heal, its on-hit damage heal, and any Eternal Hunger heal into one popup.
 
 ### Yasuo and Yone
 
