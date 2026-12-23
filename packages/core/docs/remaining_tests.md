@@ -14,30 +14,4 @@ Setup reminders (unless a block says otherwise):
 
 ## Part 1: Solo
 
-### Block 17: Jhin (`-25%` Crit Damage & 4th Shot)
-
-Jhin level: ______. E rank: ______. Shards: ______.
-
-Note: Jhin's passive converts both crit chance and bonus AS into AD, so use the listed crit items (`4x Cloak`, `IE`) or note any swap. Use **Jhin E** (trap, pure magic damage) for `17-4` and `17-5`.
-
-#### 17A: Regular Crits (Shots 1 to 3) and Shadowflame (Jhin E)
-
-| Step | Attacker items       | Dummy                | Hit                | Screen | Last hit | HP lost |
-| ---- | -------------------- | -------------------- | ------------------ | ------ | -------- | ------- |
-| 17-0 | No items (`0%` crit) | plain                | AA (shot 1-3)      |        |          |         |
-| 17-1 | `4x Cloak` (no IE)   | plain                | AA crit (shot 1-3) |        |          |         |
-| 17-2 | IE                   | plain                | AA crit (shot 1-3) |        |          |         |
-| 17-3 | `4x Cloak` (no IE)   | Randuin (`75` armor) | AA crit (shot 1-3) |        |          |         |
-| 17-4 | Shadowflame          | plain (`< 40%` HP)   | E (magic)          |        |          |         |
-| 17-5 | Shadowflame + IE     | plain (`< 40%` HP)   | E (magic)          |        |          |         |
-
-#### 17B: Jhin 4th Shot (Full HP and Damaged Dummy)
-
-| Step | Attacker items       | Dummy (max HP / armor)                  | Dummy HP before -> after | Screen | Last hit | HP lost |
-| ---- | -------------------- | --------------------------------------- | ------------------------ | ------ | -------- | ------- |
-| 17-6 | No items (`0%` crit) | plain (`1000` HP, full HP)              | 1000 ->                  |        |          |         |
-| 17-7 | No items (`0%` crit) | plain (`5000` HP, low HP)               | ->                       |        |          |         |
-| 17-8 | IE                   | plain (`5000` HP, low HP)               | ->                       |        |          |         |
-| 17-9 | No items (`0%` crit) | Randuin (`5350` HP, `75` armor, low HP) | ->                       |        |          |         |
-
-Notes:
+All queued test blocks have been completed and folded into [damage.md](damage.md), [heal_shield.md](heal_shield.md), [special_mechanics.md](special_mechanics.md), and [observations/](observations/). Add new blocks here when new interactions need in-game testing.

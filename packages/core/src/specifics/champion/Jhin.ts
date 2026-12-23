@@ -6,7 +6,7 @@ import { VariableType } from '@lolcalc/shared';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { beforeOnHitDisclaimer, defineChampionVariables } from './shared.ts';
 
 export default {
 	setupData(self) {
@@ -19,6 +19,7 @@ export default {
 			known: {
 				BonusAD: [],
 				FourthShotExecuteDamage: [],
+				FourthShotDamage: [],
 			},
 			calculate(self, target) {
 				let FourthShotExecuteDamage = Number.NaN;
@@ -36,12 +37,17 @@ export default {
 					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate passive fourth shot execute damage', executePercent);
 				}
 
+				const FourthShotDamage = Number.isNaN(FourthShotExecuteDamage) ? Number.NaN : self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier + FourthShotExecuteDamage;
+
 				return {
 					BonusAD: {
 						value: self.stats.value.championPassive.attackDamage,
 					},
 					FourthShotExecuteDamage: {
 						value: FourthShotExecuteDamage,
+					},
+					FourthShotDamage: {
+						value: FourthShotDamage,
 					},
 				};
 			},
@@ -52,6 +58,21 @@ export default {
 				FourthShotExecuteDamage: {
 					isCustom: true,
 					type: VariableType.physical,
+					/* missing-HP execute is added after crit directly into the physical basic attack crit; see `packages/core/docs/special_mechanics.md#jhin`. */
+					modifyMeta: {
+						source: 'basicAttack',
+						isNativeCrit: true,
+					},
+				},
+				FourthShotDamage: {
+					isCustom: true,
+					type: VariableType.physical,
+					/* 4th shot adds missing-HP execute after crit into the physical basic attack crit; see `packages/core/docs/special_mechanics.md#jhin`. */
+					modifyMeta: {
+						source: 'basicAttack',
+						isNativeCrit: true,
+					},
+					additionalInfo: `Total damage of the 4th shot with the execute based on the <i>target's</i> missing <scalehealth>health</scalehealth> ${beforeOnHitDisclaimer}`,
 				},
 			},
 			uninteresting: ['MaxAmmo', 'CritReductionPercent', 'HasteDuration'],
@@ -60,11 +81,11 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Jhin', typeof IJhin, 'q'>()({
 			known: {
-				BonusPerBounceDamage: [],
+				BonusDamagePerBounce: [],
 				MaxDamage: [],
 			},
 			calculate(self) {
-				let BonusPerBounceDamage = Number.NaN;
+				let BonusDamagePerBounce = Number.NaN;
 				let MaxDamage = Number.NaN;
 				const qParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'q',
@@ -75,16 +96,16 @@ export default {
 				const percentAmpOnKill = championAbilityVariableValue('PercentAmpOnKill', qParams);
 				const numberOfBounces = championAbilityVariableValue('NumberOfBounces', qParams);
 				if (typeof totalDamage.value === 'number' && typeof percentAmpOnKill.value === 'number' && typeof numberOfBounces.value === 'number') {
-					BonusPerBounceDamage = totalDamage.value * percentAmpOnKill.value;
-					/* additive +35% per kill is pending in-game confirmation (Block 17D) */
-					MaxDamage = totalDamage.value + BonusPerBounceDamage * numberOfBounces.value;
+					BonusDamagePerBounce = totalDamage.value * percentAmpOnKill.value;
+					/* additive +35% per kill (1.00x / 1.35x / 1.70x / 2.05x) in Stage 1; see packages/core/docs/special_mechanics.md#jhin */
+					MaxDamage = totalDamage.value + BonusDamagePerBounce * numberOfBounces.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate q max damage', { totalDamage, percentAmpOnKill, numberOfBounces });
 				}
 
 				return {
-					BonusPerBounceDamage: {
-						value: BonusPerBounceDamage,
+					BonusDamagePerBounce: {
+						value: BonusDamagePerBounce,
 					},
 					MaxDamage: {
 						value: MaxDamage,
@@ -95,10 +116,10 @@ export default {
 				TotalDamage: {
 					type: VariableType.physical,
 				},
-				BonusPerBounceDamage: {
+				BonusDamagePerBounce: {
 					isCustom: true,
 					type: VariableType.physical,
-					additionalInfo: 'Bonus damage gained per enemy killed by a previous bounce',
+					additionalInfo: 'Damage added onto the next bounce if the previous kills its target',
 				},
 				MaxDamage: {
 					isCustom: true,
@@ -161,8 +182,9 @@ export default {
 					const targetCurrentHP = target ? Math.min(targetMaxHP, target.currentHealth.value) : 0;
 					const targetMissingHPPercent = targetMaxHP > 0 ? (targetMaxHP - targetCurrentHP) / targetMaxHP : 0;
 					ShotDamage = damageMin.value + (damageMax.value - damageMin.value) * targetMissingHPPercent;
-					/* raw tooltip 200% multiplier and isNativeCrit: true are pending in-game confirmation for IE, Jhin passive -25%, and Randuin's (Block 17C) */
-					FourthShotDamage = ShotDamage * fourthShotMultiplier.value;
+					/* 4th shot ignores Jhin's -25% passive crit penalty on both base (200%) and IE (+30% -> 230%); see `packages/core/docs/special_mechanics.md#jhin`. */
+					const fourthShotCritMult = 1 + (fourthShotMultiplier.value - 1) * (1 + self.stats.value.bonus.critDamageMultiplier);
+					FourthShotDamage = ShotDamage * fourthShotCritMult;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate r damage', { damageMin, damageMax, fourthShotMultiplier });
 				}

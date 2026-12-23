@@ -2179,3 +2179,184 @@ test('dmg mults block 16 | Senna Passive (160% crit, 182.5% IE, 20% AD on-hit)',
 		assertItemDamage(fhIe, ITEM_NAME_TO_ID.fiendhunterBolts, 'CritStrikeTrueDamage', { round: 37 }, '16-13 CritStrikeTrueDamage');
 	});
 });
+
+test('dmg mults block 17 | Jhin (Passive -25% crit & 4th shot, R, and Q)', async (t) => {
+	const jhinBase: IOverrides<'Jhin'> = {
+		level: 18,
+		abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
+		runes: {
+			shards: {
+				offensive: 'adaptive',
+				flex: 'adaptive',
+				defensive: 'health',
+			},
+		},
+		internalData: { isPassiveMSActive: 0 },
+	};
+
+	const fourCloaks = [ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility, ITEMS_BY_NAME.cloakOfAgility];
+	const randuinDummy: IOverrides<'TargetDummy'> = { items: [ITEMS_BY_NAME.randuinsOmen] };
+	const randuin4000Dummy: IOverrides<'TargetDummy'> = {
+		internalData: { hp: 4000 } as IOverrides<'TargetDummy'>['internalData'],
+		items: [ITEMS_BY_NAME.randuinsOmen],
+		currentHealth: 4350,
+	};
+	const randuin5000Dummy: IOverrides<'TargetDummy'> = {
+		internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+		items: [ITEMS_BY_NAME.randuinsOmen],
+		currentHealth: 4464,
+	};
+	const steelcaps5000Dummy: IOverrides<'TargetDummy'> = {
+		internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+		items: [ITEMS_BY_NAME.platedSteelcaps],
+		currentHealth: 4545,
+	};
+
+	function abilityVar(damageSource: DamageSource, abilityKey: 'q' | 'r', variable: string): number {
+		return damageSource.computed.abilities.value[abilityKey][0]?.variables.get(variable)?.value as number;
+	}
+
+	await t.test('17A | Regular crits (shots 1-3) and Shadowflame on E (17-0 to 17-5)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy');
+		assertBasicAttackDamage(bare, { floor: { physical: 211 }, round: { physical: 211 } }, '17-0 AA plain');
+
+		const { damageSource: cloaks } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: fourCloaks }, 'TargetDummy');
+		assertBasicAttackDamage(cloaks, { floor: { physical: 362 }, round: { physical: 363 } }, '17-1 4x Cloak AA crit', 'crit');
+
+		const { damageSource: ie } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy');
+		assertBasicAttackDamage(ie, { floor: { physical: 583 }, round: { physical: 584 } }, '17-2 IE AA crit', 'crit');
+
+		const { damageSource: cloaksRanduin } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: fourCloaks }, 'TargetDummy', randuinDummy);
+		assertBasicAttackDamage(cloaksRanduin, { floor: { physical: 145 }, round: { physical: 145 } }, '17-3 4x Cloak AA crit vs Randuin', 'crit');
+
+		const { damageSource: sf } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.shadowflame] }, 'TargetDummy', {
+			internalData: { hp: 3000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 1133,
+		});
+		assertAbilityDamage(sf, 'e', 'TotalDamage', { floor: 747, round: 747 }, '17-4 Shadowflame E');
+
+		const { damageSource: sfIe } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.shadowflame, ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 1903,
+		});
+		assertAbilityDamage(sfIe, 'e', 'TotalDamage', { round: 976 }, '17-5 Shadowflame + IE E');
+	});
+
+	await t.test('17B | Passive 4th shot and modifiers (17-6 to 17-9b, 17-24 to 17-28)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy');
+		assertAbilityDamage(bare, 'passive', 'FourthShotDamage', { floor: 316, round: 317 }, '17-6 bare 4th shot full HP');
+
+		const { damageSource: bare5000, damageTarget: bare5000Target } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 4367,
+		});
+		assertAbilityDamage(bare5000, 'passive', 'FourthShotDamage', { round: 475 }, '17-7 bare 4th shot 4367/5000');
+		bare5000Target.currentHealth.value = 2943;
+		assertAbilityDamage(bare5000, 'passive', 'FourthShotDamage', { round: 831 }, '17-7b bare 4th shot 2943/5000');
+
+		const { damageSource: ie5000, damageTarget: ie5000Target } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 1580,
+		});
+		assertAbilityDamage(ie5000, 'passive', 'FourthShotDamage', { round: 1439 }, '17-8 IE 4th shot 1580/5000');
+		ie5000Target.currentHealth.value = 3360;
+		assertAbilityDamage(ie5000, 'passive', 'FourthShotDamage', { round: 994 }, '17-8b IE 4th shot 3360/5000');
+
+		const { damageSource: randuin5000, damageTarget: randuin5000Target } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy', randuin5000Dummy);
+		assertAbilityDamage(randuin5000, 'passive', 'FourthShotDamage', { floor: 215, round: 215 }, '17-9 bare 4th shot vs Randuin 4464/5350');
+		randuin5000Target.currentHealth.value = 1785;
+		assertAbilityDamage(randuin5000, 'passive', 'FourthShotDamage', { floor: 483, round: 483 }, '17-9b bare 4th shot vs Randuin 1785/5350');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 4173,
+		});
+		assertAbilityDamage(shojin4, 'passive', 'FourthShotDamage', { round: 621 }, '17-24 Shojin 4 4th shot');
+
+		const { damageSource: actualizer } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.actualizer], internalItemData: { empowered: 1 } satisfies IInternalItemDataOf<'actualizer'> }, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 3876,
+		});
+		assertAbilityDamage(actualizer, 'passive', 'FourthShotDamage', { floor: 574, round: 574 }, '17-25 Actualizer 4th shot');
+
+		const { damageSource: hexoptics } = await setupDamagePair(
+			fixture,
+			'Jhin',
+			{ ...jhinBase, items: [ITEMS_BY_NAME.hexoptics], internalItemData: { magnification: 500, arcaneAim: 0 } satisfies IInternalItemDataOf<'hexoptics'> },
+			'TargetDummy',
+			{
+				internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+				currentHealth: 3815,
+			},
+		);
+		assertAbilityDamage(hexoptics, 'passive', 'FourthShotDamage', { round: 834 }, '17-26 Hexoptics 4th shot');
+
+		const { damageSource: steelcaps } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy', steelcaps5000Dummy);
+		assertAbilityDamage(steelcaps, 'passive', 'FourthShotDamage', { round: 310 }, '17-27 bare 4th shot vs Steelcaps');
+
+		const { damageSource: fiendhunter } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.fiendhunterBolts], internalItemData: { oBarrage: 1 } satisfies IInternalItemDataOf<'fiendhunterBolts'> }, 'TargetDummy', {
+			internalData: { hp: 5000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 3898,
+		});
+		assertAbilityDamage(fiendhunter, 'passive', 'FourthShotDamage', { floor: 674, round: 674 }, '17-28 Fiendhunter 4th shot');
+	});
+
+	await t.test('17C | R Curtain Call missing-HP scaling and 4th shot crit (17-10 to 17-20)', async () => {
+		const { damageSource: bare, damageTarget: bareTarget } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy');
+		assertAbilityDamage(bare, 'r', 'DamageCalc', { floor: 244, round: 245 }, '17-10 R DamageCalc full HP');
+		assertAbilityDamage(bare, 'r', 'ShotDamage', { floor: 244, round: 245 }, '17-10 R shot 1 full HP');
+		assertAbilityDamage(bare, 'r', 'FourthShotDamage', { floor: 489, round: 490 }, '17-12 R shot 4 full HP');
+
+		bareTarget.currentHealth.value = 685;
+		assertAbilityDamage(bare, 'r', 'ShotDamage', { floor: 476, round: 476 }, '17-11 R shot 1 685/1000');
+
+		const { damageSource: bare4000, damageTarget: bare4000Target } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy', {
+			internalData: { hp: 4000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 3756,
+		});
+		assertAbilityDamage(bare4000, 'r', 'FourthShotDamage', { floor: 579, round: 579 }, '17-13 R shot 4 3756/4000');
+		bare4000Target.currentHealth.value = 3123;
+		assertAbilityDamage(bare4000, 'r', 'FourthShotDamage', { round: 812 }, '17-13b R shot 4 3123/4000');
+
+		const { damageSource: ie4000, damageTarget: ie4000Target } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', {
+			internalData: { hp: 4000 } as IOverrides<'TargetDummy'>['internalData'],
+			currentHealth: 4000,
+		});
+		assertAbilityDamage(ie4000, 'r', 'FourthShotDamage', { floor: 636, round: 636 }, '17-14 IE R shot 4 full 4000 HP');
+		ie4000Target.currentHealth.value = 2987;
+		assertAbilityDamage(ie4000, 'r', 'FourthShotDamage', { round: 1120 }, '17-14b IE R shot 4 2987/4000');
+
+		const { damageSource: ieRanduin } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(ieRanduin, 'r', 'FourthShotDamage', { floor: 254, round: 254 }, '17-16 IE R shot 4 vs Randuin 1350 full');
+
+		const { damageSource: ieRanduin4350, damageTarget: ieRanduin4350Target } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.infinityEdge] }, 'TargetDummy', randuin4000Dummy);
+		assertAbilityDamage(ieRanduin4350, 'r', 'FourthShotDamage', { floor: 254, round: 254 }, '17-17 IE R shot 4 vs Randuin 4350 full');
+		ieRanduin4350Target.currentHealth.value = 3823;
+		assertAbilityDamage(ieRanduin4350, 'r', 'FourthShotDamage', { round: 347 }, '17-18 IE R shot 4 vs Randuin 3823/4350');
+
+		const stackedItems = [ITEMS_BY_NAME.infinityEdge, ITEMS_BY_NAME.shojin, ITEMS_BY_NAME.riftmaker];
+		const stackedData = { fWill: 4, corruption: 4 } satisfies IInternalItemDataOf<'shojin' | 'riftmaker'>;
+
+		const { damageSource: stackedRanduin } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: stackedItems, internalItemData: stackedData }, 'TargetDummy', randuinDummy);
+		assertAbilityDamage(stackedRanduin, 'r', 'FourthShotDamage', { floor: 324, round: 324 }, '17-19 IE + Shojin 4 + Riftmaker R shot 4 vs Randuin 1350 full');
+
+		const { damageSource: stackedRanduin4350 } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: stackedItems, internalItemData: stackedData }, 'TargetDummy', {
+			...randuin4000Dummy,
+			currentHealth: 3658,
+		});
+		assertAbilityDamage(stackedRanduin4350, 'r', 'FourthShotDamage', { floor: 479, round: 479 }, '17-20 IE + Shojin 4 + Riftmaker R shot 4 vs Randuin 3658/4350');
+	});
+
+	await t.test('17D | Q Dancing Grenade additive bounce kill amp (17-21 to 17-23)', async () => {
+		const { damageSource: bare } = await setupDamagePair(fixture, 'Jhin', jhinBase, 'TargetDummy');
+		assertAbilityDamage(bare, 'q', 'TotalDamage', { floor: 300, round: 300 }, '17-21 Q 0 kills');
+		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + abilityVar(bare, 'q', 'BonusPerBounceDamage'), { floor: 405 }, bare, '17-22 Q 1 kill');
+		assertRoundedHit(abilityVar(bare, 'q', 'TotalDamage') + 2 * abilityVar(bare, 'q', 'BonusPerBounceDamage'), { floor: 510, round: 510 }, bare, '17-22 Q 2 kills');
+
+		const { damageSource: shojin4 } = await setupDamagePair(fixture, 'Jhin', { ...jhinBase, items: [ITEMS_BY_NAME.shojin], internalItemData: { fWill: 4 } satisfies IInternalItemDataOf<'shojin'> }, 'TargetDummy');
+		assertAbilityDamage(shojin4, 'q', 'TotalDamage', { floor: 389 }, '17-23 Q Shojin 4 0 kills');
+		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + abilityVar(shojin4, 'q', 'BonusPerBounceDamage'), { floor: 526 }, shojin4, '17-23 Q Shojin 4 1 kill');
+		assertRoundedHit(abilityVar(shojin4, 'q', 'TotalDamage') + 2 * abilityVar(shojin4, 'q', 'BonusPerBounceDamage'), { floor: 662 }, shojin4, '17-23 Q Shojin 4 2 kills');
+		assertAbilityDamage(shojin4, 'q', 'MaxDamage', { floor: 799, round: 799 }, '17-23 Q Shojin 4 3 kills');
+	});
+});

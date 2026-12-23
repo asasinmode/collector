@@ -35,6 +35,7 @@ export const IMPLEMENTED_CHAMPION_IDS: IChampionId[] = [
 	'Fiora',
 	'Malzahar',
 	'Varus',
+	'Jhin',
 ];
 IMPLEMENTED_CHAMPION_IDS.sort((a, b) => CHAMPIONS[a].name.localeCompare(CHAMPIONS[b].name));
 

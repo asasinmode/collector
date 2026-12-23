@@ -836,3 +836,65 @@ Same setup (Senna level 18, `0` Mist stacks, `2x` adaptive + flat HP). For `16-1
 | 16-11 | No items               | Warden's Mail (`40` arm) | AA                                      | 43 (-9)                  | 43        | 43        |
 | 16-12 | Runaan's Hurricane     | 2 plain dummies          | non-crit AA (D2 bolt)                   | 48                       | 49        | 48        |
 | 16-13 | Fiendhunter Bolts + IE | plain                    | after R: forced non-crit / natural crit | 225 / 275 phys + 37 true | 225 / 312 | 225 / 312 |
+
+---
+
+### Block 17: Jhin (`-25%` Crit Damage, 4th Shot, R, and Q, Patch 26.24)
+
+Jhin level: 18. Q rank: 5. E rank: 5. R rank: 3. Shards: 2x adaptive + flat hp. Plain dummy (`0` armor, `0` MR, `1000` HP) unless noted.
+
+#### 17A: Regular Crits (Shots 1 to 3) and Shadowflame (Jhin E)
+
+| Step | Attacker items       | Dummy                           | Hit                | Screen | Last hit | HP lost          |
+| ---- | -------------------- | ------------------------------- | ------------------ | ------ | -------- | ---------------- |
+| 17-0 | No items (`0%` crit) | plain                           | AA (shot 1-3)      | 211    | 211      | 211              |
+| 17-1 | `4x Cloak` (no IE)   | plain                           | AA crit (shot 1-3) | 363    | 363      | 362              |
+| 17-2 | IE                   | plain                           | AA crit (shot 1-3) | 584    | 584      | 583              |
+| 17-3 | `4x Cloak` (no IE)   | Randuin (`75` armor)            | AA crit (shot 1-3) | 145    | 207      | 145              |
+| 17-4 | Shadowflame          | plain (3000 max HP, `< 40%` HP) | E (magic)          | 747    | 747      | from 1133 to 385 |
+| 17-5 | Shadowflame + IE     | plain (5000 max HP, `< 40%` HP) | E (magic)          | 976    | 976      | from 1903 to 927 |
+
+#### 17B: Jhin 4th Shot (Full HP and Damaged Dummy)
+
+| Step  | Attacker items                    | Dummy (max HP / armor)                  | Dummy HP before -> after | Screen              | Last hit | HP lost                    |
+| ----- | --------------------------------- | --------------------------------------- | ------------------------ | ------------------- | -------- | -------------------------- |
+| 17-6  | No items (`0%` crit)              | plain (`1000` HP, full HP)              | 1000 -> 684              | 317                 | 317      | 316                        |
+| 17-7  | No items (`0%` crit)              | plain (`5000` HP, low HP)               | 4367 -> 3892             | 475                 | 475      | check from before after hp |
+| 17-7b | No items (`0%` crit)              | plain (`5000` HP, low HP)               | 2943 -> 2112             | 831                 | 831      |                            |
+| 17-8  | IE                                | plain (`5000` HP, low HP)               | 1580 -> 140              | 1439                | 1439     |                            |
+| 17-8b | IE                                | plain (`5000` HP, low HP)               | 3360 -> 2366             | 994                 | 994      |                            |
+| 17-9  | No items (`0%` crit)              | Randuin (`5350` HP, `75` armor, low HP) | 4464 -> 4249             | 215                 | 308      |                            |
+| 17-9b | No items (`0%` crit)              | Randuin (`5350` HP, `75` armor, low HP) | 1785 -> 1302             | 483                 | 690      |                            |
+| 17-24 | Shojin (`4` stacks)               | plain (`5000` HP, low HP)               | 4173 -> 3552             | 621                 | 621      |                            |
+| 17-25 | Actualizer (active on)            | plain (`5000` HP, low HP)               | 3876 -> 3302             | 574                 | 574      |                            |
+| 17-26 | Hexoptics (`500+` range)          | plain (`5000` HP, low HP)               | 3815 -> 2981             | 834                 | 834      |                            |
+| 17-27 | No items                          | Steelcaps (`5000` HP, `25` arm, low)    | 4545 -> 4234             | 310                 | 310      |                            |
+| 17-28 | Fiendhunter Bolts (cast R -> 4th) | plain (`5000` HP, low HP)               | 3898 -> 3122             | 674 phys + 101 true | 775      |                            |
+
+#### 17C: Jhin R (`Curtain Call`) - Missing HP Scaling and 4th Shot Crit
+
+| Step   | Attacker items                    | Dummy (max HP / armor)                | Hit      | Dummy HP before -> after | Screen | Last hit | HP lost |
+| ------ | --------------------------------- | ------------------------------------- | -------- | ------------------------ | ------ | -------- | ------- |
+| 17-10  | No items (`0%` crit)              | plain (`1000` HP, full HP)            | R shot 1 | 1000 -> 756              | 244    | 245      |         |
+| 17-11  | No items (`0%` crit)              | plain (`1000` HP, damaged)            | R shot 1 | 685 -> 208               | 476    | 476      |         |
+| 17-12  | No items (`0%` crit)              | plain (`1000` HP, full HP)            | R shot 4 | 1000 -> 511              | 490    | 490      |         |
+| 17-13  | No items (`0%` crit)              | plain (`4000` HP, damaged)            | R shot 4 | 3756 -> 3176             | 579    | 579      |         |
+| 17-13b | No items (`0%` crit)              | plain (`4000` HP, damaged)            | R shot 4 | 3123 -> 2311             | 812    | 812      |         |
+| 17-14  | IE                                | plain (`4000` HP, full HP)            | R shot 4 | 4000 -> 3364             | 636    | 636      |         |
+| 17-14b | IE                                | plain (`4000` HP, damaged)            | R shot 4 | 2987 -> 1866             | 1120   | 1120     |         |
+| 17-15  | No items (`0%` crit)              | Randuin (`1350` HP, `75` armor, full) | R shot 4 | (skipped; covered below) |        |          |         |
+| 17-16  | IE                                | Randuin (`1350` HP, `75` armor, full) | R shot 4 | 1350 -> 1096             | 254    | 364      |         |
+| 17-17  | IE                                | Randuin (`4350` HP, full)             | R shot 4 | 4350 -> 4096             | 254    | 364      |         |
+| 17-18  | IE                                | Randuin (`4350` HP, damaged)          | R shot 4 | 3823 -> 3476             | 347    | 496      |         |
+| 17-19  | IE + Shojin 4 + stacked Riftmaker | Randuin (`1350` HP, full)             | R shot 4 | 1350 -> 1026             | 324    | 463      |         |
+| 17-20  | IE + Shojin 4 + stacked Riftmaker | Randuin (`4350` HP, damaged)          | R shot 4 | 3658 -> 3179             | 479    | 685      |         |
+
+#### 17D: Jhin Q (`Dancing Grenade`) - Bounce Kill Amp
+
+| Step  | Attacker items | Target      | Kills before hit | Screen                                               | Last hit | HP lost |
+| ----- | -------------- | ----------- | ---------------- | ---------------------------------------------------- | -------- | ------- |
+| 17-21 | No items       | plain dummy | 0 (direct Q)     | 300                                                  | 300      | 300     |
+| 17-22 | No items       | plain dummy | 2                | 510 (minion 1 = 300, minion 2 = 405)                 | 510      | 510     |
+| 17-23 | Shojin 4       | plain dummy | 3                | 799 (minion 1 = 389, minion 2 = 526, minion 3 = 662) | 799      | 799     |
+
+_Notes: `17-15` was skipped because `17-16` to `17-20` already cover Randuin's `-30%` cut on R shot 4 and `17-12`/`17-13` already cover the non-IE `200%` multiplier. In `17-17` and `17-18`, the original header listed `4000` HP (excluding Randuin's `+350` HP); corrected here to `4350`. Minions in `17D` had `0` resists._
