@@ -1,3 +1,3 @@
 export function useEnableRunePaths() {
-	return useState('enableRunePaths', () => true);
+	return useState('enableRunePaths', () => false);
 }

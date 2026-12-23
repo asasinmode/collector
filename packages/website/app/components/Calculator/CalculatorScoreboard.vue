@@ -389,8 +389,8 @@ onMounted(() => {
 	mirrorLayout.value = localStorage.getItem('lolcalc-mirror-scoreboard-layout') === 'true';
 
 	const savedValue = localStorage.getItem('lolcalc-enable-rune-paths');
-	if (savedValue === 'false') {
-		enableRunePaths.value = false;
+	if (savedValue === 'true') {
+		enableRunePaths.value = true;
 	}
 });
 
