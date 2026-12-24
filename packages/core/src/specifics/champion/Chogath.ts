@@ -110,14 +110,15 @@ export default {
 	},
 	r: {
 		variables: defineChampionVariables<'Chogath', typeof IChogath, 'r'>()({
-			known: {
+			staticKnown: {
 				f3: [],
+			},
+			known: {
 				HealthFromStacks: [],
 				Stacks: [],
 			},
 			calculate(self) {
 				return {
-					f3: { value: 0 },
 					HealthFromStacks: {
 						value: self.stats.value.championPassive.hp ?? 0,
 					},

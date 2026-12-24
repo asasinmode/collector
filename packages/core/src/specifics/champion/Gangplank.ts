@@ -24,18 +24,11 @@ export default {
 	},
 	q: {
 		variables: defineChampionVariables<'Gangplank', typeof IGangplank, 'q'>()({
-			known: {
+			staticKnown: {
 				/* it's present in the ability variables but needs to be here to be used in extracting a stringtable variable */
 				GameModeInteger: [1],
 				f1: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					GameModeInteger: { value: 1 },
-					f1: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 		}),
 	},

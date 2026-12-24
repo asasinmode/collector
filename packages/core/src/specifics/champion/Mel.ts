@@ -16,7 +16,8 @@ export default {
 		};
 	},
 	passive: {
-		variables: defineChampionVariables<'Mel', typeof IMel, 'passive'>()({
+		/* PassiveFlatDamage, PassiveStackDamage, and FlatMinionMod are from R */
+		variables: defineChampionVariables<'Mel', typeof IMel, 'passive', 'PassiveFlatDamage' | 'PassiveStackDamage' | 'FlatMinionMod'>()({
 			meta: {
 				PassiveFlatDamage: {
 					type: VariableType.magic,
@@ -28,8 +29,7 @@ export default {
 					type: VariableType.magic,
 				},
 			},
-			/* minion mod is from R */
-			uninteresting: ['FlatMinionMod' as any, 'PassiveBonusMissiles', 'MaxPassiveBonusMissiles', 'OverwhelmDuration'],
+			uninteresting: ['FlatMinionMod', 'PassiveBonusMissiles', 'MaxPassiveBonusMissiles', 'OverwhelmDuration'],
 		}),
 	},
 	q: {
@@ -110,7 +110,7 @@ export default {
 				Damage: {
 					type: VariableType.magic,
 				},
-				Slow: {
+				AreaSlowAmount: {
 					type: VariableType.affectedBySlowResist,
 				},
 				AreaDamagePerSecond: {

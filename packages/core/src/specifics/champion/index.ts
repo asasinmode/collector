@@ -39,6 +39,7 @@ export { default as Galio } from './Galio.ts';
 export { default as Gangplank } from './Gangplank.ts';
 export { default as Garen } from './Garen.ts';
 export { default as Gnar } from './Gnar.ts';
+export { default as Gragas } from './Gragas.ts';
 export { default as Graves } from './Graves.ts';
 export { default as Gwen } from './Gwen.ts';
 export { default as Hecarim } from './Hecarim.ts';

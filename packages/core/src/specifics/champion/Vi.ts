@@ -47,7 +47,8 @@ export default {
 				return Number.NaN;
 			}
 		},
-		variables: defineChampionVariables<'Vi', typeof IVi, 'w'>()({
+		/* CDReductionOn3Hit is from passive */
+		variables: defineChampionVariables<'Vi', typeof IVi, 'w', 'CDReductionOn3Hit'>()({
 			known: {
 				AdditionalPercentDamage: [],
 				ArmorRemoved: [],
@@ -84,8 +85,7 @@ export default {
 					isCustom: true,
 				},
 			},
-			/* CDReductionOn3Hit is passive var */
-			uninteresting: ['ShredAmount', 'SharedBuffsDuration', 'CDReductionOn3Hit' as any, 'MonsterDamageCap'],
+			uninteresting: ['ShredAmount', 'SharedBuffsDuration', 'CDReductionOn3Hit', 'MonsterDamageCap'],
 		}),
 	},
 	e: {

@@ -166,13 +166,14 @@ export default {
 	},
 	w: {
 		variables: defineChampionVariables<'Bard', typeof IBard, 'w'>()({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				f2: [],
 			},
 			calculate(self) {
 				return {
-					f1: { value: 0 },
 					f2: championAbilityVariableValue('MaxPacks', {
 						abilityKey: 'w',
 						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,

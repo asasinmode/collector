@@ -18,7 +18,8 @@ export default {
 	},
 	passive: {
 		maxStacks: passiveMaxStacks,
-		variables: defineChampionVariables<'Sona', typeof ISona, 'passive'>()({
+		/* TotalStaccatoDamage is from Q, DiminuendoDuration is from W, and TotalTempoMoveSpeedSlow is from E */
+		variables: defineChampionVariables<'Sona', typeof ISona, 'passive', 'TotalStaccatoDamage' | 'TotalTempoMoveSpeedSlow' | 'DiminuendoDuration'>()({
 			known: {
 				'{1705b20f}': [],
 			},
@@ -47,8 +48,7 @@ export default {
 					type: VariableType.affectedByTenacity,
 				},
 			},
-			/* DiminuendoDuration is W var */
-			uninteresting: ['AccelerandoAHPerStack', 'AccelerandoCap', 'AccelerandoUltCDR', 'PowerChordPassiveCountMax', 'DiminuendoDuration' as any],
+			uninteresting: ['AccelerandoAHPerStack', 'AccelerandoCap', 'AccelerandoUltCDR', 'PowerChordPassiveCountMax', 'DiminuendoDuration'],
 		}),
 	},
 	calculateHooks: {

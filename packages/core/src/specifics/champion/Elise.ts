@@ -9,7 +9,8 @@ export default {
 		return {} as never;
 	},
 	passive: {
-		variables: defineChampionVariables<'Elise', typeof IElise, 'passive'>()({
+		/* PassiveTotalDamage, PassiveTotalHealing, and BaseSpiderlingsStored are from R */
+		variables: defineChampionVariables<'Elise', typeof IElise, 'passive', 'PassiveTotalDamage' | 'PassiveTotalHealing' | 'BaseSpiderlingsStored'>()({
 			meta: {
 				PassiveTotalDamage: {
 					type: VariableType.magic,
@@ -18,8 +19,7 @@ export default {
 					type: VariableType.heal,
 				},
 			},
-			/* is an R variable */
-			uninteresting: ['BaseSpiderlingsStored' as any],
+			uninteresting: ['BaseSpiderlingsStored'],
 		}),
 	},
 	r: {

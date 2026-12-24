@@ -2,7 +2,7 @@ import { CHAMPIONS } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
 import type { Ref } from 'vue';
 import { ref } from 'vue';
-import type { IChampionSpecific, TChampionSpecifics } from './champion.ts';
+import type { IChampionSpecific, IChampionSpecificStrict, TChampionSpecifics } from './champion.ts';
 
 export const IMPLEMENTED_CHAMPION_IDS: IChampionId[] = [
 	'Chogath',
@@ -148,8 +148,11 @@ export function hasLoadedChampionSpecific(id: IChampionId | (string & {})): bool
 	return false;
 }
 
-export function getLoadedChampionSpecific<Id extends keyof TChampionSpecifics>(id: Id): TChampionSpecifics[Id] | undefined;
-export function getLoadedChampionSpecific<Id extends IChampionId = IChampionId>(id: Id | (string & {})): IChampionSpecific<Id> | undefined;
+type TLookupOr<Obj, K, Fallback> = K extends keyof Obj ? Obj[K] : Fallback;
+type TChampionSpecificResult<Id extends IChampionId> = [IChampionId] extends [Id] ? IChampionSpecificStrict<Id> : TLookupOr<TChampionSpecifics, Id, IChampionSpecificStrict<Id>>;
+
+export function getLoadedChampionSpecific<Id extends IChampionId>(id: Id): TChampionSpecificResult<Id> | undefined;
+export function getLoadedChampionSpecific(id: string): IChampionSpecificStrict<IChampionId> | undefined;
 export function getLoadedChampionSpecific(id: IChampionId | (string & {})): IChampionSpecific<any> | undefined {
 	if (staleChampionSpecifics?.has(id as IChampionId)) {
 		void loadedChampionSpecificVersion.value;
@@ -162,8 +165,8 @@ export function getLoadedChampionSpecific(id: IChampionId | (string & {})): ICha
 	return undefined;
 }
 
-export function useChampionSpecific<Id extends keyof TChampionSpecifics>(id: Id): Promise<TChampionSpecifics[Id] | undefined>;
-export function useChampionSpecific<Id extends IChampionId = IChampionId>(id: Id | (string & {})): Promise<IChampionSpecific<Id> | undefined>;
+export function useChampionSpecific<Id extends IChampionId>(id: Id): Promise<TChampionSpecificResult<Id> | undefined>;
+export function useChampionSpecific(id: string): Promise<IChampionSpecificStrict<IChampionId> | undefined>;
 export function useChampionSpecific(id: IChampionId | (string & {})): Promise<IChampionSpecific<any> | undefined> {
 	const cacheHit = championSpecificCache.get(id as IChampionId);
 	if (cacheHit) {

@@ -95,7 +95,7 @@ export default {
 				BaseDamage: {
 					type: VariableType.magic,
 				},
-				Duration: {
+				RootDuration: {
 					type: VariableType.affectedByTenacity,
 				},
 				TotalDamage: {

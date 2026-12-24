@@ -6,7 +6,8 @@ import { defineChampionVariables } from './shared.ts';
 
 export default {
 	passive: {
-		variables: defineChampionVariables<'Illaoi', typeof IIllaoi, 'passive'>()({
+		/* TentacleDamageTotal is from Q */
+		variables: defineChampionVariables<'Illaoi', typeof IIllaoi, 'passive', 'TentacleDamageTotal'>()({
 			known: {
 				HealOnHit: [],
 			},

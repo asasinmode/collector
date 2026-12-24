@@ -189,5 +189,5 @@ export function enumConfigEl<T extends IGameAbilityId>(
 }
 
 type TupleKeys<T extends readonly unknown[]> = Exclude<keyof T, keyof any[]>;
-type TupleIndexes<T extends readonly unknown[]> = TupleKeys<T> extends `${infer N extends number}` ? N : never;
+type TupleIndexes<T extends readonly unknown[]> = number extends T['length'] ? number : TupleKeys<T> extends `${infer N extends number}` ? N : never;
 type DataKeys<T> = T extends any[] ? TupleIndexes<T> : keyof T;

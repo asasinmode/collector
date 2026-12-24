@@ -1,10 +1,10 @@
 import assert from 'node:assert';
 import test from 'node:test';
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { specificKnownVariables } from '@lolcalc/core/specifics/index.ts';
+import { calculateDynamicVariables, defineVariables, specificKnownVariables } from '@lolcalc/core/specifics/index.ts';
 import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item.ts';
 import type { IReplaceGameVariablesRV } from '@lolcalc/core/variables/game.ts';
-import { replaceGameVariables } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue, itemVariableValue, replaceGameVariables } from '@lolcalc/core/variables/game.ts';
 import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable.ts';
 import type { TText } from '@lolcalc/data';
 import { ITEMS_BY_NAME, TEXT } from '@lolcalc/data';
@@ -237,6 +237,104 @@ test('extended equals', async (t) => {
 		const senna = await setupDamageSource(fixture, 'Senna');
 		const sennaPassive = extendedChampionAbilityDescription(senna, 'tooltip', 'r');
 		assertMetaSuffix('TotalShield', "<const>120</const> <scaleap>+ 50%%i:scaleap%</scaleap> <font color='#0bf7de'>+ 150%%i:sennaScalingIcon%</font>", sennaPassive);
+	});
+});
+
+test('case-insensitive meta and uninteresting lookups', () => {
+	const itemResult = itemVariableValue('TestValue', {
+		item: { id: '0', name: 'Synthetic', dataValues: { TestValue: 5 } } as any,
+		dynamicVariables: {
+			meta: { testvalue: { displayedName: 'Renamed' } },
+			uninteresting: ['testvalue'],
+		},
+	});
+	assert.strictEqual(itemResult.meta?.displayedName, 'Renamed');
+	assert.strictEqual(itemResult.isDynamic, true);
+	assert.strictEqual(itemResult.isUninteresting, true);
+
+	const otherVariant = {
+		objectName: 'TestOtherSpell',
+		dataValues: { CrossVar: [0, 3] },
+	} as any;
+	const baseVariant = {
+		objectName: 'TestMainSpell',
+		dataValues: { DirectVar: [0, 7] },
+	} as any;
+	const champResult = championAbilityVariableValue('directvar', {
+		abilityKey: 'q',
+		abilityVariant: baseVariant,
+		dynamicVariables: {
+			meta: { DirectVar: { displayedName: 'DirectRenamed' } },
+			uninteresting: ['DirectVar'],
+		},
+	});
+	assert.strictEqual(champResult.meta?.displayedName, 'DirectRenamed');
+	assert.strictEqual(champResult.isUninteresting, true);
+
+	const crossResult = championAbilityVariableValue('spell.TestOtherSpell:crossvar', {
+		abilityKey: 'q',
+		abilityVariant: baseVariant,
+		allAbilitiesVariants: [
+			[baseVariant, 'q', 0],
+			[otherVariant, 'r', 0],
+		],
+		dynamicVariables: {
+			meta: { 'TestOtherSpell:CrossVar': { displayedName: 'CrossRenamed' } },
+			uninteresting: ['TestOtherSpell:CrossVar'],
+		},
+	});
+	assert.strictEqual(crossResult.meta?.displayedName, 'CrossRenamed');
+	assert.strictEqual(crossResult.isUninteresting, true);
+});
+
+test('defineVariables staticKnown merging, defaults, and mutation safety', () => {
+	const staticOnly = defineVariables({
+		staticKnown: {
+			Empty: [],
+			Constant: [42],
+			lolcalcChampRange: [0.1, 0.08],
+		},
+	});
+	assert.deepStrictEqual(Object.keys(staticOnly.known ?? {}), ['Empty', 'Constant', 'lolcalcChampRange']);
+	assert.deepStrictEqual(specificKnownVariables(staticOnly)?.values, {
+		Empty: { value: 0 },
+		Constant: { value: 42 },
+		lolcalcChampRange: { value: [0.1, 0.08] },
+	});
+
+	const dummySource = {} as DamageSource;
+	const firstStatic = calculateDynamicVariables(dummySource, undefined, staticOnly);
+	assert.deepStrictEqual(firstStatic?.values, {
+		Empty: { value: 0 },
+		Constant: { value: 42 },
+		lolcalcChampRange: { value: [0.1, 0.08] },
+	});
+
+	/* mutating returned entries or arrays must not corrupt subsequent calls */
+	(firstStatic!.values!.Constant as any).value = 999;
+	((firstStatic!.values!.lolcalcChampRange as any).value as number[])[0] = 999;
+
+	const secondStatic = calculateDynamicVariables(dummySource, undefined, staticOnly);
+	assert.deepStrictEqual(secondStatic?.values, {
+		Empty: { value: 0 },
+		Constant: { value: 42 },
+		lolcalcChampRange: { value: [0.1, 0.08] },
+	});
+
+	const combined = defineVariables({
+		staticKnown: { StaticVal: [7], Overridden: [1] },
+		known: { DynamicVal: [] },
+		calculate() {
+			return {
+				DynamicVal: { value: 12 },
+			};
+		},
+	});
+	assert.deepStrictEqual(Object.keys(combined.known ?? {}), ['StaticVal', 'Overridden', 'DynamicVal']);
+	assert.deepStrictEqual(calculateDynamicVariables(dummySource, undefined, combined)?.values, {
+		StaticVal: { value: 7 },
+		Overridden: { value: 1 },
+		DynamicVal: { value: 12 },
 	});
 });
 

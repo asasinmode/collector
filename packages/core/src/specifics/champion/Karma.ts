@@ -8,15 +8,8 @@ export default {
 		return {} as never;
 	},
 	variables: defineChampionVariables<'Karma', typeof IKarma>()({
-		known: {
+		staticKnown: {
 			IsEmpowered: [0, 1],
-		},
-		calculate() {
-			return {
-				IsEmpowered: {
-					value: 0,
-				},
-			};
 		},
 	}),
 	passive: {

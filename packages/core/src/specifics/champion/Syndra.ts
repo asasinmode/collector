@@ -39,18 +39,19 @@ export default {
 		}),
 	},
 	q: {
-		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'q'>()({
+		/* Q1UpgradeThreshold is from passive */
+		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'q', 'Q1UpgradeThreshold'>()({
 			meta: {
 				TotalDamage: {
 					type: VariableType.magic,
 				},
 			},
-			/* `Q1UpgradeThreshold` is from passive */
-			uninteresting: ['SphereDuration', 'Q1UpgradeThreshold' as any, 'Upgrade1MaxAmmo'],
+			uninteresting: ['SphereDuration', 'Q1UpgradeThreshold', 'Upgrade1MaxAmmo'],
 		}),
 	},
 	w: {
-		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'w'>()({
+		/* WUpgradeThreshold is from passive */
+		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'w', 'WUpgradeThreshold'>()({
 			known: {
 				f2: [],
 				f3: [0, 1],
@@ -118,12 +119,12 @@ export default {
 					displayedName: 'BonusTruePercent',
 				},
 			},
-			/* `WUpgradeThreshold` is from passive */
-			uninteresting: ['WUpgradeThreshold' as any],
+			uninteresting: ['WUpgradeThreshold'],
 		}),
 	},
 	e: {
-		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'e'>()({
+		/* EUpgradeThreshold is from passive */
+		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'e', 'EUpgradeThreshold'>()({
 			meta: {
 				TotalDamage: {
 					type: VariableType.magic,
@@ -138,12 +139,12 @@ export default {
 					type: VariableType.affectedByTenacity,
 				},
 			},
-			/* `EUpgradeThreshold` is from passive */
-			uninteresting: ['EUpgradeThreshold' as any],
+			uninteresting: ['EUpgradeThreshold'],
 		}),
 	},
 	r: {
-		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'r'>()({
+		/* RUpgradeThreshold is from passive */
+		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'r', 'RUpgradeThreshold'>()({
 			known: {
 				ExecutesBelowHP: [],
 			},
@@ -178,8 +179,7 @@ export default {
 					isCustom: true,
 				},
 			},
-			/* RUpgradeThreshold is from passive */
-			uninteresting: ['QHastePerRank', 'RUpgradeThreshold' as any, 'UpgradeExecuteThreshold'],
+			uninteresting: ['QHastePerRank', 'RUpgradeThreshold', 'UpgradeExecuteThreshold'],
 		}),
 	},
 	calculateHooks: {

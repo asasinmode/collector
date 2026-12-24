@@ -1,6 +1,5 @@
 {
 	"compilerOptions": {
-		"composite": true,
 		"target": "esnext",
 		"lib": ["ESNext", "DOM", "DOM.Iterable"],
 		"rootDir": ".",

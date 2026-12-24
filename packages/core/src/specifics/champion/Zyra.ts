@@ -10,7 +10,7 @@ export default {
 				PlantDamage: {
 					type: VariableType.magic,
 				},
-				MonsterMod: {
+				monstermod: {
 					type: VariableType.magic,
 				},
 			},

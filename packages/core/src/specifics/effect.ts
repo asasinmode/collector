@@ -77,19 +77,9 @@ export const EFFECT_SPECIFICS = {
 			return [clamp(0, data?.[0] ?? 0, 1)];
 		},
 		variables: defineVariables({
-			known: {
-				Slow: [],
-				SlowDuration: [],
-			},
-			calculate() {
-				return {
-					Slow: {
-						value: (EFFECTS as TEffects).summonerExhaust.dataValues.Slow[1],
-					},
-					SlowDuration: {
-						value: (EFFECTS as TEffects).summonerExhaust.dataValues.DebuffDuration[1]!,
-					},
-				};
+			staticKnown: {
+				Slow: [(EFFECTS as TEffects).summonerExhaust.dataValues.Slow[1]],
+				SlowDuration: [(EFFECTS as TEffects).summonerExhaust.dataValues.DebuffDuration[1]!],
 			},
 			meta: {
 				Slow: {
@@ -2147,7 +2137,7 @@ export function defaultEffectIsActive(data: (number | undefined)[]): number | bo
 }
 
 function simpleSlowEffectVariables(effectVarsKey: keyof IStatsCalculationEffectVars): ISpecificVariablesTyped<never> {
-	return defineVariables<never>({
+	return defineVariables({
 		known: {
 			Slow: [],
 		},

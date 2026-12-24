@@ -10,9 +10,6 @@ export default {
 				HeadShotBonusDamage: {
 					type: VariableType.physical,
 				},
-				HeadshotBonusDamage: {
-					type: VariableType.physical,
-				},
 				HeadShotMinionBonusDamage: {
 					type: VariableType.physical,
 				},
@@ -38,7 +35,7 @@ export default {
 				RootDuration: {
 					type: VariableType.affectedByTenacity,
 				},
-				HeadshotBonusDamage: {
+				HeadShotBonusDamage: {
 					type: VariableType.physical,
 				},
 			},

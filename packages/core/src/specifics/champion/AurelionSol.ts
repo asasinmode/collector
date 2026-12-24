@@ -122,13 +122,8 @@ export default {
 	},
 	r: {
 		variables: defineChampionVariables<'AurelionSol', typeof IAurelionSol, 'r'>()({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 		}),
 	},

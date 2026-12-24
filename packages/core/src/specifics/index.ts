@@ -7,11 +7,10 @@ import { calculateModifiedDamage } from '../calculate/damage.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource } from '../DamageSource';
 import type { IChampionAbilityId, IDragonAbilityId, IEffectAbilityId, IGameAbilityId, IItemAbilityId } from '../GameAbilityId';
 import type { IDynamicVariables, IGameVariableType, IGameVariableValueParameters, IVariableMeta } from '../variables/game.ts';
-import type { IChampionInternalDataMap, TChampionSpecifics } from './champion';
+import type { IChampionAbilityVariantSpecific, IChampionInternalDataMap } from './champion';
 import type { TDragonSpecifics } from './dragon.ts';
-import type { EFFECT_SPECIFICS, IEffectSpecific, TEffectSpecifics } from './effect';
+import type { IEffectSpecific, TEffectSpecifics } from './effect';
 import type { TItemSpecifics } from './item';
-import type { ITEM_SPECIFICS } from './item.ts';
 
 export const HOOK_PRIORITIES = {
 	preItemTotal: {
@@ -97,41 +96,41 @@ export const HOOK_PRIORITIES = {
 	},
 } satisfies Partial<Record<keyof ICalculateChampionStatsHookSource, Partial<Record<IChampionId | (string & {}), number>>>>;
 
+type TLookup<Obj, K> = K extends keyof Obj ? Obj[K] : never;
+type TExtractSetupData<Specific> = Specific extends { setupData: (...args: any) => any } ? UnwrapPromise<ReturnType<Specific['setupData']>> : never;
+type TExtractEffectData<Specific> = Specific extends IEffectSpecific<infer U> ? U : never;
+
 export type IGameAbilitySpecific<T extends IGameAbilityId> = T extends IChampionAbilityId
-	? T['id'] extends keyof TChampionSpecifics
-		? TChampionSpecifics[T['id']]
-		: never
+	? IChampionAbilityVariantSpecific<T['id']>
 	: T extends IEffectAbilityId
-		? T['id'] extends keyof TEffectSpecifics
-			? TEffectSpecifics[T['id']]
-			: never
+		? TLookup<TEffectSpecifics, T['id']>
 		: T extends IDragonAbilityId
-			? T['id'] extends keyof TDragonSpecifics
-				? T['subtype'] extends keyof TDragonSpecifics[T['id']]
-					? TDragonSpecifics[T['id']][T['subtype']]
-					: never
-				: never
+			? TLookup<TLookup<TDragonSpecifics, T['id']>, T['subtype']>
 			: T extends IItemAbilityId
-				? T['id'] extends keyof TItemSpecifics
-					? TItemSpecifics[T['id']]
-					: never
+				? TLookup<TItemSpecifics, T['id']>
 				: never;
 
-export type IGameAbilityData<T extends IGameAbilityId, Specific = IGameAbilitySpecific<T>> = Specific extends { setupData: (...args: any) => any } ? UnwrapPromise<ReturnType<Specific['setupData']>> : never;
+export type IGameAbilityData<T extends IGameAbilityId> = T extends IChampionAbilityId
+	? IInternalDataOf<T['id']>
+	: T extends IEffectAbilityId
+		? IEffectDataOf<T['id']>
+		: T extends IDragonAbilityId
+			? IInternalDragonDataOf<T['id'], T['subtype']>
+			: T extends IItemAbilityId
+				? IInternalItemDataById<T['id']>
+				: never;
 
 type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
 
-export type IInternalDataOf<Id extends IChampionId> = Id extends keyof IChampionInternalDataMap ? IChampionInternalDataMap[Id] : never;
+export type IInternalDataOf<Id extends IChampionId> = TLookup<IChampionInternalDataMap, Id>;
 
-export type IInternalItemDataOf<K extends keyof TItemNameToId> = K extends any ? IGameAbilityData<any, (typeof ITEM_SPECIFICS)[TItemNameToId[K] & keyof typeof ITEM_SPECIFICS]> : never;
+type IInternalItemDataById<Id extends string> = TExtractSetupData<TLookup<TItemSpecifics, Id>>;
 
-export type IEffectDataOf<T extends EffectObjectName> = T extends keyof typeof EFFECT_SPECIFICS ? ((typeof EFFECT_SPECIFICS)[T] extends IEffectSpecific<infer U> ? U : never) : never;
+export type IInternalItemDataOf<K extends keyof TItemNameToId> = K extends any ? IInternalItemDataById<TItemNameToId[K]> : never;
 
-export type IInternalDragonDataOf<Dragon extends IDragonName, Subtype extends 'stack' | 'soul'> = Dragon extends keyof TDragonSpecifics
-	? Subtype extends keyof TDragonSpecifics[Dragon]
-		? IGameAbilityData<any, TDragonSpecifics[Dragon][Subtype]>
-		: never
-	: never;
+export type IEffectDataOf<T extends EffectObjectName> = [EffectObjectName] extends [T] ? (number | undefined)[] : TExtractEffectData<TLookup<TEffectSpecifics, T>>;
+
+export type IInternalDragonDataOf<Dragon extends IDragonName, Subtype extends 'stack' | 'soul'> = TExtractSetupData<TLookup<TLookup<TDragonSpecifics, Dragon>, Subtype>>;
 
 export interface ICalculatesFromPart {
 	stat?: 'const' | 'level' | Exclude<IChampionStatName, 'slowResist'>;
@@ -176,7 +175,14 @@ export interface IVariableValueResult<T = IConcreteVariableValue | [IConcreteVar
 
 export type IConcreteVariableValue = string | number;
 
-type IVariableCalculateResult = IVariableValueResult | [IVariableValueResult, IVariableValueResult];
+export type IVariableCalculateResult = IVariableValueResult | [IVariableValueResult, IVariableValueResult];
+
+type IVariableInputValueResult = Omit<IVariableValueResult, 'value' | 'calculatesFrom'> & {
+	value?: IConcreteVariableValue | readonly [IConcreteVariableValue | undefined, IConcreteVariableValue | undefined];
+	calculatesFrom?: readonly ICalculatesFromPart[];
+};
+
+export type IVariableCalculateInputResult = IVariableInputValueResult | readonly [IVariableInputValueResult, IVariableInputValueResult];
 
 /** the related calculations and meta of a game specific's (item/champion/rune/...) variables */
 export interface ISpecificVariables {
@@ -198,6 +204,11 @@ export interface ISpecificVariables {
 	 * if variable is named `lolcalcChampRange`, value will be `[value[0] ?? 0, value[1] ?? 0]` so it's detected as a melee/ranged variable in `replaceGameVariables`
 	 */
 	default?: Record<string, Pick<IVariableValueResult, 'value'>>;
+	/**
+	 * defaults generated strictly from `staticKnown` (variables without a `calculate` callback)
+	 * cloned and merged underneath `calculate()` results in `calculateDynamicVariables`
+	 */
+	staticDefault?: Record<string, Pick<IVariableValueResult, 'value'>>;
 	/**
 	 * calculate any dynamic variables used in the ability's description
 	 *
@@ -228,44 +239,79 @@ export interface ISpecificVariablesTyped<DetectedVariables extends string = stri
 	readonly __types?: (detected: DetectedVariables, id: Id, variableType: VariableType) => void;
 }
 
-export type ISpecificVariablesInput<DetectedVariables extends string = string, KnownKeys extends string = never, Id extends IChampionId | undefined = undefined, VariableType extends IGameVariableType = IGameVariableType> = {
+export type ISpecificVariablesInput<
+	DetectedVariables extends string = string,
+	KnownKeys extends string = never,
+	StaticKnownKeys extends string = never,
+	CalcReturn extends Record<string, IVariableCalculateInputResult> = Record<never, IVariableCalculateInputResult>,
+	Id extends IChampionId | undefined = undefined,
+	VariableType extends IGameVariableType = IGameVariableType,
+> = {
 	known?: Record<KnownKeys, (number | string | undefined)[]> & Partial<Record<NoInfer<DetectedVariables>, (number | string | undefined)[]>>;
+	staticKnown?: Record<StaticKnownKeys, (number | string | undefined)[]>;
 	calculate?: (
 		self: DamageSource<NoInfer<Id>>,
 		damageTarget?: DamageSource,
-	) => Partial<Record<NoInfer<DetectedVariables>, IVariableCalculateResult>> & Record<Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>, IVariableCalculateResult>;
-	meta?: Partial<Record<NoInfer<DetectedVariables> | NoInfer<KnownKeys> | (string & {}), IVariableMeta<IGameVariableValueParameters[NoInfer<VariableType>]>>>;
-	// TODO 'cooldown' to be resolved in the future
-	uninteresting?: (NoInfer<DetectedVariables> | NoInfer<KnownKeys> | 'Cooldown')[];
+	) => CalcReturn &
+		Partial<Record<NoInfer<DetectedVariables>, IVariableCalculateInputResult>> &
+		Record<Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>, IVariableCalculateInputResult> & {
+			[K in Exclude<keyof NoInfer<CalcReturn>, NoInfer<DetectedVariables> | NoInfer<KnownKeys>>]: never;
+		};
+	meta?: Partial<Record<NoInfer<DetectedVariables> | NoInfer<KnownKeys> | NoInfer<StaticKnownKeys>, IVariableMeta<IGameVariableValueParameters[NoInfer<VariableType>]>>>;
+	// TODO 'Cooldown' to be resolved in the future
+	uninteresting?: (NoInfer<DetectedVariables> | NoInfer<KnownKeys> | NoInfer<StaticKnownKeys> | 'Cooldown')[];
 } & ([Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>] extends [never] ? unknown : { calculate: object });
 
-export function defineVariables<DetectedVariables extends string = string, Id extends IChampionId | undefined = undefined, U extends IGameVariableType = IGameVariableType, KnownKeys extends string = never>(
-	config: ISpecificVariablesInput<DetectedVariables, KnownKeys, Id, U>,
-): ISpecificVariablesTyped<DetectedVariables, Id, U> {
+function buildVariableDefaults(entries: Record<string, (number | string | undefined)[]>): Record<string, Pick<IVariableValueResult, 'value'>> {
+	return Object.fromEntries(
+		Object.entries(entries).map(([key, value]) => [
+			key,
+			{
+				value: key === 'lolcalcChampRange' ? [(value as number[])[0] ?? 0, (value as number[])[1] ?? 0] : ((value as (string | number)[])[0] ?? 0),
+			},
+		]),
+	);
+}
+
+export function defineVariables<
+	DetectedVariables extends string = string,
+	Id extends IChampionId | undefined = undefined,
+	U extends IGameVariableType = IGameVariableType,
+	KnownKeys extends string = never,
+	StaticKnownKeys extends string = never,
+	const CalcReturn extends Record<string, IVariableCalculateInputResult> = Record<never, IVariableCalculateInputResult>,
+>(config: ISpecificVariablesInput<DetectedVariables, KnownKeys, StaticKnownKeys, CalcReturn, Id, U>): ISpecificVariablesTyped<DetectedVariables, Id, U> {
+	const mergedKnown = config.staticKnown || config.known ? { ...config.staticKnown, ...config.known } : undefined;
 	return Object.assign(config as ISpecificVariablesTyped<DetectedVariables, Id, U>, {
-		default:
-			config.known &&
-			Object.fromEntries(
-				Object.entries(config.known).map(([key, value]) => {
-					return [
-						key,
-						{
-							value: key === 'lolcalcChampRange' ? [(value as number[])[0] ?? 0, (value as number[])[1] ?? 0] : ((value as (string | number)[])[0] ?? 0),
-						},
-					];
-				}),
-			),
+		known: mergedKnown as Record<string, (number | string)[]> | undefined,
+		default: mergedKnown && buildVariableDefaults(mergedKnown),
+		staticDefault: config.staticKnown && buildVariableDefaults(config.staticKnown),
 	});
 }
 
 export function calculateDynamicVariables(self: DamageSource, damageTarget?: DamageSource, config?: ISpecificVariables): IDynamicVariables | undefined {
-	return (
-		config && {
-			values: config.calculate?.(self, damageTarget),
-			meta: config.meta,
-			uninteresting: config.uninteresting,
+	if (!config) {
+		return undefined;
+	}
+	const calculated = config.calculate?.(self, damageTarget);
+	let values: IDynamicVariables['values'];
+	if (config.staticDefault) {
+		values = {};
+		for (const key in config.staticDefault) {
+			const entry = config.staticDefault[key]!;
+			values[key] = { value: Array.isArray(entry.value) ? [...entry.value] : entry.value };
 		}
-	);
+		if (calculated) {
+			Object.assign(values, calculated);
+		}
+	} else {
+		values = calculated;
+	}
+	return {
+		values,
+		meta: config.meta,
+		uninteresting: config.uninteresting,
+	};
 }
 
 /* `known` array values are used during `updateData` to find all used stringtable variables, while here they have to be resolved so that they can be used for descriptions without underlying damage source, like champion's ability effect */

@@ -6,12 +6,10 @@ import { gameAbilityImage } from '@lolcalc/core/misc';
 import { specificKnownVariables } from '@lolcalc/core/specifics';
 import type { IChampionSpecific } from '@lolcalc/core/specifics/champion';
 import { useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
-import type { IHypotheticalDragonSpecifics } from '@lolcalc/core/specifics/dragon';
-import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon';
+import { getDragonSpecific } from '@lolcalc/core/specifics/dragon';
 import type { IEffectSpecific } from '@lolcalc/core/specifics/effect';
 import { EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect';
-import type { IHypotheticalItemSpecifics } from '@lolcalc/core/specifics/item';
-import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item';
+import { getItemSpecific } from '@lolcalc/core/specifics/item';
 import { ITEMS, useChampion } from '@lolcalc/data';
 import type { IChampion } from '@lolcalc/data/types';
 import { AbilityType } from '@lolcalc/shared';
@@ -81,13 +79,13 @@ const sourceAbilityDescription = computed<IComputedAbilityDescription | ICompute
 
 	if (type === AbilityType.dragon) {
 		return computeDragonAbilityDescription(id, sourceAbilityId.value.subtype, props.damageSource, false, {
-			overrideVariables: specificKnownVariables((DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[id]?.[sourceAbilityId.value.subtype]?.variables),
+			overrideVariables: specificKnownVariables(getDragonSpecific(id)?.[sourceAbilityId.value.subtype]?.variables),
 		});
 	}
 
 	const item = ITEMS[id]!;
 	return computeItemDescription(item, props.damageSource, {
-		overrideVariables: specificKnownVariables((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[id as keyof IHypotheticalItemSpecifics]?.variables),
+		overrideVariables: specificKnownVariables(getItemSpecific(id)?.variables),
 	});
 });
 

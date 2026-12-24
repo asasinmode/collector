@@ -32,15 +32,15 @@ export default {
 	},
 	passive: {
 		variables: defineChampionVariables<'Draven', typeof IDraven, 'passive'>()({
-			known: {
+			staticKnown: {
 				DravenPassiveGoldEarned: [],
 				DravenPassiveHighestBounty: [],
+			},
+			known: {
 				Stacks: [],
 			},
 			calculate(self) {
 				return {
-					DravenPassiveGoldEarned: { value: 0 },
-					DravenPassiveHighestBounty: { value: 0 },
 					Stacks: {
 						value: self.internalData.value.passiveStacks,
 					},
@@ -103,13 +103,14 @@ export default {
 	},
 	r: {
 		variables: defineChampionVariables<'Draven', typeof IDraven, 'r'>()({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				'{577427b5}': [],
 			},
 			calculate(self) {
 				return {
-					f1: { value: 0 },
 					'{577427b5}': { value: self.internalData.value.passiveStacks },
 				};
 			},

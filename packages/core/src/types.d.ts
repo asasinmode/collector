@@ -4,7 +4,8 @@ import type { IChampionAbilityKey } from '@lolcalc/shared';
 export type DetectItemVariables<T> =
 	| (T extends { dataValues: object } ? keyof T['dataValues'] & string : never)
 	| (T extends { stringCalculations: object } ? keyof T['stringCalculations'] & string : never)
-	| (T extends { itemCalculations: object } ? keyof T['itemCalculations'] & string : never);
+	| (T extends { itemCalculations: object } ? keyof T['itemCalculations'] & string : never)
+	| (T extends { effectAmount: readonly unknown[] } ? IEffectAmountKeyMap[keyof IEffectAmountKeyMap] : never);
 
 /** creates a union of all variable properties detected on a champion */
 export type DetectChampionVariables<T, AbilityKey extends IChampionAbilityKey = IChampionAbilityKey, U = T['abilities'][AbilityKey]['variants'][number]> =

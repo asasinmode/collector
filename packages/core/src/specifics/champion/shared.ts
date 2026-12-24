@@ -6,13 +6,15 @@ import { CONSTS } from '@lolcalc/data';
 import type { IChampionId } from '@lolcalc/data/types';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
 import type { DetectChampionVariables } from '../../types.ts';
-import type { ICalculatesFromPart, ISpecificVariables, ISpecificVariablesInput } from '../index.ts';
+import type { ICalculatesFromPart, ISpecificVariables, ISpecificVariablesInput, IVariableCalculateInputResult } from '../index.ts';
 import { defineVariables } from '../index.ts';
 
 /** wrapper around `defineVariables` for types on champion specific's variables */
-export function defineChampionVariables<Id extends IChampionId, T = never, AbilityKey extends IChampionAbilityKey = IChampionAbilityKey, DetectedVariables extends string = DetectChampionVariables<T, AbilityKey>>() {
-	return function <KnownKeys extends string = never>(config: ISpecificVariablesInput<DetectedVariables, KnownKeys, Id, 'championAbility'>): ISpecificVariables {
-		return defineVariables<DetectedVariables, Id, 'championAbility', KnownKeys>(config);
+export function defineChampionVariables<Id extends IChampionId, T = never, AbilityKey extends IChampionAbilityKey = IChampionAbilityKey, ExtraDetected extends string = never>() {
+	return function <KnownKeys extends string = never, StaticKnownKeys extends string = never, const CalcReturn extends Record<string, IVariableCalculateInputResult> = Record<never, IVariableCalculateInputResult>>(
+		config: ISpecificVariablesInput<DetectChampionVariables<T, AbilityKey> | ExtraDetected, KnownKeys, StaticKnownKeys, CalcReturn, Id, 'championAbility'>,
+	): ISpecificVariables {
+		return defineVariables<DetectChampionVariables<T, AbilityKey> | ExtraDetected, Id, 'championAbility', KnownKeys, StaticKnownKeys, CalcReturn>(config);
 	};
 }
 

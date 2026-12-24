@@ -39,7 +39,8 @@ export default {
 		}),
 	},
 	w: {
-		variables: defineChampionVariables<'Yunara', typeof IYunara, 'w'>()({
+		/* Calc_RW_Damage, Calc_RW_Slow_Amount, and RW_Slow_Duration are from R */
+		variables: defineChampionVariables<'Yunara', typeof IYunara, 'w', 'Calc_RW_Damage' | 'Calc_RW_Slow_Amount' | 'RW_Slow_Duration'>()({
 			known: {
 				'f3.0': [],
 			},

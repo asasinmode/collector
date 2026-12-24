@@ -27,7 +27,8 @@ export default {
 	},
 	passive: {
 		maxStacks: passiveMaxStacks,
-		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'passive'>()({
+		/* Effect2Amount and Effect6Amount are from other spells */
+		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'passive', 'Effect2Amount' | 'Effect6Amount'>()({
 			known: {
 				'f1.1': [0],
 				'f2.1': [0],
@@ -107,8 +108,7 @@ export default {
 					type: VariableType.magic,
 				},
 			},
-			/* effect 2 and 6 amounts come from other spells */
-			uninteresting: ['PDuration', 'PDamageCap', 'PMaxStacks', 'PAllyStacks', 'Effect2Amount' as any, 'Effect6Amount' as any],
+			uninteresting: ['PDuration', 'PDamageCap', 'PMaxStacks', 'PAllyStacks', 'Effect2Amount', 'Effect6Amount'],
 		}),
 	},
 	q: {
@@ -139,7 +139,8 @@ export default {
 		}),
 	},
 	w: {
-		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'w'>()({
+		/* PDuration is from passive */
+		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'w', 'PDuration'>()({
 			known: {
 				'f2.1': [0],
 			},
@@ -158,8 +159,7 @@ export default {
 					type: VariableType.magic,
 				},
 			},
-			/* `PDuration` comes from passive */
-			uninteresting: ['Effect2Amount', 'Effect4Amount', 'Effect3Amount', 'Effect5Amount', 'PDuration' as any],
+			uninteresting: ['Effect2Amount', 'Effect4Amount', 'Effect3Amount', 'Effect5Amount', 'PDuration'],
 		}),
 	},
 	e: {
@@ -187,7 +187,7 @@ export default {
 				};
 			},
 			meta: {
-				TotalMoveSpeed: {
+				TotalMovespeed: {
 					extendedEquals(variableValueParams) {
 						const mult = championAbilityVariableValue('Effect1Amount', variableValueParams);
 						if (typeof mult.value === 'number') {

@@ -8,13 +8,8 @@ export const MISC_SPECIFICS = {
 	roleQuests: {
 		top: {
 			variables: defineVariables({
-				known: {
-					f1: [],
-				},
-				calculate() {
-					return {
-						f1: { value: (MISC as TMiscData).roleQuests.top.dataValues.ChannelDuration },
-					};
+				staticKnown: {
+					f1: [(MISC as TMiscData).roleQuests.top.dataValues.ChannelDuration],
 				},
 			}),
 		},

@@ -13,7 +13,8 @@ export default {
 		};
 	},
 	q: {
-		variables: defineChampionVariables<'Anivia', typeof IAnivia, 'q'>()({
+		/* SlowAmount is from R */
+		variables: defineChampionVariables<'Anivia', typeof IAnivia, 'q', 'SlowAmount'>()({
 			meta: {
 				TotalPassthroughDamage: {
 					type: VariableType.magic,

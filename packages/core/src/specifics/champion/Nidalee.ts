@@ -27,7 +27,8 @@ export default {
 			/* game doesn't show it, maybe a leftover from some previous patch */
 			abilityVariant.tooltipExtended = undefined;
 		},
-		variables: defineChampionVariables<'Nidalee', typeof INidalee, 'passive'>()({
+		/* PassivePercentMS is from R */
+		variables: defineChampionVariables<'Nidalee', typeof INidalee, 'passive', 'PassivePercentMS'>()({
 			known: {
 				/* awkward because it has to be custom and is present in the description so hardcode the value here so it's shown in the results (which don't fully calculate the vars) */
 				HuntingPercentMS: [30],
@@ -46,8 +47,7 @@ export default {
 					HuntingPercentMS: msVariable,
 				};
 			},
-			/* PassivePercentMS is an R variable */
-			uninteresting: ['PassivePercentMS' as any, 'HuntingPercentMS'],
+			uninteresting: ['PassivePercentMS', 'HuntingPercentMS'],
 		}),
 	},
 	w: {

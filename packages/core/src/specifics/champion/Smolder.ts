@@ -45,7 +45,8 @@ export default {
 		}),
 	},
 	q: {
-		variables: defineChampionVariables<'Smolder', typeof ISmolder, 'q'>()({
+		/* Passive_QDamageIncrease is from passive */
+		variables: defineChampionVariables<'Smolder', typeof ISmolder, 'q', 'Passive_QDamageIncrease'>()({
 			meta: {
 				TotalDamage: {
 					type: VariableType.physical,

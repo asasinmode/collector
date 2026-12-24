@@ -40,7 +40,8 @@ export default {
 		}),
 	},
 	q: {
-		variables: defineChampionVariables<'Jayce', typeof IJayce, 'q'>()({
+		/* variant-disambiguated Q keys referenced by championAbilityVariableValue fallbackDynamicVName */
+		variables: defineChampionVariables<'Jayce', typeof IJayce, 'q', 'JayceToTheSkies:Damage' | 'JayceShockBlast:Damage' | 'JayceShockBlast:EmpoweredDamage'>()({
 			meta: {
 				'JayceToTheSkies:Damage': {
 					type: VariableType.physical,

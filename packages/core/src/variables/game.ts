@@ -144,6 +144,36 @@ function getLowercaseKeyMap(obj: Record<string, any>): Map<string, string> {
 }
 
 type IAbilityLevelVars = NonNullable<IChampionAbilityVariant['abilityLevelVars']>;
+function getVariableMeta(meta: IDynamicVariables['meta'], key: string): IVariableMeta | undefined {
+	if (!meta) {
+		return undefined;
+	}
+	const exact = meta[key];
+	if (exact !== undefined) {
+		return exact;
+	}
+	const matchedKey = getLowercaseKeyMap(meta).get(key.toLowerCase());
+	return matchedKey !== undefined ? meta[matchedKey] : undefined;
+}
+
+const lowercaseUninterestingSetCache = new WeakMap<string[], Set<string>>();
+
+function getLowercaseUninterestingSet(uninteresting: string[]): Set<string> {
+	let set = lowercaseUninterestingSetCache.get(uninteresting);
+	if (!set) {
+		set = new Set();
+		for (let i = 0; i < uninteresting.length; i++) {
+			set.add(uninteresting[i]!.toLowerCase());
+		}
+		lowercaseUninterestingSetCache.set(uninteresting, set);
+	}
+	return set;
+}
+
+function isVariableUninteresting(uninteresting: string[] | undefined, key: string): boolean | undefined {
+	return uninteresting && (uninteresting.includes(key) || getLowercaseUninterestingSet(uninteresting).has(key.toLowerCase()));
+}
+
 const abilityLevelVarsMapCache = new WeakMap<IAbilityLevelVars, Map<string, IAbilityLevelVars[number]>>();
 
 function getAbilityLevelVarsMap(abilityLevelVars: IAbilityLevelVars): Map<string, IAbilityLevelVars[number]> {
@@ -183,15 +213,16 @@ export function itemVariableValue(
 	const { item, isRanged, dynamicVariables = overrideDynamicVariables ?? EMPTY_DYNAMIC_VARIABLES } = params;
 
 	const rv: IVariableValueResult = {
-		isUninteresting: dynamicVariables.uninteresting?.includes(variable),
+		isUninteresting: isVariableUninteresting(dynamicVariables.uninteresting, variable),
 	};
 
 	if (accessedFrom && params.accessedVariables) {
 		getAccessedVariablesSet(params.accessedVariables, accessedFrom)!.add(variable);
 	}
 
-	if (dynamicVariables.meta?.[variable]) {
-		rv.meta = dynamicVariables.meta[variable];
+	const meta = getVariableMeta(dynamicVariables.meta, variable);
+	if (meta) {
+		rv.meta = meta;
 		rv.isDynamic = true;
 	}
 
@@ -319,7 +350,7 @@ export function runeVariableValue(variable: string, params: IRuneVariableParams,
 		rv.roundReplaced = true;
 		rv.isDynamic = true;
 		Object.assign(rv, dynamicVariables.values[variable]);
-		rv.meta = dynamicVariables.meta?.[variable] ?? {};
+		rv.meta = getVariableMeta(dynamicVariables.meta, variable) ?? {};
 		return rv;
 	}
 
@@ -459,11 +490,12 @@ export function championAbilityVariableValue(variable: string, params: IChampion
 	/** should get `JayceToTheSkies:Damage` from `spell.JayceToTheSkies:Damage`. useful for `dynamicVariables` since some spells (like Jayce Q) will end up having multiple `Damage` variables and this lets specific ones be targeted */
 	const fallbackDynamicVName = sourceVariableName?.slice(sourceVariableName.indexOf('.') + 1);
 
-	rv.isUninteresting = dynamicVariables.uninteresting?.includes(variableName) ?? (fallbackDynamicVName ? dynamicVariables.uninteresting?.includes(fallbackDynamicVName) : undefined);
-	if (dynamicVariables.meta?.[variable]) {
-		rv.meta = dynamicVariables.meta[variable];
-	} else if (fallbackDynamicVName && dynamicVariables.meta?.[fallbackDynamicVName]) {
-		rv.meta = dynamicVariables.meta[fallbackDynamicVName];
+	if (dynamicVariables.uninteresting) {
+		rv.isUninteresting = isVariableUninteresting(dynamicVariables.uninteresting, variableName) || (fallbackDynamicVName ? isVariableUninteresting(dynamicVariables.uninteresting, fallbackDynamicVName) : false);
+	}
+	const meta = getVariableMeta(dynamicVariables.meta, variable) ?? (fallbackDynamicVName ? getVariableMeta(dynamicVariables.meta, fallbackDynamicVName) : undefined);
+	if (meta) {
+		rv.meta = meta;
 	}
 
 	let applyCD = false;

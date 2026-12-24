@@ -7,12 +7,10 @@ import type { IGameImageData } from '@lolcalc/core/misc';
 import { gameAbilityImage, simpleDescriptionFormatting } from '@lolcalc/core/misc';
 import { specificKnownVariables } from '@lolcalc/core/specifics';
 import { IMPLEMENTED_CHAMPION_IDS, useChampionSpecific } from '@lolcalc/core/specifics/championLoader';
-import type { IHypotheticalDragonSpecifics } from '@lolcalc/core/specifics/dragon';
-import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon';
+import { getDragonSpecific } from '@lolcalc/core/specifics/dragon';
 import type { IHypotheticalEffectSpecifics } from '@lolcalc/core/specifics/effect';
 import { applyEffectsFromTo, EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect';
-import type { IHypotheticalItemSpecifics } from '@lolcalc/core/specifics/item';
-import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item';
+import { getItemSpecific, ITEM_SPECIFICS } from '@lolcalc/core/specifics/item';
 import type { IReplacedGameVariable, IReplaceGameVariablesRV } from '@lolcalc/core/variables/game';
 import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable';
 import { CHAMPION_IMAGES, imgUrl, INTERESTING_SOULS_DRAGONS, ITEMS, PATCH_VERSION, useChampion } from '@lolcalc/data';
@@ -806,7 +804,7 @@ async function hydrateResultSection(section: IDamageResultTableSection) {
 
 		const precomputedDescription = computeItemDescription(item, undefined, {
 			replaceWithName: true,
-			overrideVariables: specificKnownVariables((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[abilityId.id as keyof IHypotheticalItemSpecifics]?.variables),
+			overrideVariables: specificKnownVariables(getItemSpecific(abilityId.id)?.variables),
 		})!;
 
 		name ??= item.name;
@@ -822,7 +820,7 @@ async function hydrateResultSection(section: IDamageResultTableSection) {
 
 		const precomputedDescription = computeDragonAbilityDescription(abilityId.id, abilityId.subtype, undefined, false, {
 			replaceWithName: true,
-			overrideVariables: specificKnownVariables((DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[abilityId.id]?.[abilityId.subtype]?.variables),
+			overrideVariables: specificKnownVariables(getDragonSpecific(abilityId.id)?.[abilityId.subtype]?.variables),
 		});
 		name ??= `${abilityId.id} Soul`;
 		image = await gameAbilityImage(abilityId);

@@ -1,7 +1,7 @@
 import type { IChampionAbilityId } from '@lolcalc/core/GameAbilityId';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId';
 import { linkedFormattedItemImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc';
-import type { TChampionSpecifics } from '@lolcalc/core/specifics/champion';
+import type { IChampionSpecificStrict, TChampionSpecifics } from '@lolcalc/core/specifics/champion';
 import { getLoadedChampionSpecific } from '@lolcalc/core/specifics/championLoader';
 import { ITEMS_BY_NAME } from '@lolcalc/data/index';
 import type { IChampionId } from '@lolcalc/data/types';
@@ -13,18 +13,23 @@ import { isConfigElDef } from '~/utils/component';
 
 type TAbilityIdFn<Id extends IChampionId> = <Key extends IChampionAbilityKey, Variant extends number = 0>(key: Key, variantIndex?: Variant) => IChampionAbilityId<Id, Key, Variant>;
 
+type TLookupOr<Obj, K, Fallback> = K extends keyof Obj ? Obj[K] : Fallback;
+
 type TChampionConfigDef<Id extends IChampionId> =
 	| IConfigElDef
 	| IConfigElDef[]
 	| Exclude<Component, Function>
 	| Exclude<Component, Function>[]
-	| ((id: TAbilityIdFn<Id>, specific: Id extends keyof TChampionSpecifics ? TChampionSpecifics[Id] : never) => IConfigElEntry | IConfigElEntry[]);
+	| ((id: TAbilityIdFn<Id>, specific: TLookupOr<TChampionSpecifics, Id, IChampionSpecificStrict<Id>>) => IConfigElEntry | IConfigElEntry[]);
+
+type TUntypedChampionConfigDef = IConfigElDef | IConfigElDef[] | Exclude<Component, Function> | Exclude<Component, Function>[] | ((id: TAbilityIdFn<IChampionId>, specific?: unknown) => IConfigElEntry | IConfigElEntry[]);
 
 function normalizeEntries(value: IConfigElEntry | IConfigElEntry[]): IConfigElEntry[] {
 	return (Array.isArray(value) ? value : [value]).map((entry) => (isConfigElDef(entry) ? entry : markRaw(entry)));
 }
 
 function defineChampionConfigEls(defs: { [Id in IChampionId]?: TChampionConfigDef<Id> }) {
+	const defMap = defs as Partial<Record<IChampionId, TUntypedChampionConfigDef>>;
 	const cache = new Map<IChampionId, { specific?: unknown; entries: IConfigElEntry[] }>();
 
 	return {
@@ -32,7 +37,7 @@ function defineChampionConfigEls(defs: { [Id in IChampionId]?: TChampionConfigDe
 			return id in defs;
 		},
 		get(id: IChampionId): IConfigElEntry[] {
-			const def = defs[id];
+			const def = defMap[id];
 			if (!def) {
 				return [];
 			}
@@ -48,7 +53,6 @@ function defineChampionConfigEls(defs: { [Id in IChampionId]?: TChampionConfigDe
 			function abilityId<Key extends IChampionAbilityKey, Variant extends number = 0>(key: Key, variantIndex: Variant = 0 as Variant) {
 				return GameAbilityId.build(AbilityType.champion, id, key, variantIndex);
 			}
-			const callDef = def as (id: TAbilityIdFn<IChampionId>, specific?: unknown) => IConfigElEntry | IConfigElEntry[];
 			if (def.length > 1) {
 				const specific = getLoadedChampionSpecific(id);
 				if (!specific) {
@@ -57,14 +61,14 @@ function defineChampionConfigEls(defs: { [Id in IChampionId]?: TChampionConfigDe
 				if (cached?.specific === specific) {
 					return cached.entries;
 				}
-				const entries = normalizeEntries(callDef(abilityId, specific));
+				const entries = normalizeEntries(def(abilityId, specific));
 				cache.set(id, { specific, entries });
 				return entries;
 			}
 			if (cached) {
 				return cached.entries;
 			}
-			const entries = normalizeEntries(callDef(abilityId));
+			const entries = normalizeEntries(def(abilityId));
 			cache.set(id, { entries });
 			return entries;
 		},

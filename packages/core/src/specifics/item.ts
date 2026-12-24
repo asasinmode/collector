@@ -10,7 +10,7 @@ import type { IStatsCalculationResult, IVariableModifyMeta } from '@lolcalc/shar
 import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed, toRaw } from 'vue';
-import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariablesTyped, IVariableValueResult } from '.';
+import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariables, ISpecificVariablesTyped, IVariableValueResult } from '.';
 import { calculateModifiedDamage } from '../calculate/damage.ts';
 import { addMultiplicative, combineCompounding, combineRecursive } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IDamageIOVarsHook, IProviderGroupImageText, IProviderGroupInternalItemData, IBasicAttackVarsHook } from '../DamageSource';
@@ -329,9 +329,11 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
 				f5: [],
+			},
+			known: {
 				StacksHealth: [],
 				StacksMana: [],
 				StacksAP: [],
@@ -340,8 +342,6 @@ export const ITEM_SPECIFICS = {
 				const { eternity = 0 } = self.internalItemData.value;
 				const { APPerStack, HealthPerStack, ManaPerStack } = ITEMS_BY_NAME.roa?.dataValues;
 				return {
-					f4: { value: 0 },
-					f5: { value: 0 },
 					StacksHealth: {
 						value: self.stats.value.variables.roaHp ?? eternity * HealthPerStack,
 					},
@@ -415,16 +415,8 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					/** damage dealt to champions */
-					f2: {
-						value: 0,
-					},
-				};
 			},
 			meta: {
 				BurnDamagePerSecondCalc: {
@@ -449,8 +441,10 @@ export const ITEM_SPECIFICS = {
 			return (self.internalItemData.value as IInternalItemDataOf<'liandry'>).madness;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
+			},
+			known: {
 				BonusDamage: [],
 				PerSecondBurn: [],
 			},
@@ -464,8 +458,6 @@ export const ITEM_SPECIFICS = {
 				}
 
 				return {
-					/** damage dealt to champions */
-					f2: { value: 0 },
 					BonusDamage: {
 						value: self.damageIOVars.value.tracking.liandryBonusDamagePercent ?? 0,
 					},
@@ -569,13 +561,8 @@ export const ITEM_SPECIFICS = {
 			return self.internalItemData.value.fWill;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'AHBase', 'TooltipValue', 'StackDuration', 'StackCount', 'CastIDLockout'],
 		}),
@@ -734,13 +721,8 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				BonusHSPCalc: {
@@ -815,8 +797,10 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
+			},
+			known: {
 				BonusAPCalc: [],
 			},
 			calculate(self) {
@@ -826,10 +810,6 @@ export const ITEM_SPECIFICS = {
 				});
 
 				return {
-					/** damage shielded */
-					f5: {
-						value: 0,
-					},
 					/** ap gained from passive */
 					BonusAPCalc:
 						self.stats.value.variables.archangelSeraphAwe === undefined
@@ -907,10 +887,12 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
+			staticKnown: {
+				f1: [],
+			},
 			known: {
 				BonusADFromMana: [],
 				lolcalcChampRange: [],
-				f1: [],
 			},
 			calculate(self) {
 				const bonusAD = itemVariableValue('BonusADFromMana', {
@@ -939,9 +921,6 @@ export const ITEM_SPECIFICS = {
 							isRanged: true,
 						}),
 					],
-					f1: {
-						value: 0,
-					},
 				};
 			},
 			meta: {
@@ -1032,10 +1011,12 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
+			staticKnown: {
+				f2: [],
+			},
 			known: {
 				BonusHPFromMana: [],
 				ShieldBase: [ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber],
-				f2: [],
 				ComputedShield: [],
 			},
 			calculate(self) {
@@ -1054,9 +1035,6 @@ export const ITEM_SPECIFICS = {
 								},
 					ShieldBase: {
 						value: ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber,
-					},
-					f2: {
-						value: 0,
 					},
 					ComputedShield: {
 						value: self.hasMana.value
@@ -1088,13 +1066,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.quicken;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
-			},
-			calculate() {
-				return {
-					f4: { value: 0 },
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -1181,17 +1154,10 @@ export const ITEM_SPECIFICS = {
 			return [internalData.mbReduction, internalData.mbSlow];
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.celestialOpposition?.dataValues.StealthWardCap],
-			},
-			calculate() {
-				return {
-					f3: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.celestialOpposition?.dataValues.StealthWardCap },
-				};
 			},
 			meta: {},
 			uninteresting: ['f3', 'f5', 'f6', 'MeleeShieldDRPercentage', 'RangedShieldDRPercentage', 'ShieldLingerAfterInitiallyPopped', 'SlowAmount', 'SlowDuration', 'StealthWardCap'],
@@ -1265,13 +1231,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.sanctify;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
-			},
-			calculate() {
-				return {
-					f3: { value: 0 },
-				};
 			},
 			meta: {
 				OnHitMin: {
@@ -1368,13 +1329,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.pHLifeline;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				TotalHealthRegen: {
@@ -1428,13 +1384,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.sVenom;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'DebuffDuration'],
 		}),
@@ -1940,14 +1891,15 @@ export const ITEM_SPECIFICS = {
 			return property ? data[property] : (data.jxtpD || data.jxtpL) && `${data.jxtpL} | ${data.jxtpD}`;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				TotalPen: [],
 				TotalResists: [],
 			},
 			calculate(self) {
 				return {
-					f1: { value: 0 },
 					TotalPen: { value: self.stats.value.variables.terminusPercentagePen ?? 0 },
 					TotalResists: { value: self.stats.value.variables.terminusResists ?? 0 },
 				};
@@ -2097,13 +2049,14 @@ export const ITEM_SPECIFICS = {
 			return internalData.mawLifeline;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
+			},
+			known: {
 				lolcalcChampRange: [],
 			},
 			calculate(self) {
 				return {
-					f4: { value: 0 },
 					lolcalcChampRange: [
 						itemVariableValue('MeleeItemCalcValue', {
 							item: ITEMS_BY_NAME.mawOfMalmortius,
@@ -2275,15 +2228,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.knightsVow]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 		}),
 	},
@@ -2302,13 +2249,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.spActive;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -2339,8 +2281,10 @@ export const ITEM_SPECIFICS = {
 			return internalData.cShadows;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
+			},
+			known: {
 				lolcalcChampRange: [],
 				CurrentHealthDamage: [],
 			},
@@ -2349,7 +2293,6 @@ export const ITEM_SPECIFICS = {
 				const targetHealth = target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0;
 
 				return {
-					f4: { value: 0 },
 					lolcalcChampRange: {
 						value: [MeleeValue, RangedValue],
 					},
@@ -2564,15 +2507,8 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
-			},
-			calculate() {
-				return {
-					f5: {
-						value: 0,
-					},
-				};
 			},
 			meta: {
 				ShieldSize: {
@@ -2635,15 +2571,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.duskAndDawn]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -2658,13 +2588,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.unendingDespair]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				DrainCalc: {
@@ -2676,13 +2601,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.fatedAshes]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				BurnFlatDamagePerSecond: {
@@ -2694,26 +2614,22 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.bastionBreaker]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'TakedownWindow', 'BuffDuration', 'DoTDuration'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.worldAtlas]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
+			},
+			known: {
 				lolcalcChampRange: [],
 			},
 			calculate(self) {
 				return {
-					f4: { value: 0 },
 					lolcalcChampRange: {
 						value: [
 							itemVariableValue('MeleeItemCalcValue', {
@@ -2740,17 +2656,16 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.runicCompass]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.runicCompass?.dataValues.StealthWardCap],
+			},
+			known: {
 				lolcalcChampRange: [],
 			},
 			calculate(self) {
 				return {
-					f4: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.runicCompass?.dataValues.StealthWardCap },
 					lolcalcChampRange: {
 						value: [
 							itemVariableValue('MeleeItemCalcValue', {
@@ -2785,13 +2700,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.fTempest;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				DamagePerSecond: {
@@ -2806,15 +2716,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.spiritVisage]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'f2', 'HealingIncrease'],
 		}),
@@ -2837,13 +2741,8 @@ export const ITEM_SPECIFICS = {
 			return typeof value === 'number' ? Math.round(value) : '';
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				DPS: {
@@ -2856,17 +2755,10 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.brambleVest]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			meta: {
 				TotalDamage: {
@@ -2879,15 +2771,9 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.oblivionOrb]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
 		}),
@@ -2895,15 +2781,9 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.executionersCalling]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
 		}),
@@ -2911,17 +2791,10 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.thornmail]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			meta: {
 				TotalDamage: {
@@ -2934,15 +2807,9 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.mortalReminder]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
 		}),
@@ -2950,15 +2817,9 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.chempunkChainsword]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
 		}),
@@ -2966,15 +2827,9 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.morellonomicon]: {
 		...grievousWoundItemSpecific,
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-				};
 			},
 			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
 		}),
@@ -3047,13 +2902,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.wardensMail]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'BlockBase', 'WardenDamageMax'],
 		}),
@@ -3066,13 +2916,14 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.warmogsArmor]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				f2: [],
 			},
 			calculate(self) {
 				return {
-					f1: { value: 0 },
 					f2: {
 						value: self.stats.value.variables.warmogsVitality ?? self.stats.value.itemBase.hp * ITEMS_BY_NAME.warmogsArmor?.dataValues.HPAmp,
 					},
@@ -3128,20 +2979,14 @@ export const ITEM_SPECIFICS = {
 					additionalInfo: "<var>TotalBoltDamage</var> multiplied by attack speed (same as basic attack <b>DPS</b>). Uses the <b>basic attack section's</b> setting (normal/critical/average).",
 				},
 			},
-			uninteresting: ['Effect3Amount' as any],
+			uninteresting: ['Effect3Amount'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.statikkShiv]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				ChainDamage: {
@@ -3156,13 +3001,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.witsEnd]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
-			},
-			calculate() {
-				return {
-					f4: { value: 0 },
-				};
 			},
 			meta: {
 				OnHitDamage: {
@@ -3190,13 +3030,14 @@ export const ITEM_SPECIFICS = {
 			return { aLevel: 0 };
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				HealAmount: [],
 			},
 			calculate(self) {
 				return {
-					f1: { value: 0 },
 					HealAmount: itemVariableValue('HealAmount', {
 						item: ITEMS_BY_NAME.redemption,
 						damageSource: { level: { value: self.internalItemData.value.aLevel } } as DamageSource,
@@ -3219,15 +3060,16 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.ldr]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				DamageIncrease: [],
 			},
 			calculate(self, target) {
 				const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues ?? {};
 				const bonusPercent = self.damageIOVars.value.tracking.ldrBonusDamagePercent ?? (MaxBonusDamagePercent * Math.max(0, Math.min(target?.stats.value.bonus.hp ?? 0, MaxBonusHealth))) / MaxBonusHealth;
 				return {
-					f1: { value: 0 },
 					DamageIncrease: {
 						value: bonusPercent * 100,
 					},
@@ -3249,13 +3091,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.nashorsTooth]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				TotalOnHitDamage: {
@@ -3284,13 +3121,8 @@ export const ITEM_SPECIFICS = {
 			return { hatefog: 0 };
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
-			},
-			calculate() {
-				return {
-					f4: { value: 0 },
-				};
 			},
 			meta: {
 				GroundBurnDamagePerTickTooltipOnly: {
@@ -3302,15 +3134,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.cryptbloom]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
 				f6: [],
-			},
-			calculate() {
-				return {
-					f5: { value: 0 },
-					f6: { value: 0 },
-				};
 			},
 			meta: {
 				TotalHealAmount: {
@@ -3327,13 +3153,8 @@ export const ITEM_SPECIFICS = {
 			return { humility: 0 };
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-				};
 			},
 			uninteresting: ['f2', 'PercentCritDamageReduction', 'SlowAmount', 'SlowDuration'],
 		}),
@@ -3343,13 +3164,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.rocketbelt]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
-			},
-			calculate() {
-				return {
-					f5: { value: 0 },
-				};
 			},
 			meta: {
 				FireboltDamage: {
@@ -3364,13 +3180,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.chainlacedCrushers]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
-			},
-			calculate() {
-				return {
-					f5: { value: 0 },
-				};
 			},
 			meta: {
 				ShieldAmountCalc: {
@@ -3390,13 +3201,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.command;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-				};
 			},
 			uninteresting: ['f2', 'ImmobilizingAbilityAH', 'DamageAmp', 'DamageAmpDuration'],
 		}),
@@ -3430,13 +3236,14 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.armoredAdvance]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
+			},
+			known: {
 				AttackDamageReduced: [],
 			},
 			calculate() {
 				return {
-					f5: { value: 0 },
 					AttackDamageReduced: { value: 123 },
 				};
 			},
@@ -3456,28 +3263,17 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.umbralGlaive]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
-			},
-			uninteresting: ['f1', 'OutOfVisionDuration', 'Effect2Amount' as any, 'TotalWardDamage'],
+			uninteresting: ['f1', 'OutOfVisionDuration', 'Effect2Amount', 'TotalWardDamage'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.hullbreaker]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				MaxStackDamage: {
@@ -3497,13 +3293,14 @@ export const ITEM_SPECIFICS = {
 			return { aLevel: 0 };
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
+			},
+			known: {
 				ShieldAmount: [],
 			},
 			calculate(self) {
 				return {
-					f3: { value: 0 },
 					ShieldAmount: itemVariableValue('ShieldAmount', {
 						item: ITEMS_BY_NAME.solariLocket,
 						damageSource: { level: { value: self.internalItemData.value.aLevel } } as DamageSource,
@@ -3532,13 +3329,14 @@ export const ITEM_SPECIFICS = {
 			return { aLevel: 0 };
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
+			},
+			known: {
 				AmountToHeal: [],
 			},
 			calculate(self) {
 				return {
-					f2: { value: 0 },
 					AmountToHeal: itemVariableValue('AmountToHeal', {
 						item: ITEMS_BY_NAME.mikaelsBlessing,
 						damageSource: { level: { value: self.internalItemData.value.aLevel } } as DamageSource,
@@ -3561,13 +3359,14 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.bountyOfWorlds]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
+			},
+			known: {
 				f6: [],
 			},
 			calculate() {
 				return {
-					f5: { value: 0 },
 					f6: { value: ITEMS_BY_NAME.worldAtlas?.dataValues.MaxCharges },
 				};
 			},
@@ -3576,15 +3375,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.essenceReaver]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -3600,10 +3393,12 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.zazZakRealmspike]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f4: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.zazZakRealmspike?.dataValues.StealthWardCap],
+			},
+			known: {
 				TotalDamage: [],
 			},
 			calculate(self, target) {
@@ -3614,9 +3409,6 @@ export const ITEM_SPECIFICS = {
 				});
 				const { PercentHPDamage } = ITEMS_BY_NAME?.zazZakRealmspike.dataValues ?? {};
 				return {
-					f4: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.zazZakRealmspike?.dataValues.StealthWardCap },
 					TotalDamage: {
 						value: (apDamage.value as number) + (target?.stats.value.total.hp ?? 0) * PercentHPDamage,
 					},
@@ -3636,13 +3428,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.stormsurge]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f5: [],
-			},
-			calculate() {
-				return {
-					f5: { value: 0 },
-				};
 			},
 			meta: {
 				SquallDamage: {
@@ -3688,8 +3475,10 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.sunderedSky]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
+			},
+			known: {
 				lolcalcChampRange: [],
 				Heal: [],
 				FirstStrikeDamage: [],
@@ -3709,7 +3498,6 @@ export const ITEM_SPECIFICS = {
 				const missingHpHeal = missingHp * ITEMS_BY_NAME.sunderedSky?.dataValues.MissingHealthHeal;
 
 				return {
-					f2: { value: 0 },
 					lolcalcChampRange: [baseMelee, baseRanged],
 					Heal: {
 						value: [(baseMelee.value as number) + missingHpHeal, (baseRanged.value as number) + missingHpHeal],
@@ -3742,28 +3530,17 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.moonstoneRenewer]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			uninteresting: ['f1', 'f2', 'ChainHeal', 'ChainShield', 'SingleHeal', 'SingleShield'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.echoesOfHelia]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				MaxCharges: {
@@ -3919,13 +3696,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.ludensEcho]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				Damage: {
@@ -3940,13 +3712,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.bamisCinder]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				DPS: {
@@ -3958,19 +3725,11 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.dreamMaker]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
 				f3: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.dreamMaker?.dataValues.StealthWardCap],
-			},
-			calculate() {
-				return {
-					f2: { value: 0 },
-					f3: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.dreamMaker?.dataValues.StealthWardCap },
-				};
 			},
 			meta: {
 				ProcDmg: {
@@ -3990,13 +3749,8 @@ export const ITEM_SPECIFICS = {
 			return internalData.frostField;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -4013,15 +3767,9 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.hollowRadiance]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
 				f2: [],
-			},
-			calculate() {
-				return {
-					f1: { value: 0 },
-					f2: { value: 0 },
-				};
 			},
 			meta: {
 				DPS: {
@@ -4036,13 +3784,14 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.krakenSlayer]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f2: [],
+			},
+			known: {
 				Damage: [],
 			},
 			calculate(self, target) {
 				return {
-					f2: { value: 0 },
 					Damage: {
 						value: calculateKrakenSlayerDamage(self, target),
 					},
@@ -4083,13 +3832,8 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.immortalShieldbow]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
-			},
-			calculate() {
-				return {
-					f3: { value: 0 },
-				};
 			},
 			meta: {
 				ShieldAmount: {
@@ -4102,8 +3846,10 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.eclipse]: {
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
+			},
+			known: {
 				MaxHealthDamage: [],
 			},
 			calculate(_self, target) {
@@ -4117,7 +3863,6 @@ export const ITEM_SPECIFICS = {
 				}).value as number;
 
 				return {
-					f3: { value: 0 },
 					MaxHealthDamage: {
 						value: [meleeHpPercent * (target?.stats.value.total.hp ?? 0), rangedHpPercent * (target?.stats.value.total.hp ?? 0)],
 					},
@@ -4166,23 +3911,12 @@ export const ITEM_SPECIFICS = {
 			return internalData.bloodsonged;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
 				f4: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.bloodsong?.dataValues.StealthWardCap],
 				lolcalcChampRange: [ITEMS_BY_NAME.bloodsong?.dataValues.MeleeDamageAmp, ITEMS_BY_NAME.bloodsong?.dataValues.RangedDamageAmp],
-			},
-			calculate() {
-				return {
-					f3: { value: 0 },
-					f4: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.bloodsong?.dataValues.StealthWardCap },
-					lolcalcChampRange: {
-						value: [ITEMS_BY_NAME.bloodsong?.dataValues.MeleeDamageAmp, ITEMS_BY_NAME.bloodsong?.dataValues.RangedDamageAmp],
-					},
-				};
 			},
 			meta: {
 				SpellbladeDamage: {
@@ -4212,15 +3946,16 @@ export const ITEM_SPECIFICS = {
 			return internalData.firmanent;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f1: [],
+			},
+			known: {
 				PercentHPDamage: [],
 			},
 			calculate(_self, target) {
 				const { PercentCurrentHPMelee, PercentCurrentHPRanged } = ITEMS_BY_NAME.voltaicCyclosword?.dataValues ?? {};
 				const currentHealth = target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0;
 				return {
-					f1: { value: 0 },
 					PercentHPDamage: {
 						value: [(currentHealth * PercentCurrentHPMelee) / 100, (currentHealth * PercentCurrentHPRanged) / 100],
 					},
@@ -4276,17 +4011,16 @@ export const ITEM_SPECIFICS = {
 			return internalData.sledding;
 		},
 		variables: defineVariables({
-			known: {
+			staticKnown: {
 				f3: [],
 				f5: [],
 				f6: [ITEMS_BY_NAME.solsticeSleigh?.dataValues.StealthWardCap],
+			},
+			known: {
 				BonusMS: [],
 			},
 			calculate(self) {
 				return {
-					f3: { value: 0 },
-					f5: { value: 0 },
-					f6: { value: ITEMS_BY_NAME.solsticeSleigh?.dataValues.StealthWardCap },
 					BonusMS: {
 						value: self.stats.value.variables.solsticeSleighBonusMS ?? 0,
 					},
@@ -4574,7 +4308,7 @@ export const ITEM_SPECIFICS = {
 					isCustom: true,
 				},
 			},
-			uninteresting: ['Effect1Amount', 'Effect2Amount', 'Effect4Amount'] as any[],
+			uninteresting: ['Effect1Amount', 'Effect2Amount', 'Effect4Amount'],
 		}),
 	},
 } satisfies IHypotheticalItemSpecifics;
@@ -4604,6 +4338,24 @@ export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGrou
 		preplaceTextInventory?: (value: string) => string;
 		[key: string]: any;
 	};
+
+/** less concrete item specific type for lightweight shape without pulling in all of the conrete types when they aren't necessary */
+export type IRuntimeItemSpecific = IProviderGroupImageText &
+	IProviderGroupInternalItemData & {
+		imgActive?: (internalData: any, self: DamageSource) => [number | boolean, number | boolean] | number | boolean;
+		calculateHooks?: ICalculateChampionStatsHookSource;
+		variables?: ISpecificVariables;
+		effectOntoTargetVars?: IEffectOntoTargetVarsHook;
+		damageIOVars?: IDamageIOVarsHook;
+		basicAttackVars?: IBasicAttackVarsHook;
+		modifyVariable?: IItemModifyVariable[];
+		preplaceTextInventory?: (value: string) => string;
+		[key: string]: any;
+	};
+
+export function getItemSpecific(id: string): IRuntimeItemSpecific | undefined {
+	return (ITEM_SPECIFICS as Record<string, IRuntimeItemSpecific | undefined>)[id];
+}
 
 interface IItemModifyVariable {
 	type: VariableType[];

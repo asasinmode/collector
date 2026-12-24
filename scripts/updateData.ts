@@ -5,11 +5,9 @@ import process from 'node:process';
 import type { ISpecificVariables } from '@lolcalc/core/specifics';
 import type { IChampionAbilitySpecific, IChampionAbilityVariantSpecific, IChampionSpecific, IHypotheticalChampionSpecifics } from '@lolcalc/core/specifics/champion.ts';
 import { CHAMPION_SPECIFICS } from '@lolcalc/core/specifics/champion.ts';
-import type { IHypotheticalDragonSpecifics } from '@lolcalc/core/specifics/dragon';
-import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon.ts';
+import { getDragonSpecific } from '@lolcalc/core/specifics/dragon.ts';
 import { CUSTOM_EFFECTS, EFFECT_SPECIFICS, EFFECT_SPECIFICS_OBJECT_ENTRIES } from '@lolcalc/core/specifics/effect.ts';
-import type { IHypotheticalItemSpecifics } from '@lolcalc/core/specifics/item';
-import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item.ts';
+import { getItemSpecific } from '@lolcalc/core/specifics/item.ts';
 import type { IHypotheticalMiscSpecifics } from '@lolcalc/core/specifics/misc.ts';
 import { MISC_SPECIFICS } from '@lolcalc/core/specifics/misc.ts';
 import type { IHypotheticalRuneSpecifics } from '@lolcalc/core/specifics/rune';
@@ -898,7 +896,7 @@ if (!miscData || miscData?.version !== latestVersion || !textData.data.roleQuest
 						abilityKey: 'passive',
 						abilityVariant: soulAbility,
 						allAbilitiesVariants: allSpells,
-						dynamicVariables: (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[name]?.soul?.variables,
+						dynamicVariables: getDragonSpecific(name)?.soul?.variables,
 					},
 				},
 			});
@@ -1556,7 +1554,7 @@ function itemDescriptionText(text: string, extrasStart: string): string[][] | un
  * also replaces `{{ Item_Melee_Ranged_Split_Dynamic }}` with `@lolcalcChampRange@` that gets special treatment in `@lolcalc/core/variables/game` and `@lolcalc/core/specifics/index`
  */
 function updateItemShopItemTooltipText(item: IItem, mItemDataClient: any) {
-	const specific = (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics];
+	const specific = getItemSpecific(item.id);
 	const preplaceTextInventory = specific?.preplaceTextInventory;
 
 	/**

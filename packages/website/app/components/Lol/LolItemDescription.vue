@@ -2,8 +2,7 @@
 import type { IComputedItemDescription } from '@lolcalc/core/DamageSource';
 import { computeItemDescription } from '@lolcalc/core/DamageSource';
 import { calculateDynamicVariables, specificKnownVariables } from '@lolcalc/core/specifics';
-import type { IHypotheticalItemSpecifics } from '@lolcalc/core/specifics/item';
-import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item';
+import { getItemSpecific } from '@lolcalc/core/specifics/item';
 import { ICON_GOLD, PATCH_VERSION } from '@lolcalc/data';
 import { ITEM_STAT_META } from '@lolcalc/data/meta';
 import { UPGRADED_SUPPORT_ITEMS } from '@lolcalc/shared/index';
@@ -26,11 +25,7 @@ const computedDescription = computed<IComputedItemDescription | undefined>(
 		(props.item && props.damageSource?.computed.items.value.find((item) => props.item!.id === item?.item.id)) ||
 		computeItemDescription(props.item, props.damageSource, {
 			replaceWithName: props.replaceVariablesWithNames,
-			overrideVariables:
-				props.item &&
-				(props.damageSource
-					? calculateDynamicVariables(props.damageSource, undefined, (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[props.item.id as keyof IHypotheticalItemSpecifics]?.variables)
-					: specificKnownVariables((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[props.item.id as keyof IHypotheticalItemSpecifics]?.variables)),
+			overrideVariables: props.item && (props.damageSource ? calculateDynamicVariables(props.damageSource, undefined, getItemSpecific(props.item.id)?.variables) : specificKnownVariables(getItemSpecific(props.item.id)?.variables)),
 		}),
 );
 

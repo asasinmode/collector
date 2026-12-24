@@ -11,8 +11,8 @@ export default {
 					type: VariableType.physical,
 				},
 			},
-			/* monstermod is lowercased in tooltip despite normal casting in data */
-			uninteresting: ['StackDuration', 'BleedDuration', 'monstermod' as any],
+			/* monstermod is lowercased in tooltip despite PascalCase in data; runtime lookup is case-insensitive */
+			uninteresting: ['StackDuration', 'BleedDuration', 'MonsterMod'],
 		}),
 	},
 } satisfies IChampionSpecific<'Talon'>;

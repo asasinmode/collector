@@ -7,15 +7,33 @@ import { registerLoadedChampionSpecifics } from './championLoader.ts';
 import type { IAbilityImgIndexGetter, IEffectControlsProps, ISpecificVariables } from './index';
 
 /** specific champions' helpers, utils and calculations */
-export const CHAMPION_SPECIFICS: typeof champions = { ...champions } satisfies IHypotheticalChampionSpecifics;
-registerLoadedChampionSpecifics(CHAMPION_SPECIFICS);
+/* Each champion file already checks `satisfies IChampionSpecific<'<Id>'>` individually; avoiding `{ ...champions } satisfies IHypotheticalChampionSpecifics` here prevents TypeScript from resolving all 173 champion exports sequentially on a single thread. */
+export const CHAMPION_SPECIFICS: typeof champions = Object.assign({}, champions) as unknown as typeof champions;
+registerLoadedChampionSpecifics(CHAMPION_SPECIFICS as unknown as Partial<Record<IChampionId, IChampionSpecific<any>>>);
 
-export type TChampionSpecifics = typeof CHAMPION_SPECIFICS;
+export type TChampionSpecifics = typeof champions;
+
+type TLookup<Obj, K> = K extends keyof Obj ? Obj[K] : never;
+
 export type IHypotheticalChampionSpecifics = {
 	[Id in IChampionId]?: IChampionSpecific<Id>;
 };
 
-export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, Id extends keyof IChampionInternalDataMap ? IChampionInternalDataMap[Id] : never> & {
+export type IChampionSpecificStrict<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, TLookup<IChampionInternalDataMap, Id>> & {
+	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecificBase<Id>;
+} & {
+	/** initial `currentAbilityResource` value when the champion is loaded, instead of starting at max */
+	abilityResourceStartAt?: number;
+	/** marks champions whose `calculateHooks` read `self.calculationDamageTarget`, so results copies do not reuse scoreboard stats */
+	statsDependOnTarget?: true;
+	variables?: ISpecificVariables;
+	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
+	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;
+	damageIOVars?: IDamageIOVarsHook<Id>;
+	basicAttackVars?: IBasicAttackVarsHook<Id>;
+};
+
+export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, TLookup<IChampionInternalDataMap, Id>> & {
 	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecific<Id>;
 } & {
 	/** initial `currentAbilityResource` value when the champion is loaded, instead of starting at max */
@@ -30,7 +48,7 @@ export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = 
 	[key: string]: any;
 };
 
-export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = undefined> {
+export interface IChampionAbilitySpecificBase<Id extends IChampionId | undefined = undefined> {
 	variables?: ISpecificVariables;
 	effectControls?: IEffectControlsProps<any, Id>;
 	/** ability will be styled as disabled (grayscale), for example Kled dismounted E & R */
@@ -62,12 +80,15 @@ export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = u
 	/** for when an ability variant has multiple images and they should dynamically change */
 	abilityImgVariantIndex?: IAbilityImgIndexGetter<any, Id>;
 	calculateCd?: (baseCd: number | undefined | null, cdr: number, abilityVariant: IChampionAbilityVariant, abilityLevel: number | undefined, self?: DamageSource) => number;
-	[key: string]: any;
 	/**
 	 * ability's variant specific
 	 * something like `CHAMPION_SPECIFICS.Amumu.passive[0]` would be for variant 0 of Amumu's passive
 	 */
 	[key: number]: IChampionAbilityVariantSpecific<Id>;
+}
+
+export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = undefined> extends IChampionAbilitySpecificBase<Id> {
+	[key: string]: any;
 }
 
 export type IChampionAbilityVariantSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupImageText & {

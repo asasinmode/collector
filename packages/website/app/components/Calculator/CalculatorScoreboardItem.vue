@@ -872,16 +872,16 @@ function modifyEffectValue(effectIndex: number, by: 1 | -1, event: MouseEvent) {
 
 	const min = computedEffect.specific.minValue ?? 0;
 	const max = computedEffect.maxValue ?? 1;
+	const current = effect.data.value[0] ?? 0;
 
 	if (globalKeyModifiers.value.ctrl || event.ctrlKey || event.metaKey) {
 		if (globalKeyModifiers.value.shift) {
-			effect.data.value[0] = by < 0 ? /* this branch doesn't happen, right click + ctrl + shift is hijacked by the browser and the event doesn't fire */ min : max === undefined ? effect.data.value[0] + 100 : max;
+			effect.data.value[0] = by < 0 ? /* this branch doesn't happen, right click + ctrl + shift is hijacked by the browser and the event doesn't fire */ min : max === undefined ? current + 100 : max;
 		} else {
-			effect.data.value[0] =
-				by < 0 ? (computedEffect.specific.minValue === 0 || computedEffect.maxValue !== undefined ? Math.max(min, effect.data.value[0] - 10) : min) : max === undefined ? effect.data.value[0] + 10 : Math.min(max, effect.data.value[0] + 10);
+			effect.data.value[0] = by < 0 ? (computedEffect.specific.minValue === 0 || computedEffect.maxValue !== undefined ? Math.max(min, current - 10) : min) : max === undefined ? current + 10 : Math.min(max, current + 10);
 		}
 	} else {
-		effect.data.value[0] = Math.max(min, max !== undefined ? Math.min(max, effect.data.value[0] + by) : effect.data.value[0] + by);
+		effect.data.value[0] = Math.max(min, max !== undefined ? Math.min(max, current + by) : current + by);
 	}
 
 	tutorialEvent('scoreboardEffectModified', { damageSource: props.value.id });

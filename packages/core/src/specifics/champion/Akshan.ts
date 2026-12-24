@@ -51,16 +51,10 @@ export default {
 	},
 	w: {
 		variables: defineChampionVariables<'Akshan', typeof IAkshan, 'w'>()({
-			known: {
+			staticKnown: {
 				/* it's present in the ability variables but needs to be here to be used in extracting a stringtable variable */
 				GameModeInteger: [1],
 				f2: [],
-			},
-			calculate() {
-				return {
-					GameModeInteger: { value: 1 },
-					f2: { value: 0 },
-				};
 			},
 		}),
 	},

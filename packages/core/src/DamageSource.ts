@@ -43,14 +43,13 @@ import type { IGameImageData } from './misc.ts';
 import { gameAbilityImage, replaceGameIcons } from './misc.ts';
 import type { IChampionInternalDataMap, IChampionSpecific } from './specifics/champion';
 import { getLoadedChampionSpecific, hasLoadedChampionSpecific, useChampionSpecific } from './specifics/championLoader.ts';
-import type { IHypotheticalDragonSpecifics } from './specifics/dragon';
-import { DRAGON_SPECIFICS } from './specifics/dragon.ts';
+import { getDragonSpecific } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
 import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
-import type { IGameAbilityData, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
+import type { IEffectDataOf, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
 import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES, specificKnownVariables } from './specifics/index.ts';
-import type { IHypotheticalItemSpecifics, IItemSpecific, TItemSpecifics } from './specifics/item';
-import { consumeItemComponents, ITEM_SPECIFICS, itemBuyability } from './specifics/item.ts';
+import type { IRuntimeItemSpecific } from './specifics/item';
+import { consumeItemComponents, getItemSpecific, itemBuyability } from './specifics/item.ts';
 import type { IHypotheticalRuneSpecifics } from './specifics/rune';
 import { RUNE_SPECIFICS, runesEmpty, runesInvalid, runeShardsInvalid } from './specifics/rune.ts';
 import type { IDynamicVariables, IExtractedTooltipToken, IModifyVariableFunction, IReplacedGameVariable, IReplaceGameVariablesOptions, IReplaceGameVariablesRV } from './variables/game.ts';
@@ -179,7 +178,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	computed: IDamageSourceComputed;
 	/** like computed but can depend on the computed */
 	coComputed: {
-		itemImage: ComputedRef<({ text?: string | number; isActive?: ReturnType<NonNullable<IItemSpecific['imgActive']>> } | undefined)[]>;
+		itemImage: ComputedRef<({ text?: string | number; isActive?: ReturnType<NonNullable<IRuntimeItemSpecific['imgActive']>> } | undefined)[]>;
 	};
 	effectsAppliedToTarget: ComputedRef<ReturnType<typeof effectsAppliedBy>>;
 	effectsApplicableToSelf: ComputedRef<ReturnType<typeof effectsApplicableToSelf>>;
@@ -230,7 +229,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 	 *   3. data is restored, `const rawValues = rawInternalData.split('*')`, then every value is converted into a number or set undefined if invalid
 	 *   4. champion watch handles parsing back to object
 	 */
-	internalData: Ref<Id extends keyof IChampionInternalDataMap ? IDamageSourceInternalDataBase & IChampionInternalDataMap[Id] : IDamageSourceInternalDataBase>;
+	internalData: Ref<TDamageSourceInternalData<Id>>;
 	/* object containing the internal data of champion items, similar to `internalData` but untyped */
 	internalItemData: Ref<any>;
 	/* object containing the internal data dragon soul/stacks, same as `internalItemData` */
@@ -560,7 +559,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				this.items.value.map((item) => {
 					if (item) {
 						const abilityId = GameAbilityId.build(AbilityType.item, item.id);
-						const specific = resolveAbilitySpecific<any>(abilityId) as IItemSpecific;
+						const specific = resolveAbilitySpecific<any>(abilityId) as IRuntimeItemSpecific;
 						return {
 							specific,
 							abilityId,
@@ -680,7 +679,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		};
 
 		this.coComputed = {
-			itemImage: this._createComputed((): ({ text?: string | number; isActive?: ReturnType<NonNullable<IItemSpecific['imgActive']>> } | undefined)[] =>
+			itemImage: this._createComputed((): ({ text?: string | number; isActive?: ReturnType<NonNullable<IRuntimeItemSpecific['imgActive']>> } | undefined)[] =>
 				this.computed.itemSpecifics.value.map(
 					(computedSpecific) =>
 						computedSpecific && {
@@ -711,15 +710,15 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			dragons: this._createComputed((): ICalculateStatsGroupedHooks => {
 				const rv: ICalculateStatsGroupedHooks = {};
 				for (const stack of this.dragonStacks.value) {
-					stack && groupCalculateStatsHooks(rv, (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[stack]?.stack);
+					stack && groupCalculateStatsHooks(rv, getDragonSpecific(stack)?.stack);
 				}
-				this.dragonSoul.value && groupCalculateStatsHooks(rv, (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[this.dragonSoul.value]?.soul);
+				this.dragonSoul.value && groupCalculateStatsHooks(rv, getDragonSpecific(this.dragonSoul.value)?.soul);
 				return rv;
 			}),
 			items: this._createComputed((): ICalculateStatsGroupedHooks => {
 				const rv: ICalculateStatsGroupedHooks = {};
 				for (const item of this.items.value) {
-					item && groupCalculateStatsHooks(rv, (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]);
+					item && groupCalculateStatsHooks(rv, getItemSpecific(item.id));
 				}
 				return rv;
 			}),
@@ -770,10 +769,8 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		};
 
 		this.effectOntoTargetVarsHooks = {
-			item: this._createComputed((): IEffectOntoTargetVarsHook[] =>
-				this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.effectOntoTargetVars)!).filter(Boolean),
-			),
-			dragon: this._createComputed((): IEffectOntoTargetVarsHook | undefined => (this.dragonSoul.value ? (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[this.dragonSoul.value]?.soul?.effectOntoTargetVars : undefined)),
+			item: this._createComputed((): IEffectOntoTargetVarsHook[] => this.items.value.map((item) => (item && getItemSpecific(item.id)?.effectOntoTargetVars)!).filter(Boolean)),
+			dragon: this._createComputed((): IEffectOntoTargetVarsHook | undefined => (this.dragonSoul.value ? getDragonSpecific(this.dragonSoul.value)?.soul?.effectOntoTargetVars : undefined)),
 			champion: this._createComputed((): IEffectOntoTargetVarsHook | undefined => this.championSpecific.value?.effectOntoTargetVars),
 			all: this._createComputed((): IEffectOntoTargetVarsHook[] => [
 				...(this.effectOntoTargetVarsHooks.champion.value ? [this.effectOntoTargetVarsHooks.champion.value] : []),
@@ -783,14 +780,14 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		};
 
 		this.damageIOVarsHooks = {
-			item: this._createComputed((): IDamageIOVarsHook[] => this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.damageIOVars)!).filter(Boolean)),
+			item: this._createComputed((): IDamageIOVarsHook[] => this.items.value.map((item) => (item && getItemSpecific(item.id)?.damageIOVars)!).filter(Boolean)),
 			dragons: this._createComputed((): IDamageIOVarsHook[] => {
 				const rv: IDamageIOVarsHook[] = [];
 				for (const stack of this.dragonStacks.value) {
-					const hook = stack && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[stack]?.stack?.damageIOVars;
+					const hook = stack && getDragonSpecific(stack)?.stack?.damageIOVars;
 					hook && rv.push(hook);
 				}
-				const soulHook = this.dragonSoul.value && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[this.dragonSoul.value]?.soul?.damageIOVars;
+				const soulHook = this.dragonSoul.value && getDragonSpecific(this.dragonSoul.value)?.soul?.damageIOVars;
 				soulHook && rv.push(soulHook);
 				return rv;
 			}),
@@ -815,7 +812,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		};
 
 		this.basicAttackHooks = {
-			item: this._createComputed((): IBasicAttackVarsHook[] => this.items.value.map((item) => (item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.basicAttackVars)!).filter(Boolean)),
+			item: this._createComputed((): IBasicAttackVarsHook[] => this.items.value.map((item) => (item && getItemSpecific(item.id)?.basicAttackVars)!).filter(Boolean)),
 			effects: this._createComputed((): IBasicAttackVarsHook[] => {
 				const rv: IBasicAttackVarsHook[] = [];
 				for (const effect of this.appliedEffects.value) {
@@ -859,7 +856,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			const rv: [VariableType, [IModifyVariableFunction, priority: number][]][] = [];
 
 			for (const item of this.items.value) {
-				const specific = item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics];
+				const specific = item && getItemSpecific(item.id);
 				if (specific?.modifyVariable?.length) {
 					for (const modifyVariable of specific.modifyVariable) {
 						if (!modifyVariable.isTargetItem) {
@@ -877,7 +874,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			}
 			if (this.calculationDamageTarget.value) {
 				for (const item of this.calculationDamageTarget.value.items.value) {
-					const specific = item && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics];
+					const specific = item && getItemSpecific(item.id);
 					if (specific?.modifyVariable?.length) {
 						for (const modifyVariable of specific.modifyVariable) {
 							if (modifyVariable.isTargetItem) {
@@ -1141,16 +1138,17 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					watch(
 						() => this.items.value.map((i) => i?.id),
 						(newIds, oldIds) => {
-							const removedItems = (oldIds?.filter((id) => !newIds.includes(id)) ?? []) as (keyof TItemSpecifics | undefined)[];
-							const addedItems = newIds.filter((id) => !oldIds?.includes(id)) as (keyof TItemSpecifics | undefined)[];
+							const removedItems = oldIds?.filter((id) => !newIds.includes(id)) ?? [];
+							const addedItems = newIds.filter((id) => !oldIds?.includes(id));
 							for (const addedId of addedItems) {
-								(addedId && (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[addedId])?.setupData?.(this);
+								addedId && getItemSpecific(addedId)?.setupData?.(this);
 							}
 
-							const usedProperties = newIds.flatMap((id) => (id ? ((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[id as keyof IHypotheticalItemSpecifics]?.internalDataProperties ?? []) : []));
+							const usedProperties = newIds.flatMap((id) => (id ? (getItemSpecific(id)?.internalDataProperties ?? []) : []));
 							for (const removedId of removedItems) {
-								if (removedId && (ITEM_SPECIFICS[removedId] as any)?.internalDataProperties?.length) {
-									for (const key of (ITEM_SPECIFICS[removedId] as any).internalDataProperties) {
+								const removedProps = removedId ? getItemSpecific(removedId)?.internalDataProperties : undefined;
+								if (removedProps?.length) {
+									for (const key of removedProps) {
 										if (!usedProperties.includes(key)) {
 											this.internalItemData.value[key] = undefined;
 										}
@@ -1165,7 +1163,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					watch(
 						() => [this.dragonSoul.value, this.dragonStacks.value.map((stack) => stack)],
 						([newSoul, newStacks], oldValue) => {
-							const newSoulSpecific = (newSoul && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[newSoul as IDragonName])?.soul;
+							const newSoulSpecific = newSoul ? getDragonSpecific(newSoul as IDragonName)?.soul : undefined;
 							newSoulSpecific?.setupData?.(this);
 
 							const addedStacks: IDragonName[] = [];
@@ -1174,7 +1172,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 							for (const newStack of newStacks as IDragonName[]) {
 								if (!(oldValue?.[1] as IDragonName[] | undefined)?.includes(newStack)) {
 									!addedStacks.includes(newStack) && addedStacks.push(newStack);
-									const newStackSpecific = (newStack && (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[newStack as IDragonName])?.stack;
+									const newStackSpecific = newStack ? getDragonSpecific(newStack)?.stack : undefined;
 									newStackSpecific?.setupData?.(this);
 								}
 							}
@@ -1194,7 +1192,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 								}
 							}
 							for (const stack of newStacks as IDragonName[]) {
-								const properties = (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[stack]?.stack?.internalDataProperties;
+								const properties = stack ? getDragonSpecific(stack)?.stack?.internalDataProperties : undefined;
 								if (properties) {
 									for (const property of properties) {
 										usedProperties.push(property);
@@ -1203,7 +1201,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 							}
 
 							if (oldValue?.[0] && oldValue?.[0] !== newSoul) {
-								const oldProperties = (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[oldValue[0] as IDragonName]?.soul?.internalDataProperties;
+								const oldProperties = getDragonSpecific(oldValue[0] as IDragonName)?.soul?.internalDataProperties;
 								if (oldProperties) {
 									for (const property of oldProperties) {
 										if (!usedProperties.includes(property)) {
@@ -1213,7 +1211,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 								}
 							}
 							for (const dragon of removedStacks) {
-								const oldProperties = (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[dragon]?.stack?.internalDataProperties;
+								const oldProperties = dragon ? getDragonSpecific(dragon)?.stack?.internalDataProperties : undefined;
 								if (oldProperties) {
 									for (const property of oldProperties) {
 										if (!usedProperties.includes(property)) {
@@ -1740,7 +1738,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		/** when an effect is to be intentionally replaced by the same one from another source. For example, when a champion has a shortcut for applying that same effect (`applyEffectsFromTo`) it overrides (when its value is non-0) the same, externally set, one */
 		intendedOverride = false,
 	): IDamageSourceEffect<T> {
-		const specific = EFFECT_SPECIFICS[abilityId.id];
+		const specific: IEffectSpecific<any> = EFFECT_SPECIFICS[abilityId.id];
 		const existingEffectIndex = this.appliedEffects.value.findIndex((effect) => GameAbilityId.isSame(effect.abilityId, abilityId));
 
 		if (~existingEffectIndex) {
@@ -1752,7 +1750,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				const existingEffect = this.appliedEffects.value[existingEffectIndex]!;
 				const newData = specific.setupData(data as any, this);
 				if ('then' in newData) {
-					existingEffect.newDataPromise = newData.then((value) => {
+					existingEffect.newDataPromise = newData.then((value: (number | undefined)[]) => {
 						existingEffect.data.value = value;
 						existingEffect.newDataPromise = undefined;
 						return existingEffect;
@@ -1791,7 +1789,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			} else {
 				const newData = specific.setupData(data as any, this);
 				if ('then' in newData) {
-					rv.newDataPromise = newData.then((value) => {
+					rv.newDataPromise = newData.then((value: (number | undefined)[]) => {
 						/* override only undefined values, which the effect is created with, so that any set before the setupData promise resolves are untouched */
 						for (let i = 0; i < value.length; i++) {
 							if (rv.data.value[i] === undefined) {
@@ -1848,7 +1846,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				if (!item) {
 					return undefined;
 				}
-				const specificVariables = (ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.variables;
+				const specificVariables = getItemSpecific(item.id)?.variables;
 				if (!specificVariables) {
 					return EMPTY_DYNAMIC_VARIABLES;
 				}
@@ -1929,9 +1927,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 
 	#dragonSoulDynamicVariables: ComputedRef<IDynamicVariables | undefined> | undefined;
 	#getDragonSoulDynamicVariablesComputed(): ComputedRef<IDynamicVariables | undefined> {
-		return (this.#dragonSoulDynamicVariables ??= this._createComputed(
-			() => this.dragonSoul.value && calculateDynamicVariables(this, this.calculationDamageTarget.value, (DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)?.[this.dragonSoul.value]?.soul?.variables),
-		));
+		return (this.#dragonSoulDynamicVariables ??= this._createComputed(() => this.dragonSoul.value && calculateDynamicVariables(this, this.calculationDamageTarget.value, getDragonSpecific(this.dragonSoul.value)?.soul?.variables)));
 	}
 
 	#abilityKeyDescriptions: Partial<Record<IChampionAbilityKey, ComputedRef<IComputedAbilityDescription[]>>> = {};
@@ -2341,7 +2337,7 @@ export function itemHasInterestingOrUnknownVariables(item: IItem): boolean {
 		return cached.result;
 	}
 	const desc = computeItemDescription(item, undefined, {
-		overrideVariables: specificKnownVariables((ITEM_SPECIFICS as IHypotheticalItemSpecifics)[item.id as keyof IHypotheticalItemSpecifics]?.variables),
+		overrideVariables: specificKnownVariables(getItemSpecific(item.id)?.variables),
 	});
 	const result = Boolean(desc?.hasAnyInterestingVariables || desc?.unknownVariables.length);
 	itemInterestingCache.set(item.id, { itemRef: item, dataValuesRef: item.dataValues, itemCalcsRef: item.itemCalculations, result });
@@ -3102,24 +3098,35 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 
 					if (Array.isArray(value)) {
 						console.error('[DamageSource computeEffectResultVariables] unexpected computed variable array value', effectObjectName, variableName, value);
-					} else if (modifyVariableFunctions) {
-						if (Array.isArray(value.value)) {
-							baseValue = [value.value?.[0], value.value?.[1]];
-							if (typeof value.value?.[0] === 'number') {
-								value.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[0]!);
+					} else {
+						const clonedValue: IVariableValueResult = { ...value, value: Array.isArray(value.value) ? [...value.value] : value.value };
+						if (modifyVariableFunctions) {
+							if (Array.isArray(clonedValue.value)) {
+								baseValue = [clonedValue.value[0], clonedValue.value[1]];
+								if (typeof clonedValue.value[0] === 'number') {
+									clonedValue.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[0]!);
+								}
+								if (typeof clonedValue.value[1] === 'number') {
+									clonedValue.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[1]!);
+								}
+							} else {
+								baseValue = clonedValue.value;
+								clonedValue.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value);
 							}
-							if (typeof value.value?.[1] === 'number') {
-								value.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value[1]!);
-							}
-						} else {
-							baseValue = value.value;
-							value.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, value.value);
 						}
-					}
 
+						return [
+							variableName,
+							Object.assign(clonedValue, {
+								meta: specific.variables!.meta?.[variableName],
+								modifyMeta,
+								baseValue,
+							} satisfies Partial<IReplacedGameVariable>),
+						];
+					}
 					return [
 						variableName,
-						Object.assign(value, {
+						Object.assign({ ...value }, {
 							meta: specific.variables!.meta?.[variableName],
 							modifyMeta,
 							baseValue,
@@ -3265,13 +3272,13 @@ function groupCalculateStatsHooks(target: ICalculateStatsGroupedHooks, hookSourc
 export function resolveAbilitySpecific<T extends IGameAbilityId>(abilityId: T, warnPrefix?: string): IGameAbilitySpecific<T> | undefined {
 	const specific =
 		abilityId.type === AbilityType.item
-			? (ITEM_SPECIFICS[abilityId.id as keyof TItemSpecifics] as IGameAbilitySpecific<T>)
+			? (getItemSpecific(abilityId.id) as IGameAbilitySpecific<T>)
 			: abilityId.type === AbilityType.champion
 				? (getLoadedChampionSpecific(abilityId.id)?.[abilityId.abilityKey]?.[abilityId.abilityVariantIndex] as IGameAbilitySpecific<T>)
 				: abilityId.type === AbilityType.effect
 					? (EFFECT_SPECIFICS[abilityId.id] as IGameAbilitySpecific<T>)
 					: abilityId.type === AbilityType.dragon
-						? ((DRAGON_SPECIFICS as IHypotheticalDragonSpecifics)[abilityId.id]?.[abilityId.subtype] as IGameAbilitySpecific<T>)
+						? (getDragonSpecific(abilityId.id)?.[abilityId.subtype] as IGameAbilitySpecific<T>)
 						: undefined;
 
 	if (!specific && warnPrefix) {
@@ -3280,6 +3287,10 @@ export function resolveAbilitySpecific<T extends IGameAbilityId>(abilityId: T, w
 
 	return specific;
 }
+
+type TLookupOr<Obj, K, Fallback> = K extends keyof Obj ? Obj[K] : Fallback;
+
+type TDamageSourceInternalData<Id extends IChampionId | undefined> = 0 extends 1 & Id ? IDamageSourceInternalDataBase & Record<string, any> : IDamageSourceInternalDataBase & TLookupOr<IChampionInternalDataMap, Id, unknown>;
 
 export interface IDamageSourceInternalDataBase {
 	_watchHandles?: WatchHandle[];
@@ -3350,7 +3361,7 @@ export type IProviderGroupImageText =
 export interface IDamageSourceEffect<T extends IEffectAbilityId = IEffectAbilityId> {
 	abilityId: T;
 	/** any effect data, stored in array like `[carve: number]` for easier stringifying/parsing */
-	data: Ref<IGameAbilityData<T>>;
+	data: Ref<IEffectDataOf<T['id']>>;
 	/** the source that's applying the effect */
 	source: ShallowRef<DamageSource | undefined>;
 	/**
@@ -3456,7 +3467,7 @@ interface IDamageSourceComputed {
 	itemSpecifics: ComputedRef<
 		(
 			| {
-					specific: IItemSpecific;
+					specific: IRuntimeItemSpecific;
 					abilityId: IItemAbilityId;
 			  }
 			| undefined

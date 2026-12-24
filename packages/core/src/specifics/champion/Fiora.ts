@@ -38,7 +38,8 @@ export default {
 		derivedMS: ((progress, self): number => {
 			return self?.stats.value.championPassive.moveSpeed ?? calculatePassiveMS(progress, self.champion.value!, self.abilityLevels.value.r);
 		}) satisfies IDeriveProgressFn,
-		variables: defineChampionVariables<'Fiora', typeof IFiora, 'passive'>()({
+		/* PercentMS is from R */
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'passive', 'PercentMS'>()({
 			known: {
 				VitalDamage: [],
 				BonusMS: [],
@@ -158,7 +159,8 @@ export default {
 		}),
 	},
 	r: {
-		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r'>()({
+		/* RDamageTotal is from passive */
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r', 'RDamageTotal'>()({
 			meta: {
 				RDamageTotal: {
 					displayedName: 'RDamageTotal',

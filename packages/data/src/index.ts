@@ -92,9 +92,13 @@ export const ITEMS = itemData.data satisfies Record<string, IItem> as Record<str
  */
 export type TItems = (typeof itemData)['data'];
 
-export const ITEMS_BY_NAME = Object.fromEntries(Object.entries(ITEM_NAME_TO_ID).map(([name, id]) => [name, ITEMS[id]])) as {
-	[K in keyof TItemNameToId]: TItemNameToId[K] extends keyof TItems ? TItems[TItemNameToId[K]] : never;
+type TLookup<T, K> = K extends keyof T ? T[K] : never;
+
+export type TItemsByName = {
+	[K in keyof TItemNameToId]: TLookup<TItems, TItemNameToId[K]>;
 };
+
+export const ITEMS_BY_NAME = Object.fromEntries(Object.entries(ITEM_NAME_TO_ID).map(([name, id]) => [name, ITEMS[id]])) as unknown as TItemsByName;
 
 export const RUNES = runeData.data as IRunes;
 

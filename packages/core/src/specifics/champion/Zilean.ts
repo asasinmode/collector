@@ -4,15 +4,9 @@ import { defineChampionVariables } from './shared.ts';
 
 export default {
 	variables: defineChampionVariables<'Zilean', typeof IZilean>()({
-		known: {
+		staticKnown: {
 			'{79ba1a32}': [],
 			GameModeInteger: [1],
-		},
-		calculate() {
-			return {
-				'{79ba1a32}': { value: 0 },
-				GameModeInteger: { value: 1 },
-			};
 		},
 		meta: {
 			'{79ba1a32}': {

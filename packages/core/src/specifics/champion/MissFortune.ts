@@ -5,7 +5,8 @@ import { defineChampionVariables } from './shared.ts';
 
 export default {
 	passive: {
-		variables: defineChampionVariables<'MissFortune', typeof IMissFortune, 'passive'>()({
+		/* LoveTapRefund is from W */
+		variables: defineChampionVariables<'MissFortune', typeof IMissFortune, 'passive', 'LoveTapRefund'>()({
 			meta: {
 				TotalDamage: {
 					type: VariableType.physical,
@@ -14,8 +15,7 @@ export default {
 					type: VariableType.physical,
 				},
 			},
-			/* refund comes from W */
-			uninteresting: ['LoveTapRefund' as any],
+			uninteresting: ['LoveTapRefund'],
 		}),
 	},
 	r: {

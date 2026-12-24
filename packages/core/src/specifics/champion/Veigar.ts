@@ -74,7 +74,8 @@ export default {
 
 			return rv;
 		},
-		variables: defineChampionVariables<'Veigar', typeof IVeigar, 'w'>()({
+		/* PStacksPerDarkMatterCDR and DarkMatterCDRIncrement are from passive */
+		variables: defineChampionVariables<'Veigar', typeof IVeigar, 'w', 'PStacksPerDarkMatterCDR' | 'DarkMatterCDRIncrement'>()({
 			known: {
 				'f2.0': [],
 			},
@@ -93,8 +94,7 @@ export default {
 					displayedName: 'CurrentCDR',
 				},
 			},
-			/* cdr vars are from passive */
-			uninteresting: ['PStacksPerDarkMatterCDR' as any, 'DarkMatterCDRIncrement' as any],
+			uninteresting: ['PStacksPerDarkMatterCDR', 'DarkMatterCDRIncrement'],
 		}),
 	},
 	r: {

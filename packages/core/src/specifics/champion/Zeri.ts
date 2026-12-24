@@ -14,7 +14,8 @@ export default {
 		};
 	},
 	passive: {
-		variables: defineChampionVariables<'Zeri', typeof IZeri, 'passive'>()({
+		/* MinDamage and PassiveMaxDamage are from Q */
+		variables: defineChampionVariables<'Zeri', typeof IZeri, 'passive', 'MinDamage' | 'PassiveMaxDamage'>()({
 			known: {
 				TotalFullChargeDamage: [],
 			},
