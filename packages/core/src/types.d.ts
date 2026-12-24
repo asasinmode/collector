@@ -2,9 +2,9 @@ import type { IChampionAbilityKey } from '@lolcalc/shared';
 
 /** creates a union of all variable properties detected on an item */
 export type DetectItemVariables<T> =
-	| (T extends { dataValues: object } ? keyof T['dataValues'] : never)
-	| (T extends { stringCalculations: object } ? keyof T['stringCalculations'] : never)
-	| (T extends { itemCalculations: object } ? keyof T['itemCalculations'] : never);
+	| (T extends { dataValues: object } ? keyof T['dataValues'] & string : never)
+	| (T extends { stringCalculations: object } ? keyof T['stringCalculations'] & string : never)
+	| (T extends { itemCalculations: object } ? keyof T['itemCalculations'] & string : never);
 
 /** creates a union of all variable properties detected on a champion */
 export type DetectChampionVariables<T, AbilityKey extends IChampionAbilityKey = IChampionAbilityKey, U = T['abilities'][AbilityKey]['variants'][number]> =
@@ -12,10 +12,21 @@ export type DetectChampionVariables<T, AbilityKey extends IChampionAbilityKey = 
 	| (U extends { spellCalculations: any } ? keyof U['spellCalculations'] & string : never)
 	| (U extends { effectAmount: any } ? IEffectAmountKeys<U['effectAmount']> : never);
 
-type IStrToNum<S extends string> = S extends `${infer N extends number}` ? N : never;
+interface IEffectAmountKeyMap {
+	'0': 'Effect1Amount';
+	'1': 'Effect2Amount';
+	'2': 'Effect3Amount';
+	'3': 'Effect4Amount';
+	'4': 'Effect5Amount';
+	'5': 'Effect6Amount';
+	'6': 'Effect7Amount';
+	'7': 'Effect8Amount';
+	'8': 'Effect9Amount';
+	'9': 'Effect10Amount';
+	'10': 'Effect11Amount';
+	'11': 'Effect12Amount';
+	'12': 'Effect13Amount';
+}
 
-type ITuple<L extends number, T extends unknown[] = []> = T['length'] extends L ? T : ITuple<L, [...T, unknown]>;
-
-type IIncrement<N extends number> = [...ITuple<N>, unknown]['length'];
-
-type IEffectAmountKeys<T> = T extends Record<string, any> ? { [K in keyof T & string]: `Effect${IIncrement<IStrToNum<K>>}Amount` }[keyof T & string] : never;
+/** for turning `effectAmount: number[]` in data to `'EffectAmount1' | 'EffectAmount2'` keys for variables */
+type IEffectAmountKeys<T> = T extends object ? IEffectAmountKeyMap[keyof T & keyof IEffectAmountKeyMap] : never;

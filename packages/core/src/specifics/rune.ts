@@ -1,7 +1,7 @@
 import type { TRunes } from '@lolcalc/data';
 import { RUNES } from '@lolcalc/data';
 import type { IChampionRunes, IRuneShardSlotValue, IRuneSlotName } from '@lolcalc/data/types';
-import type { ISpecificVariables, IVariableValueResult } from '.';
+import type { ISpecificVariablesTyped, IVariableValueResult } from '.';
 import { addMultiplicative } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource } from '../DamageSource';
 import { defineVariables } from './index.ts';
@@ -155,7 +155,7 @@ export interface IHypotheticalRuneSpecifics {
 }
 
 export interface IRuneSpecific {
-	variables?: ISpecificVariables<never, any>;
+	variables?: ISpecificVariablesTyped<never, undefined, 'rune'>;
 	calculateHooks?: ICalculateChampionStatsHookSource;
 	[key: string]: any;
 }

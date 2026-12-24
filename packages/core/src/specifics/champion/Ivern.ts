@@ -104,7 +104,7 @@ export default {
 				TotalDamage: {
 					type: VariableType.magic,
 				},
-				Slow: {
+				SlowAmount: {
 					type: VariableType.affectedBySlowResist,
 				},
 				SlowDuration: {

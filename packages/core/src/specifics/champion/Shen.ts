@@ -70,7 +70,7 @@ export default {
 				};
 			},
 			meta: {
-				Slow: {
+				SlowPercent: {
 					type: VariableType.affectedBySlowResist,
 				},
 				SlowDuration: {

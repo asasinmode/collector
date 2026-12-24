@@ -5,12 +5,12 @@
 
 import type { TItems } from '@lolcalc/data';
 import { ITEMS, ITEMS_BY_NAME, STAT_ICON } from '@lolcalc/data';
-import type { IChampionId, IItem, IShopItem } from '@lolcalc/data/types';
+import type { IItem, IShopItem } from '@lolcalc/data/types';
 import type { IStatsCalculationResult, IVariableModifyMeta } from '@lolcalc/shared';
 import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed, toRaw } from 'vue';
-import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariables, IVariableValueResult } from '.';
+import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariablesTyped, IVariableValueResult } from '.';
 import { calculateModifiedDamage } from '../calculate/damage.ts';
 import { addMultiplicative, combineCompounding, combineRecursive } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource, IEffectOntoTargetVarsHook, IDamageIOVarsHook, IProviderGroupImageText, IProviderGroupInternalItemData, IBasicAttackVarsHook } from '../DamageSource';
@@ -149,7 +149,7 @@ const gluttonousGreavesSpecific = {
 			},
 		},
 	},
-} satisfies IItemSpecific;
+} satisfies IItemSpecific<typeof ITEM_NAME_TO_ID.gluttonousGreaves | typeof ITEM_NAME_TO_ID.immortalPath>;
 
 const grievousWoundItemSpecific = {
 	internalDataProperties: ['gWounds'],
@@ -4592,7 +4592,7 @@ export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGrou
 		 */
 		imgActive?: (internalData: any, self: DamageSource) => [number | boolean, number | boolean] | number | boolean;
 		calculateHooks?: ICalculateChampionStatsHookSource;
-		variables?: ISpecificVariables<Exclude<DetectItemVariables<TItems[T]>, 'Cooldown'>, any, IChampionId, 'item'>;
+		variables?: ISpecificVariablesTyped<Exclude<DetectItemVariables<TItems[T]>, 'Cooldown'>, undefined, 'item'>;
 		effectOntoTargetVars?: IEffectOntoTargetVarsHook;
 		damageIOVars?: IDamageIOVarsHook;
 		basicAttackVars?: IBasicAttackVarsHook;

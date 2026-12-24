@@ -92,7 +92,7 @@ export default {
 				TotalDamage: {
 					type: VariableType.physical,
 				},
-				Slow: {
+				SlowAmount: {
 					type: VariableType.affectedBySlowResist,
 				},
 				SlowDuration: {

@@ -22,7 +22,7 @@ export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = 
 	abilityResourceStartAt?: number;
 	/** marks champions whose `calculateHooks` read `self.calculationDamageTarget`, so results copies do not reuse scoreboard stats */
 	statsDependOnTarget?: true;
-	variables?: ISpecificVariables<any, any, Id, 'championAbility'>;
+	variables?: ISpecificVariables;
 	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;
 	damageIOVars?: IDamageIOVarsHook<Id>;
@@ -31,7 +31,7 @@ export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = 
 };
 
 export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = undefined> {
-	variables?: ISpecificVariables<any, any, Id, 'championAbility'>;
+	variables?: ISpecificVariables;
 	effectControls?: IEffectControlsProps<any, Id>;
 	/** ability will be styled as disabled (grayscale), for example Kled dismounted E & R */
 	isDisabled?: (self: DamageSource) => boolean | number | undefined;
@@ -71,7 +71,7 @@ export interface IChampionAbilitySpecific<Id extends IChampionId | undefined = u
 }
 
 export type IChampionAbilityVariantSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupImageText & {
-	variables?: ISpecificVariables<any, any, Id, 'championAbility'>;
+	variables?: ISpecificVariables;
 	dataOverrides?: IChampionAbilityVariantDataOverrides;
 	modifyVariantData?: (abilityVariant: IChampionAbilityVariant) => void;
 };

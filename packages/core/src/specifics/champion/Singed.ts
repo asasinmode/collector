@@ -57,7 +57,7 @@ export default {
 		},
 		variables: defineChampionVariables<'Singed', typeof ISinged, 'w'>()({
 			meta: {
-				Slow: {
+				SlowPercent: {
 					type: VariableType.affectedBySlowResist,
 				},
 			},

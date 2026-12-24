@@ -792,7 +792,7 @@ async function hydrateResultSection(section: IDamageResultTableSection) {
 			overrideVariables: {
 				values: Object.assign(championVariables?.values ?? {}, abilityVariables?.values),
 				meta: Object.assign(championVariables?.meta ?? {}, abilityVariables?.meta),
-				uninteresting: (championVariables?.uninteresting ?? []).concat(abilityVariables?.uninteresting),
+				uninteresting: (championVariables?.uninteresting ?? []).concat(abilityVariables?.uninteresting ?? []),
 			},
 		});
 

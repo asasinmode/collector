@@ -13,7 +13,7 @@ import { championAbilityVariableValue, itemVariableValue } from '../variables/ga
 import { getLoadedChampionSpecific } from './championLoader.ts';
 import { DRAGON_SPECIFICS } from './dragon.ts';
 import { EFFECTS_META } from './effectsMeta.ts';
-import type { IDeriveProgressFn, IEffectControlsProps, IExtraOnValueUpdate, IInternalDataOf, IInternalDragonDataOf, IInternalItemDataOf, ISelectEffectSourceProps, ISpecificVariables } from './index.ts';
+import type { IDeriveProgressFn, IEffectControlsProps, IExtraOnValueUpdate, IInternalDataOf, IInternalDragonDataOf, IInternalItemDataOf, ISelectEffectSourceProps, ISpecificVariablesTyped } from './index.ts';
 import { defineVariables, HOOK_PRIORITIES } from './index.ts';
 import { ITEM_SPECIFICS } from './item.ts';
 
@@ -1925,7 +1925,7 @@ export interface IEffectSpecific<T extends (number | undefined)[] = [number]> {
 		handler: IEffectModifyVariableFunction<T>;
 	};
 	/** variables to be showned in results */
-	variables?: ISpecificVariables<never, any>;
+	variables?: ISpecificVariablesTyped<never>;
 	/** for component extra `overrideDamageSource`, check its jsdoc for more info */
 	damageSourceOverrides?: IOverrides;
 }
@@ -2146,8 +2146,8 @@ export function defaultEffectIsActive(data: (number | undefined)[]): number | bo
 	return data[0];
 }
 
-function simpleSlowEffectVariables(effectVarsKey: keyof IStatsCalculationEffectVars): ISpecificVariables<never, any> {
-	return defineVariables<never, any>({
+function simpleSlowEffectVariables(effectVarsKey: keyof IStatsCalculationEffectVars): ISpecificVariablesTyped<never> {
+	return defineVariables<never>({
 		known: {
 			Slow: [],
 		},

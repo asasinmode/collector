@@ -1,7 +1,7 @@
 import type { TMiscData } from '@lolcalc/data';
 import { MISC } from '@lolcalc/data';
 import type { IChampionRole } from '@lolcalc/shared/types';
-import type { ISpecificVariables } from './index.ts';
+import type { ISpecificVariablesTyped } from './index.ts';
 import { defineVariables } from './index.ts';
 
 export const MISC_SPECIFICS = {
@@ -48,5 +48,5 @@ type RoleQuestDataValues<T extends IChampionRole> = TMiscData['roleQuests'][T] e
 	: never;
 
 interface IRoleQuestSpecific<T extends IChampionRole> {
-	variables?: ISpecificVariables<keyof RoleQuestDataValues<T> & string, string>;
+	variables?: ISpecificVariablesTyped<keyof RoleQuestDataValues<T> & string>;
 }

@@ -7,7 +7,7 @@ import { addMultiplicative } from '../calculate/util.ts';
 import type { DamageSource, ICalculateChampionStatsHookSource, IDamageIOVarsHook, IEffectOntoTargetVarsHook, IProviderGroupInternalDragonData } from '../DamageSource';
 import { linkedFormattedItemImage } from '../misc.ts';
 import { addCalculatesFrom, championAbilityVariableValue } from '../variables/game.ts';
-import type { IDeriveProgressFn, IInternalDragonDataOf, ISpecificVariables } from './index.ts';
+import type { IDeriveProgressFn, IInternalDragonDataOf, ISpecificVariablesTyped } from './index.ts';
 import { defineVariables } from './index.ts';
 
 const dragonDamageAdditionalInfo = `Increased by the ${linkedFormattedItemImage('shojin', "Spear of Shojin's")} damage multiplier if the trigger was an ability (normal damage for basic attacks). Not increased by ${linkedFormattedItemImage('actualizer')}.<br> <rules><strong>lolcalc</strong> assumes ability and applies the <i>Shojin</i> multiplier</rules>`;
@@ -268,6 +268,6 @@ export type IDragonAbilitySpecific<Name extends IDragonName = IDragonName, Type 
 	calculateHooks?: ICalculateChampionStatsHookSource;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook;
 	damageIOVars?: IDamageIOVarsHook;
-	variables?: ISpecificVariables<DetectDragonVariables<TMiscData['dragons'][Name][Type]>, any>;
+	variables?: ISpecificVariablesTyped<DetectDragonVariables<TMiscData['dragons'][Name][Type]>, undefined, 'championAbility'>;
 	[key: string]: any;
 };

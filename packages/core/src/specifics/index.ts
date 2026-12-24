@@ -176,8 +176,10 @@ export interface IVariableValueResult<T = IConcreteVariableValue | [IConcreteVar
 
 export type IConcreteVariableValue = string | number;
 
+type IVariableCalculateResult = IVariableValueResult | [IVariableValueResult, IVariableValueResult];
+
 /** the related calculations and meta of a game specific's (item/champion/rune/...) variables */
-export interface ISpecificVariables<DetectedVariables extends string = string, T extends string = any, Id extends IChampionId | undefined = IChampionId, VariableType extends IGameVariableType = IGameVariableType> {
+export interface ISpecificVariables {
 	/**
 	 * record containing possible dynamic values for an ability variable (all values the variable is expected to resolve to)
 	 * used for stringtable variables like `{{ Spell_ApheliosQ_Tooltip_@f3@ }}`
@@ -188,18 +190,18 @@ export interface ISpecificVariables<DetectedVariables extends string = string, T
 	 *
 	 * if not empty, it's either used for resolving a stringtable variable like `{{ game_spell_Kayn_Q_main_@f1@ }}` or the specified values should be displayed in the replaced description instead of the default `0`, for example `f6: [ITEMS_BY_NAME.bloodsong?.dataValues.StealthWardCap]`
 	 */
-	known?: NoInfer<Partial<Record<DetectedVariables, (number | string)[]>>> & Record<T, (number | string)[]>;
+	known?: Record<string, (number | string)[]>;
 	/**
 	 * the first value of each `known` variable, computed from `known` by the `defineVariables` function
 	 * used for game descriptions created without damage source like the ones for effects or in results
 	 * if `known` is empty `[]`, the value will be `0`
 	 * if variable is named `lolcalcChampRange`, value will be `[value[0] ?? 0, value[1] ?? 0]` so it's detected as a melee/ranged variable in `replaceGameVariables`
 	 */
-	default?: NoInfer<Partial<Record<DetectedVariables, Pick<IVariableValueResult, 'value'>>> & Record<T, Pick<IVariableValueResult, 'value'>>>;
+	default?: Record<string, Pick<IVariableValueResult, 'value'>>;
 	/**
 	 * calculate any dynamic variables used in the ability's description
 	 *
-	 * note that while variables can rely on already calculated stats like `damageSource.stats.value.variables.manaMuraAwe`, the should still fallback to actual calculation since these variables on stats are only calculated when the damage source actually has that item. When the item is hovered in item shop, before being bought, the values need to be calculated from scratch
+	 * note that while variables can rely on already calculated stats like `damageSource.stats.value.variables.manaMuraAwe`, they should still fallback to actual calculation since these variables on stats are only calculated when the damage source actually has that item. When the item is hovered in item shop, before being bought, the values need to be calculated from scratch
 	 *
 	 * @example
 	 * ```ts
@@ -207,49 +209,43 @@ export interface ISpecificVariables<DetectedVariables extends string = string, T
 	 *   return {
 	 *     f1: {
 	 *       value: self.stats.value.variables.riftmakerVoidInfusion
-	 *				 ?? (self.stats.value.bonus.hp * ITEMS_BY_NAME.riftmaker.dataValues.HealthToAPConversionPercent),
+	 *         ?? (self.stats.value.bonus.hp * ITEMS_BY_NAME.riftmaker.dataValues.HealthToAPConversionPercent),
 	 *     }
 	 *   }
 	 * }
 	 * ```
 	 */
-	calculate?: (
-		self: DamageSource<Id>,
-		damageTarget?: DamageSource,
-	) => NoInfer<Partial<Record<DetectedVariables, IVariableValueResult | [IVariableValueResult, IVariableValueResult]>>> & Record<T, IVariableValueResult | [IVariableValueResult, IVariableValueResult]>;
+	calculate?: (self: DamageSource<any>, damageTarget?: DamageSource) => Record<string, IVariableCalculateResult>;
 	/** any dynamic variables' meta information like icon of the stat they scale from. */
-	meta?: NoInfer<Partial<Record<T | DetectedVariables, IVariableMeta<IGameVariableValueParameters[VariableType]>>>>;
-	/**
-	 * variables listed here won't be shown in results, as well as have their actual values resolved regardless of the `replaceWithName` option of `replaceGameVariables`
-	 * the type works almost perfectly except that when no other keys (known/calculate/meta) is provided, then it resolves to `string[]` but at the moment I can't find a fix for it
-	 */
-	// TODO 'Cooldown' to be resolved in future features
-	uninteresting?: NoInfer<DetectedVariables | T | 'Cooldown'>[];
+	meta?: Record<string, IVariableMeta<any>>;
+	/** variables listed here won't be shown in results, as well as have their actual values resolved regardless of the `replaceWithName` option of `replaceGameVariables` */
+	uninteresting?: string[];
 }
 
-export interface IDefineVariablesConfig<Id extends IChampionId | undefined = IChampionId | undefined, U extends IGameVariableType = IGameVariableType, DetectedVariables extends string = string> {
-	known?: Record<string, (number | string | undefined)[]>;
-	calculate?: (self: DamageSource<Id>, damageTarget?: DamageSource) => Record<string, IVariableValueResult | [IVariableValueResult, IVariableValueResult]>;
-	meta?: Record<string, IVariableMeta<IGameVariableValueParameters[U]>>;
-	uninteresting?: (DetectedVariables | 'Cooldown' | (string & {}))[];
+/** `ISpecificVariables` carrying a contravariant phantom marker for contextual return-type inference in `defineVariables` */
+export interface ISpecificVariablesTyped<DetectedVariables extends string = string, Id extends IChampionId | undefined = undefined, VariableType extends IGameVariableType = IGameVariableType> extends ISpecificVariables {
+	/** @internal phantom carrier for contextual return-type inference; never present at runtime */
+	readonly __types?: (detected: DetectedVariables, id: Id, variableType: VariableType) => void;
 }
 
-export type IExtractExtraVariables<Config, DetectedVariables extends string> = Exclude<
-	(Config extends { known?: infer K } ? keyof NonNullable<K> : never) | (Config extends { calculate?: (...args: any[]) => infer R } ? keyof NonNullable<R> : never),
-	DetectedVariables
-> &
-	string;
+export type ISpecificVariablesInput<DetectedVariables extends string = string, KnownKeys extends string = never, Id extends IChampionId | undefined = undefined, VariableType extends IGameVariableType = IGameVariableType> = {
+	known?: Record<KnownKeys, (number | string | undefined)[]> & Partial<Record<NoInfer<DetectedVariables>, (number | string | undefined)[]>>;
+	calculate?: (
+		self: DamageSource<NoInfer<Id>>,
+		damageTarget?: DamageSource,
+	) => Partial<Record<NoInfer<DetectedVariables>, IVariableCalculateResult>> & Record<Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>, IVariableCalculateResult>;
+	meta?: Partial<Record<NoInfer<DetectedVariables> | NoInfer<KnownKeys> | (string & {}), IVariableMeta<IGameVariableValueParameters[NoInfer<VariableType>]>>>;
+	// TODO 'cooldown' to be resolved in the future
+	uninteresting?: (NoInfer<DetectedVariables> | NoInfer<KnownKeys> | 'Cooldown')[];
+} & ([Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>] extends [never] ? unknown : { calculate: object });
 
-export function defineVariables<
-	DetectedVariables extends string = string,
-	Id extends IChampionId | undefined = IChampionId,
-	U extends IGameVariableType = IGameVariableType,
-	Config extends IDefineVariablesConfig<Id, U, DetectedVariables> = IDefineVariablesConfig<Id, U, DetectedVariables>,
->(config: Config & Omit<ISpecificVariables<DetectedVariables, IExtractExtraVariables<Config, DetectedVariables>, Id, U>, 'default'>): ISpecificVariables<DetectedVariables, IExtractExtraVariables<Config, DetectedVariables>, Id, U> {
-	return Object.assign(config, {
+export function defineVariables<DetectedVariables extends string = string, Id extends IChampionId | undefined = undefined, U extends IGameVariableType = IGameVariableType, KnownKeys extends string = never>(
+	config: ISpecificVariablesInput<DetectedVariables, KnownKeys, Id, U>,
+): ISpecificVariablesTyped<DetectedVariables, Id, U> {
+	return Object.assign(config as ISpecificVariablesTyped<DetectedVariables, Id, U>, {
 		default:
 			config.known &&
-			(Object.fromEntries(
+			Object.fromEntries(
 				Object.entries(config.known).map(([key, value]) => {
 					return [
 						key,
@@ -258,11 +254,11 @@ export function defineVariables<
 						},
 					];
 				}),
-			) as ISpecificVariables<DetectedVariables, IExtractExtraVariables<Config, DetectedVariables>, Id, U>['default']),
+			),
 	});
 }
 
-export function calculateDynamicVariables(self: DamageSource, damageTarget?: DamageSource, config?: ISpecificVariables<any, any, any, any>): IDynamicVariables | undefined {
+export function calculateDynamicVariables(self: DamageSource, damageTarget?: DamageSource, config?: ISpecificVariables): IDynamicVariables | undefined {
 	return (
 		config && {
 			values: config.calculate?.(self, damageTarget),
@@ -273,7 +269,7 @@ export function calculateDynamicVariables(self: DamageSource, damageTarget?: Dam
 }
 
 /* `known` array values are used during `updateData` to find all used stringtable variables, while here they have to be resolved so that they can be used for descriptions without underlying damage source, like champion's ability effect */
-export function specificKnownVariables(config?: ISpecificVariables<any, any, any, any>): IDynamicVariables | undefined {
+export function specificKnownVariables(config?: ISpecificVariables): IDynamicVariables | undefined {
 	return (
 		config && {
 			values: config.default,
