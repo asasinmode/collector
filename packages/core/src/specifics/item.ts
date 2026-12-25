@@ -3233,26 +3233,18 @@ export const ITEM_SPECIFICS = {
 		damageIOVars(_self, vars) {
 			vars.taken.basicAttackMult *= 1 - ITEMS_BY_NAME.platedSteelcaps?.effectAmount[0]!;
 		},
+		variables: defineVariables({
+			uninteresting: ['Effect1Amount'],
+		}),
 	},
 	[ITEM_NAME_TO_ID.armoredAdvance]: {
 		variables: defineVariables({
 			staticKnown: {
 				f5: [],
 			},
-			known: {
-				AttackDamageReduced: [],
-			},
-			calculate() {
-				return {
-					AttackDamageReduced: { value: 123 },
-				};
-			},
 			meta: {
 				ShieldAmountCalc: {
 					type: VariableType.shield,
-				},
-				AttackDamageReduced: {
-					isCustom: true,
 				},
 			},
 			uninteresting: ['f5', 'ShieldDuration', 'DamageReduction'],
