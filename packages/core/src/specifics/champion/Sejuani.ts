@@ -113,8 +113,8 @@ export default {
 				if (dragonStatMultipliers.magicResist) {
 					const dragonMR = mr * dragonStatMultipliers.magicResist;
 					mr += dragonMR;
-					dragonStats.armor! += dragonMR;
-					totalMultipliersStats.armor += dragonMR;
+					dragonStats.magicResist! += dragonMR;
+					totalMultipliersStats.magicResist += dragonMR;
 				}
 
 				championPassiveStats.armor = armor;

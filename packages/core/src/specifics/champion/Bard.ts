@@ -176,7 +176,7 @@ export default {
 				return {
 					f2: championAbilityVariableValue('MaxPacks', {
 						abilityKey: 'w',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
+						abilityVariant: self.champion.value!.abilities.w.variants[0]!,
 						damageSource: self,
 					}),
 				};

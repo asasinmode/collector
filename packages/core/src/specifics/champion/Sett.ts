@@ -60,10 +60,10 @@ export default {
 				}
 
 				const shieldScaling = championAbilityVariableValue('ShieldConversion', wParams);
-				if (typeof gritConversion.value === 'number') {
-					TotalShield = currentGrit;
+				if (typeof shieldScaling.value === 'number') {
+					TotalShield = currentGrit * shieldScaling.value;
 				} else {
-					console.warn('[CHAMPION_SPECIFICS sett] failed to calculate w grit damage scaling', shieldScaling);
+					console.warn('[CHAMPION_SPECIFICS sett] failed to calculate w grit shield scaling', shieldScaling);
 				}
 
 				return {

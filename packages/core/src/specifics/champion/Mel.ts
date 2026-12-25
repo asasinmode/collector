@@ -80,7 +80,7 @@ export default {
 				self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
 			},
 			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${self.stats.value.championPassive.moveSpeed === undefined ? self.stats.value.total.abilityPower : roundNumber(self.internalData.value.wSnapshotAP ?? 0, 3)}</scaleap>`;
+				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(self.internalData.value.wSnapshotAP === undefined ? self.stats.value.total.abilityPower : self.internalData.value.wSnapshotAP, 3)}</scaleap>`;
 			},
 		} satisfies IEffectControlsProps<[], 'Mel'>,
 		variables: defineChampionVariables<'Mel', typeof IMel, 'w'>()({

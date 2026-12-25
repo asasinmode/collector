@@ -132,6 +132,7 @@ export default {
 						abilityKey: 'r',
 						abilityVariant: self.champion.value!.abilities.r.variants[0]!,
 						allAbilitiesVariants: self.allAbilityVariants.value,
+						abilityLevel: self.abilityLevels.value.r,
 					});
 					if (typeof statAmount.value === 'number') {
 						championPassiveStats.abilityPower = statAmount.value;

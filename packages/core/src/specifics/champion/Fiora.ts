@@ -36,7 +36,7 @@ export default {
 	},
 	passive: {
 		derivedMS: ((progress, self): number => {
-			return self?.stats.value.championPassive.moveSpeed ?? calculatePassiveMS(progress, self.champion.value!, self.abilityLevels.value.r);
+			return self?.stats.value.variables.fioraPassiveBonusMS ?? calculatePassiveMS(progress, self.champion.value!, self.abilityLevels.value.r);
 		}) satisfies IDeriveProgressFn,
 		/* PercentMS is from R */
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'passive', 'PercentMS'>()({

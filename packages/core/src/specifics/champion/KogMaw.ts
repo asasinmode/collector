@@ -25,7 +25,7 @@ function calculatePassiveMS(champion: IChampion, progress: number): number {
 export default {
 	setupData(self) {
 		return {
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 1),
+			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
 		};
 	},
 	passive: {

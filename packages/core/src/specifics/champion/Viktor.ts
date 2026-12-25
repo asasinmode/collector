@@ -4,7 +4,7 @@ import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { defineChampionVariables } from './shared.ts';
 
-const passiveUpgradesMask = 2 ** 4;
+const passiveUpgradesMask = 2 ** 4 - 1;
 
 export default {
 	setupData(self) {

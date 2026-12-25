@@ -121,7 +121,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					DaisyTotalBasicAttackDamage: championAbilityVariableValue('TotalDaisyAD', { abilityKey: 'r', abilityVariant: self.champion.value!.abilities.q.variants[0]!, damageSource: self }),
+					DaisyTotalBasicAttackDamage: championAbilityVariableValue('TotalDaisyAD', { abilityKey: 'r', abilityVariant: self.champion.value!.abilities.r.variants[0]!, damageSource: self }),
 				};
 			},
 			meta: {
