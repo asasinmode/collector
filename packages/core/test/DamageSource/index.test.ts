@@ -581,7 +581,6 @@ test('champion & specific lazy loading + synchronous cache', async (t) => {
 		await withCorkiShred.await();
 		assert.equal(withCorkiShred.isLoading.value, false);
 		assert.equal(hasLoadedChampionSpecific('Corki'), true);
-		assert.equal(corkiEffect.newDataPromise, undefined);
 		assert.equal(corkiEffect.champion.value?.id, 'Corki');
 		assert.ok(withCorkiShred.stats.value.effect.armor < 0);
 

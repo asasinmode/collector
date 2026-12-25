@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { DRAGON_SPECIFICS } from '@lolcalc/core/specifics/dragon.ts';
 import { EFFECT_SPECIFICS } from '@lolcalc/core/specifics/effect.ts';
 import { EFFECTS_META } from '@lolcalc/core/specifics/effectsMeta.ts';
-import { useChampion } from '@lolcalc/data';
-import { AbilityType, EffectObjectName } from '@lolcalc/shared';
+import { ITEMS, useChampion } from '@lolcalc/data';
+import { AbilityType, EffectObjectName, GRIEVOUS_WOUND_ITEMS } from '@lolcalc/shared';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -124,5 +124,14 @@ test('@lolcalc/core architecture and serialization invariants', async (t) => {
 		const [rell, corki] = await Promise.all([useChampion('Rell'), useChampion('Corki')]);
 		assert.strictEqual(EFFECT_SPECIFICS[EffectObjectName.rellPBreakMold].maxValue, (rell.abilities.passive.variants[0]!.dataValues as Record<string, number[]>).MaxStacks![1]);
 		assert.strictEqual(EFFECT_SPECIFICS[EffectObjectName.corkiEGatlingGun].maxValue, (corki.abilities.e.variants[0]!.dataValues as Record<string, number[]>).ShredCap![1]);
+	});
+
+	await t.test('GRIEVOUS_WOUND_ITEMS strictly matches items with GrievousAmount dataValue', () => {
+		const actual = Object.values(ITEMS)
+			.filter((item) => item.dataValues?.GrievousAmount)
+			.map((item) => item.id)
+			.sort();
+		const expected = [...GRIEVOUS_WOUND_ITEMS].sort();
+		assert.deepStrictEqual(actual, expected);
 	});
 });

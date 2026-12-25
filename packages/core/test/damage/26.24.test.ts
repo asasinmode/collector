@@ -177,8 +177,7 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 
 			assertBasicAttackDamage(neeko, { floor: { physical: 156 }, round: { physical: 157 } }, 'raw basic attack, no effects');
 
-			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
-			await ivernWEffect.newDataPromise;
+			neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 
 			/* 0 stacks on both: non-killing (ivern owns) -> 30 magic, 186 total; killing blow (neeko owns) -> 31 magic (+4% immortal path) */
 			assertBasicAttackDamage(neeko, { floor: { physical: 156, magic: 30, total: 186 } }, 'basic attack + brushmaker (ivern owns)');
@@ -219,8 +218,7 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 
 			assertBasicAttackDamage(neeko, { floor: { physical: 144 }, round: { physical: 145 } }, 'raw basic attack, no effects');
 
-			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
-			await ivernWEffect.newDataPromise;
+			neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivern, ivern.champion.value!);
 
 			/* 0 stacks on both: non-killing (ivern owns) -> 185 total; killing blow (neeko owns) -> 42 magic (+4% IP) */
 			assertBasicAttackDamage(neeko, { floor: { physical: 144, total: 185 } }, 'basic attack + brushmaker (ivern owns)');
@@ -276,8 +274,7 @@ test('Ivern W on-hit | dmg amps', async (t) => {
 				'TargetDummy',
 				dummy100Resists,
 			);
-			const ivernWEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivernLvl18, ivernLvl18.champion.value!);
-			await ivernWEffect.newDataPromise;
+			neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.ivernWBrushmaker), [1], true, ivernLvl18, ivernLvl18.champion.value!);
 
 			/* point 1: Void Staff only on Neeko, 100 resists -> 45 phys, dummy lost 61 hp (ivern owns) */
 			assertBasicAttackDamage(neeko, { floor: { physical: 45, total: 61 } }, 'void staff, 100 resists (ivern owns)');
@@ -374,8 +371,7 @@ test('dmg mults block M8 | Lulu passive (Pix, Faerie Companion)', async (t) => {
 			abilityLevels: { q: 5, w: 5, e: 5, r: 3 },
 			runes: { shards },
 		});
-		const pixEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
-		await pixEffect.newDataPromise;
+		neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
 
 		/* M8-4: Ally IP only, Lulu bare -> 94 phys + (79 + 39) magic, 213 total */
 		assertBasicAttackDamage(neeko, { floor: { physical: 94, total: 213 } }, 'M8-4 AA');
@@ -471,8 +467,7 @@ test('dmg mults block M8 | Lulu passive (Pix, Faerie Companion)', async (t) => {
 			roleQuest: 'mid',
 			items: [ITEMS_BY_NAME.immortalPath],
 		});
-		const pixEffect = neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
-		await pixEffect.newDataPromise;
+		neeko.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.luluEPixsAssistance), [1], true, lulu, lulu.champion.value!);
 
 		/* M8-15 / M8-15B: Ally bare, Lulu IP -> non-killing: 90 phys + (41 + 83), 215 total; killing blow: (79 + 39) */
 		assertBasicAttackDamage(neeko, { floor: { physical: 90, total: 215 } }, 'M8-15 AA');

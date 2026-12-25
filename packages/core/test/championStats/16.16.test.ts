@@ -51,7 +51,6 @@ test('Rell passive steal / Rammus W when shredded', async (t) => {
 
 		/* adding the effect now snapshots the resists reduced by the items */
 		const rellPEffect = rammus.addEffect(GameAbilityId.build(AbilityType.effect, EffectObjectName.rellPBreakMold), undefined, undefined, rell, rell.champion.value!);
-		await rellPEffect.newDataPromise;
 
 		/* Rell then attacks Rammus until effects are fully stacked */
 		rammus.getEffect(EffectObjectName.blackCleaverCarve)![0]!.data.value[0] = 5;

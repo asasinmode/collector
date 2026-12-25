@@ -16,7 +16,6 @@ export const HOOK_PRIORITIES = {
 	preItemTotal: {
 		/** before riftmaker & bloodmail */
 		Pyke: 5,
-		[ITEM_NAME_TO_ID.guinsoo]: 10,
 		/** after pyke */
 		[ITEM_NAME_TO_ID.overlordsBloodmail]: 10,
 		/** after pyke */
@@ -42,7 +41,6 @@ export const HOOK_PRIORITIES = {
 		[ITEM_NAME_TO_ID.riftmaker]: 8,
 	},
 	onTotalPreMultipliers: {
-		cleanse: -1,
 		/** after jak'sho (default 0) and before rabadon & blackfire torch */
 		Ornn: 1,
 		/** must be before rabadon and blackfire torch */

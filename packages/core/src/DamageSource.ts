@@ -45,7 +45,7 @@ import type { IChampionInternalDataMap, IChampionSpecific } from './specifics/ch
 import { getLoadedChampionSpecific, hasLoadedChampionSpecific, useChampionSpecific } from './specifics/championLoader.ts';
 import { getDragonSpecific } from './specifics/dragon.ts';
 import type { IEffectSpecific, IHypotheticalEffectSpecifics } from './specifics/effect';
-import { defaultEffectIsActive, EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
+import { EFFECT_SPECIFICS, effectsApplicableToSelf, effectsAppliedBy } from './specifics/effect.ts';
 import type { IEffectDataOf, IGameAbilitySpecific, IVariableValueResult } from './specifics/index';
 import { calculateDynamicVariables, GLOBAL_MODIFY_VARIABLE_FNS, GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES, specificKnownVariables } from './specifics/index.ts';
 import type { IRuntimeItemSpecific } from './specifics/item';
@@ -212,7 +212,6 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		all: ComputedRef<IBasicAttackVarsHook[]>;
 	};
 	appliedEffectsModifyVariableFunctions: ComputedRef<[VariableType, [IModifyVariableFunction, priority: number][]][]>;
-	itemModifyVariableFunctions: ComputedRef<[VariableType, [IModifyVariableFunction, priority: number][]][]>;
 	modifyVariableFunctions: ComputedRef<IDamageSourceModifyVariableFunctions>;
 	/** same as `DamageSource.modifyVariableFunctions` but for use for effect variables. Main difference is `GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES` being passed `this` instead of `this.calculationDamageTarget` for self-targeting types (tenacity/slow resist), while damage types still target `this.calculationDamageTarget` */
 	effectVariablesModifyFunctions: ComputedRef<IDamageSourceModifyVariableFunctions>;
@@ -728,7 +727,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					for (const effect of this.appliedEffects.value) {
 						const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
 						/* deliberately not using the `computed.effects` because `modifyVariableFunctions` is used in game descriptions so I didn't want it to depend on that */
-						(specific?.isActive ?? defaultEffectIsActive)(effect.data.value) && groupCalculateStatsHooks(rv, specific);
+						effect.data.value[0] && groupCalculateStatsHooks(rv, specific);
 					}
 				}
 				return rv;
@@ -796,7 +795,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				for (const effect of this.appliedEffects.value) {
 					const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
 					/* deliberately not using `computed.effects` because `modifyVariableFunctions` is used in game descriptions so we don't want `damageIOVars` to depend on it */
-					if (specific?.damageIOVars && (specific.isActive ?? defaultEffectIsActive)(effect.data.value)) {
+					if (specific?.damageIOVars && effect.data.value[0]) {
 						rv.push((self, vars) => specific.damageIOVars!(self, vars, effect.data.value, effect));
 					}
 				}
@@ -817,7 +816,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				const rv: IBasicAttackVarsHook[] = [];
 				for (const effect of this.appliedEffects.value) {
 					const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
-					if (specific?.basicAttackVars && (specific.isActive ?? defaultEffectIsActive)(effect.data.value)) {
+					if (specific?.basicAttackVars && effect.data.value[0]) {
 						rv.push((self, vars, damageTarget) => specific.basicAttackVars!(self, vars, effect.data.value, effect, damageTarget));
 					}
 				}
@@ -837,56 +836,13 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			for (const effect of this.appliedEffects.value) {
 				const specific = (EFFECT_SPECIFICS as IHypotheticalEffectSpecifics)[effect.abilityId.id];
 				/* deliberately not using the `computed.effects` because `modifyVariableFunctions` is used in game descriptions so I didn't want it to depend on that */
-				if (specific?.modifyVariable && (specific.isActive ?? defaultEffectIsActive)(effect.data.value)) {
+				if (specific?.modifyVariable && effect.data.value[0]) {
 					for (const type of specific.modifyVariable.type) {
 						const target = rv.find((group) => group[0] === type);
 						if (target) {
 							target[1].push([(value, meta) => specific.modifyVariable!.handler(value, meta, effect.data.value), 0]);
 						} else {
 							rv.push([type, [[(value, meta) => specific.modifyVariable!.handler(value, meta, effect.data.value), 0]]]);
-						}
-					}
-				}
-			}
-
-			return rv;
-		});
-
-		this.itemModifyVariableFunctions = this._createComputed((): [VariableType, [IModifyVariableFunction, priority: number][]][] => {
-			const rv: [VariableType, [IModifyVariableFunction, priority: number][]][] = [];
-
-			for (const item of this.items.value) {
-				const specific = item && getItemSpecific(item.id);
-				if (specific?.modifyVariable?.length) {
-					for (const modifyVariable of specific.modifyVariable) {
-						if (!modifyVariable.isTargetItem) {
-							for (const type of modifyVariable.type) {
-								const target = rv.find((group) => group[0] === type);
-								if (target) {
-									target[1].push([(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]);
-								} else {
-									rv.push([type, [[(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]]]);
-								}
-							}
-						}
-					}
-				}
-			}
-			if (this.calculationDamageTarget.value) {
-				for (const item of this.calculationDamageTarget.value.items.value) {
-					const specific = item && getItemSpecific(item.id);
-					if (specific?.modifyVariable?.length) {
-						for (const modifyVariable of specific.modifyVariable) {
-							if (modifyVariable.isTargetItem) {
-								for (const type of modifyVariable.type) {
-									const target = rv.find((group) => group[0] === type);
-									if (target) {
-										target[1].push([(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]);
-									} else {
-										rv.push([type, [[(value, meta) => modifyVariable!.handler(value, meta, this, this.calculationDamageTarget.value), modifyVariable.priority ?? 0]]]);
-									}
-								}
-							}
 						}
 					}
 				}
@@ -915,11 +871,6 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 					addModifyVariableFnWithPriority(withPriority, entry[0], fn, priority);
 				}
 			}
-			for (const entry of this.itemModifyVariableFunctions.value) {
-				for (const [fn, priority] of entry[1]) {
-					addModifyVariableFnWithPriority(withPriority, entry[0], fn, priority);
-				}
-			}
 
 			return Object.fromEntries(
 				Object.entries(withPriority).map(([variableType, fnsWithPriorities]) => [variableType as VariableType, fnsWithPriorities.sort((a, b) => a[1] - b[1]).map((v) => v[0])] satisfies [VariableType, IModifyVariableFunction[]]),
@@ -938,11 +889,6 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 				addModifyVariableFnWithPriority(withPriority, modifyVariableType, (value, meta) => modifyVariableFn(value, meta, this, target), 0);
 			}
 			for (const entry of this.appliedEffectsModifyVariableFunctions.value) {
-				for (const [fn, priority] of entry[1]) {
-					addModifyVariableFnWithPriority(withPriority, entry[0], fn, priority);
-				}
-			}
-			for (const entry of this.itemModifyVariableFunctions.value) {
 				for (const [fn, priority] of entry[1]) {
 					addModifyVariableFnWithPriority(withPriority, entry[0], fn, priority);
 				}
@@ -1641,11 +1587,6 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			});
 		}
 
-		const pendingEffectData = this.appliedEffects.value.map((effect) => effect.newDataPromise).filter(Boolean);
-		if (pendingEffectData.length) {
-			await Promise.all(pendingEffectData);
-		}
-
 		await nextTick();
 		return this as unknown as DamageSource<T>;
 	}
@@ -1747,17 +1688,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			if (data && trustData) {
 				this.appliedEffects.value[existingEffectIndex]!.data.value = this._nonReactive ? toRaw(data) : data;
 			} else {
-				const existingEffect = this.appliedEffects.value[existingEffectIndex]!;
-				const newData = specific.setupData(data as any, this);
-				if ('then' in newData) {
-					existingEffect.newDataPromise = newData.then((value: (number | undefined)[]) => {
-						existingEffect.data.value = value;
-						existingEffect.newDataPromise = undefined;
-						return existingEffect;
-					});
-				} else {
-					this.appliedEffects.value[existingEffectIndex]!.data.value = newData;
-				}
+				this.appliedEffects.value[existingEffectIndex]!.data.value = specific.setupData(data as any, this);
 			}
 
 			const existingEffect = this.appliedEffects.value[existingEffectIndex]!;
@@ -1787,22 +1718,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 			if (data && trustData) {
 				rv.data.value = this._nonReactive ? toRaw(data) : data;
 			} else {
-				const newData = specific.setupData(data as any, this);
-				if ('then' in newData) {
-					rv.newDataPromise = newData.then((value: (number | undefined)[]) => {
-						/* override only undefined values, which the effect is created with, so that any set before the setupData promise resolves are untouched */
-						for (let i = 0; i < value.length; i++) {
-							if (rv.data.value[i] === undefined) {
-								rv.data.value[i] = value[i];
-							}
-						}
-						rv.newDataPromise = undefined;
-						this._rev++;
-						return rv;
-					});
-				} else {
-					rv.data.value = newData;
-				}
+				rv.data.value = specific.setupData(data as any, this);
 			}
 
 			assignEffectChampion(rv, specific, this.isResultsCopy, champion);
@@ -2998,7 +2914,7 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 	}
 
 	if (self._nonReactive) {
-		const isActiveComputed = new NonReactiveComputed(self, () => (specific.isActive ?? defaultEffectIsActive)(effect.data.value));
+		const isActiveComputed = new NonReactiveComputed(self, () => effect.data.value[0]);
 		if (specific.variables) {
 			const resultVariablesComputed = new NonReactiveComputed(self, () => computeEffectResultVariables(self, effect.abilityId.id)!);
 			return {
@@ -3032,7 +2948,7 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 	const rv: IComputedAppliedEffect = {
 		abilityId: effect.abilityId,
 		imgData: ['', 0],
-		isActive: computed<number | boolean | undefined>(() => (specific.isActive ?? defaultEffectIsActive)(effect.data.value)),
+		isActive: computed<number | undefined>(() => effect.data.value[0]),
 		specific,
 		source: effect.source,
 	};
@@ -3043,14 +2959,7 @@ function computeAppliedEffect(self: DamageSource, effect: IDamageSourceEffect): 
 
 	if (!self.isResultsCopy) {
 		rv.imgText = computed<string | number | undefined>(() => specific.imgText?.(effect.data.value, self));
-
-		const maxValue = typeof specific.maxValue === 'function' ? specific.maxValue() : specific.deriveProgressValue ? 100 : specific.maxValue;
-
-		if (typeof maxValue === 'number') {
-			rv.maxValue = maxValue;
-		} else if (maxValue) {
-			maxValue.then((value) => (rv.maxValue = value));
-		}
+		rv.maxValue = specific.deriveProgressValue ? 100 : specific.maxValue;
 
 		gameAbilityImage(specific.sourceAbility).then((value) => {
 			rv.imgData = value;
@@ -3375,8 +3284,6 @@ export interface IDamageSourceEffect<T extends IEffectAbilityId = IEffectAbility
 	champion: ShallowRef<IChampion | (Promise<IChampion> & { id?: IChampionId }) | undefined>;
 	/** will be called in `DamageSource.getWatchable` applied effects callback. Use when the effect value changes based on something directly in its source */
 	watch?: (effect: IDamageSourceEffect) => string | number | undefined;
-	/** promise for updating the effect's data when the `setupData` function returns a promise itself, useful for `.then`ing into it when the set up data needs to be manipulated based on some async data too, like Rell passive effect refresh */
-	newDataPromise?: Promise<IDamageSourceEffect<T>>;
 }
 
 export interface IComputedAbilityDescription {
@@ -3456,7 +3363,7 @@ export interface IComputedAppliedEffect {
 	abilityId: IEffectAbilityId;
 	imgData: IGameImageData;
 	imgText?: ComputedRef<ReturnType<NonNullable<IEffectSpecific['imgText']>> | undefined>;
-	isActive: ComputedRef<ReturnType<typeof defaultEffectIsActive>>;
+	isActive: ComputedRef<number | undefined>;
 	specific: IEffectSpecific;
 	/** the `maxValue` computed from the effect specific */
 	maxValue?: number;

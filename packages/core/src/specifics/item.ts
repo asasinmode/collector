@@ -5,9 +5,9 @@
 
 import type { TItems } from '@lolcalc/data';
 import { ITEMS, ITEMS_BY_NAME, STAT_ICON } from '@lolcalc/data';
-import type { IItem, IShopItem } from '@lolcalc/data/types';
-import type { IStatsCalculationResult, IVariableModifyMeta } from '@lolcalc/shared';
-import { AbilityType, CHAMPION_LEVEL, GRIEVOUS_WOUND_ITEMS, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
+import type { IItem, IItemStat, IShopItem } from '@lolcalc/data/types';
+import type { GRIEVOUS_WOUND_ITEMS, IStatsCalculationResult } from '@lolcalc/shared';
+import { AbilityType, CHAMPION_LEVEL, ITEM_NAME_TO_ID, RANGED_ONLY_ITEMS, UNTRANSFORMED_TEAR_ITEM_IDS, UPGRADED_SUPPORT_ITEMS, VariableType } from '@lolcalc/shared';
 import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
 import { computed, toRaw } from 'vue';
 import type { IDeriveProgressFn, IEffectControlsProps, IInternalItemDataOf, ISpecificVariables, ISpecificVariablesTyped, IVariableValueResult } from '.';
@@ -21,15 +21,51 @@ import type { IGameVariableValueParameters } from '../variables/game.ts';
 import { itemVariableValue, variableResolveFn } from '../variables/game.ts';
 import { defineVariables, HOOK_PRIORITIES } from './index.ts';
 
-const actualGWoundsItems = Object.values(ITEMS).filter((item) => item.dataValues?.GrievousAmount);
-if (!actualGWoundsItems.every((item) => (GRIEVOUS_WOUND_ITEMS as string[]).includes(item.id))) {
-	console.warn(
-		'[ITEM_SPECIFICS] grievous wounds item is missing from GRIEVOUS_WOUND_ITEMS, all:',
-		actualGWoundsItems.map((item) => item.name),
-		'known:',
-		GRIEVOUS_WOUND_ITEMS.map((id) => ITEMS[id]?.name),
-	);
+function toggleItemData<const K extends string>(key: K) {
+	return {
+		internalDataProperties: [key],
+		setupData(self: DamageSource): Record<K, number> {
+			self.internalItemData.value[key] = clamp(0, self.internalItemData.value[key] ?? 0, 1);
+			return { [key]: 0 } as Record<K, number>;
+		},
+		imgActive(internalData: Record<K, number>) {
+			return internalData[key];
+		},
+	};
 }
+
+function stackItemData<const K extends string>(key: K, maxStacks: number, imgTextLabel: string, round = false) {
+	return {
+		MAX_STACKS: maxStacks,
+		internalDataProperties: [key],
+		setupData(self: DamageSource): Record<K, number> {
+			const value = self.internalItemData.value[key] ?? 0;
+			self.internalItemData.value[key] = clamp(0, round ? Math.round(value) : value, maxStacks);
+			return { [key]: 0 } as Record<K, number>;
+		},
+		imgTextLabel,
+		imgText(self: DamageSource) {
+			return (self.internalItemData.value as Record<K, number>)[key];
+		},
+	};
+}
+
+function meleeRangedItemCalcValues(item: IItem, damageSource: DamageSource): [IVariableValueResult, IVariableValueResult] {
+	return [itemVariableValue('MeleeItemCalcValue', { item, damageSource, isRanged: false }), itemVariableValue('RangedItemCalcValue', { item, damageSource, isRanged: true })];
+}
+
+function addItemStatIncrease(itemStatIncreases: IStatsCalculationResult['itemStatIncreases'], itemId: string, stat: IItemStat, amount: number): void {
+	const entry = (itemStatIncreases[itemId] ??= {});
+	entry[stat] = (entry[stat] ?? 0) + amount;
+}
+
+const allyLevelData = {
+	internalDataProperties: ['aLevel'],
+	setupData(self: DamageSource) {
+		self.internalItemData.value.aLevel = clamp(CHAMPION_LEVEL.min, self.internalItemData.value.aLevel ?? self.level.value, CHAMPION_LEVEL.topQuestMax);
+		return { aLevel: 0 };
+	},
+};
 
 function calculateRunaanBoltVars(self: DamageSource, target?: DamageSource): Record<'normal' | 'crit' | 'average', { total: number; dps: number }> {
 	const rawBolt = itemVariableValue('BoltDamage', {
@@ -70,18 +106,7 @@ function calculateRunaanBoltVars(self: DamageSource, target?: DamageSource): Rec
 }
 
 const tearItem = {
-	specific: {
-		MAX_STACKS: ITEMS_BY_NAME.tear?.dataValues.MaxMana,
-		internalDataProperties: ['manaflow'],
-		setupData(self: DamageSource) {
-			self.internalItemData.value.manaflow = clamp(0, Math.round(self.internalItemData.value.manaflow ?? 0), tearItem.specific.MAX_STACKS);
-			return { manaflow: 0 };
-		},
-		imgTextLabel: 'Manaflow stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { manaflow: number }).manaflow;
-		},
-	} satisfies IItemSpecific,
+	specific: stackItemData('manaflow', ITEMS_BY_NAME.tear?.dataValues.MaxMana, 'Manaflow stacks', true),
 	calculateHookPreItemTotal: {
 		handler(self, { itemBaseStats, itemPassivesStats, itemStatIncreases }, { pipeline }) {
 			if (!self.hasMana.value) {
@@ -94,8 +119,7 @@ const tearItem = {
 
 			const tearItemId = self.items.value.find((item) => item && (UNTRANSFORMED_TEAR_ITEM_IDS as string[]).includes(item.id))?.id;
 			if (tearItemId) {
-				itemStatIncreases[tearItemId] ??= {};
-				itemStatIncreases[tearItemId]!.FlatMPPoolMod = (itemStatIncreases[tearItemId]!.FlatMPPoolMod ?? 0) + manaflow;
+				addItemStatIncrease(itemStatIncreases, tearItemId, 'FlatMPPoolMod', manaflow);
 			}
 		},
 		priority: -1,
@@ -104,25 +128,14 @@ const tearItem = {
 };
 
 const gluttonousGreavesSpecific = {
-	MAX_STACKS: ITEMS_BY_NAME.gluttonousGreaves?.dataValues.MaxStacks,
-	internalDataProperties: ['slay'],
-	setupData(self) {
-		self.internalItemData.value.slay = clamp(0, self.internalItemData.value.slay ?? 0, gluttonousGreavesSpecific.MAX_STACKS);
-		return { slay: 0 };
-	},
-	imgTextLabel: 'Slay stacks',
-	imgText(self) {
-		return (self.internalItemData.value as { slay: number }).slay;
-	},
+	...stackItemData('slay', ITEMS_BY_NAME.gluttonousGreaves?.dataValues.MaxStacks, 'Slay stacks'),
 	variables: defineVariables({
 		known: {
 			Omnivamp: [],
 		},
 		calculate(self) {
 			return {
-				Omnivamp: {
-					value: self.stats.value.variables.gluttonousImmortalOmnivamp ?? 0,
-				},
+				Omnivamp: self.stats.value.variables.gluttonousImmortalOmnivamp ?? 0,
 			};
 		},
 		meta: {
@@ -143,27 +156,40 @@ const gluttonousGreavesSpecific = {
 
 				const bootsId = self.items.value.find((item) => item && (item.id === ITEM_NAME_TO_ID.gluttonousGreaves || item.id === ITEM_NAME_TO_ID.immortalPath))?.id;
 				if (bootsId) {
-					itemStatIncreases[bootsId] ??= {};
-					itemStatIncreases[bootsId]!.PercentOmnivampMod = (itemStatIncreases[bootsId]!.PercentOmnivampMod ?? 0) + variables.gluttonousImmortalOmnivamp;
+					addItemStatIncrease(itemStatIncreases, bootsId, 'PercentOmnivampMod', variables.gluttonousImmortalOmnivamp);
 				}
 			},
 		},
 	},
 } satisfies IItemSpecific<typeof ITEM_NAME_TO_ID.gluttonousGreaves | typeof ITEM_NAME_TO_ID.immortalPath>;
 
+const GRIEVOUS_WOUND_UNINTERESTING = ['f2', 'f3', 'GrievousAmount', 'GrievousDuration'] as const;
+
 const grievousWoundItemSpecific = {
-	internalDataProperties: ['gWounds'],
-	setupData(self) {
-		self.internalItemData.value.gWounds = clamp(0, self.internalItemData.value.gWounds ?? 0, 1);
-		return { gWounds: 0 };
-	},
-	imgActive(internalData: { gWounds: number }) {
-		return internalData.gWounds;
-	},
-	variables: {
-		uninteresting: ['f2', 'f3', 'GrievousAmount', 'GrievousDuration'] as const,
-	},
-} satisfies IItemSpecific<(typeof GRIEVOUS_WOUND_ITEMS)[number]>;
+	...toggleItemData('gWounds'),
+	variables: defineVariables({
+		staticKnown: {
+			f2: [],
+			f3: [],
+		},
+		uninteresting: [...GRIEVOUS_WOUND_UNINTERESTING],
+	}),
+} satisfies IItemSpecific<Exclude<(typeof GRIEVOUS_WOUND_ITEMS)[number], typeof ITEM_NAME_TO_ID.brambleVest | typeof ITEM_NAME_TO_ID.thornmail>>;
+
+const thornsGrievousWoundItemSpecific = {
+	...toggleItemData('gWounds'),
+	variables: defineVariables({
+		staticKnown: {
+			f1: [],
+			f2: [],
+			f3: [],
+		},
+		meta: {
+			TotalDamage: VariableType.magic,
+		},
+		uninteresting: [...GRIEVOUS_WOUND_UNINTERESTING, 'f1'],
+	}),
+} satisfies IItemSpecific<typeof ITEM_NAME_TO_ID.brambleVest | typeof ITEM_NAME_TO_ID.thornmail>;
 
 /** specific items' helpers, utils and calculations */
 export const ITEM_SPECIFICS = {
@@ -183,9 +209,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					BonusAD: {
-						value: self.stats.value.variables.hubrisBonusAD ?? 0,
-					},
+					BonusAD: self.stats.value.variables.hubrisBonusAD ?? 0,
 				};
 			},
 			meta: {
@@ -218,45 +242,25 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.darkSeal]: {
-		MAX_STACKS: ITEMS_BY_NAME.darkSeal?.dataValues.MaxGloryStacks,
-		internalDataProperties: ['glory'],
-		setupData(self) {
-			self.internalItemData.value.glory = clamp(0, self.internalItemData.value.glory ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.darkSeal].MAX_STACKS);
-			return { glory: 0 };
-		},
-		imgTextLabel: 'Glory stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { glory: number }).glory;
-		},
+		...stackItemData('glory', ITEMS_BY_NAME.darkSeal?.dataValues.MaxGloryStacks, 'Glory stacks'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats, itemStatIncreases }) {
 					const value = self.internalItemData.value.glory * ITEMS_BY_NAME.darkSeal?.dataValues.APPerGlory;
-					itemStatIncreases[ITEM_NAME_TO_ID.darkSeal] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.darkSeal]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.darkSeal]!.FlatMagicDamageMod ?? 0) + value;
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.darkSeal, 'FlatMagicDamageMod', value);
 					itemPassivesStats.abilityPower += value;
 				},
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.mejai]: {
-		MAX_STACKS: ITEMS_BY_NAME.mejai?.dataValues.MaxGloryStacks,
-		internalDataProperties: ['glory'],
-		setupData(self) {
-			self.internalItemData.value.glory = clamp(0, self.internalItemData.value.glory ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.mejai].MAX_STACKS);
-			return { glory: 0 };
-		},
-		imgTextLabel: 'Glory stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { glory: number }).glory;
-		},
+		...stackItemData('glory', ITEMS_BY_NAME.mejai?.dataValues.MaxGloryStacks, 'Glory stacks'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats, itemStatIncreases }, { pipeline }) {
 					const { glory } = self.internalItemData.value as IInternalItemDataOf<'mejai'>;
 					const value = glory * ITEMS_BY_NAME.mejai?.dataValues.APPerGlory;
-					itemStatIncreases[ITEM_NAME_TO_ID.mejai] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.mejai]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.mejai]!.FlatMagicDamageMod ?? 0) + value;
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.mejai, 'FlatMagicDamageMod', value);
 					itemPassivesStats.abilityPower += value;
 					if (glory >= ITEMS_BY_NAME.mejai?.dataValues.GloryThreshold) {
 						pipeline.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.mejai?.dataValues.MoveSpeedMod;
@@ -266,25 +270,14 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.hauntingGuise]: {
-		MAX_STACKS: ITEMS_BY_NAME.hauntingGuise?.dataValues.SecondsInCombat,
-		internalDataProperties: ['madness'],
-		setupData(self) {
-			self.internalItemData.value.madness = clamp(0, self.internalItemData.value.madness ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.hauntingGuise].MAX_STACKS);
-			return { madness: 0 };
-		},
-		imgTextLabel: 'Madness bonus damage',
-		imgText(self): number | undefined {
-			return (self.internalItemData.value as IInternalItemDataOf<'hauntingGuise'>).madness;
-		},
+		...stackItemData('madness', ITEMS_BY_NAME.hauntingGuise?.dataValues.SecondsInCombat, 'Madness bonus damage'),
 		variables: defineVariables({
 			known: {
 				BonusDamage: [],
 			},
 			calculate(self) {
 				return {
-					BonusDamage: {
-						value: self.damageIOVars.value.tracking.hauntingGuiseBonusDamagePercent ?? 0,
-					},
+					BonusDamage: self.damageIOVars.value.tracking.hauntingGuiseBonusDamagePercent ?? 0,
 				};
 			},
 			meta: {
@@ -302,16 +295,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.roa]: {
-		MAX_STACKS: ITEMS_BY_NAME.roa?.dataValues.MaxStacks,
-		internalDataProperties: ['eternity'],
-		setupData(self) {
-			self.internalItemData.value.eternity = clamp(0, self.internalItemData.value.eternity ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.roa].MAX_STACKS);
-			return { eternity: 0 };
-		},
-		imgTextLabel: 'Eternity stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { eternity: number }).eternity;
-		},
+		...stackItemData('eternity', ITEMS_BY_NAME.roa?.dataValues.MaxStacks, 'Eternity stacks'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats, itemStatIncreases }, { variables }) {
@@ -321,10 +305,9 @@ export const ITEM_SPECIFICS = {
 					itemPassivesStats.hp += variables.roaHp = eternity * HealthPerStack;
 					itemPassivesStats.mana += variables.roaMana = eternity * ManaPerStack;
 
-					itemStatIncreases[ITEM_NAME_TO_ID.roa] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod ?? 0) + variables.roaAp;
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod ?? 0) + variables.roaHp;
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod ?? 0) + variables.roaMana;
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.roa, 'FlatMagicDamageMod', variables.roaAp);
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.roa, 'FlatHPPoolMod', variables.roaHp);
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.roa, 'FlatMPPoolMod', variables.roaMana);
 				},
 			},
 		},
@@ -342,15 +325,9 @@ export const ITEM_SPECIFICS = {
 				const { eternity = 0 } = self.internalItemData.value;
 				const { APPerStack, HealthPerStack, ManaPerStack } = ITEMS_BY_NAME.roa?.dataValues;
 				return {
-					StacksHealth: {
-						value: self.stats.value.variables.roaHp ?? eternity * HealthPerStack,
-					},
-					StacksMana: {
-						value: self.stats.value.variables.roaMana ?? eternity * ManaPerStack,
-					},
-					StacksAP: {
-						value: self.stats.value.variables.roaAp ?? eternity * APPerStack,
-					},
+					StacksHealth: self.stats.value.variables.roaHp ?? eternity * HealthPerStack,
+					StacksMana: self.stats.value.variables.roaMana ?? eternity * ManaPerStack,
+					StacksAP: self.stats.value.variables.roaAp ?? eternity * APPerStack,
 				};
 			},
 			meta: {
@@ -428,16 +405,7 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.liandry]: {
-		MAX_STACKS: ITEMS_BY_NAME.liandry?.dataValues.MaxStackNumber,
-		internalDataProperties: ['madness'],
-		setupData(self) {
-			self.internalItemData.value.madness = clamp(0, self.internalItemData.value.madness ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.liandry].MAX_STACKS);
-			return { madness: 0 };
-		},
-		imgTextLabel: 'Madness bonus damage',
-		imgText(self): number | undefined {
-			return (self.internalItemData.value as IInternalItemDataOf<'liandry'>).madness;
-		},
+		...stackItemData('madness', ITEMS_BY_NAME.liandry?.dataValues.MaxStackNumber, 'Madness bonus damage'),
 		variables: defineVariables({
 			staticKnown: {
 				f2: [],
@@ -456,12 +424,8 @@ export const ITEM_SPECIFICS = {
 				}
 
 				return {
-					BonusDamage: {
-						value: self.damageIOVars.value.tracking.liandryBonusDamagePercent ?? 0,
-					},
-					PerSecondBurn: {
-						value: PerSecondBurn,
-					},
+					BonusDamage: self.damageIOVars.value.tracking.liandryBonusDamagePercent ?? 0,
+					PerSecondBurn,
 				};
 			},
 			meta: {
@@ -514,13 +478,9 @@ export const ITEM_SPECIFICS = {
 			known: {
 				BonusCrit: [],
 			},
-			calculate(self): {
-				BonusCrit: IVariableValueResult;
-			} {
+			calculate(self): { BonusCrit: number } {
 				return {
-					BonusCrit: {
-						value: (self.internalItemData.value as IInternalItemDataOf<'yunTal'>).practice ?? 0,
-					},
+					BonusCrit: (self.internalItemData.value as IInternalItemDataOf<'yunTal'>).practice ?? 0,
 				};
 			},
 			meta: {
@@ -538,8 +498,7 @@ export const ITEM_SPECIFICS = {
 					const critChance = roundNumber(practice / 100, 2);
 					debug.yuntalCritChance = critChance;
 					itemPassivesStats.critChance += critChance;
-					itemStatIncreases[ITEM_NAME_TO_ID.yunTal] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.yunTal]!.FlatCritChanceMod = (itemStatIncreases[ITEM_NAME_TO_ID.yunTal]!.FlatCritChanceMod ?? 0) + practice;
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.yunTal, 'FlatCritChanceMod', practice);
 					if ((self.internalItemData.value as IInternalItemDataOf<'yunTal'>).flurry) {
 						const attackSpeed = ITEM_SPECIFICS[ITEM_NAME_TO_ID.yunTal].FLURRY_ATTACK_SPEED;
 						debug.yuntalAttackSpeed = attackSpeed;
@@ -550,16 +509,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.shojin]: {
-		MAX_STACKS: ITEMS_BY_NAME.shojin?.dataValues.StackCount,
-		internalDataProperties: ['fWill'],
-		setupData(self) {
-			self.internalItemData.value.fWill = clamp(0, self.internalItemData.value.fWill ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.shojin].MAX_STACKS);
-			return { fWill: 0 };
-		},
-		imgTextLabel: 'Focused Will ability damage increase',
-		imgText(self) {
-			return self.internalItemData.value.fWill;
-		},
+		...stackItemData('fWill', ITEMS_BY_NAME.shojin?.dataValues.StackCount, 'Focused Will ability damage increase'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
@@ -569,7 +519,7 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: {
 				handler(_self, { itemPassivesStats }) {
-					itemPassivesStats.basicHaste += ITEMS_BY_NAME.shojin.dataValues?.AHBase;
+					itemPassivesStats.basicHaste += ITEMS_BY_NAME.shojin?.dataValues.AHBase;
 				},
 			},
 		},
@@ -581,24 +531,16 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.riftmaker]: {
-		MAX_STACKS: ITEMS_BY_NAME.riftmaker?.dataValues.SecondsInCombat,
-		internalDataProperties: ['corruption'],
-		setupData(self) {
-			self.internalItemData.value.corruption = clamp(0, self.internalItemData.value.corruption ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.riftmaker].MAX_STACKS);
-			return { corruption: 0 };
-		},
-		imgTextLabel: 'Corruption bonus damage',
-		imgText(self): number | undefined {
-			return (self.internalItemData.value as IInternalItemDataOf<'riftmaker'>).corruption;
-		},
+		...stackItemData('corruption', ITEMS_BY_NAME.riftmaker?.dataValues.SecondsInCombat, 'Corruption bonus damage'),
 		variables: defineVariables({
+			staticKnown: {
+				lolcalcChampRange: [ITEMS_BY_NAME.riftmaker?.dataValues.VampAmountMelee, ITEMS_BY_NAME.riftmaker?.dataValues.VampAmountRanged],
+			},
 			known: {
 				f1: [],
-				lolcalcChampRange: [],
 				BonusDamage: [],
 			},
 			calculate(self) {
-				const { VampAmountRanged, VampAmountMelee } = ITEMS_BY_NAME.riftmaker?.dataValues;
 				const voidInfusion = itemVariableValue('{1247259a}', {
 					item: ITEMS_BY_NAME.riftmaker,
 					damageSource: self,
@@ -613,12 +555,7 @@ export const ITEM_SPECIFICS = {
 									value: self.stats.value.variables.riftmakerVoidInfusion,
 									calculatesFrom: voidInfusion.calculatesFrom,
 								},
-					lolcalcChampRange: {
-						value: [VampAmountMelee, VampAmountRanged],
-					},
-					BonusDamage: {
-						value: self.damageIOVars.value.tracking.riftmakerBonusDamagePercent ?? 0,
-					},
+					BonusDamage: self.damageIOVars.value.tracking.riftmakerBonusDamagePercent ?? 0,
 				};
 			},
 			meta: {
@@ -681,7 +618,7 @@ export const ITEM_SPECIFICS = {
 			preItemTotal: tearItem.calculateHookPreItemTotal,
 		},
 		variables: {
-			uninteresting: tearItem.uninterestingVariables.concat('BonusMinionDamage'),
+			uninteresting: tearItem.uninterestingVariables,
 		},
 	},
 	[ITEM_NAME_TO_ID.whisperingCirclet]: {
@@ -754,7 +691,7 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			calculate(self) {
-				const { APFromMana } = ITEMS_BY_NAME.archangelsStaff?.dataValues ?? {};
+				const { APFromMana } = ITEMS_BY_NAME.archangelsStaff?.dataValues;
 
 				return {
 					/** ap gained from passive */
@@ -907,24 +844,11 @@ export const ITEM_SPECIFICS = {
 									calculatesFrom: bonusAD.calculatesFrom,
 								},
 					/** passive damaging abilities bonus damage */
-					lolcalcChampRange: [
-						itemVariableValue('MeleeItemCalcValue', {
-							item: ITEMS_BY_NAME.muramana,
-							damageSource: self,
-							isRanged: false,
-						}),
-						itemVariableValue('RangedItemCalcValue', {
-							item: ITEMS_BY_NAME.muramana,
-							damageSource: self,
-							isRanged: true,
-						}),
-					],
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.muramana, self),
 				};
 			},
 			meta: {
-				OnHitDamage: {
-					type: VariableType.physical,
-				},
+				OnHitDamage: VariableType.physical,
 				lolcalcChampRange: {
 					type: VariableType.physical,
 					displayedName: 'AdditionalAbilityDamage',
@@ -986,14 +910,7 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.fimbulwinter]: {
-		internalDataProperties: ['enemiesNearby'],
-		setupData(self) {
-			self.internalItemData.value.enemiesNearby = clamp(0, self.internalItemData.value.enemiesNearby ?? 0, 1);
-			return { enemiesNearby: 0 };
-		},
-		imgActive(internalData: { enemiesNearby: number }) {
-			return internalData.enemiesNearby;
-		},
+		...toggleItemData('enemiesNearby'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats, itemBaseStats }, { variables, pipeline }) {
@@ -1011,10 +928,10 @@ export const ITEM_SPECIFICS = {
 		variables: defineVariables({
 			staticKnown: {
 				f2: [],
+				ShieldBase: [ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber],
 			},
 			known: {
 				BonusHPFromMana: [],
-				ShieldBase: [ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber],
 				ComputedShield: [],
 			},
 			calculate(self) {
@@ -1031,21 +948,14 @@ export const ITEM_SPECIFICS = {
 									value: self.stats.value.variables.approachFimbulAwe,
 									calculatesFrom: bonusHP.calculatesFrom,
 								},
-					ShieldBase: {
-						value: ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber,
-					},
-					ComputedShield: {
-						value: self.hasMana.value
-							? (ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber + self.currentAbilityResource.value * ITEMS_BY_NAME.fimbulwinter?.dataValues.CurrentManaShieldRatio) *
-								(1 + (self.internalItemData.value.enemiesNearby ? ITEMS_BY_NAME.fimbulwinter?.dataValues.Multiplier : 0))
-							: 0,
-					},
+					ComputedShield: self.hasMana.value
+						? (ITEMS_BY_NAME.fimbulwinter?.itemCalculations.ShieldBase.mFormulaParts[0]!.mNumber + self.currentAbilityResource.value * ITEMS_BY_NAME.fimbulwinter?.dataValues.CurrentManaShieldRatio) *
+							(1 + (self.internalItemData.value.enemiesNearby ? ITEMS_BY_NAME.fimbulwinter?.dataValues.Multiplier : 0))
+						: 0,
 				};
 			},
 			meta: {
-				ShieldBase: {
-					type: VariableType.shield,
-				},
+				ShieldBase: VariableType.shield,
 				ComputedShield: {
 					isCustom: true,
 					type: VariableType.shield,
@@ -1055,22 +965,13 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.trinity]: {
-		internalDataProperties: ['quicken'],
-		setupData(self) {
-			self.internalItemData.value.quicken = clamp(0, self.internalItemData.value.quicken ?? 0, 1);
-			return { quicken: 0 };
-		},
-		imgActive(internalData: { quicken: number }) {
-			return internalData.quicken;
-		},
+		...toggleItemData('quicken'),
 		variables: defineVariables({
 			staticKnown: {
 				f4: [],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.physical,
-				},
+				SpellbladeDamage: VariableType.physical,
 			},
 			uninteresting: ['f4', 'MoveSpeedBonus', 'MSDuration'],
 		}),
@@ -1087,10 +988,10 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.blackCleaver]: {
-		MAX_STACKS: 5,
+		MAX_STACKS: ITEMS_BY_NAME.blackCleaver?.dataValues.MaxStacks,
 		internalDataProperties: ['carve', 'fervor'],
 		setupData(self) {
-			self.internalItemData.value.carve = Math.max(0, Math.min(ITEM_SPECIFICS[ITEM_NAME_TO_ID.blackCleaver].MAX_STACKS, self.internalItemData.value.carve ?? 0));
+			self.internalItemData.value.carve = clamp(0, self.internalItemData.value.carve ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.blackCleaver].MAX_STACKS);
 			self.internalItemData.value.fervor = clamp(0, self.internalItemData.value.fervor ?? 0, 1);
 			return { carve: 0, fervor: 0 };
 		},
@@ -1106,14 +1007,10 @@ export const ITEM_SPECIFICS = {
 				Shred: [],
 				ArmorShredded: [],
 			},
-			calculate(self, target): { Shred: IVariableValueResult; ArmorShredded: IVariableValueResult } {
+			calculate(self, target) {
 				return {
-					Shred: {
-						value: self.effectsOntoTargetVars.value.blackCleaverCarveShred ?? 0,
-					},
-					ArmorShredded: {
-						value: target?.stats.value.effectVars.blackCleaverArmorReduced ?? 0,
-					},
+					Shred: self.effectsOntoTargetVars.value.blackCleaverCarveShred ?? 0,
+					ArmorShredded: target?.stats.value.effectVars.blackCleaverArmorReduced ?? 0,
 				};
 			},
 			meta: {
@@ -1169,14 +1066,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.phage]: {
-		internalDataProperties: ['rage'],
-		setupData(self) {
-			self.internalItemData.value.rage = clamp(0, self.internalItemData.value.rage ?? 0, 1);
-			return { rage: 0 };
-		},
-		imgActive(internalData: { rage: number }) {
-			return internalData.rage;
-		},
+		...toggleItemData('rage'),
 		variables: defineVariables({
 			uninteresting: ['MoveSpeedDuration'],
 		}),
@@ -1200,14 +1090,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.shurelya]: {
-		internalDataProperties: ['iSpeech'],
-		setupData(self) {
-			self.internalItemData.value.iSpeech = clamp(0, self.internalItemData.value.iSpeech ?? 0, 1);
-			return { iSpeech: 0 };
-		},
-		imgActive(internalData: { iSpeech: number }) {
-			return internalData.iSpeech;
-		},
+		...toggleItemData('iSpeech'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, _args, { pipeline }) {
@@ -1222,22 +1105,13 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.ardentCenser]: {
-		internalDataProperties: ['sanctify'],
-		setupData(self) {
-			self.internalItemData.value.sanctify = clamp(0, self.internalItemData.value.sanctify ?? 0, 1);
-			return { sanctify: 0 };
-		},
-		imgActive(internalData: { sanctify: number }) {
-			return internalData.sanctify;
-		},
+		...toggleItemData('sanctify'),
 		variables: defineVariables({
 			staticKnown: {
 				f3: [],
 			},
 			meta: {
-				OnHitMin: {
-					type: VariableType.magic,
-				},
+				OnHitMin: VariableType.magic,
 			},
 			uninteresting: ['f3', 'Duration', 'AttackSpeedMin'],
 		}),
@@ -1260,14 +1134,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.staffOfFlowingWater]: {
-		internalDataProperties: ['rapids'],
-		setupData(self) {
-			self.internalItemData.value.rapids = clamp(0, self.internalItemData.value.rapids ?? 0, 1);
-			return { rapids: 0 };
-		},
-		imgActive(internalData: { rapids: number }) {
-			return internalData.rapids;
-		},
+		...toggleItemData('rapids'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { effectStats }, { pipeline }) {
@@ -1278,7 +1145,7 @@ export const ITEM_SPECIFICS = {
 			},
 		},
 		calculatePassive(effectStats: IStatsCalculationResult['effect'], pipeline: IStatsCalculationResult['pipeline']) {
-			const { AHMod, APMod } = ITEMS_BY_NAME.staffOfFlowingWater?.dataValues ?? {};
+			const { AHMod, APMod } = ITEMS_BY_NAME.staffOfFlowingWater?.dataValues;
 			effectStats.abilityHaste += AHMod;
 			effectStats.abilityPower += APMod;
 			pipeline.apMultipliersBase += APMod;
@@ -1286,14 +1153,7 @@ export const ITEM_SPECIFICS = {
 	},
 	[ITEM_NAME_TO_ID.bandlepipes]: {
 		FANFARE_MOVE_SPEED: itemVariableValue('MoveSpeed', { item: ITEMS_BY_NAME.bandlepipes }).value as number,
-		internalDataProperties: ['fanfare'],
-		setupData(self) {
-			self.internalItemData.value.fanfare = clamp(0, self.internalItemData.value.fanfare ?? 0, 1);
-			return { fanfare: 0 };
-		},
-		imgActive(internalData: { fanfare: number }) {
-			return internalData.fanfare;
-		},
+		...toggleItemData('fanfare'),
 		variables: defineVariables({
 			uninteresting: ['BuffDuration', 'MoveSpeed', 'AuraAttackSpeed'],
 		}),
@@ -1320,22 +1180,13 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.protoplasmHarness]: {
-		internalDataProperties: ['pHLifeline'],
-		setupData(self) {
-			self.internalItemData.value.pHLifeline = clamp(0, self.internalItemData.value.pHLifeline ?? 0, 1);
-			return { pHLifeline: 0 };
-		},
-		imgActive(internalData: { pHLifeline: number }) {
-			return internalData.pHLifeline;
-		},
+		...toggleItemData('pHLifeline'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
 			},
 			meta: {
-				TotalHealthRegen: {
-					type: VariableType.heal,
-				},
+				TotalHealthRegen: VariableType.heal,
 			},
 			uninteresting: ['f1', 'LowHealthThreshold', 'Duration', 'SizeIncrease', 'MSAmount', 'TenacityAmount'],
 		}),
@@ -1343,7 +1194,7 @@ export const ITEM_SPECIFICS = {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'protoplasmHarness'>).pHLifeline) {
-						const { MSAmount, TenacityAmount } = ITEMS_BY_NAME.protoplasmHarness?.dataValues ?? {};
+						const { MSAmount, TenacityAmount } = ITEMS_BY_NAME.protoplasmHarness?.dataValues;
 						itemPassivesStats.tenacity = addMultiplicative(itemPassivesStats.tenacity, TenacityAmount);
 						pipeline.totalBonusPercentMoveSpeed += MSAmount;
 
@@ -1362,27 +1213,13 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.frozenHeart]: {
-		internalDataProperties: ['wCaress'],
-		setupData(self) {
-			self.internalItemData.value.wCaress = clamp(0, self.internalItemData.value.wCaress ?? 0, 1);
-			return { wCaress: 0 };
-		},
-		imgActive(internalData: { wCaress: number }) {
-			return internalData.wCaress;
-		},
+		...toggleItemData('wCaress'),
 		variables: defineVariables({
 			uninteresting: ['ASPDSlow'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.serpentsFang]: {
-		internalDataProperties: ['sVenom'],
-		setupData(self) {
-			self.internalItemData.value.sVenom = clamp(0, self.internalItemData.value.sVenom ?? 0, 1);
-			return { sVenom: 0 };
-		},
-		imgActive(internalData: { sVenom: number }) {
-			return internalData.sVenom;
-		},
+		...toggleItemData('sVenom'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
@@ -1391,43 +1228,23 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.rylaisScepter]: {
-		internalDataProperties: ['rimefrost'],
-		setupData(self) {
-			self.internalItemData.value.rimefrost = clamp(0, self.internalItemData.value.rimefrost ?? 0, 1);
-			return { rimefrost: 0 };
-		},
-		imgActive(internalData: { rimefrost: number }) {
-			return internalData.rimefrost;
-		},
+		...toggleItemData('rimefrost'),
 		variables: defineVariables({
 			meta: {
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.fiendhunterBolts]: {
-		internalDataProperties: ['oBarrage'],
-		setupData(self) {
-			self.internalItemData.value.oBarrage = clamp(0, self.internalItemData.value.oBarrage ?? 0, 1);
-			return { oBarrage: 0 };
-		},
-		imgActive(internalData: { oBarrage: number }) {
-			return internalData.oBarrage;
-		},
+		...toggleItemData('oBarrage'),
 		variables: defineVariables({
 			known: {
 				CritStrikeTrueDamage: [],
 			},
 			calculate(self) {
 				return {
-					CritStrikeTrueDamage: {
-						value: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
-					},
+					CritStrikeTrueDamage: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.fiendhunterBolts?.dataValues.BonusTrueDamage,
 				};
 			},
 			meta: {
@@ -1458,34 +1275,16 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.abyssalMask]: {
-		internalDataProperties: ['unmake'],
-		setupData(self) {
-			self.internalItemData.value.unmake = clamp(0, self.internalItemData.value.unmake ?? 0, 1);
-			return { unmake: 0 };
-		},
-		imgActive(internalData: { unmake: number }) {
-			return internalData.unmake;
-		},
+		...toggleItemData('unmake'),
 	},
 	[ITEM_NAME_TO_ID.horizonFocus]: {
-		internalDataProperties: ['hypershot'],
-		setupData(self) {
-			self.internalItemData.value.hypershot = clamp(0, self.internalItemData.value.hypershot ?? 0, 1);
-			return { hypershot: 0 };
-		},
-		imgActive(internalData: { hypershot: number }) {
-			return internalData.hypershot;
-		},
+		...toggleItemData('hypershot'),
 		variables: defineVariables({
 			uninteresting: ['SnipeRange', 'BuffDuration', 'DamageAmp', 'VisionRadius', 'SecondaryBuffDuration'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.actualizer]: {
-		internalDataProperties: ['empowered'],
-		setupData(self) {
-			self.internalItemData.value.empowered = clamp(0, self.internalItemData.value.empowered ?? 0, 1);
-			return { empowered: 0 };
-		},
+		...toggleItemData('empowered'),
 		imgActive(internalData: { empowered: number }, self: DamageSource) {
 			return self.hasMana.value && internalData.empowered;
 		},
@@ -1544,9 +1343,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					DamageAmp: {
-						value: self.damageIOVars.value.tracking.hexopticsBonusDamagePercent ?? 0,
-					},
+					DamageAmp: self.damageIOVars.value.tracking.hexopticsBonusDamagePercent ?? 0,
 				};
 			},
 			meta: {
@@ -1585,16 +1382,8 @@ export const ITEM_SPECIFICS = {
 			return [internalData.haunt, internalData.wStep];
 		},
 		variables: defineVariables({
-			known: {
-				lolcalcChampRange: [],
-			},
-			calculate() {
-				const { MeleeItemCalcValueB, RangedItemCalcValueB } = ITEMS_BY_NAME.youmuu?.dataValues ?? {};
-				return {
-					lolcalcChampRange: {
-						value: [MeleeItemCalcValueB, RangedItemCalcValueB],
-					},
-				};
+			staticKnown: {
+				lolcalcChampRange: [ITEMS_BY_NAME.youmuu?.dataValues.MeleeItemCalcValueB, ITEMS_BY_NAME.youmuu?.dataValues.RangedItemCalcValueB],
 			},
 			meta: {
 				lolcalcChampRange: {
@@ -1610,7 +1399,7 @@ export const ITEM_SPECIFICS = {
 					if ((self.internalItemData.value as IInternalItemDataOf<'youmuu'>).haunt) {
 						const oocMS = itemVariableValue('OOCMS', {
 							item: ITEMS_BY_NAME.youmuu,
-							isRanged: isRanged ?? true,
+							isRanged: isRanged ?? false,
 						});
 
 						if (typeof oocMS.value === 'number') {
@@ -1621,23 +1410,16 @@ export const ITEM_SPECIFICS = {
 					}
 
 					if ((self.internalItemData.value as IInternalItemDataOf<'youmuu'>).wStep) {
-						const { MeleeItemCalcValueB, RangedItemCalcValueB } = ITEMS_BY_NAME.youmuu?.dataValues ?? {};
+						const { MeleeItemCalcValueB, RangedItemCalcValueB } = ITEMS_BY_NAME.youmuu?.dataValues;
 
-						pipeline.totalBonusPercentMoveSpeed += (isRanged === true ? RangedItemCalcValueB : MeleeItemCalcValueB) / 100;
+						pipeline.totalBonusPercentMoveSpeed += (isRanged ? RangedItemCalcValueB : MeleeItemCalcValueB) / 100;
 					}
 				},
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.forceOfNature]: {
-		internalDataProperties: ['steadfast'],
-		setupData(self) {
-			self.internalItemData.value.steadfast = clamp(0, self.internalItemData.value.steadfast ?? 0, 1);
-			return { steadfast: 0 };
-		},
-		imgActive(internalData: { steadfast: number }) {
-			return internalData.steadfast;
-		},
+		...toggleItemData('steadfast'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }, { pipeline }) {
@@ -1650,26 +1432,15 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.deadMansPlate]: {
-		MAX_STACKS: ITEMS_BY_NAME.deadMansPlate?.dataValues.MaxStacks,
-		internalDataProperties: ['shipwrecker'],
-		setupData(self) {
-			self.internalItemData.value.shipwrecker = clamp(0, self.internalItemData.value.shipwrecker ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.deadMansPlate].MAX_STACKS);
-			return { shipwrecker: 0 };
-		},
-		imgTextLabel: 'Shipwrecker stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { shipwrecker: number }).shipwrecker;
-		},
+		...stackItemData('shipwrecker', ITEMS_BY_NAME.deadMansPlate?.dataValues.MaxStacks, 'Shipwrecker stacks'),
 		variables: defineVariables({
 			known: {
 				DamageCalc: [],
 			},
-			calculate(self): {
-				DamageCalc: IVariableValueResult;
-			} {
+			calculate(self): { DamageCalc: number } {
 				const { shipwrecker = 0 } = self.internalItemData.value;
 				/* according to the [wiki](https://wiki.leagueoflegends.com/en-us/Dead_Man's_Plate) the ad ratio also scales with stacks reaching 100% base at 100 stacks */
-				const baseRatio = shipwrecker / ITEM_SPECIFICS[ITEM_NAME_TO_ID.deadMansPlate].MAX_STACKS;
+				const baseRatio = shipwrecker / ITEMS_BY_NAME.deadMansPlate?.dataValues.MaxStacks;
 
 				const base = variableResolveFn(ITEMS_BY_NAME.deadMansPlate?.itemCalculations.MaxDamageCalc.mFormulaParts[0])?.(ITEMS_BY_NAME.deadMansPlate?.itemCalculations.MaxDamageCalc.mFormulaParts[0] as any, ITEMS_BY_NAME.deadMansPlate, {
 					variableValueFn: itemVariableValue,
@@ -1681,18 +1452,14 @@ export const ITEM_SPECIFICS = {
 					console.warn(`[ITEM_SPECIFICS] dead man's plate failed to calculate base damage`);
 				}
 
-				const { BonusDamagePerStack } = ITEMS_BY_NAME.deadMansPlate?.dataValues ?? 0;
+				const { BonusDamagePerStack } = ITEMS_BY_NAME.deadMansPlate?.dataValues;
 
 				return {
-					DamageCalc: {
-						value: (base as number) * baseRatio + BonusDamagePerStack * shipwrecker,
-					},
+					DamageCalc: (base as number) * baseRatio + BonusDamagePerStack * shipwrecker,
 				};
 			},
 			meta: {
-				MaxDamageCalc: {
-					type: VariableType.physical,
-				},
+				MaxDamageCalc: VariableType.physical,
 				DamageCalc: {
 					type: VariableType.physical,
 					isCustom: true,
@@ -1703,7 +1470,7 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }, { debug }) {
-					const { MaxStacks, MaxMovementSpeed } = ITEMS_BY_NAME.deadMansPlate?.dataValues ?? {};
+					const { MaxStacks, MaxMovementSpeed } = ITEMS_BY_NAME.deadMansPlate?.dataValues;
 					/* either the numbers in the game of the current stacks are wrong or the scaling isn't linear but it's not a priority at the moment so keeping it linear */
 					const bonusMS = (MaxMovementSpeed * (self.internalItemData.value as IInternalItemDataOf<'deadMansPlate'>).shipwrecker) / MaxStacks;
 					debug.deadMansMoveSpeed = bonusMS;
@@ -1714,16 +1481,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.bloodlettersCurse]: {
-		MAX_STACKS: ITEMS_BY_NAME.bloodlettersCurse?.dataValues.MaxStacks,
-		internalDataProperties: ['vDecay'],
-		setupData(self) {
-			self.internalItemData.value.vDecay = Math.max(0, Math.min(ITEM_SPECIFICS[ITEM_NAME_TO_ID.bloodlettersCurse].MAX_STACKS, self.internalItemData.value.vDecay ?? 0));
-			return { vDecay: 0 };
-		},
-		imgTextLabel: 'Vile Decay stacks',
-		imgText(self) {
-			return self.internalItemData.value.vDecay;
-		},
+		...stackItemData('vDecay', ITEMS_BY_NAME.bloodlettersCurse?.dataValues.MaxStacks, 'Vile Decay stacks'),
 		variables: defineVariables({
 			known: {
 				Shred: [],
@@ -1731,12 +1489,8 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self, target) {
 				return {
-					Shred: {
-						value: self.effectsOntoTargetVars.value.bloodlettersVDecayShred ?? 0,
-					},
-					MagicResistShredded: {
-						value: target?.stats.value.effectVars.bloodlettersMRReduced ?? 0,
-					},
+					Shred: self.effectsOntoTargetVars.value.bloodlettersVDecayShred ?? 0,
+					MagicResistShredded: target?.stats.value.effectVars.bloodlettersMRReduced ?? 0,
 				};
 			},
 			meta: {
@@ -1756,14 +1510,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.experimentalHexplate]: {
-		internalDataProperties: ['overdrive'],
-		setupData(self) {
-			self.internalItemData.value.overdrive = clamp(0, self.internalItemData.value.overdrive ?? 0, 1);
-			return { overdrive: 0 };
-		},
-		imgActive(internalData: { overdrive: number }) {
-			return internalData.overdrive;
-		},
+		...toggleItemData('overdrive'),
 		variables: defineVariables({
 			uninteresting: ['UltimateHaste', 'HasteDuration'],
 		}),
@@ -1791,7 +1538,7 @@ export const ITEM_SPECIFICS = {
 					if (typeof bonusMS.value === 'number') {
 						pipeline.totalBonusPercentMoveSpeed += bonusMS.value / 100;
 					} else {
-						console.warn('[ITEM_SPECIFICS experimental hexplate] failed to calculate bonus attack speed', bonusMS);
+						console.warn('[ITEM_SPECIFICS experimental hexplate] failed to calculate bonus move speed', bonusMS);
 					}
 				},
 			},
@@ -1819,9 +1566,7 @@ export const ITEM_SPECIFICS = {
 				});
 				return {
 					f4: consumptionDamage,
-					f5: {
-						value: (consumptionDamage.value as number) * ITEMS_BY_NAME.heartsteel?.dataValues.DamageToMaxHealthRatio,
-					},
+					f5: (consumptionDamage.value as number) * ITEMS_BY_NAME.heartsteel?.dataValues.DamageToMaxHealthRatio,
 				};
 			},
 			meta: {
@@ -1841,40 +1586,25 @@ export const ITEM_SPECIFICS = {
 					const { cConsumption } = self.internalItemData.value as IInternalItemDataOf<'heartsteel'>;
 					itemPassivesStats.hp += cConsumption ?? 0;
 
-					itemStatIncreases[ITEM_NAME_TO_ID.heartsteel] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.heartsteel]!.FlatHPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.heartsteel]!.FlatHPPoolMod ?? 0) + cConsumption;
+					addItemStatIncrease(itemStatIncreases, ITEM_NAME_TO_ID.heartsteel, 'FlatHPPoolMod', cConsumption);
 				},
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.guinsoo]: {
-		MAX_STACKS: ITEMS_BY_NAME.guinsoo?.dataValues.MaxStacks,
-		internalDataProperties: ['seething'],
-		setupData(self) {
-			self.internalItemData.value.seething = clamp(0, self.internalItemData.value.seething ?? 0, ITEM_SPECIFICS[ITEM_NAME_TO_ID.guinsoo].MAX_STACKS);
-			return { seething: 0 };
-		},
-		imgTextLabel: 'Seething Strikes stacks',
-		imgText(self) {
-			return (self.internalItemData.value as { seething: number }).seething;
-		},
+		...stackItemData('seething', ITEMS_BY_NAME.guinsoo?.dataValues.MaxStacks, 'Seething Strikes stacks'),
 		variables: defineVariables({
 			meta: {
-				OnHitDamage: {
-					type: VariableType.magic,
-				},
+				OnHitDamage: VariableType.magic,
 			},
 			uninteresting: ['AttackSpeedPerStack', 'BuffDuration', 'MaxStacks'],
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, baseStats }) {
+				handler(self, { itemPassivesStats }) {
 					const { seething } = self.internalItemData.value;
-					const bonusAttackSpeedPercent = seething * ITEMS_BY_NAME.guinsoo?.dataValues.AttackSpeedPerStack;
-					itemPassivesStats.bonusAttackSpeedPercent += bonusAttackSpeedPercent;
-					itemPassivesStats.attackSpeed += bonusAttackSpeedPercent * baseStats.attackSpeedRatio;
+					itemPassivesStats.bonusAttackSpeedPercent += seething * ITEMS_BY_NAME.guinsoo?.dataValues.AttackSpeedPerStack;
 				},
-				priority: HOOK_PRIORITIES.preItemTotal[ITEM_NAME_TO_ID.guinsoo],
 			},
 		},
 	},
@@ -1901,14 +1631,12 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					TotalPen: { value: self.stats.value.variables.terminusPercentagePen ?? 0 },
-					TotalResists: { value: self.stats.value.variables.terminusResists ?? 0 },
+					TotalPen: self.stats.value.variables.terminusPercentagePen ?? 0,
+					TotalResists: self.stats.value.variables.terminusResists ?? 0,
 				};
 			},
 			meta: {
-				OnHitDamage: {
-					type: VariableType.magic,
-				},
+				OnHitDamage: VariableType.magic,
 				TotalPen: {
 					isCustom: true,
 					resultsIsPercentage: true,
@@ -1959,14 +1687,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.cosmicDrive]: {
-		internalDataProperties: ['spelldance'],
-		setupData(self) {
-			self.internalItemData.value.spelldance = clamp(0, self.internalItemData.value.spelldance ?? 0, 1);
-			return { spelldance: 0 };
-		},
-		imgActive(internalData: { spelldance: number }) {
-			return internalData.spelldance;
-		},
+		...toggleItemData('spelldance'),
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }) {
@@ -1986,14 +1707,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.endlessHunger]: {
-		internalDataProperties: ['feast'],
-		setupData(self) {
-			self.internalItemData.value.feast = clamp(0, self.internalItemData.value.feast ?? 0, 1);
-			return { feast: 0 };
-		},
-		imgActive(internalData: { feast: number }) {
-			return internalData.feast;
-		},
+		...toggleItemData('feast'),
 		variables: defineVariables({
 			uninteresting: ['OmnivampDuration', 'OmnivampOnTakedown', 'TakedownWindow'],
 		}),
@@ -2043,14 +1757,7 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.mawOfMalmortius]: {
-		internalDataProperties: ['mawLifeline'],
-		setupData(self) {
-			self.internalItemData.value.mawLifeline = clamp(0, self.internalItemData.value.mawLifeline ?? 0, 1);
-			return { mawLifeline: 0 };
-		},
-		imgActive(internalData: { mawLifeline: number }) {
-			return internalData.mawLifeline;
-		},
+		...toggleItemData('mawLifeline'),
 		variables: defineVariables({
 			staticKnown: {
 				f4: [],
@@ -2060,18 +1767,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: [
-						itemVariableValue('MeleeItemCalcValue', {
-							item: ITEMS_BY_NAME.mawOfMalmortius,
-							damageSource: self,
-							isRanged: false,
-						}),
-						itemVariableValue('RangedItemCalcValue', {
-							item: ITEMS_BY_NAME.mawOfMalmortius,
-							damageSource: self,
-							isRanged: true,
-						}),
-					],
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.mawOfMalmortius, self),
 				};
 			},
 			meta: {
@@ -2085,21 +1781,14 @@ export const ITEM_SPECIFICS = {
 			preItemTotal: {
 				handler(self, { itemPassivesStats }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'mawOfMalmortius'>).mawLifeline) {
-						itemPassivesStats.omnivamp += ITEMS_BY_NAME.mawOfMalmortius.dataValues.BuffVamp;
+						itemPassivesStats.omnivamp += ITEMS_BY_NAME.mawOfMalmortius?.dataValues.BuffVamp;
 					}
 				},
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.jakSho]: {
-		internalDataProperties: ['vbResistance'],
-		setupData(self) {
-			self.internalItemData.value.vbResistance = clamp(0, self.internalItemData.value.vbResistance ?? 0, 1);
-			return { vbResistance: 0 };
-		},
-		imgActive(internalData: { vbResistance: number }) {
-			return internalData.vbResistance;
-		},
+		...toggleItemData('vbResistance'),
 		variables: defineVariables({
 			known: {
 				BonusArmor: [],
@@ -2107,12 +1796,8 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					BonusArmor: {
-						value: self.stats.value.variables.jakShoArmor ?? 0,
-					},
-					BonusMagicResist: {
-						value: self.stats.value.variables.jakShoMagicResist ?? 0,
-					},
+					BonusArmor: self.stats.value.variables.jakShoArmor ?? 0,
+					BonusMagicResist: self.stats.value.variables.jakShoMagicResist ?? 0,
 				};
 			},
 			meta: {
@@ -2186,9 +1871,7 @@ export const ITEM_SPECIFICS = {
 			calculate(self) {
 				return {
 					/** ap gained from passive */
-					f1: {
-						value: self.stats.value.variables.rabadonMagicalOpus ?? self.stats.value.pipeline.apMultipliersBase * ITEMS_BY_NAME.rabadon?.dataValues.APAmp,
-					},
+					f1: self.stats.value.variables.rabadonMagicalOpus ?? self.stats.value.pipeline.apMultipliersBase * ITEMS_BY_NAME.rabadon?.dataValues.APAmp,
 				};
 			},
 		}),
@@ -2243,62 +1926,40 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.lichBane]: {
-		internalDataProperties: ['spActive'],
-		setupData(self) {
-			self.internalItemData.value.spActive = clamp(0, self.internalItemData.value.spActive ?? 0, 1);
-			return { spActive: 0 };
-		},
-		imgActive(internalData: { spActive: number }) {
-			return internalData.spActive;
-		},
+		...toggleItemData('spActive'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.magic,
-				},
+				SpellbladeDamage: VariableType.magic,
 			},
 			uninteresting: ['f1', 'SpellBladeDuration', 'SheenASBuff'],
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, baseStats }) {
+				handler(self, { itemPassivesStats }) {
 					const { spActive } = self.internalItemData.value;
-					const bonusAttackSpeedPercent = spActive * ITEMS_BY_NAME.lichBane?.dataValues.SheenASBuff;
-					itemPassivesStats.bonusAttackSpeedPercent += bonusAttackSpeedPercent;
-					itemPassivesStats.attackSpeed += bonusAttackSpeedPercent * baseStats.attackSpeedRatio;
+					itemPassivesStats.bonusAttackSpeedPercent += spActive * ITEMS_BY_NAME.lichBane?.dataValues.SheenASBuff;
 				},
-				priority: HOOK_PRIORITIES.preItemTotal[ITEM_NAME_TO_ID.guinsoo],
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.botrk]: {
-		internalDataProperties: ['cShadows'],
-		setupData(self) {
-			self.internalItemData.value.cShadows = clamp(0, self.internalItemData.value.cShadows ?? 0, 1);
-			return { cShadows: 0 };
-		},
-		imgActive(internalData: { cShadows: number }) {
-			return internalData.cShadows;
-		},
+		...toggleItemData('cShadows'),
 		variables: defineVariables({
 			staticKnown: {
 				f4: [],
+				lolcalcChampRange: [ITEMS_BY_NAME.botrk?.dataValues.MeleeValue, ITEMS_BY_NAME.botrk?.dataValues.RangedValue],
 			},
 			known: {
-				lolcalcChampRange: [],
 				CurrentHealthDamage: [],
 			},
 			calculate(_self, target) {
-				const { MeleeValue, RangedValue } = ITEMS_BY_NAME.botrk?.dataValues ?? {};
+				const { MeleeValue, RangedValue } = ITEMS_BY_NAME.botrk?.dataValues;
 				const targetHealth = target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0;
 
 				return {
-					lolcalcChampRange: {
-						value: [MeleeValue, RangedValue],
-					},
 					CurrentHealthDamage: {
 						value: [targetHealth * MeleeValue, targetHealth * RangedValue],
 					},
@@ -2315,12 +1976,8 @@ export const ITEM_SPECIFICS = {
 					type: VariableType.physical,
 					isCustom: true,
 				},
-				MoveSpeedMod: {
-					type: VariableType.affectedBySlowResist,
-				},
-				MoveSpeedDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				MoveSpeedMod: VariableType.affectedBySlowResist,
+				MoveSpeedDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['f4'],
 		}),
@@ -2391,9 +2048,7 @@ export const ITEM_SPECIFICS = {
 							},
 						],
 					},
-					f2: {
-						value: self.stats.value.variables.bloodmailRetribution ?? self.stats.value.bonus.attackDamage,
-					},
+					f2: self.stats.value.variables.bloodmailRetribution ?? self.stats.value.bonus.attackDamage,
 				};
 			},
 			meta: {
@@ -2511,9 +2166,7 @@ export const ITEM_SPECIFICS = {
 				f5: [],
 			},
 			meta: {
-				ShieldSize: {
-					type: VariableType.shield,
-				},
+				ShieldSize: VariableType.shield,
 			},
 			uninteresting: ['f5', 'LowHealthThreshold', 'ShieldDuration'],
 		}),
@@ -2576,12 +2229,8 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.magic,
-				},
-				SpellbladeHealing: {
-					type: VariableType.heal,
-				},
+				SpellbladeDamage: VariableType.magic,
+				SpellbladeHealing: VariableType.heal,
 			},
 			uninteresting: ['f1', 'f2'],
 		}),
@@ -2592,9 +2241,7 @@ export const ITEM_SPECIFICS = {
 				f1: [],
 			},
 			meta: {
-				DrainCalc: {
-					type: VariableType.magic,
-				},
+				DrainCalc: VariableType.magic,
 			},
 			uninteresting: ['f1', 'HealMultiplier', 'Cooldown'],
 		}),
@@ -2605,9 +2252,7 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				BurnFlatDamagePerSecond: {
-					type: VariableType.magic,
-				},
+				BurnFlatDamagePerSecond: VariableType.magic,
 			},
 			uninteresting: ['f2', 'BurnDuration', 'MonsterDamageBonus'],
 		}),
@@ -2630,20 +2275,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: {
-						value: [
-							itemVariableValue('MeleeItemCalcValue', {
-								item: ITEMS_BY_NAME.worldAtlas,
-								damageSource: self,
-								isRanged: false,
-							}).value as number,
-							itemVariableValue('RangedItemCalcValue', {
-								item: ITEMS_BY_NAME.worldAtlas,
-								damageSource: self,
-								isRanged: true,
-							}).value as number,
-						],
-					},
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.worldAtlas, self),
 				};
 			},
 			meta: {
@@ -2666,20 +2298,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: {
-						value: [
-							itemVariableValue('MeleeItemCalcValue', {
-								item: ITEMS_BY_NAME.runicCompass,
-								damageSource: self,
-								isRanged: false,
-							}).value as number,
-							itemVariableValue('RangedItemCalcValue', {
-								item: ITEMS_BY_NAME.runicCompass,
-								damageSource: self,
-								isRanged: true,
-							}).value as number,
-						],
-					},
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.runicCompass, self),
 				};
 			},
 			meta: {
@@ -2687,29 +2306,18 @@ export const ITEM_SPECIFICS = {
 					displayedName: 'GoldOnEnemyDamage',
 				},
 			},
-			uninteresting: ['f4', 'f5', 'f6', 'QuestGoldRequirement', 'ChargeCooldown', 'QuestGoldRequirement', 'MaxCharges', 'ExecuteMinionGold', 'StealthWardCap'],
+			uninteresting: ['f4', 'f5', 'f6', 'QuestGoldRequirement', 'ChargeCooldown', 'MaxCharges', 'ExecuteMinionGold', 'StealthWardCap'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.zekesConvergence]: {
-		internalDataProperties: ['fTempest'],
-		setupData(self) {
-			self.internalItemData.value.fTempest = clamp(0, self.internalItemData.value.fTempest ?? 0, 1);
-			return { fTempest: 0 };
-		},
-		imgActive(internalData: { fTempest: number }) {
-			return internalData.fTempest;
-		},
+		...toggleItemData('fTempest'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
 			},
 			meta: {
-				DamagePerSecond: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
+				DamagePerSecond: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['f1', 'UltimateHaste', 'Duration', 'ReadyDuration'],
 		}),
@@ -2725,7 +2333,7 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: {
 				handler(_self, _stats, { variables, pipeline }) {
-					const { HealingIncrease, ShieldIncrease } = ITEMS_BY_NAME.spiritVisage?.dataValues ?? {};
+					const { HealingIncrease, ShieldIncrease } = ITEMS_BY_NAME.spiritVisage?.dataValues;
 					pipeline.hpRegenMult += HealingIncrease;
 					pipeline.lifeStealOmnivampMult = combineRecursive(pipeline.lifeStealOmnivampMult, HealingIncrease);
 					variables.healShieldMults.incomingAdditive.heal += HealingIncrease;
@@ -2745,95 +2353,18 @@ export const ITEM_SPECIFICS = {
 				f1: [],
 			},
 			meta: {
-				DPS: {
-					type: VariableType.magic,
-				},
+				DPS: VariableType.magic,
 			},
 			uninteresting: ['f1', 'AuraDuration', 'MinionMod', 'MonsterMod'],
 		}),
 	},
-	[ITEM_NAME_TO_ID.brambleVest]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f1: [],
-				f2: [],
-				f3: [],
-			},
-			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-			},
-			uninteresting: [...grievousWoundItemSpecific.variables.uninteresting, 'f1'],
-		}),
-	},
-	[ITEM_NAME_TO_ID.oblivionOrb]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f2: [],
-				f3: [],
-			},
-			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
-		}),
-	},
-	[ITEM_NAME_TO_ID.executionersCalling]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f2: [],
-				f3: [],
-			},
-			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
-		}),
-	},
-	[ITEM_NAME_TO_ID.thornmail]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f1: [],
-				f2: [],
-				f3: [],
-			},
-			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-			},
-			uninteresting: [...grievousWoundItemSpecific.variables.uninteresting, 'f1'],
-		}),
-	},
-	[ITEM_NAME_TO_ID.mortalReminder]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f2: [],
-				f3: [],
-			},
-			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
-		}),
-	},
-	[ITEM_NAME_TO_ID.chempunkChainsword]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f2: [],
-				f3: [],
-			},
-			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
-		}),
-	},
-	[ITEM_NAME_TO_ID.morellonomicon]: {
-		...grievousWoundItemSpecific,
-		variables: defineVariables({
-			staticKnown: {
-				f2: [],
-				f3: [],
-			},
-			uninteresting: grievousWoundItemSpecific.variables.uninteresting,
-		}),
-	},
+	[ITEM_NAME_TO_ID.brambleVest]: thornsGrievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.oblivionOrb]: grievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.executionersCalling]: grievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.thornmail]: thornsGrievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.mortalReminder]: grievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.chempunkChainsword]: grievousWoundItemSpecific,
+	[ITEM_NAME_TO_ID.morellonomicon]: grievousWoundItemSpecific,
 	[ITEM_NAME_TO_ID.ravenousHydra]: {
 		variables: defineVariables({
 			known: {
@@ -2841,18 +2372,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: [
-						itemVariableValue('MeleeItemCalcValue', {
-							item: ITEMS_BY_NAME.ravenousHydra,
-							damageSource: self,
-							isRanged: false,
-						}),
-						itemVariableValue('RangedItemCalcValue', {
-							item: ITEMS_BY_NAME.ravenousHydra,
-							damageSource: self,
-							isRanged: true,
-						}),
-					],
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.ravenousHydra, self),
 				};
 			},
 			meta: {
@@ -2875,18 +2395,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: [
-						itemVariableValue('MeleeItemCalcValue', {
-							item: ITEMS_BY_NAME.tiamat,
-							damageSource: self,
-							isRanged: false,
-						}),
-						itemVariableValue('RangedItemCalcValue', {
-							item: ITEMS_BY_NAME.tiamat,
-							damageSource: self,
-							isRanged: true,
-						}),
-					],
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.tiamat, self),
 				};
 			},
 			meta: {
@@ -2894,9 +2403,7 @@ export const ITEM_SPECIFICS = {
 					type: VariableType.physical,
 					displayedName: 'CleaveDamage',
 				},
-				PrimaryDamage: {
-					type: VariableType.physical,
-				},
+				PrimaryDamage: VariableType.physical,
 			},
 		}),
 	},
@@ -2924,9 +2431,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					f2: {
-						value: self.stats.value.variables.warmogsVitality ?? self.stats.value.itemBase.hp * ITEMS_BY_NAME.warmogsArmor?.dataValues.HPAmp,
-					},
+					f2: self.stats.value.variables.warmogsVitality ?? self.stats.value.itemBase.hp * ITEMS_BY_NAME.warmogsArmor?.dataValues.HPAmp,
 				};
 			},
 			meta: {
@@ -2955,12 +2460,8 @@ export const ITEM_SPECIFICS = {
 			calculate(self, target) {
 				const { normal } = calculateRunaanBoltVars(self, target);
 				return {
-					TotalBoltDamage: {
-						value: normal.total,
-					},
-					BoltDPS: {
-						value: normal.dps,
-					},
+					TotalBoltDamage: normal.total,
+					BoltDPS: normal.dps,
 				};
 			},
 			meta: {
@@ -2989,12 +2490,8 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				ChainDamage: {
-					type: VariableType.magic,
-				},
-				NonChampChainDamage: {
-					type: VariableType.magic,
-				},
+				ChainDamage: VariableType.magic,
+				NonChampChainDamage: VariableType.magic,
 			},
 			uninteresting: ['f1', 'f2', 'BounceCount', 'BonusEnergizedStacks'],
 		}),
@@ -3005,9 +2502,7 @@ export const ITEM_SPECIFICS = {
 				f4: [],
 			},
 			meta: {
-				OnHitDamage: {
-					type: VariableType.magic,
-				},
+				OnHitDamage: VariableType.magic,
 			},
 			uninteresting: ['f4'],
 		}),
@@ -3024,11 +2519,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.redemption]: {
-		internalDataProperties: ['aLevel'],
-		setupData(self) {
-			self.internalItemData.value.aLevel = clamp(CHAMPION_LEVEL.min, self.internalItemData.value.aLevel ?? self.level.value, CHAMPION_LEVEL.topQuestMax);
-			return { aLevel: 0 };
-		},
+		...allyLevelData,
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
@@ -3067,12 +2558,10 @@ export const ITEM_SPECIFICS = {
 				DamageIncrease: [],
 			},
 			calculate(self, target) {
-				const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues ?? {};
+				const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues;
 				const bonusPercent = self.damageIOVars.value.tracking.ldrBonusDamagePercent ?? (MaxBonusDamagePercent * Math.max(0, Math.min(target?.stats.value.bonus.hp ?? 0, MaxBonusHealth))) / MaxBonusHealth;
 				return {
-					DamageIncrease: {
-						value: bonusPercent * 100,
-					},
+					DamageIncrease: bonusPercent * 100,
 				};
 			},
 			meta: {
@@ -3084,7 +2573,7 @@ export const ITEM_SPECIFICS = {
 			uninteresting: ['f1', 'MaxBonusDamagePercent', 'MaxBonusHealth'],
 		}),
 		damageIOVars(_self, vars, damageTarget) {
-			const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues ?? {};
+			const { MaxBonusDamagePercent, MaxBonusHealth } = ITEMS_BY_NAME.ldr?.dataValues;
 			vars.tracking.ldrBonusDamagePercent = (MaxBonusDamagePercent * Math.max(0, Math.min(damageTarget?.stats.value.bonus.hp ?? 0, MaxBonusHealth))) / MaxBonusHealth;
 			vars.dealt.additiveAmp.all += vars.tracking.ldrBonusDamagePercent;
 		},
@@ -3095,9 +2584,7 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				TotalOnHitDamage: {
-					type: VariableType.magic,
-				},
+				TotalOnHitDamage: VariableType.magic,
 			},
 			uninteresting: ['f2'],
 		}),
@@ -3115,19 +2602,13 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.malignance]: {
-		internalDataProperties: ['hatefog'],
-		setupData(self) {
-			self.internalItemData.value.hatefog = clamp(0, self.internalItemData.value.hatefog ?? 0, 1);
-			return { hatefog: 0 };
-		},
+		...toggleItemData('hatefog'),
 		variables: defineVariables({
 			staticKnown: {
 				f4: [],
 			},
 			meta: {
-				GroundBurnDamagePerTickTooltipOnly: {
-					type: VariableType.magic,
-				},
+				GroundBurnDamagePerTickTooltipOnly: VariableType.magic,
 			},
 			uninteresting: ['f4', 'UltimateHaste', 'GroundDuration', 'MagicResistanceShred'],
 		}),
@@ -3139,19 +2620,13 @@ export const ITEM_SPECIFICS = {
 				f6: [],
 			},
 			meta: {
-				TotalHealAmount: {
-					type: VariableType.heal,
-				},
+				TotalHealAmount: VariableType.heal,
 			},
 			uninteresting: ['f5', 'f6', 'TakedownWindow'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.randuinsOmen]: {
-		internalDataProperties: ['humility'],
-		setupData(self) {
-			self.internalItemData.value.humility = clamp(0, self.internalItemData.value.humility ?? 0, 1);
-			return { humility: 0 };
-		},
+		...toggleItemData('humility'),
 		variables: defineVariables({
 			staticKnown: {
 				f2: [],
@@ -3184,22 +2659,13 @@ export const ITEM_SPECIFICS = {
 				f5: [],
 			},
 			meta: {
-				ShieldAmountCalc: {
-					type: VariableType.magicShield,
-				},
+				ShieldAmountCalc: VariableType.magicShield,
 			},
 			uninteresting: ['f5', 'ShieldDuration'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.imperialMandate]: {
-		internalDataProperties: ['command'],
-		setupData(self) {
-			self.internalItemData.value.command = clamp(0, self.internalItemData.value.command ?? 0, 1);
-			return { command: 0 };
-		},
-		imgActive(internalData: { command: number }) {
-			return internalData.command;
-		},
+		...toggleItemData('command'),
 		variables: defineVariables({
 			staticKnown: {
 				f2: [],
@@ -3221,9 +2687,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					f4: {
-						value: self.stats.value.total.healShieldPower * 100,
-					},
+					f4: self.stats.value.total.healShieldPower * 100,
 				};
 			},
 			uninteresting: ['f4'],
@@ -3243,9 +2707,7 @@ export const ITEM_SPECIFICS = {
 				f5: [],
 			},
 			meta: {
-				ShieldAmountCalc: {
-					type: VariableType.shield,
-				},
+				ShieldAmountCalc: VariableType.shield,
 			},
 			uninteresting: ['f5', 'ShieldDuration', 'DamageReduction'],
 		}),
@@ -3268,22 +2730,14 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				MaxStackDamage: {
-					type: VariableType.physical,
-				},
-				MaxStackDamageVSStructures: {
-					type: VariableType.physical,
-				},
+				MaxStackDamage: VariableType.physical,
+				MaxStackDamageVSStructures: VariableType.physical,
 			},
 			uninteresting: ['f1', 'f2'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.solariLocket]: {
-		internalDataProperties: ['aLevel'],
-		setupData(self) {
-			self.internalItemData.value.aLevel = clamp(CHAMPION_LEVEL.min, self.internalItemData.value.aLevel ?? self.level.value, CHAMPION_LEVEL.topQuestMax);
-			return { aLevel: 0 };
-		},
+		...allyLevelData,
 		variables: defineVariables({
 			staticKnown: {
 				f3: [],
@@ -3303,7 +2757,6 @@ export const ITEM_SPECIFICS = {
 				ShieldAmount: {
 					type: VariableType.shield,
 					isCustom: true,
-					displayedName: 'ShieldAmount',
 					/* the in game description has `(ally $i:level%)` so override the default generated 'level' to not have double */
 					scalesWithStatIcon: undefined,
 				},
@@ -3315,11 +2768,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.mikaelsBlessing]: {
-		internalDataProperties: ['aLevel'],
-		setupData(self) {
-			self.internalItemData.value.aLevel = clamp(CHAMPION_LEVEL.min, self.internalItemData.value.aLevel ?? self.level.value, CHAMPION_LEVEL.topQuestMax);
-			return { aLevel: 0 };
-		},
+		...allyLevelData,
 		variables: defineVariables({
 			staticKnown: {
 				f2: [],
@@ -3353,14 +2802,7 @@ export const ITEM_SPECIFICS = {
 		variables: defineVariables({
 			staticKnown: {
 				f5: [],
-			},
-			known: {
-				f6: [],
-			},
-			calculate() {
-				return {
-					f6: { value: ITEMS_BY_NAME.worldAtlas?.dataValues.MaxCharges },
-				};
+				f6: [ITEMS_BY_NAME.worldAtlas?.dataValues.MaxCharges],
 			},
 			uninteresting: ['f5', 'f6', 'StealthWardCap'],
 		}),
@@ -3372,9 +2814,7 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.physical,
-				},
+				SpellbladeDamage: VariableType.physical,
 				TotalManaRefund: {
 					/* deliberately different from the generated one. In game it doesn't have any extended equals and wiki puts it as 50% of the spellblade damage too */
 					extendedEquals: `${Math.round(ITEMS_BY_NAME.essenceReaver?.itemCalculations.TotalManaRefund.mMultiplier.mNumber * 100)}% <var>Spellblade damage</var>`,
@@ -3399,17 +2839,13 @@ export const ITEM_SPECIFICS = {
 					damageSource: self,
 					isRanged: self.stats.value.isRanged,
 				});
-				const { PercentHPDamage } = ITEMS_BY_NAME?.zazZakRealmspike.dataValues ?? {};
+				const { PercentHPDamage } = ITEMS_BY_NAME.zazZakRealmspike?.dataValues;
 				return {
-					TotalDamage: {
-						value: (apDamage.value as number) + (target?.stats.value.total.hp ?? 0) * PercentHPDamage,
-					},
+					TotalDamage: (apDamage.value as number) + (target?.stats.value.total.hp ?? 0) * PercentHPDamage,
 				};
 			},
 			meta: {
-				TooltipDamage: {
-					type: VariableType.magic,
-				},
+				TooltipDamage: VariableType.magic,
 				TotalDamage: {
 					type: VariableType.magic,
 					isCustom: true,
@@ -3424,9 +2860,7 @@ export const ITEM_SPECIFICS = {
 				f5: [],
 			},
 			meta: {
-				SquallDamage: {
-					type: VariableType.magic,
-				},
+				SquallDamage: VariableType.magic,
 			},
 			uninteresting: ['f5', 'DamageThreshold', 'WindowDuration', 'DelayDuration'],
 		}),
@@ -3438,18 +2872,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					lolcalcChampRange: [
-						itemVariableValue('MeleeItemCalcValue', {
-							item: ITEMS_BY_NAME.deathsDance,
-							damageSource: self,
-							isRanged: false,
-						}),
-						itemVariableValue('RangedItemCalcValue', {
-							item: ITEMS_BY_NAME.deathsDance,
-							damageSource: self,
-							isRanged: true,
-						}),
-					],
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.deathsDance, self),
 				};
 			},
 			meta: {
@@ -3458,9 +2881,7 @@ export const ITEM_SPECIFICS = {
 					isPercentage: true,
 					multiplier: 100,
 				},
-				HealTotal: {
-					type: VariableType.heal,
-				},
+				HealTotal: VariableType.heal,
 			},
 			uninteresting: ['BleedDurationWorst', 'TakedownWindow', 'HealDuration'],
 		}),
@@ -3494,9 +2915,7 @@ export const ITEM_SPECIFICS = {
 					Heal: {
 						value: [(baseMelee.value as number) + missingHpHeal, (baseRanged.value as number) + missingHpHeal],
 					},
-					FirstStrikeDamage: {
-						value: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.sunderedSky?.dataValues.CritModifier,
-					},
+					FirstStrikeDamage: self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier * ITEMS_BY_NAME.sunderedSky?.dataValues.CritModifier,
 				};
 			},
 			meta: {
@@ -3535,9 +2954,7 @@ export const ITEM_SPECIFICS = {
 				f1: [],
 			},
 			meta: {
-				MaxCharges: {
-					type: VariableType.heal,
-				},
+				MaxCharges: VariableType.heal,
 			},
 			uninteresting: ['f1', 'DamageStorageRate', 'ChargeToHealConversion'],
 		}),
@@ -3592,7 +3009,7 @@ export const ITEM_SPECIFICS = {
 						variables.dawncoreHsp = 0;
 						return;
 					}
-					const { APPerManaRegen, HSPowerPerManaRegen } = ITEMS_BY_NAME.dawncore?.dataValues ?? {};
+					const { APPerManaRegen, HSPowerPerManaRegen } = ITEMS_BY_NAME.dawncore?.dataValues;
 					variables.dawncoreAp = APPerManaRegen * variables.baseItemManaRegenPercent;
 					variables.dawncoreHsp = HSPowerPerManaRegen * variables.baseItemManaRegenPercent;
 					itemBaseStats.abilityPower += variables.dawncoreAp;
@@ -3636,22 +3053,9 @@ export const ITEM_SPECIFICS = {
 				TotalBonusMS: [],
 			},
 			calculate(self) {
-				const melee = itemVariableValue('MeleeItemCalcValue', {
-					item: ITEMS_BY_NAME.stridebreaker,
-					damageSource: self,
-					isRanged: false,
-				});
-				const ranged = itemVariableValue('RangedItemCalcValue', {
-					item: ITEMS_BY_NAME.stridebreaker,
-					damageSource: self,
-					isRanged: true,
-				});
-
 				return {
-					lolcalcChampRange: [melee, ranged],
-					TotalBonusMS: {
-						value: self.stats.value.variables.stridebreakerBonusMS ?? 0,
-					},
+					lolcalcChampRange: meleeRangedItemCalcValues(ITEMS_BY_NAME.stridebreaker, self),
+					TotalBonusMS: self.stats.value.variables.stridebreakerBonusMS ?? 0,
 				};
 			},
 			meta: {
@@ -3664,12 +3068,8 @@ export const ITEM_SPECIFICS = {
 					resultsMultiplier: 100,
 					resultsIsPercentage: true,
 				},
-				SlashDamage: {
-					type: VariableType.physical,
-				},
-				MSSlow: {
-					type: VariableType.affectedBySlowResist,
-				},
+				SlashDamage: VariableType.physical,
+				MSSlow: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['ActiveMS', 'Duration'],
 		}),
@@ -3692,12 +3092,8 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				SingleTargetMax: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
+				SingleTargetMax: VariableType.magic,
 			},
 			uninteresting: ['f2', 'MaxCharges', 'RepeatDamageReduction'],
 		}),
@@ -3708,9 +3104,7 @@ export const ITEM_SPECIFICS = {
 				f1: [],
 			},
 			meta: {
-				DPS: {
-					type: VariableType.magic,
-				},
+				DPS: VariableType.magic,
 			},
 			uninteresting: ['f1', 'AuraDuration', 'MinionMod', 'MonsterMod'],
 		}),
@@ -3724,30 +3118,19 @@ export const ITEM_SPECIFICS = {
 				f6: [ITEMS_BY_NAME.dreamMaker?.dataValues.StealthWardCap],
 			},
 			meta: {
-				ProcDmg: {
-					type: VariableType.magic,
-				},
+				ProcDmg: VariableType.magic,
 			},
 			uninteresting: ['f2', 'f3', 'f5', 'f6', 'StealthWardCap', 'PurpleBubbleAoEMod'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.icebornGauntlet]: {
-		internalDataProperties: ['frostField'],
-		setupData(self) {
-			self.internalItemData.value.frostField = clamp(0, self.internalItemData.value.frostField ?? 0, 1);
-			return { frostField: 0 };
-		},
-		imgActive(internalData: { frostField: number }) {
-			return internalData.frostField;
-		},
+		...toggleItemData('frostField'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.physical,
-				},
+				SpellbladeDamage: VariableType.physical,
 				SlowAmountMeleeRangedSplit: {
 					type: VariableType.affectedBySlowResist,
 					isPercentage: true,
@@ -3764,12 +3147,8 @@ export const ITEM_SPECIFICS = {
 				f2: [],
 			},
 			meta: {
-				DPS: {
-					type: VariableType.magic,
-				},
-				ProcDamageTOOLTIPONLY: {
-					type: VariableType.magic,
-				},
+				DPS: VariableType.magic,
+				ProcDamageTOOLTIPONLY: VariableType.magic,
 			},
 			uninteresting: ['f1', 'f2', 'AuraDuration', 'MinionMod', 'MonsterMod'],
 		}),
@@ -3861,9 +3240,7 @@ export const ITEM_SPECIFICS = {
 				};
 			},
 			meta: {
-				MaxHealthDamageCalc: {
-					type: VariableType.physical,
-				},
+				MaxHealthDamageCalc: VariableType.physical,
 				MaxHealthDamage: {
 					isCustom: true,
 					type: VariableType.physical,
@@ -3873,35 +3250,17 @@ export const ITEM_SPECIFICS = {
 		}),
 	},
 	[ITEM_NAME_TO_ID.seryldasGrudge]: {
-		internalDataProperties: ['bitterCold'],
-		setupData(self) {
-			self.internalItemData.value.bitterCold = clamp(0, self.internalItemData.value.bitterCold ?? 0, 1);
-			return { bitterCold: 0 };
-		},
-		imgActive(internalData: { bitterCold: number }) {
-			return internalData.bitterCold;
-		},
+		...toggleItemData('bitterCold'),
 		variables: defineVariables({
 			meta: {
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['SlowThreshold'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.bloodsong]: {
-		internalDataProperties: ['bloodsonged'],
-		setupData(self) {
-			self.internalItemData.value.bloodsonged = clamp(0, self.internalItemData.value.bloodsonged ?? 0, 1);
-			return { bloodsonged: 0 };
-		},
-		imgActive(internalData: { bloodsonged: number }) {
-			return internalData.bloodsonged;
-		},
+		...toggleItemData('bloodsonged'),
 		variables: defineVariables({
 			staticKnown: {
 				f3: [],
@@ -3911,9 +3270,7 @@ export const ITEM_SPECIFICS = {
 				lolcalcChampRange: [ITEMS_BY_NAME.bloodsong?.dataValues.MeleeDamageAmp, ITEMS_BY_NAME.bloodsong?.dataValues.RangedDamageAmp],
 			},
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.physical,
-				},
+				SpellbladeDamage: VariableType.physical,
 				lolcalcChampRange: {
 					displayedName: 'DamageIncrease',
 					isCustom: true,
@@ -3929,14 +3286,7 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.voltaicCyclosword]: {
-		internalDataProperties: ['firmanent'],
-		setupData(self) {
-			self.internalItemData.value.firmanent = clamp(0, self.internalItemData.value.firmanent ?? 0, 1);
-			return { firmanent: 0 };
-		},
-		imgActive(internalData: { firmanent: number }) {
-			return internalData.firmanent;
-		},
+		...toggleItemData('firmanent'),
 		variables: defineVariables({
 			staticKnown: {
 				f1: [],
@@ -3945,7 +3295,7 @@ export const ITEM_SPECIFICS = {
 				PercentHPDamage: [],
 			},
 			calculate(_self, target) {
-				const { PercentCurrentHPMelee, PercentCurrentHPRanged } = ITEMS_BY_NAME.voltaicCyclosword?.dataValues ?? {};
+				const { PercentCurrentHPMelee, PercentCurrentHPRanged } = ITEMS_BY_NAME.voltaicCyclosword?.dataValues;
 				const currentHealth = target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0;
 				return {
 					PercentHPDamage: {
@@ -4013,15 +3363,11 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.solsticeSleighBonusMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.solsticeSleighBonusMS ?? 0,
 				};
 			},
 			meta: {
-				BonusHealthBuff: {
-					type: VariableType.heal,
-				},
+				BonusHealthBuff: VariableType.heal,
 				BonusMS: {
 					isCustom: true,
 					resultsIsPercentage: true,
@@ -4041,18 +3387,14 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.scoutsSlingshot]: {
 		variables: defineVariables({
 			meta: {
-				DamageAmount: {
-					type: VariableType.magic,
-				},
+				DamageAmount: VariableType.magic,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.recurveBow]: {
 		variables: defineVariables({
 			meta: {
-				OnHitDamage: {
-					type: VariableType.physical,
-				},
+				OnHitDamage: VariableType.physical,
 			},
 		}),
 		basicAttackVars(_self, { onHit }) {
@@ -4062,27 +3404,19 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.sheen]: {
 		variables: defineVariables({
 			meta: {
-				SpellbladeDamage: {
-					type: VariableType.physical,
-				},
+				SpellbladeDamage: VariableType.physical,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.hextechAlternator]: {
 		variables: defineVariables({
 			meta: {
-				DamageAmount: {
-					type: VariableType.magic,
-				},
+				DamageAmount: VariableType.magic,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.crimsonLucidity]: {
-		internalDataProperties: ['noxianHaste'],
-		setupData(self) {
-			self.internalItemData.value.noxianHaste = clamp(0, self.internalItemData.value.noxianHaste ?? 0, 1);
-			return { noxianHaste: 0 };
-		},
+		...toggleItemData('noxianHaste'),
 		variables: defineVariables({
 			uninteresting: ['Duration', 'SummonerHaste'],
 		}),
@@ -4098,7 +3432,7 @@ export const ITEM_SPECIFICS = {
 							debug.crimsonLucidityMSPercent = moveSpeedPercent.value;
 							pipeline.totalBonusPercentMoveSpeed += moveSpeedPercent.value;
 						} else {
-							console.warn('[ITEM_SPECIFICS crimson lucidty] failed to calculate move speed', moveSpeedPercent);
+							console.warn('[ITEM_SPECIFICS crimson lucidity] failed to calculate move speed', moveSpeedPercent);
 						}
 					}
 				},
@@ -4106,16 +3440,10 @@ export const ITEM_SPECIFICS = {
 		},
 	},
 	[ITEM_NAME_TO_ID.rfc]: {
-		internalDataProperties: ['sharpshooter'],
-		setupData(self) {
-			self.internalItemData.value.sharpshooter = clamp(0, self.internalItemData.value.sharpshooter ?? 0, 1);
-			return { sharpshooter: 0 };
-		},
+		...toggleItemData('sharpshooter'),
 		variables: defineVariables({
 			meta: {
-				BonusDamage: {
-					type: VariableType.magic,
-				},
+				BonusDamage: VariableType.magic,
 			},
 			uninteresting: ['RangePercentIncrease'],
 		}),
@@ -4125,7 +3453,6 @@ export const ITEM_SPECIFICS = {
 					if ((self.internalItemData.value as IInternalItemDataOf<'rfc'>).sharpshooter) {
 						/* not sure about the floor here, it fixes some results but not all. Also Akali passive reimplements this logic, make sure to update it if there are any changes */
 						totalMultipliersStats.attackRange = Math.min(ITEMS_BY_NAME.rfc?.dataValues.MaxRangeIncrease, Math.floor(totalPreMultipliersStats.attackRange * ITEMS_BY_NAME.rfc?.dataValues.RangePercentIncrease));
-						itemPassivesStats.attackRange ??= 0;
 						itemPassivesStats.attackRange += totalMultipliersStats.attackRange;
 					}
 				},
@@ -4135,19 +3462,13 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.kaenicRookern]: {
 		variables: defineVariables({
 			meta: {
-				ShieldCalc: {
-					type: VariableType.magicShield,
-				},
+				ShieldCalc: VariableType.magicShield,
 			},
 			uninteresting: ['OutOfCombatDuration'],
 		}),
 	},
 	[ITEM_NAME_TO_ID.hextechGunblade]: {
-		internalDataProperties: ['lBolt'],
-		setupData(self) {
-			self.internalItemData.value.lBolt = clamp(0, self.internalItemData.value.lBolt ?? 0, 1);
-			return { lBolt: 0 };
-		},
+		...toggleItemData('lBolt'),
 		variables: defineVariables({
 			meta: {
 				ActiveDamage: {
@@ -4156,26 +3477,16 @@ export const ITEM_SPECIFICS = {
 						source: 'itemActive',
 					},
 				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.stormrazor]: {
-		internalDataProperties: ['bolt'],
-		setupData(self) {
-			self.internalItemData.value.bolt = clamp(0, self.internalItemData.value.bolt ?? 0, 1);
-			return { bolt: 0 };
-		},
+		...toggleItemData('bolt'),
 		variables: defineVariables({
 			meta: {
-				TotalProcDamage: {
-					type: VariableType.magic,
-				},
+				TotalProcDamage: VariableType.magic,
 			},
 			uninteresting: ['BuffStrength', 'BuffDuration'],
 		}),
@@ -4184,23 +3495,15 @@ export const ITEM_SPECIFICS = {
 				handler(self, _args, { pipeline, debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'stormrazor'>).bolt) {
 						const moveSpeedPercent = ITEMS_BY_NAME.stormrazor?.dataValues.BuffStrength;
-						if (typeof moveSpeedPercent === 'number') {
-							debug.stormrazorMSPercent = moveSpeedPercent;
-							pipeline.totalBonusPercentMoveSpeed += moveSpeedPercent;
-						} else {
-							console.warn('[ITEM_SPECIFICS stormrazor] failed to calculate move speed', moveSpeedPercent);
-						}
+						debug.stormrazorMSPercent = moveSpeedPercent;
+						pipeline.totalBonusPercentMoveSpeed += moveSpeedPercent;
 					}
 				},
 			},
 		},
 	},
 	[ITEM_NAME_TO_ID.mercurialScimitar]: {
-		internalDataProperties: ['quicksilver'],
-		setupData(self) {
-			self.internalItemData.value.quicksilver = clamp(0, self.internalItemData.value.quicksilver, 1);
-			return { quicksilver: 0 };
-		},
+		...toggleItemData('quicksilver'),
 		variables: defineVariables({
 			uninteresting: ['MSDuration'],
 		}),
@@ -4209,12 +3512,8 @@ export const ITEM_SPECIFICS = {
 				handler(self, _args, { pipeline, debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'mercurialScimitar'>).quicksilver) {
 						const moveSpeedPercent = ITEMS_BY_NAME.mercurialScimitar?.dataValues.MoveSpeed;
-						if (typeof moveSpeedPercent === 'number') {
-							debug.mercurialMSPercent = moveSpeedPercent;
-							pipeline.totalMultiplicativeMoveSpeed = combineCompounding(pipeline.totalMultiplicativeMoveSpeed ?? 0, moveSpeedPercent);
-						} else {
-							console.warn('[ITEM_SPECIFICS mercurial scimitar] failed to calculate move speed', moveSpeedPercent);
-						}
+						debug.mercurialMSPercent = moveSpeedPercent;
+						pipeline.totalMultiplicativeMoveSpeed = combineCompounding(pipeline.totalMultiplicativeMoveSpeed, moveSpeedPercent);
 					}
 				},
 			},
@@ -4223,27 +3522,17 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.titanicHydra]: {
 		variables: defineVariables({
 			meta: {
-				OnHitDamageCalc: {
-					type: VariableType.physical,
-				},
-				ConeDamageCalc: {
-					type: VariableType.physical,
-				},
-				CalcValueC: {
-					type: VariableType.physical,
-				},
-				CalcValueD: {
-					type: VariableType.physical,
-				},
+				OnHitDamageCalc: VariableType.physical,
+				ConeDamageCalc: VariableType.physical,
+				CalcValueC: VariableType.physical,
+				CalcValueD: VariableType.physical,
 			},
 		}),
 	},
 	[ITEM_NAME_TO_ID.bloodthirster]: {
 		variables: defineVariables({
 			meta: {
-				OvershieldCalc: {
-					type: VariableType.shield,
-				},
+				OvershieldCalc: VariableType.shield,
 			},
 		}),
 	},
@@ -4255,9 +3544,7 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.profaneHydra]: {
 		variables: defineVariables({
 			meta: {
-				CleaveDamage: {
-					type: VariableType.physical,
-				},
+				CleaveDamage: VariableType.physical,
 				SlashDamageBase: {
 					type: VariableType.physical,
 					modifyMeta: {
@@ -4289,9 +3576,7 @@ export const ITEM_SPECIFICS = {
 			},
 			calculate(self) {
 				return {
-					Health: {
-						value: self.stats.value.baseOnLevel.hp * ITEMS_BY_NAME.ga.effectAmount[0]!,
-					},
+					Health: self.stats.value.baseOnLevel.hp * ITEMS_BY_NAME.ga?.effectAmount[0]!,
 				};
 			},
 			meta: {
@@ -4306,11 +3591,11 @@ export const ITEM_SPECIFICS = {
 } satisfies IHypotheticalItemSpecifics;
 
 export type TItemSpecifics = typeof ITEM_SPECIFICS;
-export type IHypotheticalItemSpecifics = {
+type IHypotheticalItemSpecifics = {
 	[K in keyof TItems]?: IItemSpecific<K>;
 };
 
-export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGroupImageText &
+type IItemSpecificBase = IProviderGroupImageText &
 	IProviderGroupInternalItemData & {
 		/**
 		 * whether to show the green dot that the item is active in the top right corner of the image
@@ -4318,11 +3603,9 @@ export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGrou
 		 */
 		imgActive?: (internalData: any, self: DamageSource) => [number | boolean, number | boolean] | number | boolean;
 		calculateHooks?: ICalculateChampionStatsHookSource;
-		variables?: ISpecificVariablesTyped<Exclude<DetectItemVariables<TItems[T]>, 'Cooldown'>, undefined, 'item'>;
 		effectOntoTargetVars?: IEffectOntoTargetVarsHook;
 		damageIOVars?: IDamageIOVarsHook;
 		basicAttackVars?: IBasicAttackVarsHook;
-		modifyVariable?: IItemModifyVariable[];
 		/**
 		 * called in `scripts/updateData`, if present the inventory text will be added/replaced based on the returned by this `textShop` (that's passed as the `value`)
 		 * ATM done only for textShop and textInventory, used for redemption, which by default shows `\@HealMin\@ - \@HealMax\@` that depends on ally level. Calculator gives an option to set ally's level to a concrete value so we should display the heal for selected ally level
@@ -4331,34 +3614,17 @@ export type IItemSpecific<T extends keyof TItems = keyof TItems> = IProviderGrou
 		[key: string]: any;
 	};
 
-/** less concrete item specific type for lightweight shape without pulling in all of the conrete types when they aren't necessary */
-export type IRuntimeItemSpecific = IProviderGroupImageText &
-	IProviderGroupInternalItemData & {
-		imgActive?: (internalData: any, self: DamageSource) => [number | boolean, number | boolean] | number | boolean;
-		calculateHooks?: ICalculateChampionStatsHookSource;
-		variables?: ISpecificVariables;
-		effectOntoTargetVars?: IEffectOntoTargetVarsHook;
-		damageIOVars?: IDamageIOVarsHook;
-		basicAttackVars?: IBasicAttackVarsHook;
-		modifyVariable?: IItemModifyVariable[];
-		preplaceTextInventory?: (value: string) => string;
-		[key: string]: any;
-	};
+type IItemSpecific<T extends keyof TItems = keyof TItems> = IItemSpecificBase & {
+	variables?: ISpecificVariablesTyped<Exclude<DetectItemVariables<TItems[T]>, 'Cooldown'>, undefined, 'item'>;
+};
+
+/** less concrete item specific type for lightweight shape without pulling in all of the concrete types when they aren't necessary */
+export type IRuntimeItemSpecific = IItemSpecificBase & {
+	variables?: ISpecificVariables;
+};
 
 export function getItemSpecific(id: string): IRuntimeItemSpecific | undefined {
 	return (ITEM_SPECIFICS as Record<string, IRuntimeItemSpecific | undefined>)[id];
-}
-
-interface IItemModifyVariable {
-	type: VariableType[];
-	handler: IItemModifyVariableFunction;
-	priority?: number;
-	/** if true, this modify variable function will be applied when the item is present on the `DamageSource.damageCalculationTarget` */
-	isTargetItem?: boolean;
-}
-
-export interface IItemModifyVariableFunction {
-	(value: number, meta: IVariableModifyMeta, self: DamageSource, damageTarget?: DamageSource): number;
 }
 
 const RANGED_ONLY_ITEMS_SET = new Set<string>(RANGED_ONLY_ITEMS);

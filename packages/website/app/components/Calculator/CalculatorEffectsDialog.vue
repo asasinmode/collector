@@ -206,14 +206,13 @@ const searchFilteredEffects = computed(() => {
 	return rv;
 });
 
-async function activateFirstSearchEffect() {
+function activateFirstSearchEffect() {
 	if (search.value) {
 		const firstEffect = Object.values(searchFilteredEffects.value)?.find((effects) => effects.length)?.[0];
 		if (damageSource.value && firstEffect) {
 			const specific = EFFECT_SPECIFICS[firstEffect.abilityId.id];
-			const max = typeof specific.maxValue === 'function' ? await specific.maxValue() : specific.maxValue;
 			if (!damageSource.value.getEffect(firstEffect.abilityId.id)) {
-				damageSource.value.addEffect(firstEffect.abilityId, [Math.min(max ?? 1, 100)]);
+				damageSource.value.addEffect(firstEffect.abilityId, [Math.min(specific.maxValue ?? 1, 100)]);
 			}
 		}
 	}
