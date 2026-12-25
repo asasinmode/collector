@@ -213,24 +213,7 @@ export const EFFECT_STRINGIFY_IDS = {
 	[EffectObjectName.fioraWRiposte]: '0T',
 } satisfies Record<EffectObjectName, string>;
 
-export const EFFECT_STRINGIFY_ID_TO_OBJECT_NAME: Record<string, EffectObjectName> = {};
-const retiredEffectStringifyIds = new Set(RETIRED_EFFECT_STRINGIFY_IDS);
-const allowedEffectStringifyIdChars = new Set(EFFECT_STRINGIFY_ID_ALPHABET);
-
-for (const [objectName, stringifyId] of Object.entries(EFFECT_STRINGIFY_IDS) as [EffectObjectName, string][]) {
-	if (stringifyId in EFFECT_STRINGIFY_ID_TO_OBJECT_NAME) {
-		console.warn(`[EFFECT_STRINGIFY_IDS] duplicate stringify id "${stringifyId}" for "${objectName}" (already used by "${EFFECT_STRINGIFY_ID_TO_OBJECT_NAME[stringifyId]}")`);
-	}
-	if (retiredEffectStringifyIds.has(stringifyId)) {
-		console.warn(`[EFFECT_STRINGIFY_IDS] stringify id "${stringifyId}" for "${objectName}" is in RETIRED_EFFECT_STRINGIFY_IDS`);
-	}
-	for (const char of stringifyId) {
-		if (!allowedEffectStringifyIdChars.has(char)) {
-			console.warn(`[EFFECT_STRINGIFY_IDS] stringify id "${stringifyId}" for "${objectName}" contains disallowed character "${char}"`);
-		}
-	}
-	EFFECT_STRINGIFY_ID_TO_OBJECT_NAME[stringifyId] = objectName;
-}
+export const EFFECT_STRINGIFY_ID_TO_OBJECT_NAME: Record<string, EffectObjectName> = Object.fromEntries(Object.entries(EFFECT_STRINGIFY_IDS).map(([objectName, stringifyId]) => [stringifyId, objectName as EffectObjectName]));
 
 export const CUSTOM_EFFECT_IMAGES: Partial<Record<EffectObjectName, [path: string, imgSize: number]>> = {
 	[EffectObjectName.cleanse]: ['game/assets/spells/icons2d/summoner_boost.png', 64],

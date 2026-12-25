@@ -10,7 +10,23 @@ import { addCalculatesFrom, championAbilityVariableValue } from '../variables/ga
 import type { IDeriveProgressFn, IInternalDragonDataOf, ISpecificVariables, ISpecificVariablesTyped } from './index.ts';
 import { defineVariables } from './index.ts';
 
+/* accessed dynamically so `setupPatchFixture`'s `Object.assign(MISC, fixture.misc)` takes effect */
+function dragons(): TMiscData['dragons'] {
+	return (MISC as TMiscData).dragons;
+}
+
 const dragonDamageAdditionalInfo = `Increased by the ${linkedFormattedItemImage('shojin', "Spear of Shojin's")} damage multiplier if the trigger was an ability (normal damage for basic attacks). Not increased by ${linkedFormattedItemImage('actualizer')}.<br> <rules><strong>lolcalc</strong> assumes ability and applies the <i>Shojin</i> multiplier</rules>`;
+
+function hextechSoulSlowVar(isRanged: boolean | undefined, damageSource?: DamageSource) {
+	return championAbilityVariableValue(isRanged ? 'TotalSlowAmountRanged' : 'TotalSlowAmountMelee', {
+		abilityKey: 'passive',
+		abilityVariant: dragons().Hextech.soul as IChampionAbilityVariant,
+		damageSource,
+	});
+}
+
+const HEXTECH_SLOW_MELEE = hextechSoulSlowVar(false);
+const HEXTECH_SLOW_RANGED = hextechSoulSlowVar(true);
 
 /**
  * dragon ability specifics
@@ -22,8 +38,8 @@ export const DRAGON_SPECIFICS = {
 			calculateHooks: {
 				preItemTotal: {
 					handler(_self, { dragonStats }) {
-						dragonStats.healShieldPower = (dragonStats.healShieldPower ?? 0) + (MISC as TMiscData).dragons.Chemtech.stack.dataValues.HealShieldPerStack[1]!;
-						dragonStats.tenacity = addMultiplicative(dragonStats.tenacity, (MISC as TMiscData).dragons.Chemtech.stack.dataValues.TenacityPerStack[1]!);
+						dragonStats.healShieldPower = (dragonStats.healShieldPower ?? 0) + dragons().Chemtech.stack.dataValues.HealShieldPerStack[1]!;
+						dragonStats.tenacity = addMultiplicative(dragonStats.tenacity, dragons().Chemtech.stack.dataValues.TenacityPerStack[1]!);
 					},
 				},
 			},
@@ -31,7 +47,7 @@ export const DRAGON_SPECIFICS = {
 		soul: {
 			damageIOVars(self, vars) {
 				const maxHp = self.stats.value.total.hp;
-				const { TriggerThreshold, DamageAmp, DR } = (MISC as TMiscData).dragons.Chemtech.soul.dataValues;
+				const { TriggerThreshold, DamageAmp, DR } = dragons().Chemtech.soul.dataValues;
 				if (maxHp > 0 && Math.min(self.currentHealth.value, maxHp) / maxHp < TriggerThreshold[1]!) {
 					vars.dealt.additiveAmp.all += DamageAmp[1]!;
 					vars.taken.reductionMult.all *= 1 - DR[1]!;
@@ -49,9 +65,9 @@ export const DRAGON_SPECIFICS = {
 			calculateHooks: {
 				preItemTotal: {
 					handler(self, { dragonStats }, { calculatedVariables }) {
-						dragonStats.slowResist = addMultiplicative(dragonStats.slowResist, (MISC as TMiscData).dragons.Cloud.stack.dataValues.SRAmountPerStack[1]!);
+						dragonStats.slowResist = addMultiplicative(dragonStats.slowResist, dragons().Cloud.stack.dataValues.SRAmountPerStack[1]!);
 						if ((self.internalDragonData.value as IInternalDragonDataOf<'Cloud', 'stack'>).isOOC) {
-							calculatedVariables.totalBonusPercentMoveSpeed += (MISC as TMiscData).dragons.Cloud.stack.dataValues.MSAmountPerStack[1]!;
+							calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.stack.dataValues.MSAmountPerStack[1]!;
 						}
 					},
 				},
@@ -60,16 +76,15 @@ export const DRAGON_SPECIFICS = {
 		soul: {
 			internalDataProperties: ['hasUlted'],
 			setupData(self) {
-				self.internalDragonData.value.isOOC = clamp(0, self.internalDragonData.value.isOOC ?? 0, 1);
 				self.internalDragonData.value.hasUlted = clamp(0, self.internalDragonData.value.hasUlted ?? 0, 1);
 				return { hasUlted: 0 };
 			},
 			calculateHooks: {
 				preItemTotal: {
 					handler(self, _args, { calculatedVariables }) {
-						calculatedVariables.totalBonusPercentMoveSpeed += (MISC as TMiscData).dragons.Cloud.soul.dataValues.PersistentMSValue[1]!;
+						calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.PersistentMSValue[1]!;
 						if ((self.internalDragonData.value as IInternalDragonDataOf<'Cloud', 'soul'>).hasUlted) {
-							calculatedVariables.totalBonusPercentMoveSpeed += (MISC as TMiscData).dragons.Cloud.soul.dataValues.MSAmount[1]!;
+							calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.MSAmount[1]!;
 						}
 					},
 				},
@@ -81,8 +96,8 @@ export const DRAGON_SPECIFICS = {
 			calculateHooks: {
 				preItemTotal: {
 					handler(_self, { dragonStats }) {
-						dragonStats.abilityHaste = (dragonStats.abilityHaste ?? 0) + (MISC as TMiscData).dragons.Hextech.stack.dataValues.AbilityHaste[1]!;
-						dragonStats.bonusAttackSpeedPercent = (dragonStats.bonusAttackSpeedPercent ?? 0) + (MISC as TMiscData).dragons.Hextech.stack.dataValues.AttackSpeed[1]!;
+						dragonStats.abilityHaste = (dragonStats.abilityHaste ?? 0) + dragons().Hextech.stack.dataValues.AbilityHaste[1]!;
+						dragonStats.bonusAttackSpeedPercent = (dragonStats.bonusAttackSpeedPercent ?? 0) + dragons().Hextech.stack.dataValues.AttackSpeed[1]!;
 					},
 				},
 			},
@@ -95,35 +110,13 @@ export const DRAGON_SPECIFICS = {
 			},
 			variables: defineVariables({
 				known: {
-					lolcalcChampRange: [
-						championAbilityVariableValue('TotalSlowAmountMelee', {
-							abilityKey: 'passive',
-							abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-						}).value as number,
-						championAbilityVariableValue('TotalSlowAmountRanged', {
-							abilityKey: 'passive',
-							abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-						}).value as number,
-					],
+					lolcalcChampRange: [HEXTECH_SLOW_MELEE.value as number, HEXTECH_SLOW_RANGED.value as number],
 					Slow: [],
 				},
 				calculate(self) {
 					return {
-						lolcalcChampRange: [
-							championAbilityVariableValue('TotalSlowAmountMelee', {
-								abilityKey: 'passive',
-								abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-								damageSource: self,
-							}),
-							championAbilityVariableValue('TotalSlowAmountRanged', {
-								abilityKey: 'passive',
-								abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-								damageSource: self,
-							}),
-						],
-						Slow: {
-							value: self.effectsOntoTargetVars.value.hextechSoulSlow ?? 0,
-						},
+						lolcalcChampRange: [hextechSoulSlowVar(false, self), hextechSoulSlowVar(true, self)],
+						Slow: self.effectsOntoTargetVars.value.hextechSoulSlow ?? 0,
 					};
 				},
 				meta: {
@@ -137,48 +130,31 @@ export const DRAGON_SPECIFICS = {
 						isPercentage: true,
 						multiplier: 100,
 						/* since I'm overriding the builtin total slows with this one, use overwritten variables' calculatesFrom */
-						calculatesFrom: addCalculatesFrom(
-							[],
-							championAbilityVariableValue('TotalSlowAmountMelee', {
-								abilityKey: 'passive',
-								abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-							}).calculatesFrom ?? [],
-							championAbilityVariableValue('TotalSlowAmountRanged', {
-								abilityKey: 'passive',
-								abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-							}).calculatesFrom ?? [],
-						),
+						calculatesFrom: addCalculatesFrom([], HEXTECH_SLOW_MELEE.calculatesFrom ?? [], HEXTECH_SLOW_RANGED.calculatesFrom ?? []),
 					},
 					Slow: {
 						isCustom: true,
 						type: VariableType.affectedBySlowResist,
 						resultsIsPercentage: true,
 					},
-					SlowDuration: {
-						type: VariableType.affectedByTenacity,
-					},
+					SlowDuration: VariableType.affectedByTenacity,
 				},
 				uninteresting: ['BaseUnitsToHit'],
 			}),
 			calculateSlow: (progress: number, isRanged: boolean | undefined, bonusAD?: number, totalAP?: number, bonusHP?: number): number => {
-				const slowValue = championAbilityVariableValue(isRanged ? 'TotalSlowAmountRanged' : 'TotalSlowAmountMelee', {
-					abilityKey: 'passive',
-					abilityVariant: (MISC as TMiscData).dragons.Hextech.soul as IChampionAbilityVariant,
-					damageSource: {
-						stats: {
-							value: {
-								bonus: { attackDamage: bonusAD ?? 0, hp: bonusHP ?? 0 },
-								total: { abilityPower: totalAP ?? 0 },
-							},
+				const slowValue = hextechSoulSlowVar(isRanged, {
+					stats: {
+						value: {
+							bonus: { attackDamage: bonusAD ?? 0, hp: bonusHP ?? 0 },
+							total: { abilityPower: totalAP ?? 0 },
 						},
-					} as DamageSource,
-				});
+					},
+				} as DamageSource);
 				if (typeof slowValue.value === 'number') {
 					return slowValue.value * progress;
-				} else {
-					console.warn('[DRAGON_SPECIFICS hextech soul] failed to calculate slow percentage', slowValue);
-					return Number.NaN;
 				}
+				console.warn('[DRAGON_SPECIFICS hextech soul] failed to calculate slow percentage', slowValue);
+				return Number.NaN;
 			},
 			extraDerivedValue: ((value, self): number => {
 				if (self?.effectsOntoTargetVars.value.hextechSoulSlow !== undefined) {
@@ -198,8 +174,8 @@ export const DRAGON_SPECIFICS = {
 			calculateHooks: {
 				preItemTotal: {
 					handler(_self, { dragonStatMultipliers }) {
-						dragonStatMultipliers.abilityPower += (MISC as TMiscData).dragons.Infernal.stack.dataValues.ADandAPPercentIncrease[1]!;
-						dragonStatMultipliers.attackDamage += (MISC as TMiscData).dragons.Infernal.stack.dataValues.ADandAPPercentIncrease[1]!;
+						dragonStatMultipliers.abilityPower += dragons().Infernal.stack.dataValues.ADandAPPercentIncrease[1]!;
+						dragonStatMultipliers.attackDamage += dragons().Infernal.stack.dataValues.ADandAPPercentIncrease[1]!;
 					},
 				},
 			},
@@ -220,8 +196,8 @@ export const DRAGON_SPECIFICS = {
 			calculateHooks: {
 				preItemTotal: {
 					handler(_self, { dragonStatMultipliers }) {
-						dragonStatMultipliers.armor += (MISC as TMiscData).dragons.Mountain.stack.dataValues.BonusDefenses[1]!;
-						dragonStatMultipliers.magicResist += (MISC as TMiscData).dragons.Mountain.stack.dataValues.BonusDefenses[1]!;
+						dragonStatMultipliers.armor += dragons().Mountain.stack.dataValues.BonusDefenses[1]!;
+						dragonStatMultipliers.magicResist += dragons().Mountain.stack.dataValues.BonusDefenses[1]!;
 					},
 				},
 			},
@@ -229,9 +205,7 @@ export const DRAGON_SPECIFICS = {
 		soul: {
 			variables: defineVariables({
 				meta: {
-					TotalShield: {
-						type: VariableType.shield,
-					},
+					TotalShield: VariableType.shield,
 				},
 				uninteresting: ['TimeWithoutTakingDamage'],
 			}),
@@ -241,9 +215,7 @@ export const DRAGON_SPECIFICS = {
 		soul: {
 			variables: defineVariables({
 				meta: {
-					TotalHeal: {
-						type: VariableType.heal,
-					},
+					TotalHeal: VariableType.heal,
 				},
 				uninteresting: ['HealDuration', 'MinionPenalty'],
 			}),
@@ -251,37 +223,35 @@ export const DRAGON_SPECIFICS = {
 	},
 } satisfies IHypotheticalDragonSpecifics;
 
-export type IHypotheticalDragonSpecifics = {
+type IHypotheticalDragonSpecifics = {
 	[K in IDragonName]?: IDragonSpecific<K>;
 };
 
 export type TDragonSpecifics = typeof DRAGON_SPECIFICS;
 
-export interface IDragonSpecific<Name extends IDragonName = IDragonName> {
+interface IDragonSpecific<Name extends IDragonName = IDragonName> {
 	stack?: IDragonAbilitySpecific<Name, 'stack'>;
 	soul?: IDragonAbilitySpecific<Name, 'soul'>;
 }
 
 type DetectDragonVariables<T> = (T extends { dataValues: any } ? keyof T['dataValues'] & string : never) | (T extends { spellCalculations: any } ? keyof T['spellCalculations'] & string : never);
 
-export type IDragonAbilitySpecific<Name extends IDragonName = IDragonName, Type extends 'stack' | 'soul' = 'stack' | 'soul'> = IProviderGroupInternalDragonData & {
+type IBaseDragonAbilitySpecific<Variables> = IProviderGroupInternalDragonData & {
 	calculateHooks?: ICalculateChampionStatsHookSource;
 	effectOntoTargetVars?: IEffectOntoTargetVarsHook;
 	damageIOVars?: IDamageIOVarsHook;
-	variables?: ISpecificVariablesTyped<DetectDragonVariables<TMiscData['dragons'][Name][Type]>, undefined, 'championAbility'>;
+	variables?: Variables;
 	[key: string]: any;
 };
 
-/** less concrete dragon specific type for lightweight shape without pulling in all of the conrete types when they aren't necessary */
-export type IRuntimeDragonAbilitySpecific = IProviderGroupInternalDragonData & {
-	calculateHooks?: ICalculateChampionStatsHookSource;
-	effectOntoTargetVars?: IEffectOntoTargetVarsHook;
-	damageIOVars?: IDamageIOVarsHook;
-	variables?: ISpecificVariables;
-	[key: string]: any;
-};
+type IDragonAbilitySpecific<Name extends IDragonName = IDragonName, Type extends 'stack' | 'soul' = 'stack' | 'soul'> = IBaseDragonAbilitySpecific<
+	ISpecificVariablesTyped<DetectDragonVariables<TMiscData['dragons'][Name][Type]>, undefined, 'championAbility'>
+>;
 
-export interface IRuntimeDragonSpecific {
+/** less concrete dragon specific type for lightweight shape without pulling in all of the concrete types when they aren't necessary */
+type IRuntimeDragonAbilitySpecific = IBaseDragonAbilitySpecific<ISpecificVariables>;
+
+interface IRuntimeDragonSpecific {
 	stack?: IRuntimeDragonAbilitySpecific;
 	soul?: IRuntimeDragonAbilitySpecific;
 }

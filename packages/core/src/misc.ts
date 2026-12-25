@@ -7,7 +7,6 @@ import type { IChampionId } from '@lolcalc/data/types.js';
 import { AbilityType, CHAMPION_STAT_META, CUSTOM_EFFECT_IMAGES, ITEM_NAME_TO_ID } from '@lolcalc/shared';
 import type { TItemNameToId } from '@lolcalc/shared';
 import type { ITexture } from '@lolcalc/shared/types.d.ts';
-import type { ImgHTMLAttributes } from 'vue';
 import type { IGameAbilityId } from './GameAbilityId';
 import { GameAbilityId } from './GameAbilityId.ts';
 import { EFFECTS_META } from './specifics/effectsMeta.ts';
@@ -21,11 +20,13 @@ const STAT_ICON_NAME_SET = new Set(Object.values(STAT_ICON));
 const championGameIcons: (string | [string, string])[] = ['asolstackicon', 'kindredpassiveicon', 'nasusstackicon', 'sennascalingicon', 'shyvana', 'smolder', 'threshscalingicon', ['lockestackicon', 'lockescalingicon']];
 const CHAMPION_GAME_ICON_MAP = new Map<string, string>(championGameIcons.map((entry) => (typeof entry === 'string' ? [entry, entry] : entry)));
 
-const STAT_ICON_VALUE_TO_STAT = Object.fromEntries(Object.entries(STAT_ICON).map(([key, value]) => [value, key])) as Record<string, any>;
-
-const STAT_ICON_ALT_SOURCES: Partial<Record<keyof typeof STAT_ICON, string>> = {
-	level: 'level',
-};
+const STAT_ICON_VALUE_TO_STAT: Record<string, string> = {};
+for (const [key, value] of Object.entries(STAT_ICON)) {
+	if (typeof value === 'string' && !(value in STAT_ICON_VALUE_TO_STAT)) {
+		STAT_ICON_VALUE_TO_STAT[value] = key;
+	}
+}
+const STAT_META_NAMES: Record<string, { name: string }> = { ...CHAMPION_STAT_META, ...ITEM_STAT_META };
 
 export function replaceGameIcons(text: string, subpath?: string, addAlt = true): string {
 	const hasIcon = text.includes('%i:');
@@ -43,13 +44,7 @@ export function replaceGameIcons(text: string, subpath?: string, addAlt = true):
 			let altSource: string | undefined;
 			if (addAlt) {
 				const stat = STAT_ICON_VALUE_TO_STAT[name];
-				const dedicatedAlt = STAT_ICON_ALT_SOURCES[stat as keyof typeof STAT_ICON];
-				if (dedicatedAlt) {
-					altSource = dedicatedAlt;
-				} else {
-					// @ts-expect-error accessing is chill
-					altSource = stat && (CHAMPION_STAT_META[stat] ?? ITEM_STAT_META[stat])?.name;
-				}
+				altSource = stat === 'level' ? 'level' : stat ? STAT_META_NAMES[stat]?.name : undefined;
 			}
 
 			return `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/${
@@ -126,16 +121,8 @@ export async function gameAbilityImage(abilityId: IGameAbilityId, imgIndex?: num
 	}
 
 	const imageAbilityId = (abilityId.type === AbilityType.effect ? EFFECTS_META[abilityId.id].sourceAbility : abilityId) as Extract<IGameAbilityId, { type: 'champion' }>;
-	const { abilityImage, abilityImageSize } = CHAMPION_IMAGES;
-	const champion = await useChampion(imageAbilityId.id);
-	const rawAbilityImage = champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.image;
-
-	return [
-		abilityImage(typeof rawAbilityImage === 'string' ? rawAbilityImage : (rawAbilityImage[imgIndex === undefined ? 0 : imgIndex] ?? rawAbilityImage[0]!), imageAbilityId.id),
-		abilityImageSize(imageAbilityId.id),
-		undefined,
-		champion.abilities[imageAbilityId.abilityKey].variants[imageAbilityId.abilityVariantIndex]!.name,
-	];
+	await useChampion(imageAbilityId.id);
+	return gameAbilityImageSync(abilityId, imgIndex)!;
 }
 
 /** used for creating a _game ability_ image string that will be parsed by `simpleDescriptionFormatting` */
@@ -145,7 +132,7 @@ export function simpleFormattingGameAbilityImage(abilityId: IGameAbilityId) {
 
 export function linkedFormattedItemImage(itemName: keyof TItemNameToId, name?: string) {
 	const itemId = ITEM_NAME_TO_ID[itemName];
-	const item = ITEMS[itemId]!;
+	const item = ITEMS[itemId];
 	return `[${simpleFormattingGameAbilityImage(GameAbilityId.build(AbilityType.item, itemId))}${name ?? item?.name ?? '<unknown>unknown</unknown>'}](https://wiki.leagueoflegends.com/en-us/${item?.name.replaceAll(' ', '_')})`;
 }
 
@@ -163,18 +150,16 @@ export async function simpleDescriptionFormatting(text: string, addAlt?: boolean
 		let abilityImage: IGameImageData;
 
 		if (token.startsWith('%a:')) {
-			const match = token.match(/%a:(.+?)%/);
-			if (!match) continue;
-
-			const abilityId = GameAbilityId.parse(match[1] ?? '');
+			const rawId = token.slice(3, -1);
+			const abilityId = GameAbilityId.parse(rawId);
 			if (!abilityId) {
-				console.warn('[simpleDescriptionFormatting] failed to parse game ability id from', match[1]);
+				console.warn('[simpleDescriptionFormatting] failed to parse game ability id from', rawId);
 				continue;
 			}
 			abilityImage = await gameAbilityImage(abilityId);
 		} else if (token.startsWith('%c:')) {
-			const championId = token.match(/%c:(.+?)%/)?.[1] as IChampionId | undefined;
-			const champion = championId && CHAMPIONS[championId];
+			const championId = token.slice(3, -1) as IChampionId;
+			const champion = CHAMPIONS[championId];
 			if (champion) {
 				const src = CHAMPION_IMAGES.championImage(champion.image, championId);
 				const size = CHAMPION_IMAGES.championImageSize(championId);
@@ -191,7 +176,11 @@ export async function simpleDescriptionFormatting(text: string, addAlt?: boolean
 }
 
 export function formatImageHtml(imageInfo: IGameImageData, addAlt = true, textureSize = 20) {
-	return `<img ${Object.entries(formatImageAttrs(imageInfo, addAlt, textureSize))
+	const name = (Array.isArray(imageInfo) ? imageInfo[3] : imageInfo.abilityName) ?? 'unknown';
+	const attrs = Array.isArray(imageInfo)
+		? { src: imageInfo[0], width: imageInfo[1], height: imageInfo[2] ?? imageInfo[1], ...(addAlt && { title: name, alt: `${name} icon` }) }
+		: Object.assign(textureBgImageAttrs(imageInfo, textureSize), addAlt ? { title: name, alt: `${name} icon` } : undefined);
+	return `<img ${Object.entries(attrs)
 		.map(
 			([attr, value]) =>
 				`${attr}="${
@@ -203,19 +192,4 @@ export function formatImageHtml(imageInfo: IGameImageData, addAlt = true, textur
 				}"`,
 		)
 		.join(' ')} loading="lazy">`;
-}
-
-function formatImageAttrs(imageInfo: IGameImageData, addAlt = true, textureSize = 20): ImgHTMLAttributes {
-	if (Array.isArray(imageInfo)) {
-		const name = imageInfo[3] ?? 'unknown';
-		return {
-			src: imageInfo[0],
-			width: imageInfo[1],
-			height: imageInfo[2] ?? imageInfo[1],
-			...(addAlt && { title: name, alt: `${name} icon` }),
-		};
-	}
-
-	const name = imageInfo.abilityName ?? 'unknown';
-	return Object.assign(textureBgImageAttrs(imageInfo, textureSize), addAlt ? { title: name, alt: `${name} icon` } : undefined);
 }

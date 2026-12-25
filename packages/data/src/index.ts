@@ -11,6 +11,7 @@ import runeData from '../files/rune.json' with { type: 'json' };
 import textData from '../files/text.json' with { type: 'json' };
 import uiData from '../files/ui.json' with { type: 'json' };
 import type { IItemShopStatFilter } from './meta';
+import { ITEM_TO_CHAMPION_STATS } from './meta.ts';
 import type { IChampion, IChampionAbilityVariant, IChampionId, IDragonName, IItem, IItemStat, IListedChampion, IRunes, IRuneSlotName } from './types';
 
 export const PATCH_VERSION = {
@@ -54,8 +55,6 @@ type IChampionData = { [Id in IChampionId]: IListedChampion<Id> };
 
 export const CHAMPION_KEY_TO_ID: Record<string, IChampionId> = Object.fromEntries(Object.entries(championData.data).map(([id, { key }]) => [key, id as IChampionId]));
 
-export const CHAMPION_ID_TO_KEY: Record<IChampionId, string> = Object.fromEntries(Object.entries(CHAMPION_KEY_TO_ID).map(([key, id]) => [id as IChampionId, key])) as Record<IChampionId, string>;
-
 const championCache = new Map<IChampionId, Promise<IChampion>>();
 const loadedChampionCache = new Map<IChampionId, IChampion>();
 
@@ -94,7 +93,7 @@ export type TItems = (typeof itemData)['data'];
 
 type TLookup<T, K> = K extends keyof T ? T[K] : never;
 
-export type TItemsByName = {
+type TItemsByName = {
 	[K in keyof TItemNameToId]: TLookup<TItems, TItemNameToId[K]>;
 };
 
@@ -287,13 +286,17 @@ interface IUiData {
 	};
 }
 
+export function imgUrl(url: string, isDDragon = false) {
+	return url.startsWith('http') ? url : isDDragon ? `https://ddragon.leagueoflegends.com/cdn/${PATCH_VERSION.vSemver}/${url}` : `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/${url}`;
+}
+
 export const CHAMPION_IMAGES = {
 	championImage(image: string, championId: IChampionId): string {
-		return championId === 'TargetDummy' ? `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/game/${image}` : `https://ddragon.leagueoflegends.com/cdn/${PATCH_VERSION.vSemver}/img/champion/${image}`;
+		return championId === 'TargetDummy' ? imgUrl(`game/${image}`) : imgUrl(`img/champion/${image}`, true);
 	},
 	abilityImage(path: string, championId: IChampionId, group: 'sources' | 'targets' = 'sources'): string {
 		path = championId === 'TargetDummy' ? path.replace('%s1', group === 'sources' ? 'order' : 'chaos').replace('%s2', group === 'sources' ? 'blue' : 'red') : path;
-		return `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/game/${path}`;
+		return imgUrl(`game/${path}`);
 	},
 	championImageSize(championId: IChampionId): number {
 		return championId === 'TargetDummy' ? 64 : 128;
@@ -303,85 +306,68 @@ export const CHAMPION_IMAGES = {
 	},
 };
 
-export const ICON_COOLDOWN_IMG: string = `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/gameplay/cooldown.png" width="20" height="20" aria-hidden="true">`;
+export const ICON_COOLDOWN_IMG: string = `<img src="${imgUrl('plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/gameplay/cooldown.png')}" width="20" height="20" aria-hidden="true">`;
 
-export const ICON_RUNE_SRC: string = `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-fe-lol-champ-select/global/default/images/perks/rune-recommender-icon.png`;
+export const ICON_RUNE_SRC: string = imgUrl('plugins/rcp-fe-lol-champ-select/global/default/images/perks/rune-recommender-icon.png');
 
 export const ICON_GOLD = {
-	src: `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/tft/goldcoinslarge.png`,
+	src: imgUrl('plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/tft/goldcoinslarge.png'),
 	width: 32,
 	height: 28,
 };
 
-/**
- * paths to the stat icons found in `plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON}.png`
- * or full external ones if starting with `http`
- */
-export const STAT_ICON: Record<IItemStat | IChampionStatName | 'adaptiveForce' | 'OnHit' | 'level' | 'attackRange' | 'cooldown', string | [url: string, size: number] | [url: string, width: number, height: number, alt?: string]> = {
+type IStatIconValue = string | [url: string, size: number] | [url: string, width: number, height: number, alt?: string];
+
+const BASE_STAT_ICON: Record<IChampionStatName | 'adaptiveForce' | 'OnHit' | 'level' | 'cooldown' | 'PercentBaseHPRegenMod' | 'PercentBaseMPRegenMod' | 'PercentMovementSpeedMod' | 'GP10', IStatIconValue> = {
 	OnHit: 'onhit',
 	attackDamage: 'scalead',
-	FlatPhysicalDamageMod: 'scalead',
 	adaptiveForce: 'adaptiveforce',
-	AbilityHasteMod: 'scaleah',
 	abilityHaste: 'scaleah',
 	summonerHaste: 'scaleah',
 	ultimateHaste: 'scaleah',
 	immobilizingHaste: 'scaleah',
 	basicHaste: 'scaleah',
 	cooldown: 'scalecooldown',
-	FlatMagicDamageMod: 'scaleap',
 	abilityPower: 'scaleap',
-	PhysicalLethality: 'scaleapen',
-	lethality: 'scaleapen',
-	PercentArmorPenetrationMod: 'scaleapen',
 	percentArmorPen: 'scaleapen',
-	FlatArmorMod: 'scalearmor',
+	lethality: 'scaleapen',
 	armor: 'scalearmor',
-	PercentAttackSpeedMod: 'scaleas',
 	attackSpeed: 'scaleas',
 	bonusAttackSpeedPercent: 'scaleas',
 	attackSpeedRatio: 'scaleas',
-	FlatCritChanceMod: 'scalecrit',
 	critChance: 'scalecrit',
-	FlatCritDamageMod: 'scalecritmult',
 	critDamageMultiplier: 'scalecritmult',
-	PercentHealingAmountMod: 'scalehealshield',
 	healShieldPower: 'scalehealshield',
-	FlatHPPoolMod: 'scalehealth',
 	hp: 'scalehealth',
-	FlatHPRegenMod: 'scalehpregen',
 	PercentBaseHPRegenMod: 'scalehpregen',
 	hpRegen: 'scalehpregen',
 	level: 'scalelevel',
-	PercentLifeStealMod: 'scalels',
 	lifeSteal: 'scalels',
-	FlatMPPoolMod: 'scalemana',
 	mana: 'scalemana',
 	PercentBaseMPRegenMod: 'scalemanaregen',
 	manaRegen: 'scalemanaregen',
-	FlatMagicPenetrationMod: 'scalempen',
 	flatMagicPen: 'scalempen',
-	PercentMagicPenetrationMod: 'scalempen',
 	percentMagicPen: 'scalempen',
-	FlatSpellBlockMod: 'scalemr',
 	magicResist: 'scalemr',
-	FlatMovementSpeedMod: 'scalems',
 	PercentMovementSpeedMod: 'scalems',
 	moveSpeed: 'scalems',
 	attackRange: 'scalerange',
-	PercentOmnivampMod: 'scalesv',
 	omnivamp: 'scalesv',
-	PercentTenacityMod: 'scaletenacity',
 	tenacity: 'scaletenacity',
 	slowResist: ['https://wiki.leagueoflegends.com/en-us/images/Slow_immune_icon.png', 65, 65, 'slow resist'],
 	GP10: [ICON_GOLD.src, ICON_GOLD.width, ICON_GOLD.height, 'gold'],
 };
 
-export const ICON_ON_HIT_IMG: string = `<img src="https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON.OnHit}.png" width="20" height="20" aria-hidden="true">`;
+/**
+ * paths to the stat icons found in `plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON}.png`
+ * or full external ones if starting with `http`
+ */
+export const STAT_ICON: Record<IItemStat | IChampionStatName | 'adaptiveForce' | 'OnHit' | 'level' | 'attackRange' | 'cooldown', IStatIconValue> = {
+	...BASE_STAT_ICON,
+	...(Object.fromEntries(Object.entries(ITEM_TO_CHAMPION_STATS).map(([itemStat, champStat]) => [itemStat, BASE_STAT_ICON[champStat]])) as Record<keyof typeof ITEM_TO_CHAMPION_STATS, IStatIconValue>),
+};
 
-export function imgUrl(url: string, isDDragon = false) {
-	return url.startsWith('http') ? url : isDDragon ? `https://ddragon.leagueoflegends.com/cdn/${PATCH_VERSION.vSemver}/${url}` : `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/${url}`;
-}
+export const ICON_ON_HIT_IMG: string = `<img src="${imgUrl(`plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol/statsicon/${STAT_ICON.OnHit}.png`)}" width="20" height="20" aria-hidden="true">`;
 
 const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
@@ -398,7 +384,7 @@ export function textureBgImageAttrs(
 } {
 	const width = endX! - startX!;
 	const height = endY! - startY!;
-	const src = `https://raw.communitydragon.org/${PATCH_VERSION.vMinor}/game/${spriteSheet}`;
+	const src = imgUrl(`game/${spriteSheet}`);
 
 	const largerDim = Math.max(width, height);
 	const targetDim = targetSize || largerDim;

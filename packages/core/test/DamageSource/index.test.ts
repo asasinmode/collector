@@ -734,3 +734,16 @@ test('isResultsCopy uses non-reactive holders and invalidates cached getters on 
 	assert.notEqual(basicAttackAfterRemove, basicAttackWithTarget);
 	assert.ok(basicAttackAfterRemove.normal.total < basicAttackWithTarget.normal.total);
 });
+
+test('GameAbilityId.isSame distinguishes dragon stack vs soul and parse validates dragon subtype', () => {
+	const cloudStack = GameAbilityId.build(AbilityType.dragon, 'Cloud', 'stack');
+	const cloudSoul = GameAbilityId.build(AbilityType.dragon, 'Cloud', 'soul');
+	assert.strictEqual(GameAbilityId.isSame(cloudStack, cloudSoul), false);
+	assert.strictEqual(GameAbilityId.isSame(cloudStack, GameAbilityId.build(AbilityType.dragon, 'Cloud', 'stack')), true);
+	assert.strictEqual(GameAbilityId.isSame(cloudSoul, GameAbilityId.build(AbilityType.dragon, 'Cloud', 'soul')), true);
+	assert.deepStrictEqual(GameAbilityId.parse(GameAbilityId.stringify(cloudStack)), cloudStack);
+	assert.deepStrictEqual(GameAbilityId.parse(GameAbilityId.stringify(cloudSoul)), cloudSoul);
+	assert.strictEqual(GameAbilityId.parse('3-1-abc'), undefined);
+	assert.strictEqual(GameAbilityId.parse('3-1'), undefined);
+	assert.strictEqual(GameAbilityId.parse('3-99-0'), undefined);
+});

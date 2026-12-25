@@ -1,4 +1,4 @@
-import type { IVariableValueResult } from '../specifics';
+import type { IVariableCalculateResult, IVariableValueResult } from '../specifics';
 
 export interface IReplaceStringtableVariablesRV {
 	replaced: string;
@@ -11,7 +11,7 @@ export function replaceStringtableVariables(
 	stringtable: Record<string, string> = {},
 	/** either resolved dynamic variables or possible values of dynamic variables, see also the interface's itself documentation */
 	dynamicVariables: {
-		values?: Record<string, IVariableValueResult | [IVariableValueResult, IVariableValueResult] | (number | string)[]>;
+		values?: Record<string, IVariableCalculateResult | (number | string)[]>;
 	} = {},
 	/** whether to wrap unknown variables in `<unknown>` */
 	wrapUnknown = true,
@@ -69,6 +69,8 @@ export function replaceStringtableVariables(
 
 					return `{{${name}}}`;
 					// TODO possibly have to handle array values too, forgot where this todo came from
+				} else if (typeof subVariableValue === 'number' || typeof subVariableValue === 'string') {
+					variableName = `${subVariablePrefix}${subVariableValue}`;
 				} else if (typeof subVariableValue.value === 'number' || typeof subVariableValue.value === 'string') {
 					variableName = `${subVariablePrefix}${subVariableValue.value}`;
 				}

@@ -131,7 +131,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 
 	runes: Ref<IChampionRunes>;
 	runePathsEmpty: ComputedRef<boolean>;
-	runeShardsInvalid: ComputedRef<boolean | number>;
+	runeShardsInvalid: ComputedRef<boolean>;
 	runesInvalid: ComputedRef<boolean>;
 
 	/** can go up to `maxHealth` which is ceiled, so when used in calculations should be `Math.min(stats.value.total.hp, value)` */
@@ -341,7 +341,7 @@ export class DamageSource<Id extends IChampionId | undefined = any> {
 		this.basicAttackVars = this._createComputed((): IBasicAttackVars => sourceDamageBasicAttackVars(this));
 
 		this.runePathsEmpty = this._createComputed((): boolean => runesEmpty(this.runes.value));
-		this.runeShardsInvalid = this._createComputed((): boolean | number => runeShardsInvalid(this.runes.value.shards));
+		this.runeShardsInvalid = this._createComputed((): boolean => runeShardsInvalid(this.runes.value.shards));
 		this.runesInvalid = this._createComputed((): boolean => runesInvalid(this.runes.value, this.runePathsEmpty.value));
 
 		this.maxHealth = this._createComputed((): number => Math.ceil(this.stats.value.total.hp ?? 0));
@@ -3078,61 +3078,65 @@ export function computeEffectResultVariables(self: DamageSource, effectObjectNam
 	const vars = calculateDynamicVariables(self, self.calculationDamageTarget.value, specific.variables);
 	return new Map(
 		vars?.values
-			? (Object.entries(vars.values).map(([variableName, value]) => {
-					let baseValue: IVariableValueResult['value'];
-					const rawModifyMeta = specific.variables!.meta?.[variableName]?.modifyMeta;
-					const modifyMeta: IVariableModifyMeta = {
-						source: 'custom',
-						...(typeof rawModifyMeta === 'function' ? rawModifyMeta({ damageSource: self } as any) : rawModifyMeta),
-					};
-					const varType = specific.variables!.meta?.[variableName]?.type;
-					let modifyVariableFunctions = varType && self.effectVariablesModifyFunctions.value[varType];
-					if (self.isResultsCopy && effectSource && effectSource !== self && varType && !EFFECT_VARIABLE_SELF_TARGET_TYPES.has(varType)) {
-						const globalFn = GLOBAL_MODIFY_VARIABLE_FNS[varType];
-						if (globalFn) {
-							const rest = modifyVariableFunctions ? modifyVariableFunctions.slice(1) : [];
-							/* on non-killing hits (default in lolcalc), ally-granted damage buffs use the effect caster's multipliers and penetration. */
-							modifyVariableFunctions = [(val, meta) => globalFn(val, meta, effectSource, self.calculationDamageTarget.value), ...rest];
-						}
-					}
-
-					if (Array.isArray(value)) {
-						console.error('[DamageSource computeEffectResultVariables] unexpected computed variable array value', effectObjectName, variableName, value);
-					} else {
-						const clonedValue: IVariableValueResult = { ...value, value: Array.isArray(value.value) ? [...value.value] : value.value };
-						if (modifyVariableFunctions) {
-							if (Array.isArray(clonedValue.value)) {
-								baseValue = [clonedValue.value[0], clonedValue.value[1]];
-								if (typeof clonedValue.value[0] === 'number') {
-									clonedValue.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[0]!);
-								}
-								if (typeof clonedValue.value[1] === 'number') {
-									clonedValue.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[1]!);
-								}
-							} else {
-								baseValue = clonedValue.value;
-								clonedValue.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value);
+			? (Object.entries(vars.values)
+					.filter(([, value]) => value !== undefined)
+					.map(([variableName, value]) => {
+						let baseValue: IVariableValueResult['value'];
+						const rawModifyMeta = specific.variables!.meta?.[variableName]?.modifyMeta;
+						const modifyMeta: IVariableModifyMeta = {
+							source: 'custom',
+							...(typeof rawModifyMeta === 'function' ? rawModifyMeta({ damageSource: self } as any) : rawModifyMeta),
+						};
+						const varType = specific.variables!.meta?.[variableName]?.type;
+						let modifyVariableFunctions = varType && self.effectVariablesModifyFunctions.value[varType];
+						if (self.isResultsCopy && effectSource && effectSource !== self && varType && !EFFECT_VARIABLE_SELF_TARGET_TYPES.has(varType)) {
+							const globalFn = GLOBAL_MODIFY_VARIABLE_FNS[varType];
+							if (globalFn) {
+								const rest = modifyVariableFunctions ? modifyVariableFunctions.slice(1) : [];
+								/* on non-killing hits (default in lolcalc), ally-granted damage buffs use the effect caster's multipliers and penetration. */
+								modifyVariableFunctions = [(val, meta) => globalFn(val, meta, effectSource, self.calculationDamageTarget.value), ...rest];
 							}
 						}
 
+						if (Array.isArray(value)) {
+							console.error('[DamageSource computeEffectResultVariables] unexpected computed variable array value', effectObjectName, variableName, value);
+						} else {
+							const clonedValue: IVariableValueResult = typeof value === 'object' ? { ...value, value: Array.isArray(value.value) ? [...value.value] : value.value } : { value };
+							if (modifyVariableFunctions) {
+								if (Array.isArray(clonedValue.value)) {
+									baseValue = [clonedValue.value[0], clonedValue.value[1]];
+									if (typeof clonedValue.value[0] === 'number') {
+										clonedValue.value[0] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[0]!);
+									}
+									if (typeof clonedValue.value[1] === 'number') {
+										clonedValue.value[1] = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value[1]!);
+									}
+								} else {
+									baseValue = clonedValue.value;
+									if (typeof clonedValue.value === 'number') {
+										clonedValue.value = modifyVariableFunctions.reduce((acc, modify) => modify(acc as number, modifyMeta) as number, clonedValue.value);
+									}
+								}
+							}
+
+							return [
+								variableName,
+								Object.assign(clonedValue, {
+									meta: specific.variables!.meta?.[variableName],
+									modifyMeta,
+									baseValue,
+								} satisfies Partial<IReplacedGameVariable>),
+							];
+						}
 						return [
 							variableName,
-							Object.assign(clonedValue, {
+							Object.assign({ ...value }, {
 								meta: specific.variables!.meta?.[variableName],
 								modifyMeta,
 								baseValue,
 							} satisfies Partial<IReplacedGameVariable>),
 						];
-					}
-					return [
-						variableName,
-						Object.assign({ ...value }, {
-							meta: specific.variables!.meta?.[variableName],
-							modifyMeta,
-							baseValue,
-						} satisfies Partial<IReplacedGameVariable>),
-					];
-				}) as [string, IReplacedGameVariable][])
+					}) as [string, IReplacedGameVariable][])
 			: undefined,
 	);
 }

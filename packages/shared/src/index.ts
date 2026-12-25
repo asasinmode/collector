@@ -26,41 +26,7 @@ export type IChampionAbilityKey = (typeof ALL_CHAMPION_ABILITY_KEYS)[number];
 
 export type INonPassiveAbilityKey = Exclude<IChampionAbilityKey, 'passive'>;
 
-export const CHAMPION_STATS = [
-	'hp',
-	'hpRegen',
-	'mana',
-	'manaRegen',
-	'healShieldPower',
-	'lethality',
-	'percentArmorPen',
-	'flatMagicPen',
-	'percentMagicPen',
-	'lifeSteal',
-	'omnivamp',
-	'attackRange',
-	'tenacity',
-	'attackDamage',
-	'abilityPower',
-	'armor',
-	'magicResist',
-	'attackSpeed',
-	'attackSpeedRatio',
-	'abilityHaste',
-	'critChance',
-	'critDamageMultiplier',
-	'moveSpeed',
-	'bonusAttackSpeedPercent',
-	'slowResist',
-	'summonerHaste',
-	'ultimateHaste',
-	'basicHaste',
-	'immobilizingHaste',
-] as const;
-
-export type IChampionStatName = (typeof CHAMPION_STATS)[number];
-
-export type IMultiplicativeChampionStatName = 'tenacity' | 'slowResist';
+type IMultiplicativeChampionStatName = 'tenacity' | 'slowResist';
 
 export type IChampionStats = Record<IChampionStatName, number>;
 
@@ -239,8 +205,6 @@ export interface IStatsCalculationVariables {
 	whisperingDiademAwe?: number;
 	/** attack speed value reduced by frozen heart's passive */
 	frozenHeartCaress?: number;
-	/** attack speed value reduced by nasus' wither */
-	nasusWitheredAS?: number;
 	/** ad gained from overlord's bloodmail bonus hp to ad passive */
 	bloodmailTyranny?: number;
 	/** bonus hp to ad from overlord's bloodmail passive */
@@ -302,8 +266,6 @@ export interface IStatsCalculationVariables {
 	terminusPercentagePen?: number;
 	/** armor & magic resist from terminus' passive */
 	terminusResists?: number;
-	/** heal, shield and regen mult from spirit visage's passive */
-	spiritVisageHSMult?: number;
 	/** ability damage, healing, and shielding multiplier from actualizer's active */
 	actualizerBuffPercent?: number;
 	/** healing multiplier from Briar's passive */
@@ -316,7 +278,6 @@ export interface IStatsCalculationVariables {
 	stridebreakerBonusMS?: number;
 	/** bonus ms % from solstice sleigh's passive */
 	solsticeSleighBonusMS?: number;
-	rfcBonusRange?: number;
 	/** bonus ms % from Fiora's passive */
 	fioraPassiveBonusMS?: number;
 	/** bonus ms from Sion's passive (ability use when dead) */
@@ -411,7 +372,7 @@ export interface IStatsCalculationMiscDebug {
 	fioraWCripplePercent?: number;
 }
 
-export interface IFlatDamageReduction {
+interface IFlatDamageReduction {
 	amount: number;
 	maxPercent: number;
 }
@@ -510,7 +471,7 @@ export interface IBasicAttackVars {
 	};
 }
 
-export type IAdaptiveForceStat = 'attackDamage' | 'abilityPower';
+type IAdaptiveForceStat = 'attackDamage' | 'abilityPower';
 
 /**
  * adaptiveForceVariable
@@ -519,7 +480,7 @@ export type IAdaptiveForceStat = 'attackDamage' | 'abilityPower';
  */
 export type IAdaptiveForceStatRv = [IAdaptiveForceStat, adaptiveForceVariable: 0 | 1, multiplier: number];
 
-export const CHAMPION_STAT_META: Record<IChampionStatName, IChampionStatMeta> = {
+const RAW_CHAMPION_STAT_META = {
 	hp: {
 		name: 'Health',
 	},
@@ -622,9 +583,13 @@ export const CHAMPION_STAT_META: Record<IChampionStatName, IChampionStatMeta> = 
 	immobilizingHaste: {
 		name: 'Immobilizing Ability Haste',
 	},
-};
+} satisfies Record<string, IChampionStatMeta>;
 
-export interface IChampionStatMeta {
+export type IChampionStatName = keyof typeof RAW_CHAMPION_STAT_META;
+
+export const CHAMPION_STAT_META: Record<IChampionStatName, IChampionStatMeta> = RAW_CHAMPION_STAT_META;
+
+interface IChampionStatMeta {
 	name: string;
 	decimal?: number;
 	isPercentage?: boolean;
@@ -822,22 +787,23 @@ export const RANGED_ONLY_ITEMS: string[] = [ITEM_NAME_TO_ID.runaan];
 
 export const UPGRADED_SUPPORT_ITEMS: string[] = [ITEM_NAME_TO_ID.celestialOpposition, ITEM_NAME_TO_ID.dreamMaker, ITEM_NAME_TO_ID.zazZakRealmspike, ITEM_NAME_TO_ID.solsticeSleigh, ITEM_NAME_TO_ID.bloodsong];
 
-export const SUPPORT_ITEMS: string[] = [ITEM_NAME_TO_ID.worldAtlas, ITEM_NAME_TO_ID.runicCompass, ITEM_NAME_TO_ID.bountyOfWorlds, ...UPGRADED_SUPPORT_ITEMS];
+const TEAR_ITEM_PAIRS = [
+	[ITEM_NAME_TO_ID.whisperingCirclet, ITEM_NAME_TO_ID.diademOfSongs],
+	[ITEM_NAME_TO_ID.archangelsStaff, ITEM_NAME_TO_ID.seraphsEmbrace],
+	[ITEM_NAME_TO_ID.manamune, ITEM_NAME_TO_ID.muramana],
+	[ITEM_NAME_TO_ID.wintersApproach, ITEM_NAME_TO_ID.fimbulwinter],
+] as const;
 
-export const UNTRANSFORMED_TEAR_ITEM_IDS = [ITEM_NAME_TO_ID.tear, ITEM_NAME_TO_ID.whisperingCirclet, ITEM_NAME_TO_ID.archangelsStaff, ITEM_NAME_TO_ID.manamune, ITEM_NAME_TO_ID.wintersApproach];
+export const UNTRANSFORMED_TEAR_ITEM_IDS = [ITEM_NAME_TO_ID.tear, ...TEAR_ITEM_PAIRS.map(([from]) => from)];
 
-export const TRANSFORMED_TEAR_ITEM_IDS = [ITEM_NAME_TO_ID.diademOfSongs, ITEM_NAME_TO_ID.seraphsEmbrace, ITEM_NAME_TO_ID.muramana, ITEM_NAME_TO_ID.fimbulwinter];
+export const TRANSFORMED_TEAR_ITEM_IDS = TEAR_ITEM_PAIRS.map(([, to]) => to);
 
-export const TEAR_ITEM_TRANSFORMATIONS: Record<string, string> = {
-	[ITEM_NAME_TO_ID.whisperingCirclet]: ITEM_NAME_TO_ID.diademOfSongs,
-	[ITEM_NAME_TO_ID.archangelsStaff]: ITEM_NAME_TO_ID.seraphsEmbrace,
-	[ITEM_NAME_TO_ID.manamune]: ITEM_NAME_TO_ID.muramana,
-	[ITEM_NAME_TO_ID.wintersApproach]: ITEM_NAME_TO_ID.fimbulwinter,
-	[ITEM_NAME_TO_ID.diademOfSongs]: ITEM_NAME_TO_ID.whisperingCirclet,
-	[ITEM_NAME_TO_ID.seraphsEmbrace]: ITEM_NAME_TO_ID.archangelsStaff,
-	[ITEM_NAME_TO_ID.muramana]: ITEM_NAME_TO_ID.manamune,
-	[ITEM_NAME_TO_ID.fimbulwinter]: ITEM_NAME_TO_ID.wintersApproach,
-};
+export const TEAR_ITEM_TRANSFORMATIONS: Record<string, string> = Object.fromEntries(
+	TEAR_ITEM_PAIRS.flatMap(([from, to]) => [
+		[from, to],
+		[to, from],
+	]),
+);
 
 export const GRIEVOUS_WOUND_ITEMS = [
 	ITEM_NAME_TO_ID.brambleVest,

@@ -1,6 +1,6 @@
 import type { TMiscData } from '@lolcalc/data';
 import { CONSTS, MISC } from '@lolcalc/data';
-import { ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS_SET, ITEM_TO_CHAMPION_STATS, MULTIPLICATIVE_CHAMPION_STATS, MULTIPLICATIVE_CHAMPION_STATS_SET } from '@lolcalc/data/meta.ts';
+import { ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS, ITEM_TO_CHAMPION_STATS, MULTIPLICATIVE_CHAMPION_STATS } from '@lolcalc/data/meta.ts';
 import type { IChampionId, IItem, IItemStat } from '@lolcalc/data/types';
 import type { IAdaptiveForceStatRv, IChampionStatName, IChampionStats, IStatsCalculationDebuffs, IStatsCalculationEffectVars, IStatsCalculationMiscDebug, IStatsCalculationResult, IStatsCalculationVariables } from '@lolcalc/shared';
 import type { DamageSource } from '../DamageSource';
@@ -763,7 +763,7 @@ function accumulateItemBaseStats(item: IItem, itemBaseStats: IChampionStats, ite
 				statValue += increase * (itemStatName === 'PercentAttackSpeedMod' ? 0.01 : 1);
 			}
 		}
-		if (MULTIPLICATIVE_CHAMPION_STATS_SET.has(statName)) {
+		if (MULTIPLICATIVE_CHAMPION_STATS.has(statName)) {
 			itemBaseStats[statName] *= 1 - statValue;
 		} else {
 			/* hpRegen is stored in per second in item but per 5 seconds in champion/displayed */
@@ -785,5 +785,5 @@ export function isMasterworkSlot(self: DamageSource, itemIndex: number): boolean
 }
 
 function getAdaptiveForceStat(championId: string | undefined, attackDamage: number, abilityPower: number): IAdaptiveForceStatRv {
-	return attackDamage > abilityPower ? ADAPTIVE_FORCE_AD_RV : attackDamage === abilityPower && championId !== undefined && ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS_SET.has(championId as IChampionId) ? ADAPTIVE_FORCE_AD_RV : ADAPTIVE_FORCE_AP_RV;
+	return attackDamage > abilityPower ? ADAPTIVE_FORCE_AD_RV : attackDamage === abilityPower && championId !== undefined && ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS.has(championId as IChampionId) ? ADAPTIVE_FORCE_AD_RV : ADAPTIVE_FORCE_AP_RV;
 }

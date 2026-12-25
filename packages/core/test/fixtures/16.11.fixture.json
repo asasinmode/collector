@@ -623,7 +623,7 @@
 			"offensive": {
 				"adaptive": {
 					"effectAmount": {
-						"StatGain2": 12,
+						"StatGain2": 9,
 						"StatGain1": 5.4
 					}
 				},

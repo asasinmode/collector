@@ -24,8 +24,6 @@ export const HOOK_PRIORITIES = {
 	},
 	postItemTotal: {
 		/** before rabadon & blackfire torch */
-		Chogath: 1,
-		/** before rabadon & blackfire torch */
 		Ornn: 1,
 		[ITEM_NAME_TO_ID.rabadon]: 10,
 		[ITEM_NAME_TO_ID.blackfireTorch]: 10,
@@ -97,7 +95,7 @@ export const HOOK_PRIORITIES = {
 } satisfies Partial<Record<keyof ICalculateChampionStatsHookSource, Partial<Record<IChampionId | (string & {}), number>>>>;
 
 type TLookup<Obj, K> = K extends keyof Obj ? Obj[K] : never;
-type TExtractSetupData<Specific> = Specific extends { setupData: (...args: any) => any } ? UnwrapPromise<ReturnType<Specific['setupData']>> : never;
+type TExtractSetupData<Specific> = Specific extends { setupData: (...args: any) => any } ? ReturnType<Specific['setupData']> : never;
 type TExtractEffectData<Specific> = Specific extends IEffectSpecific<infer U> ? U : never;
 
 export type IGameAbilitySpecific<T extends IGameAbilityId> = T extends IChampionAbilityId
@@ -119,8 +117,6 @@ export type IGameAbilityData<T extends IGameAbilityId> = T extends IChampionAbil
 			: T extends IItemAbilityId
 				? IInternalItemDataById<T['id']>
 				: never;
-
-type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
 
 export type IInternalDataOf<Id extends IChampionId> = TLookup<IChampionInternalDataMap, Id>;
 
@@ -173,16 +169,16 @@ export interface IVariableValueResult<T = IConcreteVariableValue | [IConcreteVar
 	isDynamic?: boolean;
 }
 
-export type IConcreteVariableValue = string | number;
+type IConcreteVariableValue = string | number;
 
-export type IVariableCalculateResult = IVariableValueResult | [IVariableValueResult, IVariableValueResult];
+export type IVariableCalculateResult = IConcreteVariableValue | undefined | IVariableValueResult | [IVariableValueResult, IVariableValueResult];
 
 type IVariableInputValueResult = Omit<IVariableValueResult, 'value' | 'calculatesFrom'> & {
 	value?: IConcreteVariableValue | readonly [IConcreteVariableValue | undefined, IConcreteVariableValue | undefined];
 	calculatesFrom?: readonly ICalculatesFromPart[];
 };
 
-export type IVariableCalculateInputResult = IVariableInputValueResult | readonly [IVariableInputValueResult, IVariableInputValueResult];
+export type IVariableCalculateInputResult = IConcreteVariableValue | undefined | IVariableInputValueResult | readonly [IVariableInputValueResult, IVariableInputValueResult];
 
 /** the related calculations and meta of a game specific's (item/champion/rune/...) variables */
 export interface ISpecificVariables {
@@ -234,9 +230,9 @@ export interface ISpecificVariables {
 }
 
 /** `ISpecificVariables` carrying a contravariant phantom marker for contextual return-type inference in `defineVariables` */
-export interface ISpecificVariablesTyped<DetectedVariables extends string = string, Id extends IChampionId | undefined = undefined, VariableType extends IGameVariableType = IGameVariableType> extends ISpecificVariables {
+export interface ISpecificVariablesTyped<DetectedVariables extends string = string, Id extends IChampionId | undefined = undefined, VarType extends IGameVariableType = IGameVariableType> extends ISpecificVariables {
 	/** @internal phantom carrier for contextual return-type inference; never present at runtime */
-	readonly __types?: (detected: DetectedVariables, id: Id, variableType: VariableType) => void;
+	readonly __types?: (detected: DetectedVariables, id: Id, variableType: VarType) => void;
 }
 
 export type ISpecificVariablesInput<
@@ -245,7 +241,7 @@ export type ISpecificVariablesInput<
 	StaticKnownKeys extends string = never,
 	CalcReturn extends Record<string, IVariableCalculateInputResult> = Record<never, IVariableCalculateInputResult>,
 	Id extends IChampionId | undefined = undefined,
-	VariableType extends IGameVariableType = IGameVariableType,
+	VarType extends IGameVariableType = IGameVariableType,
 > = {
 	known?: Record<KnownKeys, (number | string | undefined)[]> & Partial<Record<NoInfer<DetectedVariables>, (number | string | undefined)[]>>;
 	staticKnown?: Record<StaticKnownKeys, (number | string | undefined)[]>;
@@ -257,7 +253,7 @@ export type ISpecificVariablesInput<
 		Record<Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>, IVariableCalculateInputResult> & {
 			[K in Exclude<keyof NoInfer<CalcReturn>, NoInfer<DetectedVariables> | NoInfer<KnownKeys>>]: never;
 		};
-	meta?: Partial<Record<NoInfer<DetectedVariables> | NoInfer<KnownKeys> | NoInfer<StaticKnownKeys>, IVariableMeta<IGameVariableValueParameters[NoInfer<VariableType>]>>>;
+	meta?: Partial<Record<NoInfer<DetectedVariables> | NoInfer<KnownKeys> | NoInfer<StaticKnownKeys>, IVariableMeta<IGameVariableValueParameters[NoInfer<VarType>]> | VariableType>>;
 	// TODO 'Cooldown' to be resolved in the future
 	uninteresting?: (NoInfer<DetectedVariables> | NoInfer<KnownKeys> | NoInfer<StaticKnownKeys> | 'Cooldown')[];
 } & ([Exclude<NoInfer<KnownKeys>, NoInfer<DetectedVariables>>] extends [never] ? unknown : { calculate: object });
@@ -282,10 +278,22 @@ export function defineVariables<
 	const CalcReturn extends Record<string, IVariableCalculateInputResult> = Record<never, IVariableCalculateInputResult>,
 >(config: ISpecificVariablesInput<DetectedVariables, KnownKeys, StaticKnownKeys, CalcReturn, Id, U>): ISpecificVariablesTyped<DetectedVariables, Id, U> {
 	const mergedKnown = config.staticKnown || config.known ? { ...config.staticKnown, ...config.known } : undefined;
+	let meta: Record<string, IVariableMeta<any>> | undefined;
+	if (config.meta) {
+		meta = {};
+		const rawMeta = config.meta as Record<string, IVariableMeta<any> | VariableType | undefined>;
+		for (const key in rawMeta) {
+			const entry = rawMeta[key];
+			if (entry !== undefined) {
+				meta[key] = typeof entry === 'string' ? { type: entry } : entry;
+			}
+		}
+	}
 	return Object.assign(config as ISpecificVariablesTyped<DetectedVariables, Id, U>, {
 		known: mergedKnown as Record<string, (number | string)[]> | undefined,
 		default: mergedKnown && buildVariableDefaults(mergedKnown),
 		staticDefault: config.staticKnown && buildVariableDefaults(config.staticKnown),
+		...(meta && { meta }),
 	});
 }
 
@@ -329,44 +337,24 @@ interface IGlobalModifyVariableFunction {
 	(value: number, meta: IVariableModifyMeta, self: DamageSource, damageTarget?: DamageSource): number;
 }
 
-function modifyHealValue(value: number, meta: IVariableModifyMeta, self: DamageSource): number {
+function calculateModifiedHealShield(value: number, kind: 'heal' | 'shield', self: DamageSource, meta: IVariableModifyMeta): number {
 	const mults = self?.stats.value.variables.healShieldMults;
 	if (meta.source === 'custom') {
-		return value * (mults?.incoming.heal ?? 1);
+		return value * (mults?.incoming[kind] ?? 1);
 	}
-	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (mults?.self.heal ?? 1);
-}
-
-function modifyShieldValue(value: number, meta: IVariableModifyMeta, self: DamageSource): number {
-	const mults = self?.stats.value.variables.healShieldMults;
-	if (meta.source === 'custom') {
-		return value * (mults?.incoming.shield ?? 1);
-	}
-	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (mults?.self.shield ?? 1);
+	return value * (1 + (self?.stats.value.total.healShieldPower ?? 0)) * (mults?.self[kind] ?? 1);
 }
 
 export const GLOBAL_MODIFY_VARIABLE_FNS: Partial<Record<VariableType, IGlobalModifyVariableFunction>> = {
-	[VariableType.affectedByTenacity](value, _meta, _self, damageTarget) {
-		return Math.max(CONSTS.minCCDuration, value * (1 - (damageTarget?.stats.value.total.tenacity ?? 0)));
-	},
-	[VariableType.affectedBySlowResist](value, _meta, _self, damageTarget) {
-		return value * (1 - (damageTarget?.stats.value.total.slowResist ?? 0));
-	},
-	[VariableType.heal]: modifyHealValue,
-	[VariableType.shield]: modifyShieldValue,
-	[VariableType.magicShield]: modifyShieldValue,
-	[VariableType.magic](value, meta, self, damageTarget) {
-		return calculateModifiedDamage(value, VariableType.magic, self, damageTarget, meta);
-	},
-	[VariableType.physical](value, meta, self, damageTarget) {
-		return calculateModifiedDamage(value, VariableType.physical, self, damageTarget, meta);
-	},
-	[VariableType.true](value, meta, self, damageTarget) {
-		return calculateModifiedDamage(value, VariableType.true, self, damageTarget, meta);
-	},
-	[VariableType.adaptive](value, meta, self, damageTarget) {
-		return calculateModifiedDamage(value, VariableType.adaptive, self, damageTarget, meta);
-	},
+	[VariableType.affectedByTenacity]: (value, _meta, _self, damageTarget) => Math.max(CONSTS.minCCDuration, value * (1 - (damageTarget?.stats.value.total.tenacity ?? 0))),
+	[VariableType.affectedBySlowResist]: (value, _meta, _self, damageTarget) => value * (1 - (damageTarget?.stats.value.total.slowResist ?? 0)),
+	[VariableType.heal]: (value, meta, self) => calculateModifiedHealShield(value, 'heal', self, meta),
+	[VariableType.shield]: (value, meta, self) => calculateModifiedHealShield(value, 'shield', self, meta),
+	[VariableType.magicShield]: (value, meta, self) => calculateModifiedHealShield(value, 'shield', self, meta),
+	[VariableType.magic]: (value, meta, self, damageTarget) => calculateModifiedDamage(value, VariableType.magic, self, damageTarget, meta),
+	[VariableType.physical]: (value, meta, self, damageTarget) => calculateModifiedDamage(value, VariableType.physical, self, damageTarget, meta),
+	[VariableType.true]: (value, meta, self, damageTarget) => calculateModifiedDamage(value, VariableType.true, self, damageTarget, meta),
+	[VariableType.adaptive]: (value, meta, self, damageTarget) => calculateModifiedDamage(value, VariableType.adaptive, self, damageTarget, meta),
 };
 
 export const GLOBAL_MODIFY_VARIABLE_FNS_ENTRIES = Object.entries(GLOBAL_MODIFY_VARIABLE_FNS) as [VariableType, IGlobalModifyVariableFunction][];

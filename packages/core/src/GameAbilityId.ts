@@ -1,4 +1,4 @@
-import { ALL_DRAGON_NAMES, CHAMPION_ID_TO_KEY, CHAMPION_KEY_TO_ID, CHAMPIONS, ITEMS } from '@lolcalc/data';
+import { ALL_DRAGON_NAMES, CHAMPION_KEY_TO_ID, CHAMPIONS, ITEMS } from '@lolcalc/data';
 import type { IChampionId, IDragonName } from '@lolcalc/data/types';
 import type { EffectObjectName, IChampionAbilityKey, TAbilityType } from '@lolcalc/shared';
 import { AbilityType, ALL_ABILITY_TYPES, ALL_CHAMPION_ABILITY_KEYS, EFFECT_STRINGIFY_ID_TO_OBJECT_NAME, EFFECT_STRINGIFY_IDS } from '@lolcalc/shared';
@@ -50,15 +50,11 @@ export class GameAbilityId {
 			});
 		}
 
-		if (type === AbilityType.effect) {
-			return markRaw({ type, id: id as EffectObjectName });
-		}
-
 		if (type === AbilityType.dragon) {
 			return markRaw({ type, id: id as IDragonName, subtype: abilityKey as 'stack' | 'soul' });
 		}
 
-		return markRaw({ type, id });
+		return markRaw({ type, id }) as IEffectAbilityId | IItemAbilityId;
 	}
 
 	/**
@@ -73,7 +69,7 @@ export class GameAbilityId {
 	static stringify(id: IGameAbilityId): string {
 		const typeIndex = ALL_ABILITY_TYPES.indexOf(id.type);
 		if (id.type === AbilityType.champion) {
-			return [typeIndex, CHAMPION_ID_TO_KEY[id.id], ALL_CHAMPION_ABILITY_KEYS.indexOf(id.abilityKey), id.abilityVariantIndex].join('-');
+			return [typeIndex, CHAMPIONS[id.id].key, ALL_CHAMPION_ABILITY_KEYS.indexOf(id.abilityKey), id.abilityVariantIndex].join('-');
 		}
 
 		if (id.type === AbilityType.effect) {
@@ -94,57 +90,37 @@ export class GameAbilityId {
 			return;
 		}
 
-		const type = rawType ? ALL_ABILITY_TYPES[Number.parseInt(rawType)] : undefined;
+		const typeIndex = parseIntParam(rawType);
+		const type = typeIndex !== undefined ? ALL_ABILITY_TYPES[typeIndex] : undefined;
 
 		if (type === AbilityType.champion) {
 			const championId = CHAMPION_KEY_TO_ID[id];
-			if (!championId || !(championId in CHAMPIONS)) {
+			const abilityKeyIndex = parseIntParam(rawAbilityKeyIndex);
+			const abilityKey = abilityKeyIndex !== undefined ? ALL_CHAMPION_ABILITY_KEYS[abilityKeyIndex] : undefined;
+			const abilityVariantIndex = parseIntParam(rawAbilityVariantIndex);
+			if (!championId || !(championId in CHAMPIONS) || !abilityKey || abilityVariantIndex === undefined) {
 				return;
 			}
-
-			const abilityKeyIndex = rawAbilityKeyIndex ? Number.parseInt(rawAbilityKeyIndex) : undefined;
-			if (abilityKeyIndex === undefined || !ALL_CHAMPION_ABILITY_KEYS[abilityKeyIndex]) {
-				return;
-			}
-
-			const abilityVariantIndex = rawAbilityVariantIndex ? Number.parseInt(rawAbilityVariantIndex) : undefined;
-			if (abilityVariantIndex === undefined || Number.isNaN(abilityVariantIndex)) {
-				return;
-			}
-
-			const abilityKey = ALL_CHAMPION_ABILITY_KEYS[abilityKeyIndex];
-
 			return GameAbilityId.build(type, championId, abilityKey, abilityVariantIndex);
 		}
 
 		if (type === AbilityType.item) {
-			if (!(id in ITEMS)) {
-				return;
-			}
-
-			return GameAbilityId.build(type, id);
+			return id in ITEMS ? GameAbilityId.build(type, id) : undefined;
 		}
 
 		if (type === AbilityType.effect) {
 			const effectObjectName = EFFECT_STRINGIFY_ID_TO_OBJECT_NAME[id];
-			if (!effectObjectName) {
-				return;
-			}
-
-			return GameAbilityId.build(type, effectObjectName);
+			return effectObjectName ? GameAbilityId.build(type, effectObjectName) : undefined;
 		}
 
 		if (type === AbilityType.dragon) {
-			const dragon = ALL_DRAGON_NAMES[Number.parseInt(id)];
-			if (!dragon) {
+			const dragonIndex = parseIntParam(id);
+			const dragon = dragonIndex !== undefined ? ALL_DRAGON_NAMES[dragonIndex] : undefined;
+			const subtypeIndex = parseIntParam(rawAbilityKeyIndex);
+			if (!dragon || subtypeIndex === undefined) {
 				return;
 			}
-			const subtype = rawAbilityKeyIndex ? (Number.parseInt(rawAbilityKeyIndex) ? 'soul' : 'stack') : undefined;
-			if (!subtype) {
-				return;
-			}
-
-			return GameAbilityId.build(type, dragon, subtype);
+			return GameAbilityId.build(type, dragon, subtypeIndex ? 'soul' : 'stack');
 		}
 
 		return undefined;
@@ -159,6 +135,18 @@ export class GameAbilityId {
 			return id1.abilityKey === (id2 as IChampionAbilityId).abilityKey && id1.abilityVariantIndex === (id2 as IChampionAbilityId).abilityVariantIndex;
 		}
 
+		if (id1.type === AbilityType.dragon) {
+			return id1.subtype === (id2 as IDragonAbilityId).subtype;
+		}
+
 		return true;
 	}
+}
+
+function parseIntParam(raw?: string): number | undefined {
+	if (!raw) {
+		return undefined;
+	}
+	const parsed = Number.parseInt(raw);
+	return Number.isNaN(parsed) ? undefined : parsed;
 }

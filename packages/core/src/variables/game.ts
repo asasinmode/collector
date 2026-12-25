@@ -5,7 +5,7 @@ import { CHAMPION_LEVEL } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import { cooldownReductionPercentageFromHaste } from '../calculate/util.ts';
 import type { DamageSource } from '../DamageSource.ts';
-import type { ICalculatesFromPart, ISpecificVariables, IVariableValueResult } from '../specifics/index';
+import type { ICalculatesFromPart, ISpecificVariables, IVariableCalculateResult, IVariableValueResult } from '../specifics/index';
 
 export interface IReplacedGameVariable {
 	baseValue: NonNullable<IVariableValueResult['value']>;
@@ -95,7 +95,7 @@ export interface IVariableMeta<T = any> {
  * - the return value of `ISpecificDynamicVariables.calculate`'s return value when actually calculating and using the values
  */
 export interface IDynamicVariables extends Pick<ISpecificVariables, 'meta' | 'uninteresting'> {
-	values?: Record<string, IVariableValueResult | [IVariableValueResult, IVariableValueResult]>;
+	values?: Record<string, IVariableCalculateResult>;
 }
 
 interface IBaseVariableParams {
@@ -346,10 +346,15 @@ export function runeVariableValue(variable: string, params: IRuneVariableParams,
 	}
 
 	/* atm only shard stats' dynamic variables are properly resolved and this suffices, when doing major runes probably needs to be sophisticated, when it changes also make sure to resolve meta the same way it is in items/champions (not dependant on value existing) */
-	if (dynamicVariables.values?.[variable]) {
+	const dynamicValue = dynamicVariables.values?.[variable];
+	if (dynamicValue !== undefined) {
 		rv.roundReplaced = true;
 		rv.isDynamic = true;
-		Object.assign(rv, dynamicVariables.values[variable]);
+		if (typeof dynamicValue !== 'object') {
+			rv.value = dynamicValue;
+		} else {
+			Object.assign(rv, dynamicValue);
+		}
 		rv.meta = getVariableMeta(dynamicVariables.meta, variable) ?? {};
 		return rv;
 	}
@@ -915,7 +920,7 @@ function appendCustomVariablesOnly(
 		}
 		const dynamicVariable = dynamicVariables.values?.[variableName];
 		if (dynamicVariable !== undefined) {
-			const dynamicValue = Array.isArray(dynamicVariable) ? [(dynamicVariable as IVariableValueResult[])[0]!.value, (dynamicVariable as IVariableValueResult[])[1]!.value] : dynamicVariable.value;
+			const dynamicValue = Array.isArray(dynamicVariable) ? [dynamicVariable[0].value, dynamicVariable[1].value] : typeof dynamicVariable === 'object' ? dynamicVariable.value : dynamicVariable;
 			let value: IVariableValueResult['value'] = Number.NaN;
 			let baseValue: number | [number, number] = Number.NaN;
 
@@ -2505,10 +2510,14 @@ function resolveDynamicValue(
 	/** something to identify the value being resolved by, like `item.name` */
 	targetId: string,
 	variableName: string,
-	dynamicValue: IVariableValueResult | [IVariableValueResult, IVariableValueResult],
+	dynamicValue: Exclude<IVariableCalculateResult, undefined>,
 	rv: IVariableValueResult,
 	isRanged?: IBaseVariableParams['isRanged'],
 ): void {
+	if (typeof dynamicValue !== 'object') {
+		rv.value = dynamicValue;
+		return;
+	}
 	if (Array.isArray(dynamicValue)) {
 		if (isRanged === undefined) {
 			rv.isMeleeRanged = true;

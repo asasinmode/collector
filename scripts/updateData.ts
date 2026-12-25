@@ -17,15 +17,7 @@ import { replaceGameVariables } from '@lolcalc/core/variables/game.ts';
 import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable.ts';
 import type { IEffectData, ITEMS } from '@lolcalc/data';
 import type { IItemShopStatFilter } from '@lolcalc/data/meta';
-import {
-	ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS,
-	ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_DISPLACEMENT_FLAGS,
-	ABILITY_VARIANT_IMMOBILIZING_SPELL_TAGS,
-	ITEM_STAT_META,
-	SHAPESHIFTING_CHAMPION_IDS,
-	NOT_SHAPESHIFTING_CHAMPION_IDS,
-	formatImagePath,
-} from '@lolcalc/data/meta.ts';
+import { ITEM_STAT_META, SHAPESHIFTING_CHAMPION_IDS, formatImagePath } from '@lolcalc/data/meta.ts';
 import type { IChampion, IChampionAbility, IChampionAbilityVariant, IChampionId, IDragonName, IItem, IListedChampion, IRuneShardSlotValue } from '@lolcalc/data/types';
 import type { EffectObjectName, IChampionAbilityKey, IItemCategory } from '@lolcalc/shared';
 import { AbilityType, ITEM_NAME_TO_ID, KEPT_UNPURCHASABLE_ITEMS, TEAR_ITEM_TRANSFORMATIONS, TRANSFORMED_TEAR_ITEM_IDS } from '@lolcalc/shared';
@@ -35,6 +27,24 @@ import { xxh3 } from '@node-rs/xxhash';
 import fnv1a from '@sindresorhus/fnv1a';
 import { imageSize } from 'image-size';
 import { stringifyObject } from './index.ts';
+
+/** for champions that look like (data-wise) but aren't shapeshifters */
+const NOT_SHAPESHIFTING_CHAMPION_IDS: IChampionId[] = ['Hwei'];
+
+const ABILITY_VARIANT_IMMOBILIZING_SPELL_TAGS: string[] = ['Trait_ImmobilizingCCSpell'];
+
+/* taken from llm, might need adjusting. Don't know where it's from. Other cc abilities are detected based on `mSpellTags` */
+const ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS: number =
+	(2 ** 16) /* pull (Diana R, Orianna R) */ |
+	(2 ** 22) /* knockback (Milio Q, Briar E) */ |
+	(2 ** 24) /* knockup (Rammus R, Alistar Q) */ |
+	(2 ** 11) /* stun (ASol R, etc.) */ |
+	(2 ** 12) /* root */ |
+	(2 ** 13) /* fear */ |
+	(2 ** 14); /* charm / displacement (airborne) */
+
+/** used alongside `ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS` */
+const ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_DISPLACEMENT_FLAGS = (2 ** 16) | (2 ** 22) | (2 ** 24);
 
 let latestVersion = process.argv[2];
 

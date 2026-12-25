@@ -176,7 +176,7 @@ export default {
 				championPassiveStats.magicResist = bonusStats.magicResist * calculatedVariables.ornnPassiveStatAmp;
 				totalMultipliersStats.magicResist += championPassiveStats.magicResist;
 			},
-			priority: 1,
+			priority: HOOK_PRIORITIES.onTotalPreMultipliers.Ornn,
 		},
 	},
 } satisfies IChampionSpecific<'Ornn'>;

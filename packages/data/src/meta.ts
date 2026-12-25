@@ -4,8 +4,6 @@ import type { IChampionStatName } from '@lolcalc/shared';
 import type { IChampionId, IItem, IItemStat } from './types';
 
 export const SHAPESHIFTING_CHAMPION_IDS: IChampionId[] = ['Elise', 'Jayce', 'Nidalee', 'Gnar', 'RekSai', 'Sion'];
-/** for champions that look like (data-wise) but aren't shapeshifters */
-export const NOT_SHAPESHIFTING_CHAMPION_IDS: IChampionId[] = ['Hwei'];
 
 export const ITEM_STAT_META: Record<
 	IItemStat,
@@ -76,87 +74,29 @@ export const ITEM_TO_CHAMPION_STATS: Record<Exclude<IItemStat, 'PercentBaseHPReg
 	PercentOmnivampMod: 'omnivamp',
 };
 
-export const MULTIPLICATIVE_CHAMPION_STATS: IChampionStatName[] = ['slowResist', 'tenacity', 'percentArmorPen', 'percentMagicPen'];
-export const MULTIPLICATIVE_CHAMPION_STATS_SET = new Set<IChampionStatName>(MULTIPLICATIVE_CHAMPION_STATS);
+export const MULTIPLICATIVE_CHAMPION_STATS = new Set<IChampionStatName>(['slowResist', 'tenacity', 'percentArmorPen', 'percentMagicPen']);
 
 export const ITEM_SHOP_STAT_FILTERS = {
-	attackDamage: {
-		name: 'Attack damage',
-		filter: (item) => !!item.stats.FlatPhysicalDamageMod,
-	},
-	crit: {
-		name: 'Critical strike',
-		filter: (item) => !!item.stats.FlatCritChanceMod,
-	},
-	attackSpeed: {
-		name: 'Attack speed',
-		filter: (item) => !!item.stats.PercentAttackSpeedMod,
-	},
-	onHit: {
-		name: 'On-hit effects',
-		filter: (item) => !!item.isOnHit,
-	},
-	armorPen: {
-		name: 'Armor penetration',
-		filter: (item) => !!(item.stats.PhysicalLethality || item.stats.PercentArmorPenetrationMod),
-	},
-	abilityPower: {
-		name: 'Ability power',
-		filter: (item) => !!item.stats.FlatMagicDamageMod,
-	},
-	mana: {
-		name: 'Mana & regeneration',
-		filter: (item) => !!(item.stats.FlatMPPoolMod || item.stats.PercentBaseMPRegenMod),
-	},
-	magicPen: {
-		name: 'Magic penetration',
-		filter: (item) => !!(item.stats.FlatMagicPenetrationMod || item.stats.PercentMagicPenetrationMod),
-	},
-	health: {
-		name: 'Health & regeneration',
-		filter: (item) => !!(item.stats.FlatHPPoolMod || item.stats.FlatHPRegenMod || item.stats.PercentBaseHPRegenMod),
-	},
-	armor: {
-		name: 'Armor',
-		filter: (item) => !!item.stats.FlatArmorMod,
-	},
-	magicResist: {
-		name: 'Magic resistance',
-		filter: (item) => !!item.stats.FlatSpellBlockMod,
-	},
-	abilityHaste: {
-		name: 'Ability haste',
-		filter: (item) => !!item.stats.AbilityHasteMod,
-	},
-	movement: {
-		name: 'Movement',
-		filter: (item) => !!(item.stats.FlatMovementSpeedMod || item.stats.PercentMovementSpeedMod || item.searchString.includes('movement')),
-	},
-	vamp: {
-		name: 'Life Steal & omnivamp',
-		filter: (item) => !!(item.stats.PercentLifeStealMod || item.stats.PercentOmnivampMod || item.searchString.includes('spellvamp')),
-	},
+	attackDamage: { name: 'Attack damage', filter: (item) => !!item.stats.FlatPhysicalDamageMod },
+	crit: { name: 'Critical strike', filter: (item) => !!item.stats.FlatCritChanceMod },
+	attackSpeed: { name: 'Attack speed', filter: (item) => !!item.stats.PercentAttackSpeedMod },
+	onHit: { name: 'On-hit effects', filter: (item) => !!item.isOnHit },
+	armorPen: { name: 'Armor penetration', filter: (item) => !!(item.stats.PhysicalLethality || item.stats.PercentArmorPenetrationMod) },
+	abilityPower: { name: 'Ability power', filter: (item) => !!item.stats.FlatMagicDamageMod },
+	mana: { name: 'Mana & regeneration', filter: (item) => !!(item.stats.FlatMPPoolMod || item.stats.PercentBaseMPRegenMod) },
+	magicPen: { name: 'Magic penetration', filter: (item) => !!(item.stats.FlatMagicPenetrationMod || item.stats.PercentMagicPenetrationMod) },
+	health: { name: 'Health & regeneration', filter: (item) => !!(item.stats.FlatHPPoolMod || item.stats.FlatHPRegenMod || item.stats.PercentBaseHPRegenMod) },
+	armor: { name: 'Armor', filter: (item) => !!item.stats.FlatArmorMod },
+	magicResist: { name: 'Magic resistance', filter: (item) => !!item.stats.FlatSpellBlockMod },
+	abilityHaste: { name: 'Ability haste', filter: (item) => !!item.stats.AbilityHasteMod },
+	movement: { name: 'Movement', filter: (item) => !!(item.stats.FlatMovementSpeedMod || item.stats.PercentMovementSpeedMod || item.searchString.includes('movement')) },
+	vamp: { name: 'Life Steal & omnivamp', filter: (item) => !!(item.stats.PercentLifeStealMod || item.stats.PercentOmnivampMod || item.searchString.includes('spellvamp')) },
 } as const satisfies Record<string, { name: string; filter: (item: IItem) => boolean }>;
 
 export type IItemShopStatFilter = keyof typeof ITEM_SHOP_STAT_FILTERS;
 
-export const ABILITY_VARIANT_IMMOBILIZING_SPELL_TAGS: string[] = ['Trait_ImmobilizingCCSpell'];
-
-/* taken from llm, might need adjusting. Don't know where it's from. Other cc abilities are detected based on `mSpellTags` */
-export const ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS: number =
-	(2 ** 16) | // pull (Diana R, Orianna R)
-	(2 ** 22) | // knockback (Milio Q, Briar E)
-	(2 ** 24) | // knockup (Rammus R, Alistar Q)
-	(2 ** 11) | // stun (ASol R, etc.)
-	(2 ** 12) | // root
-	(2 ** 13) | // fear
-	(2 ** 14); // charm / displacement (airborne)
-
-/** used alongside `ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_CC_FLAGS` */
-export const ABILITY_VARIANT_BOT_DATA_EFFECT_TAG_DISPLACEMENT_FLAGS = (2 ** 16) | (2 ** 22) | (2 ** 24);
-
 /** probably a better way exists */
-export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS: IChampionId[] = [
+export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS = new Set<IChampionId>([
 	'Aatrox',
 	'Akshan',
 	'Ambessa',
@@ -253,9 +193,7 @@ export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS: IChampionId[] = [
 	'Zaahen',
 	'Zed',
 	'Zeri',
-];
-
-export const ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS_SET = new Set<IChampionId>(ADAPTIVE_FORCE_AD_BIAS_CHAMPIONS);
+]);
 
 /** lowercases and replaces `.dds` in strings like `ASSETS/Characters/Kayn/HUD/Icons2D/Kayn_E_Primary.dds` */
 export function formatImagePath(value: string) {

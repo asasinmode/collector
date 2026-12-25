@@ -62,7 +62,7 @@ export interface IShopItem {
 
 export type IChampionId = keyof (typeof IChampionData)['data'];
 
-export type IChampionStat = keyof (typeof TExampleChampion)['stats'];
+type IChampionStat = keyof (typeof TExampleChampion)['stats'];
 
 export interface IChampion<T extends IChampionId = IChampionId> {
 	id: T;
@@ -146,7 +146,7 @@ export interface IRunePath {
 	slots: Partial<Record<IRuneSlotName, IRunePathSlot>>[];
 }
 
-export interface IRunePathSlot {
+interface IRunePathSlot {
 	id: number;
 	name: IRuneSlotName;
 	icon: string;

@@ -4,12 +4,12 @@ import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { calculateDynamicVariables, defineVariables, specificKnownVariables } from '@lolcalc/core/specifics/index.ts';
 import { ITEM_SPECIFICS } from '@lolcalc/core/specifics/item.ts';
 import type { IReplaceGameVariablesRV } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue, itemVariableValue, replaceGameVariables } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue, itemVariableValue, replaceGameVariables, runeVariableValue } from '@lolcalc/core/variables/game.ts';
 import { replaceStringtableVariables } from '@lolcalc/core/variables/stringtable.ts';
 import type { TText } from '@lolcalc/data';
 import { ITEMS_BY_NAME, TEXT } from '@lolcalc/data';
 import type { IChampionAbilityKey } from '@lolcalc/shared';
-import { ITEM_NAME_TO_ID } from '@lolcalc/shared';
+import { ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import fixture from '../fixtures/16.12.fixture.json' with { type: 'json' };
 import { setupDamageSource, setupPatchFixture } from '../utils.ts';
 
@@ -336,6 +336,52 @@ test('defineVariables staticKnown merging, defaults, and mutation safety', () =>
 		Overridden: { value: 1 },
 		DynamicVal: { value: 12 },
 	});
+});
+
+test('defineVariables meta VariableType shorthand and primitive calculate() returns', () => {
+	const config = defineVariables({
+		known: {
+			Zero: [],
+			CustomNum: [],
+			Label: [],
+		},
+		calculate() {
+			return {
+				Zero: 0,
+				CustomNum: 42,
+				Label: 'ok',
+			};
+		},
+		meta: {
+			Zero: VariableType.true,
+			CustomNum: { isCustom: true, type: VariableType.magic },
+		},
+	});
+	assert.deepStrictEqual(config.meta, {
+		Zero: { type: VariableType.true },
+		CustomNum: { isCustom: true, type: VariableType.magic },
+	});
+
+	const dummySource = {} as DamageSource;
+	const dynamic = calculateDynamicVariables(dummySource, undefined, config)!;
+	assert.deepStrictEqual(dynamic.values, {
+		Zero: 0,
+		CustomNum: 42,
+		Label: 'ok',
+	});
+
+	const runeZero = runeVariableValue('Zero', { rune: { id: 0, icon: '' }, dynamicVariables: dynamic });
+	assert.strictEqual(runeZero.value, 0);
+	assert.strictEqual(runeZero.isDynamic, true);
+	assert.deepStrictEqual(runeZero.meta, { type: VariableType.true });
+
+	const itemRes = replaceGameVariables('@Zero@ @Label@', 'item', { item: ITEMS_BY_NAME.longSword, dynamicVariables: dynamic });
+	assert.strictEqual(itemRes.replaced, '0 ok');
+	assert.strictEqual(itemRes.variables.get('Zero')?.value, 0);
+	assert.strictEqual(itemRes.variables.get('CustomNum')?.value, 42);
+
+	const strRes = replaceStringtableVariables('{{ test_@Zero@ }}', { test_0: 'zero-entry' }, dynamic);
+	assert.strictEqual(strRes.replaced, 'zero-entry');
 });
 
 function assertMetaSuffix(variableName: string, expected: string, replaceResult: IReplaceGameVariablesRV) {
