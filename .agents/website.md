@@ -24,5 +24,5 @@
 
 ## Typechecking & building
 
-- `pnpm typecheck:website` runs `nuxt prepare && tsc -b --noEmit --incremental --runExternalCode` using TypeScript 7.1 and `@vue/content-mapper` (configured via `hooks['prepare:types']` in `nuxt.config.ts`). Prefer `cclsp` `get_diagnostics` on edited `.vue` files for fast per-file signal.
+- `pnpm typecheck:website` runs `nuxt prepare && tsc -b --noEmit --incremental --runExternalCode` using TypeScript 7.1 and `@vue/content-mapper` (configured via `hooks['prepare:types']` in `nuxt.config.ts`). If an attached LSP MCP server provides Vue support (e.g. `cclsp` or `serena`), prefer its per-file diagnostics on edited `.vue` files for fast feedback, then confirm with `pnpm typecheck:website` (which is authoritative for Vapor and TS 7.1 types).
 - Run `pnpm --filter @lolcalc/website build` (alias for `nuxt generate`) when verifying website bundles or code splitting.
