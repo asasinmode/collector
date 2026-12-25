@@ -218,7 +218,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				if (self.internalData.value.wVariantActive) {
 					const wParams: IGameVariableValueParameters['championAbility'] = {
 						abilityKey: 'w',
@@ -229,7 +229,7 @@ export default {
 					const mult = self.internalData.value.wVariantActive === wOptions.enhanced ? 2 : 1;
 					const ms = championAbilityVariableValue('MoveSpeedBonus', wParams);
 					if (typeof ms.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += ms.value * 0.01 * mult;
+						pipeline.totalBonusPercentMoveSpeed += ms.value * 0.01 * mult;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate W ms', ms);
 					}

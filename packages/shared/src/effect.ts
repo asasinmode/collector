@@ -59,6 +59,12 @@ export interface IStatsCalculationEffectVars extends Pick<
 	luluRBonusHP?: number;
 	/** attack speed value reduced by Fiora's W effect */
 	fioraWASReduced?: number;
+	/** armor shred % from Black Cleaver's carve */
+	blackCleaverCarveShred?: number;
+	/** mr shred % from Bloodletter's Curse vile decay */
+	bloodlettersCurseCarveShred?: number;
+	/** attack speed value reduced by Frozen Heart's passive */
+	frozenHeartCaress?: number;
 }
 
 /**

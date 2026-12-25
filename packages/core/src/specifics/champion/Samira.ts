@@ -78,7 +78,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { variables, pipeline }) {
 				if (self.internalData.value.passiveStacks) {
 					const ms = championAbilityVariableValue('MSBonusNew', {
 						abilityKey: 'passive',
@@ -87,8 +87,8 @@ export default {
 						damageSource: { level: { value: self.level.value } } as DamageSource,
 					});
 					if (typeof ms.value === 'number') {
-						calculatedVariables.samiraPassiveBonusMS = ms.value * self.internalData.value.passiveStacks;
-						calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.samiraPassiveBonusMS;
+						variables.samiraPassiveBonusMS = ms.value * self.internalData.value.passiveStacks;
+						pipeline.totalBonusPercentMoveSpeed += variables.samiraPassiveBonusMS;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS samira] failed to calculate passive ms', ms);
 					}

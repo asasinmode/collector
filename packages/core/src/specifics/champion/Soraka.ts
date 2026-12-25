@@ -17,7 +17,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const ms = championAbilityVariableValue('MovementSpeed', {
 						abilityKey: 'passive',
@@ -25,7 +25,7 @@ export default {
 						allAbilitiesVariants: self.allAbilityVariants.value,
 					});
 					if (typeof ms.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += ms.value;
+						pipeline.totalBonusPercentMoveSpeed += ms.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS soraka] failed to calculate passive ms', ms);
 					}

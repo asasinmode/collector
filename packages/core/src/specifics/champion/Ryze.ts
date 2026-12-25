@@ -27,7 +27,7 @@ export default {
 	},
 	calculateHooks: {
 		postTotal: {
-			handler(self, { totalStats, bonusStats, itemPassivesStats, itemTotalStats, championPassiveStats, dragonStats, dragonStatMultipliers }, { calculatedVariables }) {
+			handler(self, { totalStats, bonusStats, itemPassivesStats, itemTotalStats, championPassiveStats, dragonStats, dragonStatMultipliers }, { variables, pipeline, debug }) {
 				const apToMana = championAbilityVariableValue('PercentManaIncrease' satisfies DetectChampionVariables<typeof IRyze, 'passive'>, {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -40,24 +40,25 @@ export default {
 					return;
 				}
 
-				const seraphManaToAp = calculatedVariables.archangelSeraphManaToAp ?? 0;
-				const approachFimbulManaToHp = calculatedVariables.approachFimbulManaToHp ?? 0;
-				const riftmakerBonusHPToAP = calculatedVariables.riftmakerBonusHPToAP ?? 0;
+				const seraphManaToAp = pipeline.archangelSeraphManaToAp ?? 0;
+				const approachFimbulManaToHp = pipeline.approachFimbulManaToHp ?? 0;
+				const riftmakerBonusHPToAP = pipeline.riftmakerBonusHPToAP ?? 0;
 
-				const totalApMultiplier = (calculatedVariables.totalItemApMultipliers ?? 1) + (dragonStatMultipliers?.abilityPower ?? 0) + (calculatedVariables.midQuestMultiplier ?? 0);
+				const totalApMultiplier = (pipeline.totalItemApMultipliers ?? 1) + (dragonStatMultipliers?.abilityPower ?? 0) + (pipeline.midQuestMultiplier ?? 0);
 
 				const effectiveManaToAp = seraphManaToAp + approachFimbulManaToHp * riftmakerBonusHPToAP;
 
 				const apToManaRatio = apToMana.value / 10_000;
 				const loopDivisor = 1 - totalStats.mana * apToManaRatio * effectiveManaToAp * totalApMultiplier;
 
-				calculatedVariables.ryzePassivePercentManaIncrease = (totalStats.abilityPower / loopDivisor) * apToManaRatio;
-				const passiveMana = totalStats.mana * calculatedVariables.ryzePassivePercentManaIncrease;
-				calculatedVariables.ryzePMana = passiveMana;
+				const percentManaIncrease = (totalStats.abilityPower / loopDivisor) * apToManaRatio;
+				debug.ryzePassivePercentManaIncrease = percentManaIncrease;
+				const passiveMana = totalStats.mana * percentManaIncrease;
+				variables.ryzePMana = passiveMana;
 
 				const passiveHp = passiveMana * approachFimbulManaToHp;
 				const basePassiveAp = passiveMana * seraphManaToAp + passiveHp * riftmakerBonusHPToAP;
-				let passiveAd = passiveMana * (calculatedVariables.manaMuraManaToAd ?? 0);
+				let passiveAd = passiveMana * (pipeline.manaMuraManaToAd ?? 0);
 
 				totalStats.mana += passiveMana;
 				bonusStats.mana += passiveMana;
@@ -68,7 +69,7 @@ export default {
 					totalStats.hp += passiveHp;
 					bonusStats.hp += passiveHp;
 
-					calculatedVariables.approachFimbulAwe = (calculatedVariables.approachFimbulAwe ?? 0) + passiveHp;
+					variables.approachFimbulAwe = (variables.approachFimbulAwe ?? 0) + passiveHp;
 				}
 
 				if (passiveAd) {
@@ -76,9 +77,9 @@ export default {
 					dragonStats.attackDamage = (dragonStats.attackDamage ?? 0) + dragonAd;
 					passiveAd += dragonAd;
 
-					if (calculatedVariables.midQuestMultiplier) {
-						const midQuestAd = passiveAd * calculatedVariables.midQuestMultiplier;
-						calculatedVariables.midQuestAd! += midQuestAd;
+					if (pipeline.midQuestMultiplier) {
+						const midQuestAd = passiveAd * pipeline.midQuestMultiplier;
+						variables.midQuestAd! += midQuestAd;
 						passiveAd += midQuestAd;
 					}
 
@@ -86,11 +87,11 @@ export default {
 					totalStats.attackDamage += passiveAd;
 					bonusStats.attackDamage += passiveAd;
 
-					if (calculatedVariables.manaMuraManaToAd) {
-						calculatedVariables.manaMuraAwe! += passiveMana * calculatedVariables.manaMuraManaToAd;
+					if (pipeline.manaMuraManaToAd) {
+						variables.manaMuraAwe! += passiveMana * pipeline.manaMuraManaToAd;
 					}
-					if (calculatedVariables.bloodmailTyrannyBonusHpToAd) {
-						calculatedVariables.bloodmailTyranny! += passiveHp * calculatedVariables.bloodmailTyrannyBonusHpToAd;
+					if (pipeline.bloodmailTyrannyBonusHpToAd) {
+						variables.bloodmailTyranny! += passiveHp * pipeline.bloodmailTyrannyBonusHpToAd;
 					}
 				}
 
@@ -101,37 +102,36 @@ export default {
 					bonusStats.abilityPower += multipliedPassiveAp;
 					championPassiveStats.abilityPower = multipliedPassiveAp;
 
-					calculatedVariables.apMultipliersBase += basePassiveAp;
+					pipeline.apMultipliersBase += basePassiveAp;
 
 					if (seraphManaToAp > 0) {
 						const seraphBaseAp = passiveMana * seraphManaToAp;
-						calculatedVariables.archangelSeraphAwe = (calculatedVariables.archangelSeraphAwe ?? 0) + seraphBaseAp;
+						variables.archangelSeraphAwe = (variables.archangelSeraphAwe ?? 0) + seraphBaseAp;
 						itemPassivesStats.abilityPower += seraphBaseAp;
 						itemTotalStats.abilityPower += seraphBaseAp;
 					}
 
 					if (riftmakerBonusHPToAP > 0) {
 						const riftmakerBaseAp = passiveHp * riftmakerBonusHPToAP;
-						calculatedVariables.riftmakerVoidInfusion = (calculatedVariables.riftmakerVoidInfusion ?? 0) + riftmakerBaseAp;
+						variables.riftmakerVoidInfusion = (variables.riftmakerVoidInfusion ?? 0) + riftmakerBaseAp;
 						itemPassivesStats.abilityPower += riftmakerBaseAp;
 						itemTotalStats.abilityPower += riftmakerBaseAp;
 					}
 
-					if (calculatedVariables.rabadonApMultiplier) {
-						const rabadonBonusAp = basePassiveAp * calculatedVariables.rabadonApMultiplier;
-						calculatedVariables.rabadonMagicalOpus = (calculatedVariables.rabadonMagicalOpus ?? 0) + rabadonBonusAp;
+					if (pipeline.rabadonApMultiplier) {
+						const rabadonBonusAp = basePassiveAp * pipeline.rabadonApMultiplier;
+						variables.rabadonMagicalOpus = (variables.rabadonMagicalOpus ?? 0) + rabadonBonusAp;
 						itemPassivesStats.abilityPower += rabadonBonusAp;
 						itemTotalStats.abilityPower += rabadonBonusAp;
 					}
 
-					if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-						const bBlazeBonusAp = basePassiveAp * calculatedVariables.blackfireTorchBBlazeMultiplier;
-						calculatedVariables.blackfireTorchBBlazeAP = (calculatedVariables.blackfireTorchBBlazeAP ?? 0) + bBlazeBonusAp;
+					if (pipeline.blackfireTorchBBlazeMultiplier) {
+						const bBlazeBonusAp = basePassiveAp * pipeline.blackfireTorchBBlazeMultiplier;
 						itemPassivesStats.abilityPower += bBlazeBonusAp;
 						itemTotalStats.abilityPower += bBlazeBonusAp;
 					}
-					if (calculatedVariables.midQuestMultiplier) {
-						calculatedVariables.midQuestAp! += basePassiveAp * calculatedVariables.midQuestMultiplier;
+					if (pipeline.midQuestMultiplier) {
+						variables.midQuestAp! += basePassiveAp * pipeline.midQuestMultiplier;
 					}
 				}
 			},

@@ -205,22 +205,22 @@ export default {
 			},
 		},
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { variables, pipeline }) {
 				if (self.internalData.value.eMSProgress) {
 					const bonusMS = eCalculateMS(self.internalData.value.eMSProgress, self.champion.value!, self.abilityLevels.value.e);
 					if (!Number.isNaN(bonusMS)) {
-						calculatedVariables.jayceEBonusMS = bonusMS;
-						calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.jayceEBonusMS * 0.01;
+						variables.jayceEBonusMS = bonusMS;
+						pipeline.totalBonusPercentMoveSpeed += variables.jayceEBonusMS * 0.01;
 					}
 				}
 			},
 		},
 		postTotal: {
-			handler(self, { championPassiveStats, bonusStats, adaptiveForceMeta, totalStats, totalMultipliersStats, totalPreMultipliersStats, dragonStats, dragonStatMultipliers, baseOnLevelStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, bonusStats, adaptiveForceMeta, totalStats, totalMultipliersStats, totalPreMultipliersStats, dragonStats, dragonStatMultipliers, baseOnLevelStats }, { variables, pipeline }) {
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 				if (!(q & w & e)) {
 					/* i really dislike the whole `baseAdRatio` business going on and getting the bloodmail value for it but the jayce resists seem really weird and i can't come up with anything better, the `bonusAD` below was mostly guessed at by an llm until tests passed */
-					const usedBloodmailRetribution = totalPreMultipliersStats.attackDamage * (calculatedVariables.bloodmailRetributionPercentage ?? 0);
+					const usedBloodmailRetribution = totalPreMultipliersStats.attackDamage * (pipeline.bloodmailRetributionPercentage ?? 0);
 					const usedTotalAD = totalPreMultipliersStats.attackDamage + (dragonStats.attackDamage ?? 0) + usedBloodmailRetribution;
 
 					const excludedBloodmailADRatio = usedTotalAD ? baseOnLevelStats.attackDamage / usedTotalAD : 0;
@@ -232,7 +232,7 @@ export default {
 						(dragonStats.attackDamage ?? 0) +
 						usedBloodmailRetribution -
 						bloodmailExcludedAD -
-						(adaptiveForceMeta[1] ? 0 : calculatedVariables.totalAdaptiveForce) -
+						(adaptiveForceMeta[1] ? 0 : pipeline.totalAdaptiveForce) -
 						baseOnLevelStats.attackDamage * dragonStatMultipliers.attackDamage;
 
 					const rawResists = championAbilityVariableValue('Resists', {
@@ -252,10 +252,10 @@ export default {
 						totalPreMultipliersStats.magicResist += resists;
 
 						let jakShoResists = 0;
-						if (calculatedVariables.jakShoBonusResistMultiplier) {
-							jakShoResists = resists * calculatedVariables.jakShoBonusResistMultiplier;
-							calculatedVariables.jakShoArmor! += jakShoResists;
-							calculatedVariables.jakShoMagicResist! += jakShoResists;
+						if (pipeline.jakShoBonusResistMultiplier) {
+							jakShoResists = resists * pipeline.jakShoBonusResistMultiplier;
+							variables.jakShoArmor! += jakShoResists;
+							variables.jakShoMagicResist! += jakShoResists;
 						}
 
 						let multArmor = jakShoResists;

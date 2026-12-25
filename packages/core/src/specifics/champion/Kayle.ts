@@ -55,7 +55,7 @@ export default {
 			},
 		},
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				const attackSpeedPerStack = championAbilityVariableValue('EnrageTotalASPerStack', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -70,7 +70,7 @@ export default {
 
 				if (self.internalData.value.passiveStacks === passiveMaxStacks(self)) {
 					const { MSTowardsEnemy } = (self.champion.value! as typeof IKayle).abilities.passive.variants[0]!.dataValues;
-					calculatedVariables.totalBonusPercentMoveSpeed += MSTowardsEnemy[1]!;
+					pipeline.totalBonusPercentMoveSpeed += MSTowardsEnemy[1]!;
 				}
 			},
 		},

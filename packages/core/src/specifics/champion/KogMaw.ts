@@ -59,10 +59,10 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { variables, pipeline }) {
 				if (self.internalData.value.passiveMSProgress) {
-					calculatedVariables.kogMawPassiveMS = calculatePassiveMS(self.champion.value!, self.internalData.value.passiveMSProgress);
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.kogMawPassiveMS;
+					variables.kogMawPassiveMS = calculatePassiveMS(self.champion.value!, self.internalData.value.passiveMSProgress);
+					pipeline.totalBonusPercentMoveSpeed += variables.kogMawPassiveMS;
 				}
 			},
 		},

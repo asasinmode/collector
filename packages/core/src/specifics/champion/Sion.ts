@@ -133,14 +133,14 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline, debug }) {
 				championPassiveStats.hp = self.internalData.value.wStacks;
 
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 				if (q & w & e) {
 					const bonusMS = passiveBonusMS(self.internalData.value.passiveMSProgress, {} as DamageSource);
-					calculatedVariables.sionPassiveBonusMS = bonusMS;
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.sionPassiveBonusMS / 100;
+					debug.sionPassiveBonusMS = bonusMS;
+					pipeline.totalBonusPercentMoveSpeed += bonusMS / 100;
 
 					const ls = championAbilityVariableValue('Lifesteal', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]! });
 					if (typeof ls.value === 'number') {
@@ -152,13 +152,13 @@ export default {
 			},
 		},
 		onTotalPreMultipliers: {
-			handler(self, { totalPreMultipliersStats, bonusStats }, { debuffs, calculatedVariables }) {
+			handler(self, { totalPreMultipliersStats, bonusStats }, { variables, debuffs }) {
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 				if (q & w & e) {
 					/* doesn't seem to be in a variable */
 					totalPreMultipliersStats.attackSpeed = 1.75;
 					/* set a bonus so that it's styled as having some, the game shows it being changed */
-					calculatedVariables.preCrippleBonusAS = 0.00001;
+					variables.preCrippleBonusAS = 0.00001;
 					bonusStats.bonusAttackSpeedPercent = 0.00001;
 					/* 26.21 as tested to not change */
 					debuffs.totalCrippledAttackSpeed = 0;

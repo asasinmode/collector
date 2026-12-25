@@ -18,7 +18,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const ms = championAbilityVariableValue('TotalMS', {
 						abilityKey: 'passive',
@@ -27,7 +27,7 @@ export default {
 						damageSource: { level: { value: self.level.value } } as DamageSource,
 					});
 					if (typeof ms.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += ms.value;
+						pipeline.totalBonusPercentMoveSpeed += ms.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS taliyah] failed to calculate passive ms', ms);
 					}

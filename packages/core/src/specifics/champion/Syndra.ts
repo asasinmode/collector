@@ -184,7 +184,7 @@ export default {
 	},
 	calculateHooks: {
 		onTotalPreMultipliers: {
-			handler(self, { championPassiveStats, totalMultipliersStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, totalMultipliersStats }, { pipeline }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -195,7 +195,7 @@ export default {
 				if (self.internalData.value.passiveStacks === maxStacks.value) {
 					const apIncrease = championAbilityVariableValue('CapstoneAPPerc', passiveParams);
 					if (typeof apIncrease.value === 'number') {
-						championPassiveStats.abilityPower = calculatedVariables.apMultipliersBase * apIncrease.value;
+						championPassiveStats.abilityPower = pipeline.apMultipliersBase * apIncrease.value;
 						totalMultipliersStats.abilityPower += championPassiveStats.abilityPower;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate passive ap increase', apIncrease);

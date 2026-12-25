@@ -79,7 +79,7 @@ export default {
 	calculateHooks: {
 		/* normally mountain multiplies jakSho value but for graves armor these 2 stack additively */
 		postTotal: {
-			handler(self, { championPassiveStats, bonusStats, totalStats, totalPreMultipliersStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStatMultipliers, dragonStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, bonusStats, totalStats, totalPreMultipliersStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStatMultipliers, dragonStats }, { variables, pipeline }) {
 				const { eStacks } = self.internalData.value;
 				if (eStacks) {
 					const eParams: IGameVariableValueParameters['championAbility'] = {
@@ -94,9 +94,9 @@ export default {
 						let armor = eArmor.value * eStacks;
 						championPassiveStats.armor = armor;
 
-						if (calculatedVariables.jakShoBonusResistMultiplier) {
-							const value = armor * calculatedVariables.jakShoBonusResistMultiplier;
-							calculatedVariables.jakShoArmor! += value;
+						if (pipeline.jakShoBonusResistMultiplier) {
+							const value = armor * pipeline.jakShoBonusResistMultiplier;
+							variables.jakShoArmor! += value;
 							itemPassivesStats.armor += value;
 							itemTotalStats.armor += value;
 							armor += value;
@@ -121,9 +121,9 @@ export default {
 						let magicResist = eMR.value * eStacks;
 						championPassiveStats.magicResist = magicResist;
 
-						if (calculatedVariables.jakShoBonusResistMultiplier) {
-							const value = magicResist * calculatedVariables.jakShoBonusResistMultiplier;
-							calculatedVariables.jakShoMagicResist! += value;
+						if (pipeline.jakShoBonusResistMultiplier) {
+							const value = magicResist * pipeline.jakShoBonusResistMultiplier;
+							variables.jakShoMagicResist! += value;
 							itemPassivesStats.magicResist += value;
 							itemTotalStats.magicResist += value;
 							magicResist += value;

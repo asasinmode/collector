@@ -44,7 +44,7 @@ export default {
 	},
 	calculateHooks: {
 		preShred: {
-			handler(self, { championPassiveStats, bonusStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, dragonStats, itemTotalStats, itemPassivesStats }, { calculatedVariables, debuffs }) {
+			handler(self, { championPassiveStats, bonusStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, dragonStats, itemTotalStats, itemPassivesStats }, { variables, pipeline, debuffs }) {
 				if (self.internalData.value.isEgg) {
 					const resists = championAbilityVariableValue('BonusResists', {
 						abilityKey: 'passive',
@@ -61,11 +61,11 @@ export default {
 						totalPreMultipliersStats.armor += armor;
 						totalPreMultipliersStats.magicResist += magicResist;
 
-						if (calculatedVariables.jakShoBonusResistMultiplier) {
-							const jakShoArmor = armor * calculatedVariables.jakShoBonusResistMultiplier;
-							const jakShoMagicResist = magicResist * calculatedVariables.jakShoBonusResistMultiplier;
-							calculatedVariables.jakShoArmor! += jakShoArmor;
-							calculatedVariables.jakShoMagicResist! += jakShoMagicResist;
+						if (pipeline.jakShoBonusResistMultiplier) {
+							const jakShoArmor = armor * pipeline.jakShoBonusResistMultiplier;
+							const jakShoMagicResist = magicResist * pipeline.jakShoBonusResistMultiplier;
+							variables.jakShoArmor! += jakShoArmor;
+							variables.jakShoMagicResist! += jakShoMagicResist;
 							itemPassivesStats.armor += jakShoArmor;
 							itemPassivesStats.magicResist += jakShoMagicResist;
 							itemTotalStats.armor += jakShoArmor;

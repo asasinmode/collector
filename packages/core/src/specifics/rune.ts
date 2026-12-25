@@ -56,11 +56,11 @@ export const RUNE_SPECIFICS = {
 			}),
 			calculateHooks: {
 				onRuneShards: {
-					handler(_self, { runeShardStats, adaptiveForceMeta }, { calculatedVariables }) {
+					handler(_self, { runeShardStats, adaptiveForceMeta }, { pipeline }) {
 						runeShardStats[adaptiveForceMeta[0]] ??= 0;
 						const value = RUNE_SHARDS.offensive.adaptive.effectAmount[`StatGain${(adaptiveForceMeta[1] + 1) as 1 | 2}`];
 						runeShardStats[adaptiveForceMeta[0]]! += value;
-						calculatedVariables.totalAdaptiveForce += value;
+						pipeline.totalAdaptiveForce += value;
 					},
 				},
 			},
@@ -87,8 +87,8 @@ export const RUNE_SPECIFICS = {
 		movementspeed: {
 			calculateHooks: {
 				onRuneShards: {
-					handler(_self, _stats, { calculatedVariables }) {
-						calculatedVariables.totalBonusPercentMoveSpeed += RUNE_SHARDS.flex.movementspeed.effectAmount.StatGain1 / 100;
+					handler(_self, _stats, { pipeline }) {
+						pipeline.totalBonusPercentMoveSpeed += RUNE_SHARDS.flex.movementspeed.effectAmount.StatGain1 / 100;
 					},
 				},
 			},

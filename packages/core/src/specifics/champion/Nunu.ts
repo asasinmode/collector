@@ -50,11 +50,11 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				if (self.internalData.value.isPassiveActive) {
 					const { bonusMSPercent, bonusASPercent } = passiveCalculateBuffs(self.champion.value!);
 					championPassiveStats.bonusAttackSpeedPercent = bonusASPercent;
-					calculatedVariables.totalBonusPercentMoveSpeed += bonusMSPercent;
+					pipeline.totalBonusPercentMoveSpeed += bonusMSPercent;
 				}
 			},
 		},

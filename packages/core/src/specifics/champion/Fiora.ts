@@ -174,11 +174,11 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const bonusMS = calculatePassiveMS(self.internalData.value.passiveMSProgress, self.champion.value!, self.abilityLevels.value.r);
 				if (!Number.isNaN(bonusMS)) {
-					calculatedVariables.fioraPassiveBonusMS = bonusMS;
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.fioraPassiveBonusMS / 100;
+					variables.fioraPassiveBonusMS = bonusMS;
+					pipeline.totalBonusPercentMoveSpeed += variables.fioraPassiveBonusMS / 100;
 				}
 
 				if (self.internalData.value.isEActive) {

@@ -143,7 +143,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (!self.internalData.value.rActive) {
 					return;
 				}
@@ -156,7 +156,7 @@ export default {
 
 				const ultBonusMS = championAbilityVariableValue('BaseBonusMS', rParams);
 				if (typeof ultBonusMS.value === 'number') {
-					calculatedVariables.totalBonusPercentMoveSpeed += ultBonusMS.value;
+					pipeline.totalBonusPercentMoveSpeed += ultBonusMS.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate r bonus ms', ultBonusMS);
 				}
@@ -164,7 +164,7 @@ export default {
 				if (self.internalData.value.rStacks) {
 					const stackMS = championAbilityVariableValue('MSPercent', rParams);
 					if (typeof stackMS.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += self.internalData.value.rStacks * stackMS.value;
+						pipeline.totalBonusPercentMoveSpeed += self.internalData.value.rStacks * stackMS.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate r stacks bonus ms', stackMS);
 					}
@@ -172,32 +172,34 @@ export default {
 			},
 		},
 		onTotalPreMultipliers: {
-			handler(self, { totalPreMultipliersStats, baseStats, championPassiveStats, bonusStats }, { calculatedVariables, miscDebug }) {
+			handler(self, { totalPreMultipliersStats, baseStats, championPassiveStats, bonusStats }, { pipeline, debug }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'q',
 					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
 					damageSource: self,
 				};
 
-				miscDebug.zeriExcessAS = 0;
+				let excessAS = 0;
 
 				const passiveASCap = championAbilityVariableValue('AttackSpeedCap', passiveParams);
 				if (typeof passiveASCap.value === 'number') {
-					calculatedVariables.attackSpeedCap = passiveASCap.value;
-					miscDebug.zeriExcessAS = Math.max(0, totalPreMultipliersStats.attackSpeed - passiveASCap.value);
+					pipeline.attackSpeedCap = passiveASCap.value;
+					excessAS = Math.max(0, totalPreMultipliersStats.attackSpeed - passiveASCap.value);
 				} else {
 					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate passive attack speed cap', passiveASCap);
 				}
+				debug.zeriExcessAS = excessAS;
 
 				const asToAD = championAbilityVariableValue('ExcessAttackSpeedToADMult', passiveParams);
 				if (typeof asToAD.value === 'number') {
-					miscDebug.zeriExcessASPercent = miscDebug.zeriExcessAS / baseStats.attackSpeedRatio;
+					const excessASPercent = excessAS / baseStats.attackSpeedRatio;
+					debug.zeriExcessASPercent = excessASPercent;
 					/* passive calculates off of excess bonus % attack speed, so convert raw excess as to it */
-					championPassiveStats.attackDamage = miscDebug.zeriExcessASPercent * asToAD.value * 100;
+					championPassiveStats.attackDamage = excessASPercent * asToAD.value * 100;
 					bonusStats.attackDamage += championPassiveStats.attackDamage;
 					totalPreMultipliersStats.attackDamage += championPassiveStats.attackDamage;
 
-					calculatedVariables.bloodmailRetributionExcludedAd += championPassiveStats.attackDamage * calculatedVariables.midQuestMultiplier;
+					pipeline.bloodmailRetributionExcludedAd += championPassiveStats.attackDamage * pipeline.midQuestMultiplier;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate attack speed cap', asToAD);
 				}
@@ -212,7 +214,7 @@ export default {
 					damageSource: self,
 				});
 				if (typeof ultASPercent.value === 'number') {
-					calculatedVariables.attackSpeedCap += ultASPercent.value * baseStats.attackSpeedRatio;
+					pipeline.attackSpeedCap += ultASPercent.value * baseStats.attackSpeedRatio;
 					championPassiveStats.bonusAttackSpeedPercent = ultASPercent.value;
 					championPassiveStats.attackSpeed = baseStats.attackSpeedRatio * ultASPercent.value;
 					totalPreMultipliersStats.attackSpeed += championPassiveStats.attackSpeed;

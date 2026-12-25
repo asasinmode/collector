@@ -124,11 +124,11 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const bonusMS = wCalculateMS(self.internalData.value.wMSProgress, self.champion.value!, self.abilityLevels.value.w);
 				if (!Number.isNaN(bonusMS)) {
-					calculatedVariables.dravenWBonusMS = bonusMS;
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.dravenWBonusMS * 0.01;
+					variables.dravenWBonusMS = bonusMS;
+					pipeline.totalBonusPercentMoveSpeed += variables.dravenWBonusMS * 0.01;
 				}
 
 				if (self.internalData.value.applyWAS) {

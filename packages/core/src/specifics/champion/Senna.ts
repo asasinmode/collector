@@ -135,7 +135,7 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				const params: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -146,8 +146,8 @@ export default {
 				if (typeof critDamageMod.value === 'number') {
 					/* base crit damage uses `CritDamageMod` (`0.80`), while bonus crit damage (IE) scales at `0.75` (`182.5%`); see `packages/core/docs/special_mechanics.md#senna`.
 					 * suspected bug - if it's fixed, make sure to update the https://wiki.leagueoflegends.com/en-us/Senna */
-					calculatedVariables.critMultiplierMod = critDamageMod.value;
-					calculatedVariables.bonusCritMultiplierMod = 0.75;
+					pipeline.critMultiplierMod = critDamageMod.value;
+					pipeline.bonusCritMultiplierMod = 0.75;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate crit damage multiplier', critDamageMod);
 				}
@@ -210,10 +210,10 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(_self, { championPassiveStats }, { calculatedVariables }) {
-				if (calculatedVariables.midQuestMultiplier) {
-					const passiveMidQuestAd = championPassiveStats.attackDamage! * calculatedVariables.midQuestMultiplier;
-					calculatedVariables.bloodmailRetributionExcludedAd += passiveMidQuestAd;
+			handler(_self, { championPassiveStats }, { pipeline }) {
+				if (pipeline.midQuestMultiplier) {
+					const passiveMidQuestAd = championPassiveStats.attackDamage! * pipeline.midQuestMultiplier;
+					pipeline.bloodmailRetributionExcludedAd += passiveMidQuestAd;
 				}
 			},
 		},

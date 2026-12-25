@@ -27,7 +27,7 @@ export default {
 	},
 	calculateHooks: {
 		postTotal: {
-			handler(self, { totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, championPassiveStats, bonusStats }, { calculatedVariables, debuffs }) {
+			handler(self, { totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, championPassiveStats, bonusStats }, { variables, pipeline, debuffs }) {
 				let wBonusArmor = 0;
 				let wBonusMr = 0;
 				if (self.internalData.value.defensiveCurl) {
@@ -56,9 +56,9 @@ export default {
 					const wMrMultiplier = mrCalculatesFrom[1]!.value as number;
 					const wConstArmorBonus = (armorCalculatesFrom[0]!.value as number) / (1 + wArmorMultiplier);
 					const wConstMrBonus = (mrCalculatesFrom[0]!.value as number) / (1 + wMrMultiplier);
-					const jakShoMultiplier = 1 + (calculatedVariables.jakShoBonusResistMultiplier ?? 0);
-					const preDragonArmor = totalPreMultipliersStats.armor + (calculatedVariables.jakShoArmor ?? 0);
-					const preDragonMr = totalPreMultipliersStats.magicResist + (calculatedVariables.jakShoMagicResist ?? 0);
+					const jakShoMultiplier = 1 + (pipeline.jakShoBonusResistMultiplier ?? 0);
+					const preDragonArmor = totalPreMultipliersStats.armor + (variables.jakShoArmor ?? 0);
+					const preDragonMr = totalPreMultipliersStats.magicResist + (variables.jakShoMagicResist ?? 0);
 
 					const wConstArmorWithJakSho = wConstArmorBonus * jakShoMultiplier;
 					const wConstMRWithJakSho = wConstMrBonus * jakShoMultiplier;
@@ -101,11 +101,11 @@ export default {
 				const passiveAd = championPassiveStats.attackDamage;
 
 				const infernalMultiplierValue = passiveAd * dragonStatMultipliers.attackDamage;
-				calculatedVariables.bloodmailRetributionExcludedAd += infernalMultiplierValue;
+				pipeline.bloodmailRetributionExcludedAd += infernalMultiplierValue;
 
-				const midQuestMultiplierValue = passiveAd * (1 + dragonStatMultipliers.attackDamage) * calculatedVariables.midQuestMultiplier;
+				const midQuestMultiplierValue = passiveAd * (1 + dragonStatMultipliers.attackDamage) * pipeline.midQuestMultiplier;
 
-				calculatedVariables.midQuestAd! += midQuestMultiplierValue;
+				variables.midQuestAd! += midQuestMultiplierValue;
 				let value = infernalMultiplierValue + midQuestMultiplierValue;
 				totalMultipliersStats.attackDamage += value;
 				value += passiveAd;

@@ -84,38 +84,19 @@ export interface IStatsCalculationResult {
 	/** see the type definition for info */
 	variables: IStatsCalculationVariables;
 	/** see the type definition for info */
-	miscDebug: IStatsCalculationMiscDebug;
+	pipeline: IStatsCalculationPipeline;
+	/** loosely typed inspection-only debug values */
+	debug: Record<string, number>;
 	/** see the type definition for info */
 	debuffs: IStatsCalculationDebuffs;
 	/** see the type definition for info */
 	effectVars: IStatsCalculationEffectVars;
 }
 
-/** the variables calculated by various things, like riftmaker's void infusion */
+/** externally-read cached values produced by `calculateChampionStats` (for tooltips, UI, `DamageSource`, and tests) */
 export interface IStatsCalculationVariables {
-	/** if mid quest is selected it will be the % the quest reward gives (`0.08`) */
-	midQuestMultiplier: number;
-	totalBonusPercentMoveSpeed: number;
-	/** "bonus total movement speed", separate from usual `totalBonusPercentMoveSpeed`, currently heal uses it */
-	totalMultiplicativeMoveSpeed: number;
-	/** penalty from move speed soft cap */
-	movespeedSoftCapPenalty: number;
-	/** stores the total of the adaptive force stat (so already ad/ap from all adaptive force) */
-	totalAdaptiveForce: number;
-	/** default value is `CONSTS.baseAttackSpeedCap` (`3.003`) */
-	attackSpeedCap: number;
-	/** https://wiki.leagueoflegends.com/en-us/Tenacity#Stacking */
-	tenacityBucketB: number;
 	/** total bonus attack speed pre multipliers. It's possibly the same as permanent bonus attack speed, which kai'sa and xin zhao use, but for now just a quick set before crippling so stats tooltip `hasBonus` can be properly detected */
 	preCrippleBonusAS: number;
-	/**
-	 * ad that's not supposed to be multiplied by overlord's retribution. Currently
-	 * - Rammus' passive infernal bonus. If Rammus' passive gives 100 ad and he has 1 infernal, it will be `3`
-	 * - Jhin, Zeri passives ad from mid quest
-	 *
-	 * excluding mid quest -> passive ad seems to be a pattern. It's current implementation is a bit odd, which suggests that it's not really modelling well what's going on in the game. Maybe bloodmail/mid quest "collect" ad in parallel to regular calculations, then at an appropriate point they calculate the bonus value and add it?
-	 */
-	bloodmailRetributionExcludedAd: number;
 	/**
 	 * heal and shield multipliers (excluding `healShieldPower`), split by direction:
 	 * - `outgoing`: caster-side outgoing amplifiers (e.g. Actualizer); excludes `healShieldPower`
@@ -144,89 +125,30 @@ export interface IStatsCalculationVariables {
 		};
 		selfOnlyHealAdditive: number;
 	};
-	/** same as `healShieldMult` but just for regen. Note that it starts at 0 */
-	hpRegenMult: number;
-	/** same as `healShieldMult` but for life steal/omnivamp. Note that it starts at 0 */
-	lifeStealOmnivampMult: number;
 	/** ad gained from completed mid quest */
 	midQuestAd?: number;
 	/** ap gained from completed mid quest */
 	midQuestAp?: number;
-	/** additional ad for choosing which stat adaptive force should count towards, for now only used by bloodmail */
-	additionalAdaptiveForceCheckAd: number;
-	/** same as `additionalAdaptiveForceCheckAd`, for now used by riftmaker (which subtracts its passive's ap from it) */
-	additionalAdaptiveForceCheckAp: number;
-	/** for champion passives that reduce champion's critical strike damage, like Jhin or Senna */
-	critMultiplierMod: number;
-	/** optional multiplier specifically for bonus crit damage (e.g. Infinity Edge); defaults to `critMultiplierMod` when omitted (used by Senna, whose `0.80x` passive scales base crit damage while IE's bonus crit damage scales at `0.75x`) */
-	bonusCritMultiplierMod?: number;
-	/** armor present in the stats the dragon mutliplier affects that shouldn't be included */
-	ignoredMountainArmor: number;
-	/** magic resists present in the stats the dragon mutliplier affects that shouldn't be included */
-	ignoredMountainMR: number;
-	/** ap gained from blackfire torch's passive */
-	blackfireTorchBBlazeAP?: number;
-	/** multiplier value from blackfire torch's passive */
-	blackfireTorchBBlazeMultiplier?: number;
 	/** ap gained from riftmaker's passive */
 	riftmakerVoidInfusion?: number;
-	/** if riftmaker is present - the multiplier, otherwise 0 */
-	riftmakerBonusHPToAP?: number;
-	/**
-	 * ap value affected by multipliers like rabadon & blackfire torch passives
-	 * from my understanding it's all "flat" ap bonuses, multipliers add, so rabadon's 30% and 1 blackfire burning champion's 4% would be 34% bonus ap
-	 */
-	apMultipliersBase: number;
-	/** total attack speed multipliers */
-	totalAttackSpeedMult: number;
-	/** ap multipliers base is used for rabadon & blackfire torch passive, which are calculated in 2 steps - `postItemTotal` and `preBonus` (to make them factor into adaptive force stat choice). This variable keeps the value of `apMultipliersBase` after `postItemTotal` hooks. The difference between that and `apMultipliersBase` is then used to calculate rabadon & blackfire torch passive again */
-	postItemTotalApMultipliersBase: number;
-	/** ap multipliers from items like rabadon and blackfire torch */
-	totalItemApMultipliers: number;
 	/** mana regen % gained from items (`1` = 100%, `1.5` would be 150%) */
 	baseItemManaRegenPercent: number;
-	/** ap gained from rabadon's passive */
-	rabadonApMultiplier?: number;
 	/** ap multiplier of rabadon's passive */
 	rabadonMagicalOpus?: number;
 	/** ap gained from archangel/seraph's passive */
 	archangelSeraphAwe?: number;
-	/** mana to ap % from archangel/seraph's passive */
-	archangelSeraphManaToAp?: number;
 	/** ad gained from manamune/muramana's passive */
 	manaMuraAwe?: number;
-	/** mana to ad % from manamune/muramana's passive */
-	manaMuraManaToAd?: number;
 	/** hp gained from winter's approach/fimbulwinter's passive */
 	approachFimbulAwe?: number;
-	/** mana to hp % from winter's approach/fimbulwinter's passive */
-	approachFimbulManaToHp?: number;
-	/** heal shield power gained from whispering circlet's/diadem of songs passive */
-	whisperingDiademAwe?: number;
-	/** attack speed value reduced by frozen heart's passive */
-	frozenHeartCaress?: number;
 	/** ad gained from overlord's bloodmail bonus hp to ad passive */
 	bloodmailTyranny?: number;
-	/** bonus hp to ad from overlord's bloodmail passive */
-	bloodmailTyrannyBonusHpToAd?: number;
 	/** ad gained from overlord's bloodmail missing hp ad increase passive */
 	bloodmailRetribution?: number;
-	/** % ad gained from bloodmail's retribution passive */
-	bloodmailRetributionPercentage?: number;
-	/** omnivamp gained from endless hunger's feast passive */
-	endlessOmnivamp?: number;
-	/** ability haste gained from endless hunger's famine passive */
-	endlessHaste?: number;
 	/** omnivamp gained from gluttonous greaves/immortal path's passive */
 	gluttonousImmortalOmnivamp?: number;
-	/** ad gained from sterak's gage passive */
-	sterakAd?: number;
-	/** adaptive force gained from swiftmarch's passive */
-	swiftmarchAdaptive?: number;
 	/** hp gained from warmog's passive */
 	warmogsVitality?: number;
-	/** % of mana gained from ryze's passive */
-	ryzePassivePercentManaIncrease?: number;
 	/** heal and shield power gained from dawncore's passive */
 	dawncoreHsp?: number;
 	/** ability power gained from dawncore's passive */
@@ -237,27 +159,7 @@ export interface IStatsCalculationVariables {
 	roaMana?: number;
 	/** ap gained from roa's passive */
 	roaAp?: number;
-	/** lethality gained from voltaic's passive trigger */
-	voltaicLethality?: number;
-	/** move speed gained from phage's passive */
-	phageMoveSpeed?: number;
-	/** move speed gained from trinity force's passive */
-	trinityForceMoveSpeed?: number;
-	/** move speed gained from black cleaver's passive */
-	blackCleaverMoveSpeed?: number;
-	/** move speed percent gained from crimson lucidity passive */
-	crimsonLucidityMSPercent?: number;
-	/** crit chance gained from yuntal's practice passive */
-	yuntalCritChance?: number;
-	/** attack speed gained from yuntal's flurry passive */
-	yuntalAttackSpeed?: number;
-	/** move speed percent gained from storm razor's passive */
-	stormrazorMSPercent?: number;
-	/** move speed percent gained from mercurial scimitar's passive */
-	mercurialMSPercent?: number;
 	hubrisBonusAD?: number;
-	/** value bonus resists are multiplied by when jak'sho's passive is active, like `0.3` */
-	jakShoBonusResistMultiplier?: number;
 	/** armor gained from jak'sho's passive */
 	jakShoArmor?: number;
 	/** magic resist gained from jak'sho's passive */
@@ -270,18 +172,12 @@ export interface IStatsCalculationVariables {
 	actualizerBuffPercent?: number;
 	/** healing multiplier from Briar's passive */
 	briarHealingMult?: number;
-	/** movement speed gained from dead man's plate passive */
-	deadMansMoveSpeed?: number;
-	/** movement speed multiplier from cassiopeia's passive */
-	cassiopeiaPassiveMSMultiplier?: number;
 	/** bonus ms % from stridebreaker's passive */
 	stridebreakerBonusMS?: number;
 	/** bonus ms % from solstice sleigh's passive */
 	solsticeSleighBonusMS?: number;
 	/** bonus ms % from Fiora's passive */
 	fioraPassiveBonusMS?: number;
-	/** bonus ms from Sion's passive (ability use when dead) */
-	sionPassiveBonusMS?: number;
 	/** bonus ms % from Jayce's E */
 	jayceEBonusMS?: number;
 	/** bonus ms % from Akali's W */
@@ -306,8 +202,6 @@ export interface IStatsCalculationVariables {
 	ornnPassiveStatAmp?: number;
 	/** mana gained from ryze's passive */
 	ryzePMana?: number;
-	/** pyke's passive variable ratio */
-	pykePassiveHpToAd?: number;
 	jinxPassiveMS?: number;
 	/** bonus attack speed from minigun stacks */
 	jinxQAS?: number;
@@ -324,6 +218,85 @@ export interface IStatsCalculationVariables {
 	settMaxGrit?: number;
 }
 
+/** internal state shared across `calculateChampionStats` stages and hooks */
+export interface IStatsCalculationPipeline {
+	/** if mid quest is selected it will be the % the quest reward gives (`0.08`) */
+	midQuestMultiplier: number;
+	totalBonusPercentMoveSpeed: number;
+	/** "bonus total movement speed", separate from usual `totalBonusPercentMoveSpeed`, currently heal uses it */
+	totalMultiplicativeMoveSpeed: number;
+	/** stores the total of the adaptive force stat (so already ad/ap from all adaptive force) */
+	totalAdaptiveForce: number;
+	/** default value is `CONSTS.baseAttackSpeedCap` (`3.003`) */
+	attackSpeedCap: number;
+	/** https://wiki.leagueoflegends.com/en-us/Tenacity#Stacking */
+	tenacityBucketB: number;
+	/**
+	 * ad that's not supposed to be multiplied by overlord's retribution. Currently
+	 * - Rammus' passive infernal bonus. If Rammus' passive gives 100 ad and he has 1 infernal, it will be `3`
+	 * - Jhin, Zeri passives ad from mid quest
+	 *
+	 * excluding mid quest -> passive ad seems to be a pattern. It's current implementation is a bit odd, which suggests that it's not really modelling well what's going on in the game. Maybe bloodmail/mid quest "collect" ad in parallel to regular calculations, then at an appropriate point they calculate the bonus value and add it?
+	 */
+	bloodmailRetributionExcludedAd: number;
+	/** same as `healShieldMult` but just for regen. Note that it starts at 0 */
+	hpRegenMult: number;
+	/** same as `healShieldMult` but for life steal/omnivamp. Note that it starts at 0 */
+	lifeStealOmnivampMult: number;
+	/** additional ad for choosing which stat adaptive force should count towards, for now only used by bloodmail */
+	additionalAdaptiveForceCheckAd: number;
+	/** same as `additionalAdaptiveForceCheckAd`, for now used by riftmaker (which subtracts its passive's ap from it) */
+	additionalAdaptiveForceCheckAp: number;
+	/** for champion passives that reduce champion's critical strike damage, like Jhin or Senna */
+	critMultiplierMod: number;
+	/** optional multiplier specifically for bonus crit damage (e.g. Infinity Edge); defaults to `critMultiplierMod` when omitted (used by Senna, whose `0.80x` passive scales base crit damage while IE's bonus crit damage scales at `0.75x`) */
+	bonusCritMultiplierMod?: number;
+	/** armor present in the stats the dragon mutliplier affects that shouldn't be included */
+	ignoredMountainArmor: number;
+	/** magic resists present in the stats the dragon mutliplier affects that shouldn't be included */
+	ignoredMountainMR: number;
+	/**
+	 * ap value affected by multipliers like rabadon & blackfire torch passives
+	 * from my understanding it's all "flat" ap bonuses, multipliers add, so rabadon's 30% and 1 blackfire burning champion's 4% would be 34% bonus ap
+	 */
+	apMultipliersBase: number;
+	/** total attack speed multipliers */
+	totalAttackSpeedMult: number;
+	/** ap multipliers base is used for rabadon & blackfire torch passive, which are calculated in 2 steps - `postItemTotal` and `preBonus` (to make them factor into adaptive force stat choice). This variable keeps the value of `apMultipliersBase` after `postItemTotal` hooks. The difference between that and `apMultipliersBase` is then used to calculate rabadon & blackfire torch passive again */
+	postItemTotalApMultipliersBase: number;
+	/** ap multipliers from items like rabadon and blackfire torch */
+	totalItemApMultipliers: number;
+	/** movement speed multiplier from cassiopeia's passive */
+	cassiopeiaPassiveMSMultiplier?: number;
+	/** multiplier value from blackfire torch's passive */
+	blackfireTorchBBlazeMultiplier?: number;
+	/** if riftmaker is present - the multiplier, otherwise 0 */
+	riftmakerBonusHPToAP?: number;
+	/** ap gained from rabadon's passive */
+	rabadonApMultiplier?: number;
+	/** mana to ap % from archangel/seraph's passive */
+	archangelSeraphManaToAp?: number;
+	/** mana to ad % from manamune/muramana's passive */
+	manaMuraManaToAd?: number;
+	/** mana to hp % from winter's approach/fimbulwinter's passive */
+	approachFimbulManaToHp?: number;
+	/** bonus hp to ad from overlord's bloodmail passive */
+	bloodmailTyrannyBonusHpToAd?: number;
+	/** % ad gained from bloodmail's retribution passive */
+	bloodmailRetributionPercentage?: number;
+	/** adaptive force gained from swiftmarch's passive */
+	swiftmarchAdaptive?: number;
+	/** value bonus resists are multiplied by when jak'sho's passive is active, like `0.3` */
+	jakShoBonusResistMultiplier?: number;
+	/** pyke's passive variable ratio */
+	pykePassiveHpToAd?: number;
+	/** bonus mana tear items' passives calculations are based on */
+	tearItemBonusMana?: number;
+	viWArmorReductionPercent?: number;
+	jayceRResistsReductionPercent?: number;
+	fioraWCripplePercent?: number;
+}
+
 /** all of the debuffs collected throughout the calculation that are applied in `calculateChampionStats` together */
 export interface IStatsCalculationDebuffs {
 	/** if applied, `0.4` or the one from percent grievous effect */
@@ -334,6 +307,7 @@ export interface IStatsCalculationDebuffs {
 	cripple: number;
 	/** attack speed value reduced from cripple sources */
 	totalCrippledAttackSpeed: number;
+	totalAdditiveCripple: number;
 	appliedSlow: number;
 	appliedFlatSlow: number;
 	/** list of all slows applied onto target, at the end the highest one is applied */
@@ -341,35 +315,13 @@ export interface IStatsCalculationDebuffs {
 	/** list of all flat slows applied onto target. In classic SR there is only 1 - Lulu W, but lolcalc also has a custom flat slow effect so sum these then apply them */
 	flatMSSlow: number[];
 	percentageArmorShred: number;
+	totalAdditiveArmorShred: number;
 	flatArmorShred: number;
 	shreddedArmor: number;
 	percentageMRShred: number;
+	totalAdditiveMRShred: number;
 	flatMRShred: number;
 	shreddedMR: number;
-}
-
-/** any other debug data for calculateStats, like bonus hp the riftmaker calculates void infusion from */
-export interface IStatsCalculationMiscDebug {
-	totalAdditiveArmorShred: number;
-	totalAdditiveMRShred: number;
-	totalAdditiveCripple: number;
-	/** bonus hp riftmaker's passive is based on */
-	riftmakerBonusHp?: number;
-	/** bonus hp overlord's bloodmail's passive is based on */
-	bloodmailBonusHp?: number;
-	/** bonus mana tear items' passives calculations are based on */
-	tearItemBonusMana?: number;
-	/** bonus hp endless hunger's famine passive is based on */
-	endlessBonusAd?: number;
-	/** total movespeed swiftmarch's passive is based on */
-	swiftmarchTotalMs?: number;
-	zeriExcessAS?: number;
-	zeriExcessASPercent?: number;
-	blackCleaverCarveShred?: number;
-	bloodlettersCurseCarveShred?: number;
-	viWArmorReductionPercent?: number;
-	jayceRResistsReductionPercent?: number;
-	fioraWCripplePercent?: number;
 }
 
 interface IFlatDamageReduction {

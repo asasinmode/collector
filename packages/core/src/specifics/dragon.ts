@@ -64,10 +64,10 @@ export const DRAGON_SPECIFICS = {
 			},
 			calculateHooks: {
 				preItemTotal: {
-					handler(self, { dragonStats }, { calculatedVariables }) {
+					handler(self, { dragonStats }, { pipeline }) {
 						dragonStats.slowResist = addMultiplicative(dragonStats.slowResist, dragons().Cloud.stack.dataValues.SRAmountPerStack[1]!);
 						if ((self.internalDragonData.value as IInternalDragonDataOf<'Cloud', 'stack'>).isOOC) {
-							calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.stack.dataValues.MSAmountPerStack[1]!;
+							pipeline.totalBonusPercentMoveSpeed += dragons().Cloud.stack.dataValues.MSAmountPerStack[1]!;
 						}
 					},
 				},
@@ -81,10 +81,10 @@ export const DRAGON_SPECIFICS = {
 			},
 			calculateHooks: {
 				preItemTotal: {
-					handler(self, _args, { calculatedVariables }) {
-						calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.PersistentMSValue[1]!;
+					handler(self, _args, { pipeline }) {
+						pipeline.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.PersistentMSValue[1]!;
 						if ((self.internalDragonData.value as IInternalDragonDataOf<'Cloud', 'soul'>).hasUlted) {
-							calculatedVariables.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.MSAmount[1]!;
+							pipeline.totalBonusPercentMoveSpeed += dragons().Cloud.soul.dataValues.MSAmount[1]!;
 						}
 					},
 				},

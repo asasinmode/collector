@@ -177,10 +177,10 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const { passiveStacks, passiveMSProgress, qBuff } = self.internalData.value;
 				if (passiveStacks) {
-					calculatedVariables.attackSpeedCap = 90;
+					pipeline.attackSpeedCap = 90;
 
 					const passiveParams: IGameVariableValueParameters['championAbility'] = {
 						abilityKey: 'passive',
@@ -188,8 +188,8 @@ export default {
 						allAbilitiesVariants: self.allAbilityVariants.value,
 					};
 
-					calculatedVariables.jinxPassiveMS = calculatePassiveMS(self.champion.value!, passiveMSProgress, passiveStacks);
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.jinxPassiveMS;
+					variables.jinxPassiveMS = calculatePassiveMS(self.champion.value!, passiveMSProgress, passiveStacks);
+					pipeline.totalBonusPercentMoveSpeed += variables.jinxPassiveMS;
 
 					const as = championAbilityVariableValue('ASBuff', passiveParams);
 					if (typeof as.value === 'number') {
@@ -218,7 +218,7 @@ export default {
 					if (typeof maxAS.value === 'number') {
 						const firstStackAS = maxAS.value / 2;
 						championPassiveStats.bonusAttackSpeedPercent = (championPassiveStats.bonusAttackSpeedPercent ?? 0) + (firstStackAS + firstStackAS * 0.5 * (qBuff - 1)) * 0.01;
-						calculatedVariables.jinxQAS = championPassiveStats.bonusAttackSpeedPercent;
+						variables.jinxQAS = championPassiveStats.bonusAttackSpeedPercent;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate q as', maxAS);
 					}

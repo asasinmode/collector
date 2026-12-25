@@ -93,7 +93,7 @@ export default {
 	},
 	calculateHooks: {
 		postItemTotal: {
-			handler(self, { championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats }, { variables, pipeline }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -104,24 +104,24 @@ export default {
 				const additionalStatAmp = championAbilityVariableValue('AdditionalMythicStatAmp', passiveParams);
 
 				if (typeof baseStatAmp.value === 'number' && typeof additionalStatAmp.value === 'number') {
-					calculatedVariables.ornnPassiveStatAmp =
+					variables.ornnPassiveStatAmp =
 						baseStatAmp.value + additionalStatAmp.value * (self.internalData.value.passiveUpgradedAllies + (~self.internalData.value.masterworkItemSlot && self.level.value >= passiveMasterworkLevel(self) ? 1 : 0));
 				} else {
 					console.warn('[CHAMPION_SPECIFICS ornn] failed to calculate passive stat amps', baseStatAmp, additionalStatAmp);
 				}
 
-				if (!calculatedVariables.ornnPassiveStatAmp) {
+				if (!variables.ornnPassiveStatAmp) {
 					return;
 				}
 
-				championPassiveStats.hp = itemTotalStats.hp * calculatedVariables.ornnPassiveStatAmp;
+				championPassiveStats.hp = itemTotalStats.hp * variables.ornnPassiveStatAmp;
 				totalMultipliersStats.hp += championPassiveStats.hp;
 
-				if (championPassiveStats.hp && calculatedVariables.riftmakerBonusHPToAP) {
-					const ap = championPassiveStats.hp * calculatedVariables.riftmakerBonusHPToAP;
-					calculatedVariables.riftmakerVoidInfusion! += ap;
-					calculatedVariables.apMultipliersBase += ap;
-					calculatedVariables.additionalAdaptiveForceCheckAp -= ap;
+				if (championPassiveStats.hp && pipeline.riftmakerBonusHPToAP) {
+					const ap = championPassiveStats.hp * pipeline.riftmakerBonusHPToAP;
+					variables.riftmakerVoidInfusion! += ap;
+					pipeline.apMultipliersBase += ap;
+					pipeline.additionalAdaptiveForceCheckAp -= ap;
 					itemPassivesStats.abilityPower += ap;
 					itemTotalStats.abilityPower += ap;
 				}
@@ -129,8 +129,8 @@ export default {
 			priority: HOOK_PRIORITIES.postItemTotal.Ornn,
 		},
 		onTotalPreMultipliers: {
-			handler(_self, { championPassiveStats, bonusStats, runeShardStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, totalPreMultipliersStats }, { calculatedVariables }) {
-				if (!calculatedVariables.ornnPassiveStatAmp) {
+			handler(_self, { championPassiveStats, bonusStats, runeShardStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, totalPreMultipliersStats }, { variables, pipeline }) {
+				if (!variables.ornnPassiveStatAmp) {
 					return;
 				}
 
@@ -138,31 +138,30 @@ export default {
 				bonusStats.hp -= championPassiveStats.hp!;
 				totalPreMultipliersStats.hp -= championPassiveStats.hp!;
 
-				const hp = (runeShardStats.hp ?? 0) * calculatedVariables.ornnPassiveStatAmp;
+				const hp = (runeShardStats.hp ?? 0) * variables.ornnPassiveStatAmp;
 				championPassiveStats.hp! += hp;
 				totalMultipliersStats.hp += hp;
 
-				if (hp && calculatedVariables.riftmakerBonusHPToAP) {
-					const ap = hp * calculatedVariables.riftmakerBonusHPToAP;
-					calculatedVariables.riftmakerVoidInfusion! += ap;
-					calculatedVariables.apMultipliersBase += ap;
+				if (hp && pipeline.riftmakerBonusHPToAP) {
+					const ap = hp * pipeline.riftmakerBonusHPToAP;
+					variables.riftmakerVoidInfusion! += ap;
+					pipeline.apMultipliersBase += ap;
 					itemPassivesStats.abilityPower += ap;
 					itemTotalStats.abilityPower += ap;
 					bonusStats.abilityPower += ap;
 					totalPreMultipliersStats.abilityPower += ap;
 
-					if (calculatedVariables.rabadonApMultiplier) {
-						const value = ap * calculatedVariables.rabadonApMultiplier;
-						calculatedVariables.rabadonMagicalOpus! += value;
+					if (pipeline.rabadonApMultiplier) {
+						const value = ap * pipeline.rabadonApMultiplier;
+						variables.rabadonMagicalOpus! += value;
 						itemPassivesStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
 						bonusStats.abilityPower += value;
 						totalPreMultipliersStats.abilityPower += value;
 					}
 
-					if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-						const value = ap * calculatedVariables.blackfireTorchBBlazeMultiplier;
-						calculatedVariables.blackfireTorchBBlazeAP! += value;
+					if (pipeline.blackfireTorchBBlazeMultiplier) {
+						const value = ap * pipeline.blackfireTorchBBlazeMultiplier;
 						itemPassivesStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
 						bonusStats.abilityPower += value;
@@ -170,10 +169,10 @@ export default {
 					}
 				}
 
-				championPassiveStats.armor = bonusStats.armor * calculatedVariables.ornnPassiveStatAmp;
+				championPassiveStats.armor = bonusStats.armor * variables.ornnPassiveStatAmp;
 				totalMultipliersStats.armor += championPassiveStats.armor;
 
-				championPassiveStats.magicResist = bonusStats.magicResist * calculatedVariables.ornnPassiveStatAmp;
+				championPassiveStats.magicResist = bonusStats.magicResist * variables.ornnPassiveStatAmp;
 				totalMultipliersStats.magicResist += championPassiveStats.magicResist;
 			},
 			priority: HOOK_PRIORITIES.onTotalPreMultipliers.Ornn,

@@ -230,7 +230,7 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { bonusStats, baseStats }, { calculatedVariables }) {
+			handler(self, { bonusStats, baseStats }, { pipeline }) {
 				const params: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -247,7 +247,7 @@ export default {
 
 				const critDamageReduction = championAbilityVariableValue('CritReductionPercent', params);
 				if (typeof critDamageReduction.value === 'number') {
-					calculatedVariables.critMultiplierMod = 1 - critDamageReduction.value;
+					pipeline.critMultiplierMod = 1 - critDamageReduction.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate passive attack speed per level', critDamageReduction);
 				}
@@ -259,7 +259,7 @@ export default {
 			},
 		},
 		postBonus: {
-			handler(self, { bonusStats }, { calculatedVariables }) {
+			handler(self, { bonusStats }, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const msPercent = championAbilityVariableValue('CritMoveSpeedPercent', {
 						abilityKey: 'passive',
@@ -274,7 +274,7 @@ export default {
 					});
 
 					if (typeof msPercent.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += msPercent.value;
+						pipeline.totalBonusPercentMoveSpeed += msPercent.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS jhin] failed to calculate passive bonus ms', msPercent);
 					}
@@ -282,7 +282,7 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { adaptiveForceMeta, totalStats, championPassiveStats, dragonStats, bonusStats, totalMultipliersStats, totalPreMultipliersStats }, { calculatedVariables }) {
+			handler(self, { adaptiveForceMeta, totalStats, championPassiveStats, dragonStats, bonusStats, totalMultipliersStats, totalPreMultipliersStats }, { variables, pipeline }) {
 				const adPercent = championAbilityVariableValue('TotalADPercent', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -304,17 +304,17 @@ export default {
 				}
 
 				/* need to add swiftmarch adaptive since it's not in `totalPreMultipliersStats` - it's added to `totalMultipliersStats` */
-				const passiveAd = (totalPreMultipliersStats.attackDamage + (calculatedVariables.swiftmarchAdaptive ?? 0) * adaptiveForceMeta[2]) * adPercent.value;
+				const passiveAd = (totalPreMultipliersStats.attackDamage + (pipeline.swiftmarchAdaptive ?? 0) * adaptiveForceMeta[2]) * adPercent.value;
 
-				if (calculatedVariables.midQuestMultiplier) {
-					const preMultiplierBonusAd = bonusStats.attackDamage - (dragonStats.attackDamage ?? 0) - (calculatedVariables.midQuestAd ?? 0);
-					const midQuestAd = preMultiplierBonusAd * calculatedVariables.midQuestMultiplier * adPercent.value;
+				if (pipeline.midQuestMultiplier) {
+					const preMultiplierBonusAd = bonusStats.attackDamage - (dragonStats.attackDamage ?? 0) - (variables.midQuestAd ?? 0);
+					const midQuestAd = preMultiplierBonusAd * pipeline.midQuestMultiplier * adPercent.value;
 
-					calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + midQuestAd;
+					variables.midQuestAd = (variables.midQuestAd ?? 0) + midQuestAd;
 					totalMultipliersStats.attackDamage += midQuestAd;
 					totalStats.attackDamage += midQuestAd;
 					bonusStats.attackDamage += midQuestAd;
-					calculatedVariables.bloodmailRetributionExcludedAd += midQuestAd;
+					pipeline.bloodmailRetributionExcludedAd += midQuestAd;
 				}
 
 				championPassiveStats.attackDamage = passiveAd;
@@ -322,7 +322,7 @@ export default {
 				totalStats.attackDamage += passiveAd;
 				bonusStats.attackDamage += passiveAd;
 
-				calculatedVariables.bloodmailRetributionExcludedAd += passiveAd;
+				pipeline.bloodmailRetributionExcludedAd += passiveAd;
 			},
 			priority: HOOK_PRIORITIES.postTotal.Jhin,
 		},

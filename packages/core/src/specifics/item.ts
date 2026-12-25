@@ -83,14 +83,14 @@ const tearItem = {
 		},
 	} satisfies IItemSpecific,
 	calculateHookPreItemTotal: {
-		handler(self, { itemBaseStats, itemPassivesStats, itemStatIncreases }, { miscDebug }) {
+		handler(self, { itemBaseStats, itemPassivesStats, itemStatIncreases }, { pipeline }) {
 			if (!self.hasMana.value) {
 				return;
 			}
 
 			const { manaflow = 0 } = self.internalItemData.value as IInternalItemDataOf<'tear'>;
 			itemPassivesStats.mana += manaflow;
-			miscDebug.tearItemBonusMana = itemBaseStats.mana + manaflow;
+			pipeline.tearItemBonusMana = itemBaseStats.mana + manaflow;
 
 			const tearItemId = self.items.value.find((item) => item && (UNTRANSFORMED_TEAR_ITEM_IDS as string[]).includes(item.id))?.id;
 			if (tearItemId) {
@@ -135,16 +135,16 @@ const gluttonousGreavesSpecific = {
 	}),
 	calculateHooks: {
 		preItemTotal: {
-			handler(self, { itemPassivesStats, itemStatIncreases }, { calculatedVariables }) {
+			handler(self, { itemPassivesStats, itemStatIncreases }, { variables }) {
 				const { slay } = self.internalItemData.value as IInternalItemDataOf<'gluttonousGreaves'>;
-				calculatedVariables.gluttonousImmortalOmnivamp = (slay ?? 0) * ITEMS_BY_NAME.gluttonousGreaves?.dataValues.OmnivampOnTakedown;
-				itemPassivesStats.omnivamp += calculatedVariables.gluttonousImmortalOmnivamp;
-				calculatedVariables.gluttonousImmortalOmnivamp *= 100;
+				variables.gluttonousImmortalOmnivamp = (slay ?? 0) * ITEMS_BY_NAME.gluttonousGreaves?.dataValues.OmnivampOnTakedown;
+				itemPassivesStats.omnivamp += variables.gluttonousImmortalOmnivamp;
+				variables.gluttonousImmortalOmnivamp *= 100;
 
 				const bootsId = self.items.value.find((item) => item && (item.id === ITEM_NAME_TO_ID.gluttonousGreaves || item.id === ITEM_NAME_TO_ID.immortalPath))?.id;
 				if (bootsId) {
 					itemStatIncreases[bootsId] ??= {};
-					itemStatIncreases[bootsId]!.PercentOmnivampMod = (itemStatIncreases[bootsId]!.PercentOmnivampMod ?? 0) + calculatedVariables.gluttonousImmortalOmnivamp;
+					itemStatIncreases[bootsId]!.PercentOmnivampMod = (itemStatIncreases[bootsId]!.PercentOmnivampMod ?? 0) + variables.gluttonousImmortalOmnivamp;
 				}
 			},
 		},
@@ -200,15 +200,15 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { isRanged, itemPassivesStats }, { variables }) {
 					const { eminence } = self.internalItemData.value;
 					if (eminence) {
 						const params: IGameVariableValueParameters['item'] = { item: ITEMS_BY_NAME.hubris, isRanged: isRanged ?? false };
 						const baseAD = itemVariableValue('BaseADBonus', params);
 						const perStack = itemVariableValue('ADPerStatue', params);
 						if (typeof baseAD.value === 'number' && typeof perStack.value === 'number') {
-							calculatedVariables.hubrisBonusAD = Math.round(baseAD.value + eminence * perStack.value);
-							itemPassivesStats.attackDamage += calculatedVariables.hubrisBonusAD;
+							variables.hubrisBonusAD = Math.round(baseAD.value + eminence * perStack.value);
+							itemPassivesStats.attackDamage += variables.hubrisBonusAD;
 						} else {
 							console.warn('[ITEM_SPECIFICS hubris] failed to calculate bonus ad', self.champion.value?.id, baseAD, perStack);
 						}
@@ -252,14 +252,14 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, itemStatIncreases }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemStatIncreases }, { pipeline }) {
 					const { glory } = self.internalItemData.value as IInternalItemDataOf<'mejai'>;
 					const value = glory * ITEMS_BY_NAME.mejai?.dataValues.APPerGlory;
 					itemStatIncreases[ITEM_NAME_TO_ID.mejai] ??= {};
 					itemStatIncreases[ITEM_NAME_TO_ID.mejai]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.mejai]!.FlatMagicDamageMod ?? 0) + value;
 					itemPassivesStats.abilityPower += value;
 					if (glory >= ITEMS_BY_NAME.mejai?.dataValues.GloryThreshold) {
-						calculatedVariables.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.mejai?.dataValues.MoveSpeedMod;
+						pipeline.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.mejai?.dataValues.MoveSpeedMod;
 					}
 				},
 			},
@@ -314,17 +314,17 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, itemStatIncreases }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemStatIncreases }, { variables }) {
 					const { eternity = 0 } = self.internalItemData.value;
 					const { APPerStack, HealthPerStack, ManaPerStack } = ITEMS_BY_NAME.roa?.dataValues;
-					itemPassivesStats.abilityPower += calculatedVariables.roaAp = eternity * APPerStack;
-					itemPassivesStats.hp += calculatedVariables.roaHp = eternity * HealthPerStack;
-					itemPassivesStats.mana += calculatedVariables.roaMana = eternity * ManaPerStack;
+					itemPassivesStats.abilityPower += variables.roaAp = eternity * APPerStack;
+					itemPassivesStats.hp += variables.roaHp = eternity * HealthPerStack;
+					itemPassivesStats.mana += variables.roaMana = eternity * ManaPerStack;
 
 					itemStatIncreases[ITEM_NAME_TO_ID.roa] ??= {};
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod ?? 0) + calculatedVariables.roaAp;
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod ?? 0) + calculatedVariables.roaHp;
-					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod ?? 0) + calculatedVariables.roaMana;
+					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMagicDamageMod ?? 0) + variables.roaAp;
+					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatHPPoolMod ?? 0) + variables.roaHp;
+					itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod = (itemStatIncreases[ITEM_NAME_TO_ID.roa]!.FlatMPPoolMod ?? 0) + variables.roaMana;
 				},
 			},
 		},
@@ -380,21 +380,20 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			postItemTotal: {
-				handler(self, { itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemTotalStats }, { pipeline }) {
 					const multiplier = (self.internalItemData.value.bBlaze ?? 0) * ITEMS_BY_NAME.blackfireTorch?.dataValues.APPerStack;
-					calculatedVariables.blackfireTorchBBlazeMultiplier = multiplier;
-					calculatedVariables.blackfireTorchBBlazeAP = calculatedVariables.apMultipliersBase * multiplier;
-					calculatedVariables.totalItemApMultipliers += multiplier;
-					itemPassivesStats.abilityPower += calculatedVariables.blackfireTorchBBlazeAP;
-					itemTotalStats.abilityPower += calculatedVariables.blackfireTorchBBlazeAP;
+					pipeline.blackfireTorchBBlazeMultiplier = multiplier;
+					const value = pipeline.apMultipliersBase * multiplier;
+					pipeline.totalItemApMultipliers += multiplier;
+					itemPassivesStats.abilityPower += value;
+					itemTotalStats.abilityPower += value;
 				},
 				priority: HOOK_PRIORITIES.postItemTotal[ITEM_NAME_TO_ID.blackfireTorch],
 			},
 			preBonus: {
-				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
-					const value = (calculatedVariables.apMultipliersBase - calculatedVariables.postItemTotalApMultipliersBase) * calculatedVariables.blackfireTorchBBlazeMultiplier!;
+				handler(_self, { itemPassivesStats, itemTotalStats }, { pipeline }) {
+					const value = (pipeline.apMultipliersBase - pipeline.postItemTotalApMultipliersBase) * pipeline.blackfireTorchBBlazeMultiplier!;
 					if (value) {
-						calculatedVariables.blackfireTorchBBlazeAP! += value;
 						itemPassivesStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
 					}
@@ -402,10 +401,9 @@ export const ITEM_SPECIFICS = {
 				priority: HOOK_PRIORITIES.preBonus[ITEM_NAME_TO_ID.blackfireTorch],
 			},
 			onTotalPreMultipliers: {
-				handler(_self, { adaptiveForceMeta, itemPassivesStats, totalMultipliersStats, itemTotalStats }, { calculatedVariables }) {
-					if (calculatedVariables.swiftmarchAdaptive && adaptiveForceMeta[1]) {
-						const value = calculatedVariables.swiftmarchAdaptive * calculatedVariables.blackfireTorchBBlazeMultiplier!;
-						calculatedVariables.blackfireTorchBBlazeAP! += value;
+				handler(_self, { adaptiveForceMeta, itemPassivesStats, totalMultipliersStats, itemTotalStats }, { pipeline }) {
+					if (pipeline.swiftmarchAdaptive && adaptiveForceMeta[1]) {
+						const value = pipeline.swiftmarchAdaptive * pipeline.blackfireTorchBBlazeMultiplier!;
 						itemPassivesStats.abilityPower += value;
 						totalMultipliersStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
@@ -535,15 +533,17 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, itemStatIncreases }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemStatIncreases }, { debug }) {
 					const { practice = 0 } = self.internalItemData.value as IInternalItemDataOf<'yunTal'>;
-					calculatedVariables.yuntalCritChance = roundNumber(practice / 100, 2);
-					itemPassivesStats.critChance += calculatedVariables.yuntalCritChance;
+					const critChance = roundNumber(practice / 100, 2);
+					debug.yuntalCritChance = critChance;
+					itemPassivesStats.critChance += critChance;
 					itemStatIncreases[ITEM_NAME_TO_ID.yunTal] ??= {};
 					itemStatIncreases[ITEM_NAME_TO_ID.yunTal]!.FlatCritChanceMod = (itemStatIncreases[ITEM_NAME_TO_ID.yunTal]!.FlatCritChanceMod ?? 0) + practice;
 					if ((self.internalItemData.value as IInternalItemDataOf<'yunTal'>).flurry) {
-						calculatedVariables.yuntalAttackSpeed = ITEM_SPECIFICS[ITEM_NAME_TO_ID.yunTal].FLURRY_ATTACK_SPEED;
-						itemPassivesStats.bonusAttackSpeedPercent += calculatedVariables.yuntalAttackSpeed;
+						const attackSpeed = ITEM_SPECIFICS[ITEM_NAME_TO_ID.yunTal].FLURRY_ATTACK_SPEED;
+						debug.yuntalAttackSpeed = attackSpeed;
+						itemPassivesStats.bonusAttackSpeedPercent += attackSpeed;
 					}
 				},
 			},
@@ -640,13 +640,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemBaseStats, itemPassivesStats }, { calculatedVariables, miscDebug }) {
+				handler(self, { isRanged, itemBaseStats, itemPassivesStats }, { variables, pipeline }) {
 					const bonusHp = itemBaseStats.hp + itemPassivesStats.hp;
-					calculatedVariables.riftmakerBonusHPToAP = ITEMS_BY_NAME.riftmaker?.dataValues.HealthToAPConversionPercent;
-					calculatedVariables.riftmakerVoidInfusion = bonusHp * calculatedVariables.riftmakerBonusHPToAP;
-					itemPassivesStats.abilityPower += calculatedVariables.riftmakerVoidInfusion;
-					calculatedVariables.additionalAdaptiveForceCheckAp -= calculatedVariables.riftmakerVoidInfusion;
-					miscDebug.riftmakerBonusHp = bonusHp;
+					pipeline.riftmakerBonusHPToAP = ITEMS_BY_NAME.riftmaker?.dataValues.HealthToAPConversionPercent;
+					variables.riftmakerVoidInfusion = bonusHp * pipeline.riftmakerBonusHPToAP;
+					itemPassivesStats.abilityPower += variables.riftmakerVoidInfusion;
+					pipeline.additionalAdaptiveForceCheckAp -= variables.riftmakerVoidInfusion;
 
 					const { corruption } = self.internalItemData.value as IInternalItemDataOf<'riftmaker'>;
 					if (corruption === ITEM_SPECIFICS[ITEM_NAME_TO_ID.riftmaker].MAX_STACKS) {
@@ -658,15 +657,14 @@ export const ITEM_SPECIFICS = {
 				priority: HOOK_PRIORITIES.preItemTotal[ITEM_NAME_TO_ID.riftmaker],
 			},
 			preBonus: {
-				handler(_self, { runeShardStats, itemPassivesStats, itemTotalStats }, { calculatedVariables, miscDebug }) {
+				handler(_self, { runeShardStats, itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
 					if (runeShardStats.hp) {
-						const value = runeShardStats.hp * calculatedVariables.riftmakerBonusHPToAP!;
-						calculatedVariables.riftmakerVoidInfusion! += value;
+						const value = runeShardStats.hp * pipeline.riftmakerBonusHPToAP!;
+						variables.riftmakerVoidInfusion! += value;
 						itemPassivesStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
 
-						calculatedVariables.apMultipliersBase += value;
-						miscDebug.riftmakerBonusHp! += runeShardStats.hp;
+						pipeline.apMultipliersBase += value;
 					}
 				},
 				priority: HOOK_PRIORITIES.preBonus[ITEM_NAME_TO_ID.riftmaker],
@@ -692,9 +690,9 @@ export const ITEM_SPECIFICS = {
 			preItemTotal: {
 				handler(self, args, meta) {
 					tearItem.calculateHookPreItemTotal.handler(self, args, meta);
-					const bonusHSP = ((meta.miscDebug.tearItemBonusMana ?? 0) * ITEMS_BY_NAME.whisperingCirclet?.itemCalculations.BonusHSPCalc.mFormulaParts[0]!.mCoefficient) / 100;
+					const bonusHSP = ((meta.pipeline.tearItemBonusMana ?? 0) * ITEMS_BY_NAME.whisperingCirclet?.itemCalculations.BonusHSPCalc.mFormulaParts[0]!.mCoefficient) / 100;
 					args.itemPassivesStats.healShieldPower += bonusHSP;
-					meta.calculatedVariables.whisperingDiademAwe = bonusHSP;
+					meta.debug.whisperingDiademAwe = bonusHSP;
 				},
 			},
 		},
@@ -710,13 +708,13 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.diademOfSongs]: {
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, itemBaseStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemBaseStats }, { debug }) {
 					if (!self.hasMana.value) {
 						return;
 					}
 					const bonusHSP = ((itemPassivesStats.mana + itemBaseStats.mana) * ITEMS_BY_NAME.diademOfSongs?.itemCalculations.BonusHSPCalc.mFormulaParts[0]!.mCoefficient) / 100;
 					itemPassivesStats.healShieldPower += bonusHSP;
-					calculatedVariables.whisperingDiademAwe = bonusHSP;
+					debug.whisperingDiademAwe = bonusHSP;
 				},
 			},
 		},
@@ -741,13 +739,13 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: tearItem.calculateHookPreItemTotal,
 			preBonus: {
-				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables, miscDebug }) {
-					calculatedVariables.archangelSeraphManaToAp = ITEMS_BY_NAME.archangelsStaff?.dataValues.APFromMana;
-					const bonusAP = (miscDebug.tearItemBonusMana ?? 0) * calculatedVariables.archangelSeraphManaToAp;
-					calculatedVariables.apMultipliersBase += bonusAP;
+				handler(_self, { itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
+					pipeline.archangelSeraphManaToAp = ITEMS_BY_NAME.archangelsStaff?.dataValues.APFromMana;
+					const bonusAP = (pipeline.tearItemBonusMana ?? 0) * pipeline.archangelSeraphManaToAp;
+					pipeline.apMultipliersBase += bonusAP;
 					itemPassivesStats.abilityPower += bonusAP;
 					itemTotalStats.abilityPower += bonusAP;
-					calculatedVariables.archangelSeraphAwe = bonusAP;
+					variables.archangelSeraphAwe = bonusAP;
 				},
 			},
 		},
@@ -784,15 +782,15 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.seraphsEmbrace]: {
 		calculateHooks: {
 			preBonus: {
-				handler(self, { itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
 					if (!self.hasMana.value) {
 						return;
 					}
-					calculatedVariables.archangelSeraphManaToAp = ITEMS_BY_NAME.seraphsEmbrace?.dataValues.APFromMana;
-					calculatedVariables.archangelSeraphAwe = itemTotalStats.mana * calculatedVariables.archangelSeraphManaToAp;
-					calculatedVariables.apMultipliersBase += calculatedVariables.archangelSeraphAwe;
-					itemPassivesStats.abilityPower += calculatedVariables.archangelSeraphAwe;
-					itemTotalStats.abilityPower += calculatedVariables.archangelSeraphAwe;
+					pipeline.archangelSeraphManaToAp = ITEMS_BY_NAME.seraphsEmbrace?.dataValues.APFromMana;
+					variables.archangelSeraphAwe = itemTotalStats.mana * pipeline.archangelSeraphManaToAp;
+					pipeline.apMultipliersBase += variables.archangelSeraphAwe;
+					itemPassivesStats.abilityPower += variables.archangelSeraphAwe;
+					itemTotalStats.abilityPower += variables.archangelSeraphAwe;
 				},
 			},
 		},
@@ -834,16 +832,16 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: tearItem.calculateHookPreItemTotal,
 			preBonus: {
-				handler(self, { itemPassivesStats, itemTotalStats, baseOnLevelStats }, { calculatedVariables, miscDebug }) {
+				handler(self, { itemPassivesStats, itemTotalStats, baseOnLevelStats }, { variables, pipeline }) {
 					if (!self.hasMana.value) {
 						return;
 					}
 
-					calculatedVariables.manaMuraManaToAd = ITEMS_BY_NAME.manamune?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
-					const bonusAD = ((miscDebug.tearItemBonusMana ?? 0) + baseOnLevelStats.mana) * ITEMS_BY_NAME.manamune?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
+					pipeline.manaMuraManaToAd = ITEMS_BY_NAME.manamune?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
+					const bonusAD = ((pipeline.tearItemBonusMana ?? 0) + baseOnLevelStats.mana) * ITEMS_BY_NAME.manamune?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
 					itemPassivesStats.attackDamage += bonusAD;
 					itemTotalStats.attackDamage += bonusAD;
-					calculatedVariables.manaMuraAwe = bonusAD;
+					variables.manaMuraAwe = bonusAD;
 				},
 			},
 		},
@@ -874,15 +872,15 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.muramana]: {
 		calculateHooks: {
 			preBonus: {
-				handler(self, { itemPassivesStats, itemTotalStats, baseOnLevelStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemTotalStats, baseOnLevelStats }, { variables, pipeline }) {
 					if (!self.hasMana.value) {
 						return;
 					}
 
-					calculatedVariables.manaMuraManaToAd = ITEMS_BY_NAME.muramana?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
-					calculatedVariables.manaMuraAwe = (itemTotalStats.mana + baseOnLevelStats.mana) * ITEMS_BY_NAME.muramana?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
-					itemPassivesStats.attackDamage += calculatedVariables.manaMuraAwe;
-					itemTotalStats.attackDamage += calculatedVariables.manaMuraAwe;
+					pipeline.manaMuraManaToAd = ITEMS_BY_NAME.muramana?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
+					variables.manaMuraAwe = (itemTotalStats.mana + baseOnLevelStats.mana) * ITEMS_BY_NAME.muramana?.itemCalculations.BonusADFromMana.mFormulaParts[0]!.mCoefficient;
+					itemPassivesStats.attackDamage += variables.manaMuraAwe;
+					itemTotalStats.attackDamage += variables.manaMuraAwe;
 				},
 			},
 		},
@@ -956,11 +954,11 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: {
 				handler(self, args, meta) {
-					meta.calculatedVariables.approachFimbulManaToHp = ITEMS_BY_NAME.wintersApproach?.itemCalculations.BonusHPFromMana.mFormulaParts[0]!.mCoefficient;
+					meta.pipeline.approachFimbulManaToHp = ITEMS_BY_NAME.wintersApproach?.itemCalculations.BonusHPFromMana.mFormulaParts[0]!.mCoefficient;
 					tearItem.calculateHookPreItemTotal.handler(self, args, meta);
-					const bonusHP = (meta.miscDebug.tearItemBonusMana ?? 0) * meta.calculatedVariables.approachFimbulManaToHp;
+					const bonusHP = (meta.pipeline.tearItemBonusMana ?? 0) * meta.pipeline.approachFimbulManaToHp;
 					args.itemPassivesStats.hp += bonusHP;
-					meta.calculatedVariables.approachFimbulAwe = bonusHP;
+					meta.variables.approachFimbulAwe = bonusHP;
 				},
 			},
 		},
@@ -998,15 +996,15 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats, itemBaseStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemBaseStats }, { variables, pipeline }) {
 					if (!self.hasMana.value) {
 						return;
 					}
 
-					calculatedVariables.approachFimbulManaToHp = ITEMS_BY_NAME.fimbulwinter?.itemCalculations.BonusHPFromMana.mFormulaParts[0]!.mCoefficient;
-					const bonusHP = (itemBaseStats.mana + itemPassivesStats.mana) * calculatedVariables.approachFimbulManaToHp;
+					pipeline.approachFimbulManaToHp = ITEMS_BY_NAME.fimbulwinter?.itemCalculations.BonusHPFromMana.mFormulaParts[0]!.mCoefficient;
+					const bonusHP = (itemBaseStats.mana + itemPassivesStats.mana) * pipeline.approachFimbulManaToHp;
 					itemPassivesStats.hp += bonusHP;
-					calculatedVariables.approachFimbulAwe = bonusHP;
+					variables.approachFimbulAwe = bonusHP;
 				},
 			},
 		},
@@ -1078,10 +1076,11 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'trinity'>).quicken) {
-						calculatedVariables.trinityForceMoveSpeed = ITEMS_BY_NAME.trinity?.dataValues.MoveSpeedBonus;
-						itemPassivesStats.moveSpeed += calculatedVariables.trinityForceMoveSpeed;
+						const bonusMS = ITEMS_BY_NAME.trinity?.dataValues.MoveSpeedBonus;
+						debug.trinityForceMoveSpeed = bonusMS;
+						itemPassivesStats.moveSpeed += bonusMS;
 					}
 				},
 			},
@@ -1134,10 +1133,11 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'blackCleaver'>).fervor) {
-						calculatedVariables.blackCleaverMoveSpeed = ITEMS_BY_NAME.blackCleaver?.dataValues.MoveSpeedBonus;
-						itemPassivesStats.moveSpeed += calculatedVariables.blackCleaverMoveSpeed;
+						const bonusMS = ITEMS_BY_NAME.blackCleaver?.dataValues.MoveSpeedBonus;
+						debug.blackCleaverMoveSpeed = bonusMS;
+						itemPassivesStats.moveSpeed += bonusMS;
 					}
 				},
 			},
@@ -1182,15 +1182,15 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { isRanged, itemPassivesStats }, { debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'phage'>).rage) {
 						const moveSpeed = itemVariableValue('MSBonusSplit', {
 							item: ITEMS_BY_NAME.phage,
 							isRanged: isRanged ?? false,
 						});
 						if (typeof moveSpeed.value === 'number') {
-							calculatedVariables.phageMoveSpeed = moveSpeed.value;
-							itemPassivesStats.moveSpeed += calculatedVariables.phageMoveSpeed;
+							debug.phageMoveSpeed = moveSpeed.value;
+							itemPassivesStats.moveSpeed += moveSpeed.value;
 						} else {
 							console.warn('[ITEM_SPECIFICS phage] failed to calculate move speed', moveSpeed);
 						}
@@ -1210,9 +1210,9 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _args, { calculatedVariables }) {
+				handler(self, _args, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'shurelya'>).iSpeech) {
-						calculatedVariables.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.shurelya?.dataValues.ActiveMoveSpeed;
+						pipeline.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.shurelya?.dataValues.ActiveMoveSpeed;
 					}
 				},
 			},
@@ -1270,18 +1270,18 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { effectStats }, { calculatedVariables }) {
+				handler(self, { effectStats }, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'staffOfFlowingWater'>).rapids) {
-						ITEM_SPECIFICS[ITEM_NAME_TO_ID.staffOfFlowingWater].calculatePassive(effectStats, calculatedVariables);
+						ITEM_SPECIFICS[ITEM_NAME_TO_ID.staffOfFlowingWater].calculatePassive(effectStats, pipeline);
 					}
 				},
 			},
 		},
-		calculatePassive(effectStats: IStatsCalculationResult['effect'], calculatedVariables: IStatsCalculationResult['variables']) {
+		calculatePassive(effectStats: IStatsCalculationResult['effect'], pipeline: IStatsCalculationResult['pipeline']) {
 			const { AHMod, APMod } = ITEMS_BY_NAME.staffOfFlowingWater?.dataValues ?? {};
 			effectStats.abilityHaste += AHMod;
 			effectStats.abilityPower += APMod;
-			calculatedVariables.apMultipliersBase += APMod;
+			pipeline.apMultipliersBase += APMod;
 		},
 	},
 	[ITEM_NAME_TO_ID.bandlepipes]: {
@@ -1341,11 +1341,11 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'protoplasmHarness'>).pHLifeline) {
 						const { MSAmount, TenacityAmount } = ITEMS_BY_NAME.protoplasmHarness?.dataValues ?? {};
 						itemPassivesStats.tenacity = addMultiplicative(itemPassivesStats.tenacity, TenacityAmount);
-						calculatedVariables.totalBonusPercentMoveSpeed += MSAmount;
+						pipeline.totalBonusPercentMoveSpeed += MSAmount;
 
 						const maxHp = itemVariableValue('MaxHealthGain', {
 							item: ITEMS_BY_NAME.protoplasmHarness,
@@ -1499,16 +1499,16 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postTotal: {
-				handler(self, { bonusStats }, { calculatedVariables }) {
+				handler(self, { bonusStats }, { variables }) {
 					if (self.hasMana.value && (self.internalItemData.value as IInternalItemDataOf<'actualizer'>).empowered) {
 						const bonusPercent = itemVariableValue('ManaCalc', {
 							item: ITEMS_BY_NAME.actualizer,
 							damageSource: { stats: { value: { bonus: bonusStats } } } as DamageSource,
 						});
 						if (typeof bonusPercent.value === 'number') {
-							calculatedVariables.actualizerBuffPercent = bonusPercent.value;
-							calculatedVariables.healShieldMults.outgoing.heal = combineCompounding(calculatedVariables.healShieldMults.outgoing.heal, bonusPercent.value);
-							calculatedVariables.healShieldMults.outgoing.shield = combineCompounding(calculatedVariables.healShieldMults.outgoing.shield, bonusPercent.value);
+							variables.actualizerBuffPercent = bonusPercent.value;
+							variables.healShieldMults.outgoing.heal = combineCompounding(variables.healShieldMults.outgoing.heal, bonusPercent.value);
+							variables.healShieldMults.outgoing.shield = combineCompounding(variables.healShieldMults.outgoing.shield, bonusPercent.value);
 						} else {
 							console.warn('[ITEM_SPECIFICS actualizer] failed to calculate buff bonus percent', bonusPercent);
 						}
@@ -1606,7 +1606,7 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { isRanged, itemPassivesStats }, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'youmuu'>).haunt) {
 						const oocMS = itemVariableValue('OOCMS', {
 							item: ITEMS_BY_NAME.youmuu,
@@ -1623,7 +1623,7 @@ export const ITEM_SPECIFICS = {
 					if ((self.internalItemData.value as IInternalItemDataOf<'youmuu'>).wStep) {
 						const { MeleeItemCalcValueB, RangedItemCalcValueB } = ITEMS_BY_NAME.youmuu?.dataValues ?? {};
 
-						calculatedVariables.totalBonusPercentMoveSpeed += (isRanged === true ? RangedItemCalcValueB : MeleeItemCalcValueB) / 100;
+						pipeline.totalBonusPercentMoveSpeed += (isRanged === true ? RangedItemCalcValueB : MeleeItemCalcValueB) / 100;
 					}
 				},
 			},
@@ -1640,10 +1640,10 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { pipeline }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'forceOfNature'>).steadfast) {
 						itemPassivesStats.magicResist += ITEMS_BY_NAME.forceOfNature?.dataValues.BonusMagicResist;
-						calculatedVariables.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.forceOfNature?.dataValues.MoveSpeed;
+						pipeline.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.forceOfNature?.dataValues.MoveSpeed;
 					}
 				},
 			},
@@ -1702,11 +1702,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { debug }) {
 					const { MaxStacks, MaxMovementSpeed } = ITEMS_BY_NAME.deadMansPlate?.dataValues ?? {};
 					/* either the numbers in the game of the current stacks are wrong or the scaling isn't linear but it's not a priority at the moment so keeping it linear */
-					calculatedVariables.deadMansMoveSpeed = (MaxMovementSpeed * (self.internalItemData.value as IInternalItemDataOf<'deadMansPlate'>).shipwrecker) / MaxStacks;
-					itemPassivesStats.moveSpeed += calculatedVariables.deadMansMoveSpeed;
+					const bonusMS = (MaxMovementSpeed * (self.internalItemData.value as IInternalItemDataOf<'deadMansPlate'>).shipwrecker) / MaxStacks;
+					debug.deadMansMoveSpeed = bonusMS;
+					itemPassivesStats.moveSpeed += bonusMS;
 					itemPassivesStats.slowResist = addMultiplicative(itemPassivesStats.slowResist, ITEMS_BY_NAME.deadMansPlate?.dataValues.SlowResistTooltip);
 				},
 			},
@@ -1768,7 +1769,7 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { isRanged, itemPassivesStats }, { pipeline }) {
 					if (!(self.internalItemData.value as IInternalItemDataOf<'experimentalHexplate'>).overdrive) {
 						return;
 					}
@@ -1788,7 +1789,7 @@ export const ITEM_SPECIFICS = {
 						isRanged: isRanged ?? true,
 					});
 					if (typeof bonusMS.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += bonusMS.value / 100;
+						pipeline.totalBonusPercentMoveSpeed += bonusMS.value / 100;
 					} else {
 						console.warn('[ITEM_SPECIFICS experimental hexplate] failed to calculate bonus attack speed', bonusMS);
 					}
@@ -1932,14 +1933,14 @@ export const ITEM_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { variables }) {
 					const { jxtpL, jxtpD } = self.internalItemData.value as IInternalItemDataOf<'terminus'>;
 					const penPerStack = ITEMS_BY_NAME.terminus?.dataValues.PenPerHit;
 
 					const totalPen = jxtpD * penPerStack;
 					itemPassivesStats.percentArmorPen = addMultiplicative(itemPassivesStats.percentArmorPen, totalPen);
 					itemPassivesStats.percentMagicPen = addMultiplicative(itemPassivesStats.percentMagicPen, totalPen);
-					calculatedVariables.terminusPercentagePen = totalPen;
+					variables.terminusPercentagePen = totalPen;
 
 					const resistPerStack = itemVariableValue('ARMRPerHitScaling', {
 						item: ITEMS_BY_NAME.terminus,
@@ -1949,7 +1950,7 @@ export const ITEM_SPECIFICS = {
 						const totalResists = resistPerStack.value * jxtpL;
 						itemPassivesStats.armor += totalResists;
 						itemPassivesStats.magicResist += totalResists;
-						calculatedVariables.terminusResists = totalResists;
+						variables.terminusResists = totalResists;
 					} else {
 						console.warn('[ITEM_SPECIFICS terminus] failed to calculate resists per stack', resistPerStack);
 					}
@@ -1998,15 +1999,16 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats }, { debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'endlessHunger'>).feast) {
-						calculatedVariables.endlessOmnivamp = ITEMS_BY_NAME.endlessHunger?.dataValues.OmnivampOnTakedown;
-						itemPassivesStats.omnivamp += calculatedVariables.endlessOmnivamp;
+						const omnivamp = ITEMS_BY_NAME.endlessHunger?.dataValues.OmnivampOnTakedown;
+						debug.endlessOmnivamp = omnivamp;
+						itemPassivesStats.omnivamp += omnivamp;
 					}
 				},
 			},
 			postTotal: {
-				handler(_self, { isRanged, totalStats, bonusStats, itemPassivesStats, itemTotalStats }, { calculatedVariables, miscDebug }) {
+				handler(_self, { isRanged, totalStats, bonusStats, itemPassivesStats, itemTotalStats }, { debug }) {
 					const hasteMultiplier = itemVariableValue('HasteFromAD', {
 						item: ITEMS_BY_NAME.endlessHunger,
 						isRanged: isRanged ?? true,
@@ -2014,13 +2016,14 @@ export const ITEM_SPECIFICS = {
 					});
 
 					if (typeof hasteMultiplier.value === 'number') {
-						miscDebug.endlessBonusAd = bonusStats.attackDamage;
-						calculatedVariables.endlessHaste = hasteMultiplier.value;
+						debug.endlessBonusAd = bonusStats.attackDamage;
+						const haste = hasteMultiplier.value;
+						debug.endlessHaste = haste;
 
-						totalStats.abilityHaste += calculatedVariables.endlessHaste;
-						bonusStats.abilityHaste += calculatedVariables.endlessHaste;
-						itemPassivesStats.abilityHaste += calculatedVariables.endlessHaste;
-						itemTotalStats.abilityHaste += calculatedVariables.endlessHaste;
+						totalStats.abilityHaste += haste;
+						bonusStats.abilityHaste += haste;
+						itemPassivesStats.abilityHaste += haste;
+						itemTotalStats.abilityHaste += haste;
 					} else {
 						console.warn('[ITEM_SPECIFICS endless hunger] failed to calculate haste multiplier', hasteMultiplier);
 					}
@@ -2124,7 +2127,7 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			onTotalPreMultipliers: {
-				handler(self, { itemPassivesStats, itemTotalStats, bonusStats, totalMultipliersStats }, { calculatedVariables }) {
+				handler(self, { itemPassivesStats, itemTotalStats, bonusStats, totalMultipliersStats }, { variables, pipeline }) {
 					if (!(self.internalItemData.value as IInternalItemDataOf<'jakSho'>).vbResistance) {
 						return;
 					}
@@ -2132,15 +2135,15 @@ export const ITEM_SPECIFICS = {
 						item: ITEMS_BY_NAME.jakSho,
 					});
 					if (typeof resistPercentage.value === 'number') {
-						calculatedVariables.jakShoBonusResistMultiplier = resistPercentage.value;
-						calculatedVariables.jakShoArmor = bonusStats.armor * resistPercentage.value;
-						calculatedVariables.jakShoMagicResist = bonusStats.magicResist * resistPercentage.value;
-						itemPassivesStats.armor += calculatedVariables.jakShoArmor;
-						itemPassivesStats.magicResist += calculatedVariables.jakShoMagicResist;
-						itemTotalStats.armor += calculatedVariables.jakShoArmor;
-						itemTotalStats.magicResist += calculatedVariables.jakShoMagicResist;
-						totalMultipliersStats.armor += calculatedVariables.jakShoArmor;
-						totalMultipliersStats.magicResist += calculatedVariables.jakShoMagicResist;
+						pipeline.jakShoBonusResistMultiplier = resistPercentage.value;
+						variables.jakShoArmor = bonusStats.armor * resistPercentage.value;
+						variables.jakShoMagicResist = bonusStats.magicResist * resistPercentage.value;
+						itemPassivesStats.armor += variables.jakShoArmor;
+						itemPassivesStats.magicResist += variables.jakShoMagicResist;
+						itemTotalStats.armor += variables.jakShoArmor;
+						itemTotalStats.magicResist += variables.jakShoMagicResist;
+						totalMultipliersStats.armor += variables.jakShoArmor;
+						totalMultipliersStats.magicResist += variables.jakShoMagicResist;
 					} else {
 						console.warn("[ITEM_SPECIFICS Jak'Sho] failed to calculate bonus resist percentage");
 					}
@@ -2154,13 +2157,13 @@ export const ITEM_SPECIFICS = {
 		calculateHooks: {
 			preItemTotal: gluttonousGreavesSpecific.calculateHooks.preItemTotal,
 			postTotal: {
-				handler(self, { totalStats }, { calculatedVariables }) {
+				handler(self, { totalStats }, { variables, pipeline }) {
 					if (self.currentHealth.value < Math.ceil(totalStats.hp / 2)) {
 						const value = ITEMS_BY_NAME.immortalPath?.dataValues.HealingMod;
-						calculatedVariables.hpRegenMult += value;
-						calculatedVariables.lifeStealOmnivampMult = combineRecursive(calculatedVariables.lifeStealOmnivampMult, value);
-						calculatedVariables.healShieldMults.incoming.heal = combineCompounding(calculatedVariables.healShieldMults.incoming.heal, value);
-						calculatedVariables.healShieldMults.incoming.shield = combineCompounding(calculatedVariables.healShieldMults.incoming.shield, value);
+						pipeline.hpRegenMult += value;
+						pipeline.lifeStealOmnivampMult = combineRecursive(pipeline.lifeStealOmnivampMult, value);
+						variables.healShieldMults.incoming.heal = combineCompounding(variables.healShieldMults.incoming.heal, value);
+						variables.healShieldMults.incoming.shield = combineCompounding(variables.healShieldMults.incoming.shield, value);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal[ITEM_NAME_TO_ID.immortalPath],
@@ -2184,28 +2187,28 @@ export const ITEM_SPECIFICS = {
 				return {
 					/** ap gained from passive */
 					f1: {
-						value: self.stats.value.variables.rabadonMagicalOpus ?? self.stats.value.variables.apMultipliersBase * ITEMS_BY_NAME.rabadon?.dataValues.APAmp,
+						value: self.stats.value.variables.rabadonMagicalOpus ?? self.stats.value.pipeline.apMultipliersBase * ITEMS_BY_NAME.rabadon?.dataValues.APAmp,
 					},
 				};
 			},
 		}),
 		calculateHooks: {
 			postItemTotal: {
-				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
-					const value = calculatedVariables.apMultipliersBase * ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
-					calculatedVariables.rabadonApMultiplier = ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
-					calculatedVariables.totalItemApMultipliers += ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
+				handler(_self, { itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
+					const value = pipeline.apMultipliersBase * ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
+					pipeline.rabadonApMultiplier = ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
+					pipeline.totalItemApMultipliers += ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER;
 					itemPassivesStats.abilityPower += value;
 					itemTotalStats.abilityPower += value;
-					calculatedVariables.rabadonMagicalOpus = value;
+					variables.rabadonMagicalOpus = value;
 				},
 				priority: HOOK_PRIORITIES.postItemTotal[ITEM_NAME_TO_ID.rabadon],
 			},
 			preBonus: {
-				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
-					const value = (calculatedVariables.apMultipliersBase - calculatedVariables.postItemTotalApMultipliersBase) * calculatedVariables.rabadonApMultiplier!;
+				handler(_self, { itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
+					const value = (pipeline.apMultipliersBase - pipeline.postItemTotalApMultipliersBase) * pipeline.rabadonApMultiplier!;
 					if (value) {
-						calculatedVariables.rabadonMagicalOpus! += value;
+						variables.rabadonMagicalOpus! += value;
 						itemPassivesStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
 					}
@@ -2213,10 +2216,10 @@ export const ITEM_SPECIFICS = {
 				priority: HOOK_PRIORITIES.preBonus[ITEM_NAME_TO_ID.rabadon],
 			},
 			onTotalPreMultipliers: {
-				handler(_self, { adaptiveForceMeta, itemPassivesStats, totalMultipliersStats, itemTotalStats }, { calculatedVariables }) {
-					if (calculatedVariables.swiftmarchAdaptive && adaptiveForceMeta[0] === 'abilityPower') {
-						const value = calculatedVariables.swiftmarchAdaptive * ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER!;
-						calculatedVariables.rabadonMagicalOpus! += value;
+				handler(_self, { adaptiveForceMeta, itemPassivesStats, totalMultipliersStats, itemTotalStats }, { variables, pipeline }) {
+					if (pipeline.swiftmarchAdaptive && adaptiveForceMeta[0] === 'abilityPower') {
+						const value = pipeline.swiftmarchAdaptive * ITEM_SPECIFICS[ITEM_NAME_TO_ID.rabadon].AP_MULTIPLIER!;
+						variables.rabadonMagicalOpus! += value;
 						itemPassivesStats.abilityPower += value;
 						totalMultipliersStats.abilityPower += value;
 						itemTotalStats.abilityPower += value;
@@ -2409,27 +2412,25 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemBaseStats, itemPassivesStats }, { calculatedVariables, miscDebug }) {
-					calculatedVariables.bloodmailTyrannyBonusHpToAd = ITEMS_BY_NAME.overlordsBloodmail?.dataValues.HPToADPercentage;
-					const value = (itemBaseStats.hp + itemPassivesStats.hp) * calculatedVariables.bloodmailTyrannyBonusHpToAd;
-					miscDebug.bloodmailBonusHp = itemBaseStats.hp + itemPassivesStats.hp;
-					calculatedVariables.bloodmailTyranny = value;
+				handler(self, { itemBaseStats, itemPassivesStats }, { variables, pipeline }) {
+					pipeline.bloodmailTyrannyBonusHpToAd = ITEMS_BY_NAME.overlordsBloodmail?.dataValues.HPToADPercentage;
+					const value = (itemBaseStats.hp + itemPassivesStats.hp) * pipeline.bloodmailTyrannyBonusHpToAd;
+					variables.bloodmailTyranny = value;
 					itemPassivesStats.attackDamage += value;
 
 					const { tyranny, retribution } = self.internalItemData.value as IInternalItemDataOf<'overlordsBloodmail'>;
-					calculatedVariables.additionalAdaptiveForceCheckAd += (tyranny ?? 0) + (retribution ?? 0);
+					pipeline.additionalAdaptiveForceCheckAd += (tyranny ?? 0) + (retribution ?? 0);
 					if (tyranny !== undefined) {
-						calculatedVariables.additionalAdaptiveForceCheckAd -= calculatedVariables.bloodmailTyranny;
+						pipeline.additionalAdaptiveForceCheckAd -= variables.bloodmailTyranny;
 					}
 				},
 				priority: HOOK_PRIORITIES.preItemTotal[ITEM_NAME_TO_ID.overlordsBloodmail],
 			},
 			preBonus: {
-				handler(_self, { runeShardStats, itemPassivesStats, itemTotalStats }, { calculatedVariables, miscDebug }) {
+				handler(_self, { runeShardStats, itemPassivesStats, itemTotalStats }, { variables }) {
 					if (runeShardStats.hp) {
 						const value = runeShardStats.hp * ITEMS_BY_NAME.overlordsBloodmail?.dataValues.HPToADPercentage;
-						miscDebug.bloodmailBonusHp! += runeShardStats.hp;
-						calculatedVariables.bloodmailTyranny! += value;
+						variables.bloodmailTyranny! += value;
 						itemPassivesStats.attackDamage += value;
 						itemTotalStats.attackDamage += value;
 					}
@@ -2437,19 +2438,18 @@ export const ITEM_SPECIFICS = {
 				priority: HOOK_PRIORITIES.preBonus[ITEM_NAME_TO_ID.overlordsBloodmail],
 			},
 			postTotal: {
-				handler(self, { totalStats, bonusStats, championPassiveStats, totalMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers }, { calculatedVariables, miscDebug }) {
+				handler(self, { totalStats, bonusStats, championPassiveStats, totalMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers }, { variables, pipeline }) {
 					if (championPassiveStats.hp) {
 						let value = championPassiveStats.hp * ITEMS_BY_NAME.overlordsBloodmail?.dataValues.HPToADPercentage;
-						miscDebug.bloodmailBonusHp! += championPassiveStats.hp;
-						calculatedVariables.bloodmailTyranny! += value;
+						variables.bloodmailTyranny! += value;
 						if (dragonStatMultipliers.attackDamage) {
 							const dragonMultiplierValue = value * dragonStatMultipliers.attackDamage;
 							dragonStats.attackDamage = (dragonStats.attackDamage ?? 0) + dragonMultiplierValue;
 							value += dragonMultiplierValue;
 						}
-						if (calculatedVariables.midQuestMultiplier) {
-							const midQuestValue = value * calculatedVariables.midQuestMultiplier;
-							calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + midQuestValue;
+						if (pipeline.midQuestMultiplier) {
+							const midQuestValue = value * pipeline.midQuestMultiplier;
+							variables.midQuestAd = (variables.midQuestAd ?? 0) + midQuestValue;
 							value += midQuestValue;
 						}
 						itemPassivesStats.attackDamage += value;
@@ -2458,7 +2458,7 @@ export const ITEM_SPECIFICS = {
 						bonusStats.attackDamage += value;
 					}
 
-					const retributionBaseTotal = totalStats.attackDamage - (dragonStats.attackDamage ?? 0) - calculatedVariables.bloodmailRetributionExcludedAd;
+					const retributionBaseTotal = totalStats.attackDamage - (dragonStats.attackDamage ?? 0) - pipeline.bloodmailRetributionExcludedAd;
 
 					const maxValueAt = itemVariableValue('RemainingHealthThreshold', {
 						item: ITEMS_BY_NAME.overlordsBloodmail,
@@ -2471,14 +2471,14 @@ export const ITEM_SPECIFICS = {
 
 					const currentHealthP = Math.min(1, self.currentHealth.value / Math.max(totalStats.hp, 1));
 
-					calculatedVariables.bloodmailRetributionPercentage = ITEMS_BY_NAME.overlordsBloodmail?.dataValues.MissingHealthAD * Math.min(1, (1 - currentHealthP) / (1 - maxValueAt.value));
-					calculatedVariables.bloodmailRetribution = retributionBaseTotal * calculatedVariables.bloodmailRetributionPercentage;
+					pipeline.bloodmailRetributionPercentage = ITEMS_BY_NAME.overlordsBloodmail?.dataValues.MissingHealthAD * Math.min(1, (1 - currentHealthP) / (1 - maxValueAt.value));
+					variables.bloodmailRetribution = retributionBaseTotal * pipeline.bloodmailRetributionPercentage;
 
-					itemPassivesStats.attackDamage += calculatedVariables.bloodmailRetribution;
-					itemTotalStats.attackDamage += calculatedVariables.bloodmailRetribution;
-					totalMultipliersStats.attackDamage += calculatedVariables.bloodmailRetribution;
-					bonusStats.attackDamage += calculatedVariables.bloodmailRetribution;
-					totalStats.attackDamage += calculatedVariables.bloodmailRetribution;
+					itemPassivesStats.attackDamage += variables.bloodmailRetribution;
+					itemTotalStats.attackDamage += variables.bloodmailRetribution;
+					totalMultipliersStats.attackDamage += variables.bloodmailRetribution;
+					bonusStats.attackDamage += variables.bloodmailRetribution;
+					totalStats.attackDamage += variables.bloodmailRetribution;
 				},
 				priority: HOOK_PRIORITIES.postTotal[ITEM_NAME_TO_ID.overlordsBloodmail],
 			},
@@ -2487,7 +2487,7 @@ export const ITEM_SPECIFICS = {
 	[ITEM_NAME_TO_ID.steraksGage]: {
 		calculateHooks: {
 			preItemTotal: {
-				handler(_self, { itemPassivesStats, baseOnLevelStats }, { calculatedVariables }) {
+				handler(_self, { itemPassivesStats, baseOnLevelStats }, { debug }) {
 					const value = variableResolveFn(ITEMS_BY_NAME.steraksGage?.itemCalculations.BonusAD)?.(ITEMS_BY_NAME.steraksGage?.itemCalculations.BonusAD, ITEMS_BY_NAME.steraksGage, {
 						variableValueFn: itemVariableValue,
 						variableValueParams: {
@@ -2498,8 +2498,8 @@ export const ITEM_SPECIFICS = {
 						},
 					});
 					if (typeof value?.value === 'number') {
-						calculatedVariables.sterakAd = value.value;
-						itemPassivesStats.attackDamage += calculatedVariables.sterakAd;
+						debug.sterakAd = value.value;
+						itemPassivesStats.attackDamage += value.value;
 					} else {
 						console.warn("[ITEM_SPECIFICS sterak's gage] failed to resolve BonusAD variable value");
 					}
@@ -2538,17 +2538,17 @@ export const ITEM_SPECIFICS = {
 				},
 			},
 			onTotalPreMultipliers: {
-				handler(_self, { totalPreMultipliersStats, totalMultipliersStats, itemTotalStats, itemPassivesStats, adaptiveForceMeta }, { calculatedVariables, miscDebug }) {
-					miscDebug.swiftmarchTotalMs = totalPreMultipliersStats.moveSpeed;
+				handler(_self, { totalPreMultipliersStats, totalMultipliersStats, itemTotalStats, itemPassivesStats, adaptiveForceMeta }, { pipeline, debug }) {
+					debug.swiftmarchTotalMs = totalPreMultipliersStats.moveSpeed;
 					const adaptiveForce = itemVariableValue('MSToAdaptiveCalc', {
 						item: ITEMS_BY_NAME.swiftmarch,
 						damageSource: { stats: { value: { total: totalPreMultipliersStats } } } as DamageSource,
 					});
 
 					if (typeof adaptiveForce.value === 'number') {
-						calculatedVariables.totalAdaptiveForce += adaptiveForce.value;
-						calculatedVariables.swiftmarchAdaptive = adaptiveForce.value;
-						const statValue = calculatedVariables.swiftmarchAdaptive * adaptiveForceMeta[2];
+						pipeline.totalAdaptiveForce += adaptiveForce.value;
+						pipeline.swiftmarchAdaptive = adaptiveForce.value;
+						const statValue = pipeline.swiftmarchAdaptive * adaptiveForceMeta[2];
 
 						totalMultipliersStats[adaptiveForceMeta[0]] += statValue;
 						itemPassivesStats[adaptiveForceMeta[0]] += statValue;
@@ -2556,7 +2556,7 @@ export const ITEM_SPECIFICS = {
 
 						if (adaptiveForceMeta[0] === 'abilityPower') {
 							/** multiplied in blackfire torch's and rabadon's onTotalPreMultipliers hooks */
-							calculatedVariables.apMultipliersBase += statValue;
+							pipeline.apMultipliersBase += statValue;
 						}
 					} else {
 						console.warn('[ITEM_SPECIFICS swiftmarch] failed to resolve MSToAdaptiveCalc variable value');
@@ -2724,12 +2724,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(_self, _stats, { calculatedVariables }) {
+				handler(_self, _stats, { variables, pipeline }) {
 					const { HealingIncrease, ShieldIncrease } = ITEMS_BY_NAME.spiritVisage?.dataValues ?? {};
-					calculatedVariables.hpRegenMult += HealingIncrease;
-					calculatedVariables.lifeStealOmnivampMult = combineRecursive(calculatedVariables.lifeStealOmnivampMult, HealingIncrease);
-					calculatedVariables.healShieldMults.incomingAdditive.heal += HealingIncrease;
-					calculatedVariables.healShieldMults.incomingAdditive.shield += ShieldIncrease;
+					pipeline.hpRegenMult += HealingIncrease;
+					pipeline.lifeStealOmnivampMult = combineRecursive(pipeline.lifeStealOmnivampMult, HealingIncrease);
+					variables.healShieldMults.incomingAdditive.heal += HealingIncrease;
+					variables.healShieldMults.incomingAdditive.shield += ShieldIncrease;
 				},
 			},
 		},
@@ -2938,9 +2938,9 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(_self, { itemBaseStats, itemPassivesStats }, { calculatedVariables }) {
-					calculatedVariables.warmogsVitality = itemBaseStats.hp * ITEMS_BY_NAME.warmogsArmor?.dataValues.HPAmp;
-					itemPassivesStats.hp += calculatedVariables.warmogsVitality;
+				handler(_self, { itemBaseStats, itemPassivesStats }, { variables }) {
+					variables.warmogsVitality = itemBaseStats.hp * ITEMS_BY_NAME.warmogsArmor?.dataValues.HPAmp;
+					itemPassivesStats.hp += variables.warmogsVitality;
 				},
 			},
 		},
@@ -3586,17 +3586,17 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { itemBaseStats }, { calculatedVariables }) {
+				handler(self, { itemBaseStats }, { variables }) {
 					if (!self.hasMana.value) {
-						calculatedVariables.dawncoreAp = 0;
-						calculatedVariables.dawncoreHsp = 0;
+						variables.dawncoreAp = 0;
+						variables.dawncoreHsp = 0;
 						return;
 					}
 					const { APPerManaRegen, HSPowerPerManaRegen } = ITEMS_BY_NAME.dawncore?.dataValues ?? {};
-					calculatedVariables.dawncoreAp = APPerManaRegen * calculatedVariables.baseItemManaRegenPercent;
-					calculatedVariables.dawncoreHsp = HSPowerPerManaRegen * calculatedVariables.baseItemManaRegenPercent;
-					itemBaseStats.abilityPower += calculatedVariables.dawncoreAp;
-					itemBaseStats.healShieldPower += calculatedVariables.dawncoreHsp;
+					variables.dawncoreAp = APPerManaRegen * variables.baseItemManaRegenPercent;
+					variables.dawncoreHsp = HSPowerPerManaRegen * variables.baseItemManaRegenPercent;
+					itemBaseStats.abilityPower += variables.dawncoreAp;
+					itemBaseStats.healShieldPower += variables.dawncoreHsp;
 				},
 			},
 		},
@@ -3675,12 +3675,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _stats, { calculatedVariables }) {
+				handler(self, _stats, { variables, pipeline }) {
 					const { sBShockwaveHits, sBShockwave } = self.internalItemData.value as IInternalItemDataOf<'stridebreaker'>;
 					const bonusMoveSpeed = ITEM_SPECIFICS[ITEM_NAME_TO_ID.stridebreaker].PASSIVE_BONUS_MS(sBShockwave);
 					if (!Number.isNaN(bonusMoveSpeed)) {
-						calculatedVariables.stridebreakerBonusMS = (bonusMoveSpeed / 100) * sBShockwaveHits;
-						calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.stridebreakerBonusMS;
+						variables.stridebreakerBonusMS = (bonusMoveSpeed / 100) * sBShockwaveHits;
+						pipeline.totalBonusPercentMoveSpeed += variables.stridebreakerBonusMS;
 					}
 				},
 			},
@@ -3962,7 +3962,7 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged, itemPassivesStats }, { calculatedVariables }) {
+				handler(self, { isRanged, itemPassivesStats }, { debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'voltaicCyclosword'>).firmanent) {
 						const value = itemVariableValue('LethalityBonusModMeleeRangedSplit', {
 							item: ITEMS_BY_NAME.voltaicCyclosword,
@@ -3971,8 +3971,8 @@ export const ITEM_SPECIFICS = {
 						if (value.value === undefined) {
 							console.warn('[ITEM_SPECIFICS voltaicCyclosword] failed to calculate firmanent lethality', value);
 						} else {
-							calculatedVariables.voltaicLethality = value.value as number;
-							itemPassivesStats.lethality += calculatedVariables.voltaicLethality;
+							debug.voltaicLethality = value.value as number;
+							itemPassivesStats.lethality += debug.voltaicLethality;
 						}
 					}
 				},
@@ -4031,9 +4031,9 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _stats, { calculatedVariables }) {
-					calculatedVariables.solsticeSleighBonusMS = ITEM_SPECIFICS[ITEM_NAME_TO_ID.solsticeSleigh].PASSIVE_BONUS_MS((self.internalItemData.value as IInternalItemDataOf<'solsticeSleigh'>).sledding);
-					calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.solsticeSleighBonusMS / 100;
+				handler(self, _stats, { variables, pipeline }) {
+					variables.solsticeSleighBonusMS = ITEM_SPECIFICS[ITEM_NAME_TO_ID.solsticeSleigh].PASSIVE_BONUS_MS((self.internalItemData.value as IInternalItemDataOf<'solsticeSleigh'>).sledding);
+					pipeline.totalBonusPercentMoveSpeed += variables.solsticeSleighBonusMS / 100;
 				},
 			},
 		},
@@ -4088,15 +4088,15 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { isRanged }, { calculatedVariables }) {
+				handler(self, { isRanged }, { pipeline, debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'crimsonLucidity'>).noxianHaste) {
 						const moveSpeedPercent = itemVariableValue('MSAmount', {
 							item: ITEMS_BY_NAME.crimsonLucidity,
 							isRanged: isRanged ?? false,
 						});
 						if (typeof moveSpeedPercent.value === 'number') {
-							calculatedVariables.crimsonLucidityMSPercent = moveSpeedPercent.value;
-							calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.crimsonLucidityMSPercent;
+							debug.crimsonLucidityMSPercent = moveSpeedPercent.value;
+							pipeline.totalBonusPercentMoveSpeed += moveSpeedPercent.value;
 						} else {
 							console.warn('[ITEM_SPECIFICS crimson lucidty] failed to calculate move speed', moveSpeedPercent);
 						}
@@ -4181,12 +4181,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _args, { calculatedVariables }) {
+				handler(self, _args, { pipeline, debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'stormrazor'>).bolt) {
 						const moveSpeedPercent = ITEMS_BY_NAME.stormrazor?.dataValues.BuffStrength;
 						if (typeof moveSpeedPercent === 'number') {
-							calculatedVariables.stormrazorMSPercent = moveSpeedPercent;
-							calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.stormrazorMSPercent;
+							debug.stormrazorMSPercent = moveSpeedPercent;
+							pipeline.totalBonusPercentMoveSpeed += moveSpeedPercent;
 						} else {
 							console.warn('[ITEM_SPECIFICS stormrazor] failed to calculate move speed', moveSpeedPercent);
 						}
@@ -4206,12 +4206,12 @@ export const ITEM_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _args, { calculatedVariables }) {
+				handler(self, _args, { pipeline, debug }) {
 					if ((self.internalItemData.value as IInternalItemDataOf<'mercurialScimitar'>).quicksilver) {
 						const moveSpeedPercent = ITEMS_BY_NAME.mercurialScimitar?.dataValues.MoveSpeed;
 						if (typeof moveSpeedPercent === 'number') {
-							calculatedVariables.mercurialMSPercent = moveSpeedPercent;
-							calculatedVariables.totalMultiplicativeMoveSpeed = combineCompounding(calculatedVariables.totalMultiplicativeMoveSpeed ?? 0, calculatedVariables.mercurialMSPercent);
+							debug.mercurialMSPercent = moveSpeedPercent;
+							pipeline.totalMultiplicativeMoveSpeed = combineCompounding(pipeline.totalMultiplicativeMoveSpeed ?? 0, moveSpeedPercent);
 						} else {
 							console.warn('[ITEM_SPECIFICS mercurial scimitar] failed to calculate move speed', moveSpeedPercent);
 						}

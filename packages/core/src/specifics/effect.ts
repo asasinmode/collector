@@ -31,7 +31,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _stats, { calculatedVariables }) {
+				handler(self, _stats, { pipeline }) {
 					const bonusMs = championAbilityVariableValue('MovespeedMod', {
 						abilityKey: 'passive',
 						abilityVariant: (EFFECTS as TEffects)[EffectObjectName.ghost],
@@ -39,7 +39,7 @@ export const EFFECT_SPECIFICS = {
 						damageSource: { level: { value: self.level.value } } as DamageSource,
 					});
 					if (typeof bonusMs.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += bonusMs.value;
+						pipeline.totalBonusPercentMoveSpeed += bonusMs.value;
 					} else {
 						console.warn('[EFFECT_SPECIFICS ghost] failed to calculate bonus ms');
 					}
@@ -53,8 +53,8 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(_self, _stats, { calculatedVariables }) {
-					calculatedVariables.tenacityBucketB = addMultiplicative(calculatedVariables.tenacityBucketB, (EFFECTS as TEffects)[EffectObjectName.cleanse].dataValues.TenacityValue[1]!);
+				handler(_self, _stats, { pipeline }) {
+					pipeline.tenacityBucketB = addMultiplicative(pipeline.tenacityBucketB, (EFFECTS as TEffects)[EffectObjectName.cleanse].dataValues.TenacityValue[1]!);
 				},
 				priority: HOOK_PRIORITIES.onTotalPreMultipliers.cleanse,
 			},
@@ -66,8 +66,8 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(_self, _stats, { calculatedVariables }) {
-					calculatedVariables.totalMultiplicativeMoveSpeed = combineCompounding(calculatedVariables.totalMultiplicativeMoveSpeed, (EFFECTS as TEffects)[EffectObjectName.heal].dataValues.MoveSpeed[1]!);
+				handler(_self, _stats, { pipeline }) {
+					pipeline.totalMultiplicativeMoveSpeed = combineCompounding(pipeline.totalMultiplicativeMoveSpeed, (EFFECTS as TEffects)[EffectObjectName.heal].dataValues.MoveSpeed[1]!);
 				},
 			},
 		},
@@ -291,10 +291,10 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, _args, { calculatedVariables }) {
+				handler(self, _args, { pipeline }) {
 					/* checked and it doesn't stack */
 					if (!(self.internalItemData.value as IInternalItemDataOf<'shurelya'>).iSpeech) {
-						calculatedVariables.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.shurelya?.dataValues.ActiveMoveSpeed;
+						pipeline.totalBonusPercentMoveSpeed += ITEMS_BY_NAME.shurelya?.dataValues.ActiveMoveSpeed;
 					}
 				},
 			},
@@ -325,9 +325,9 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			preItemTotal: {
-				handler(self, { effectStats }, { calculatedVariables }) {
+				handler(self, { effectStats }, { pipeline }) {
 					if (!(self.internalItemData.value as IInternalItemDataOf<'staffOfFlowingWater'>).rapids) {
-						ITEM_SPECIFICS[ITEM_NAME_TO_ID.staffOfFlowingWater].calculatePassive(effectStats, calculatedVariables);
+						ITEM_SPECIFICS[ITEM_NAME_TO_ID.staffOfFlowingWater].calculatePassive(effectStats, pipeline);
 					}
 				},
 			},
@@ -388,7 +388,7 @@ export const EFFECT_SPECIFICS = {
 			calculate(self) {
 				return {
 					AttackSpeedReduction: {
-						value: self.stats.value.variables.frozenHeartCaress ?? 0,
+						value: self.stats.value.effectVars.frozenHeartCaress ?? 0,
 					},
 				};
 			},
@@ -400,16 +400,16 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			preItemTotal: {
-				handler(_self, _stats, { calculatedVariables, debuffs, miscDebug }) {
+				handler(_self, _stats, { effectVars, debuffs }) {
 					/* set here to multiplier, then in postTotal calculated into actual attack speed reduction */
-					calculatedVariables.frozenHeartCaress = -1 * ITEMS_BY_NAME.frozenHeart?.dataValues.ASPDSlow;
-					debuffs.cripple = addMultiplicative(debuffs.cripple, calculatedVariables.frozenHeartCaress);
-					miscDebug.totalAdditiveCripple += calculatedVariables.frozenHeartCaress;
+					effectVars.frozenHeartCaress = -1 * ITEMS_BY_NAME.frozenHeart?.dataValues.ASPDSlow;
+					debuffs.cripple = addMultiplicative(debuffs.cripple, effectVars.frozenHeartCaress);
+					debuffs.totalAdditiveCripple += effectVars.frozenHeartCaress;
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { calculatedVariables, debuffs, miscDebug }) {
-					calculatedVariables.frozenHeartCaress = (debuffs.totalCrippledAttackSpeed * calculatedVariables.frozenHeartCaress!) / (miscDebug.totalAdditiveCripple || 1);
+				handler(_self, _stats, { effectVars, debuffs }) {
+					effectVars.frozenHeartCaress = (debuffs.totalCrippledAttackSpeed * effectVars.frozenHeartCaress!) / (debuffs.totalAdditiveCripple || 1);
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
 			},
@@ -510,7 +510,7 @@ export const EFFECT_SPECIFICS = {
 				calculate(self) {
 					return {
 						Shred: {
-							value: self.stats.value.miscDebug.bloodlettersCurseCarveShred ?? 0,
+							value: self.stats.value.effectVars.bloodlettersCurseCarveShred ?? 0,
 						},
 						MagicResistShredded: {
 							value: self.stats.value.effectVars.bloodlettersMRReduced ?? 0,
@@ -530,21 +530,21 @@ export const EFFECT_SPECIFICS = {
 			}),
 			calculateHooks: {
 				postInit: {
-					handler(self, _stats, { debuffs, miscDebug }) {
+					handler(self, _stats, { effectVars, debuffs }) {
 						const effect = self.getEffect(EffectObjectName.bloodletterVileDecay)?.[0];
 						if (effect) {
-							miscDebug.bloodlettersCurseCarveShred = effect.data.value[0] * ITEMS_BY_NAME.bloodlettersCurse?.dataValues.ShredPerStack;
-							miscDebug.totalAdditiveMRShred += miscDebug.bloodlettersCurseCarveShred;
-							debuffs.percentageMRShred = addMultiplicative(debuffs.percentageMRShred, miscDebug.bloodlettersCurseCarveShred);
+							effectVars.bloodlettersCurseCarveShred = effect.data.value[0] * ITEMS_BY_NAME.bloodlettersCurse?.dataValues.ShredPerStack;
+							debuffs.totalAdditiveMRShred += effectVars.bloodlettersCurseCarveShred;
+							debuffs.percentageMRShred = addMultiplicative(debuffs.percentageMRShred, effectVars.bloodlettersCurseCarveShred);
 						}
 					},
 				},
 				postTotal: {
-					handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-						if (Number.isNaN(miscDebug.bloodlettersCurseCarveShred)) {
+					handler(_self, _stats, { effectVars, debuffs }) {
+						if (Number.isNaN(effectVars.bloodlettersCurseCarveShred)) {
 							effectVars.bloodlettersMRReduced = Number.NaN;
 						} else {
-							effectVars.bloodlettersMRReduced = (debuffs.shreddedMR * miscDebug.bloodlettersCurseCarveShred!) / (miscDebug.totalAdditiveMRShred || 1);
+							effectVars.bloodlettersMRReduced = (debuffs.shreddedMR * effectVars.bloodlettersCurseCarveShred!) / (debuffs.totalAdditiveMRShred || 1);
 						}
 					},
 					priority: HOOK_PRIORITIES.postTotal.recordKeeping,
@@ -574,7 +574,7 @@ export const EFFECT_SPECIFICS = {
 			calculate(self) {
 				return {
 					Shred: {
-						value: self.stats.value.miscDebug.blackCleaverCarveShred ?? 0,
+						value: self.stats.value.effectVars.blackCleaverCarveShred ?? 0,
 					},
 					ArmorShredded: {
 						value: self.stats.value.effectVars.blackCleaverArmorReduced ?? 0,
@@ -594,21 +594,21 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { debuffs, miscDebug }) {
+				handler(self, _stats, { effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.blackCleaverCarve)?.[0];
 					if (effect) {
-						miscDebug.blackCleaverCarveShred = effect.data.value[0] * ITEMS_BY_NAME.blackCleaver?.dataValues.ShredPerStack;
-						miscDebug.totalAdditiveArmorShred += miscDebug.blackCleaverCarveShred;
-						debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, miscDebug.blackCleaverCarveShred);
+						effectVars.blackCleaverCarveShred = effect.data.value[0] * ITEMS_BY_NAME.blackCleaver?.dataValues.ShredPerStack;
+						debuffs.totalAdditiveArmorShred += effectVars.blackCleaverCarveShred;
+						debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, effectVars.blackCleaverCarveShred);
 					}
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-					if (Number.isNaN(miscDebug.blackCleaverCarveShred)) {
+				handler(_self, _stats, { effectVars, debuffs }) {
+					if (Number.isNaN(effectVars.blackCleaverCarveShred)) {
 						effectVars.blackCleaverArmorReduced = Number.NaN;
 					} else {
-						effectVars.blackCleaverArmorReduced = (debuffs.shreddedArmor * miscDebug.blackCleaverCarveShred!) / (miscDebug.totalAdditiveArmorShred || 1);
+						effectVars.blackCleaverArmorReduced = (debuffs.shreddedArmor * effectVars.blackCleaverCarveShred!) / (debuffs.totalAdditiveArmorShred || 1);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
@@ -864,7 +864,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { calculatedVariables }) {
+				handler(self, _stats, { pipeline }) {
 					const effect = self.getEffect(EffectObjectName.jannaPTailwind)?.[0];
 					if (effect?.champion.value?.id === 'Janna') {
 						const bonusMS = championAbilityVariableValue('MSPercentAlly', {
@@ -872,7 +872,7 @@ export const EFFECT_SPECIFICS = {
 							abilityVariant: (effect.champion.value as IChampion).abilities.passive.variants[0]!,
 						});
 						if (typeof bonusMS.value === 'number') {
-							calculatedVariables.totalBonusPercentMoveSpeed += bonusMS.value;
+							pipeline.totalBonusPercentMoveSpeed += bonusMS.value;
 						} else {
 							console.warn(`[EFFECT_SPECIFICS ${EffectObjectName.jannaPTailwind}] failed to calculate passive ms`, bonusMS);
 						}
@@ -987,7 +987,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(self, { effectStats }, { calculatedVariables }) {
+				handler(self, { effectStats }, { pipeline }) {
 					if ((self.internalData.value as IInternalDataOf<'Nunu'>).isPassiveActive) {
 						return;
 					}
@@ -997,7 +997,7 @@ export const EFFECT_SPECIFICS = {
 					if (nunu) {
 						const { bonusASPercent, bonusMSPercent } = nunu.passive.calculateBuffs(effect!.champion.value as IChampion);
 						effectStats.bonusAttackSpeedPercent += bonusASPercent;
-						calculatedVariables.totalBonusPercentMoveSpeed += bonusMSPercent;
+						pipeline.totalBonusPercentMoveSpeed += bonusMSPercent;
 					}
 				},
 			},
@@ -1154,24 +1154,24 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { miscDebug, debuffs }) {
+				handler(self, _stats, { pipeline, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.viWDentingBlows)?.[0];
 					const vi = effect?.champion.value?.id === 'Vi' ? getLoadedChampionSpecific('Vi') : undefined;
 					if (vi) {
-						miscDebug.viWArmorReductionPercent = vi.w.calculateArmorReduction(effect!.champion.value as IChampion);
-						if (!Number.isNaN(miscDebug.viWArmorReductionPercent)) {
-							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, miscDebug.viWArmorReductionPercent);
-							miscDebug.totalAdditiveArmorShred += miscDebug.viWArmorReductionPercent;
+						pipeline.viWArmorReductionPercent = vi.w.calculateArmorReduction(effect!.champion.value as IChampion);
+						if (!Number.isNaN(pipeline.viWArmorReductionPercent)) {
+							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, pipeline.viWArmorReductionPercent);
+							debuffs.totalAdditiveArmorShred += pipeline.viWArmorReductionPercent;
 						}
 					}
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-					if (Number.isNaN(miscDebug.viWArmorReductionPercent)) {
+				handler(_self, _stats, { effectVars, debuffs, pipeline }) {
+					if (Number.isNaN(pipeline.viWArmorReductionPercent)) {
 						effectVars.viWArmorReduced = Number.NaN;
 					} else {
-						effectVars.viWArmorReduced = (debuffs.shreddedArmor * miscDebug.viWArmorReductionPercent!) / (miscDebug.totalAdditiveArmorShred || 1);
+						effectVars.viWArmorReduced = (debuffs.shreddedArmor * pipeline.viWArmorReductionPercent!) / (debuffs.totalAdditiveArmorShred || 1);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
@@ -1221,28 +1221,28 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { miscDebug, debuffs }) {
+				handler(self, _stats, { pipeline, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.jayceRResistShred)?.[0];
 					const jayce = effect?.champion.value?.id === 'Jayce' ? getLoadedChampionSpecific('Jayce') : undefined;
 					if (jayce) {
-						miscDebug.jayceRResistsReductionPercent = jayce.r.calculateResistsShred(effect!.champion.value as IChampion, effect!.source.value?.level.value ?? 1);
-						if (!Number.isNaN(miscDebug.jayceRResistsReductionPercent)) {
-							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, miscDebug.jayceRResistsReductionPercent);
-							debuffs.percentageMRShred = addMultiplicative(debuffs.percentageMRShred, miscDebug.jayceRResistsReductionPercent);
-							miscDebug.totalAdditiveArmorShred += miscDebug.jayceRResistsReductionPercent;
-							miscDebug.totalAdditiveMRShred += miscDebug.jayceRResistsReductionPercent;
+						pipeline.jayceRResistsReductionPercent = jayce.r.calculateResistsShred(effect!.champion.value as IChampion, effect!.source.value?.level.value ?? 1);
+						if (!Number.isNaN(pipeline.jayceRResistsReductionPercent)) {
+							debuffs.percentageArmorShred = addMultiplicative(debuffs.percentageArmorShred, pipeline.jayceRResistsReductionPercent);
+							debuffs.percentageMRShred = addMultiplicative(debuffs.percentageMRShred, pipeline.jayceRResistsReductionPercent);
+							debuffs.totalAdditiveArmorShred += pipeline.jayceRResistsReductionPercent;
+							debuffs.totalAdditiveMRShred += pipeline.jayceRResistsReductionPercent;
 						}
 					}
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-					if (Number.isNaN(miscDebug.jayceRResistsReductionPercent)) {
+				handler(_self, _stats, { effectVars, debuffs, pipeline }) {
+					if (Number.isNaN(pipeline.jayceRResistsReductionPercent)) {
 						effectVars.jayceRShreddedArmor = Number.NaN;
 						effectVars.jayceRShreddedMR = Number.NaN;
 					} else {
-						effectVars.jayceRShreddedArmor = (debuffs.shreddedArmor * miscDebug.jayceRResistsReductionPercent!) / (miscDebug.totalAdditiveArmorShred || 1);
-						effectVars.jayceRShreddedMR = (debuffs.shreddedMR * miscDebug.jayceRResistsReductionPercent!) / (miscDebug.totalAdditiveMRShred || 1);
+						effectVars.jayceRShreddedArmor = (debuffs.shreddedArmor * pipeline.jayceRResistsReductionPercent!) / (debuffs.totalAdditiveArmorShred || 1);
+						effectVars.jayceRShreddedMR = (debuffs.shreddedMR * pipeline.jayceRResistsReductionPercent!) / (debuffs.totalAdditiveMRShred || 1);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
@@ -1380,7 +1380,7 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { miscDebug, effectVars, debuffs }) {
+				handler(self, _stats, { effectVars, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.nasusWWither)?.[0];
 					const nasus = effect?.champion.value?.id === 'Nasus' ? getLoadedChampionSpecific('Nasus') : undefined;
 					if (nasus) {
@@ -1396,7 +1396,7 @@ export const EFFECT_SPECIFICS = {
 						if (typeof msToASSlowRatio.value === 'number') {
 							effectVars.nasusWCripple = (effectVars.nasusWSlow * msToASSlowRatio.value) / 100;
 							debuffs.cripple = addMultiplicative(debuffs.cripple, effectVars.nasusWCripple);
-							miscDebug.totalAdditiveCripple += effectVars.nasusWCripple;
+							debuffs.totalAdditiveCripple += effectVars.nasusWCripple;
 						} else {
 							console.warn(`[EFFECT_SPECIFICS ${EffectObjectName.nasusWWither}] failed to calculate ms to as slow ratio`, msToASSlowRatio);
 						}
@@ -1404,8 +1404,8 @@ export const EFFECT_SPECIFICS = {
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-					effectVars.nasusWASReduced = (debuffs.totalCrippledAttackSpeed * effectVars.nasusWCripple!) / (miscDebug.totalAdditiveCripple || 1);
+				handler(_self, _stats, { effectVars, debuffs }) {
+					effectVars.nasusWASReduced = (debuffs.totalCrippledAttackSpeed * effectVars.nasusWCripple!) / (debuffs.totalAdditiveCripple || 1);
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,
 			},
@@ -1434,7 +1434,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { calculatedVariables, effectVars }) {
+				handler(self, _stats, { pipeline, effectVars }) {
 					if (self.champion.value?.id === 'Orianna' && (self.internalData.value as IInternalDataOf<'Orianna'>).wMSProgress) {
 						return;
 					}
@@ -1444,7 +1444,7 @@ export const EFFECT_SPECIFICS = {
 					if (orianna) {
 						const ms = orianna.w.calculateMS(effect!.data.value[0], effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.w ?? 1);
 						if (!Number.isNaN(ms)) {
-							calculatedVariables.totalBonusPercentMoveSpeed += ms * 0.01;
+							pipeline.totalBonusPercentMoveSpeed += ms * 0.01;
 							effectVars.oriannaWBonusMS = ms;
 						}
 					}
@@ -1468,7 +1468,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(self, { effectStats }, { calculatedVariables }) {
+				handler(self, { effectStats }, { pipeline }) {
 					if (self.champion.value?.id === 'Orianna' && (self.internalData.value as IInternalDataOf<'Orianna'>).applyEResists) {
 						return;
 					}
@@ -1480,8 +1480,8 @@ export const EFFECT_SPECIFICS = {
 						if (!Number.isNaN(resists)) {
 							effectStats.armor += resists;
 							effectStats.magicResist += resists;
-							calculatedVariables.ignoredMountainArmor += resists;
-							calculatedVariables.ignoredMountainMR += resists;
+							pipeline.ignoredMountainArmor += resists;
+							pipeline.ignoredMountainMR += resists;
 						}
 					}
 				},
@@ -1637,7 +1637,7 @@ export const EFFECT_SPECIFICS = {
 		},
 		calculateHooks: {
 			postInit: {
-				handler(self, { effectStats }, { calculatedVariables }) {
+				handler(self, { effectStats }, { pipeline }) {
 					if (self.champion.value?.id === 'Lulu' && (self.internalData.value as IInternalDataOf<'Lulu'>).wSnapshotAP !== undefined) {
 						return;
 					}
@@ -1648,7 +1648,7 @@ export const EFFECT_SPECIFICS = {
 						const [, totalAP] = effect!.data.value;
 						const [bonusMS, bonusAS] = lulu.w.calculateBuff(effect!.champion.value as IChampion, effect!.source.value?.abilityLevels.value.w ?? 1, totalAP ?? 0);
 						if (!Number.isNaN(bonusMS)) {
-							calculatedVariables.totalBonusPercentMoveSpeed += bonusMS;
+							pipeline.totalBonusPercentMoveSpeed += bonusMS;
 						}
 						if (!Number.isNaN(bonusAS)) {
 							effectStats.bonusAttackSpeedPercent += bonusAS;
@@ -1782,14 +1782,13 @@ export const EFFECT_SPECIFICS = {
 				},
 			},
 			preBonus: {
-				handler(_self, { itemPassivesStats, itemTotalStats }, { calculatedVariables, effectVars, miscDebug }) {
-					if (effectVars.luluRBonusHP && calculatedVariables.riftmakerBonusHPToAP) {
-						const ap = effectVars.luluRBonusHP * calculatedVariables.riftmakerBonusHPToAP;
+				handler(_self, { itemPassivesStats, itemTotalStats }, { variables, pipeline, effectVars }) {
+					if (effectVars.luluRBonusHP && pipeline.riftmakerBonusHPToAP) {
+						const ap = effectVars.luluRBonusHP * pipeline.riftmakerBonusHPToAP;
 						itemPassivesStats.abilityPower += ap;
 						itemTotalStats.abilityPower += ap;
-						calculatedVariables.riftmakerVoidInfusion! += ap;
-						calculatedVariables.apMultipliersBase += ap;
-						miscDebug.riftmakerBonusHp! += effectVars.luluRBonusHP;
+						variables.riftmakerVoidInfusion! += ap;
+						pipeline.apMultipliersBase += ap;
 					}
 				},
 			},
@@ -1821,24 +1820,24 @@ export const EFFECT_SPECIFICS = {
 		}),
 		calculateHooks: {
 			postInit: {
-				handler(self, _stats, { miscDebug, debuffs }) {
+				handler(self, _stats, { pipeline, debuffs }) {
 					const effect = self.getEffect(EffectObjectName.fioraWRiposte)?.[0];
 					const fiora = effect?.champion.value?.id === 'Fiora' ? getLoadedChampionSpecific('Fiora') : undefined;
 					if (fiora) {
-						miscDebug.fioraWCripplePercent = fiora.w.calculateAttackSpeedSlow(effect!.champion.value as IChampion);
-						if (!Number.isNaN(miscDebug.fioraWCripplePercent)) {
-							debuffs.cripple = addMultiplicative(debuffs.cripple, miscDebug.fioraWCripplePercent);
-							miscDebug.totalAdditiveCripple += miscDebug.fioraWCripplePercent;
+						pipeline.fioraWCripplePercent = fiora.w.calculateAttackSpeedSlow(effect!.champion.value as IChampion);
+						if (!Number.isNaN(pipeline.fioraWCripplePercent)) {
+							debuffs.cripple = addMultiplicative(debuffs.cripple, pipeline.fioraWCripplePercent);
+							debuffs.totalAdditiveCripple += pipeline.fioraWCripplePercent;
 						}
 					}
 				},
 			},
 			postTotal: {
-				handler(_self, _stats, { effectVars, debuffs, miscDebug }) {
-					if (Number.isNaN(miscDebug.fioraWCripplePercent)) {
+				handler(_self, _stats, { effectVars, debuffs, pipeline }) {
+					if (Number.isNaN(pipeline.fioraWCripplePercent)) {
 						effectVars.fioraWASReduced = Number.NaN;
 					} else {
-						effectVars.fioraWASReduced = (debuffs.totalCrippledAttackSpeed * miscDebug.fioraWCripplePercent!) / (miscDebug.totalAdditiveCripple || 1);
+						effectVars.fioraWASReduced = (debuffs.totalCrippledAttackSpeed * pipeline.fioraWCripplePercent!) / (debuffs.totalAdditiveCripple || 1);
 					}
 				},
 				priority: HOOK_PRIORITIES.postTotal.recordKeeping,

@@ -235,7 +235,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				const { wSnapshotAP } = self.internalData.value;
 				if (wSnapshotAP === undefined) {
 					return;
@@ -243,7 +243,7 @@ export default {
 
 				const [bonusMS, bonusAS] = calculateWBuff(self.champion.value!, self.abilityLevels.value.w, wSnapshotAP);
 				if (!Number.isNaN(bonusMS)) {
-					calculatedVariables.totalBonusPercentMoveSpeed += bonusMS;
+					pipeline.totalBonusPercentMoveSpeed += bonusMS;
 				}
 				if (!Number.isNaN(bonusAS)) {
 					championPassiveStats.bonusAttackSpeedPercent = (championPassiveStats.bonusAttackSpeedPercent ?? 0) + bonusAS;
@@ -251,7 +251,7 @@ export default {
 			},
 		},
 		preBonus: {
-			handler(self, { championPassiveStats, itemPassivesStats, itemTotalStats }, { calculatedVariables, miscDebug }) {
+			handler(self, { championPassiveStats, itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
 				const { rSnapshotAP } = self.internalData.value;
 				if (rSnapshotAP === undefined) {
 					return;
@@ -260,13 +260,12 @@ export default {
 				const bonusHP = calculateRBonusHP(self.champion.value!, self.abilityLevels.value.r, rSnapshotAP);
 				if (!Number.isNaN(bonusHP)) {
 					championPassiveStats.hp = (championPassiveStats.hp ?? 0) + bonusHP;
-					if (calculatedVariables.riftmakerBonusHPToAP) {
-						const ap = bonusHP * calculatedVariables.riftmakerBonusHPToAP;
+					if (pipeline.riftmakerBonusHPToAP) {
+						const ap = bonusHP * pipeline.riftmakerBonusHPToAP;
 						itemPassivesStats.abilityPower += ap;
 						itemTotalStats.abilityPower += ap;
-						calculatedVariables.riftmakerVoidInfusion! += ap;
-						calculatedVariables.apMultipliersBase += ap;
-						miscDebug.riftmakerBonusHp! += bonusHP;
+						variables.riftmakerVoidInfusion! += ap;
+						pipeline.apMultipliersBase += ap;
 					}
 				}
 			},

@@ -89,11 +89,11 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const ms = championAbilityVariableValue('MovementSpeed', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]!, allAbilitiesVariants: self.allAbilityVariants.value });
 					if (typeof ms.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += ms.value;
+						pipeline.totalBonusPercentMoveSpeed += ms.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS heimerdinger] failed to calculate passive ms', ms);
 					}

@@ -11,7 +11,7 @@ import type {
 	INonPassiveAbilityKey,
 	IStatsCalculationDebuffs,
 	IStatsCalculationEffectVars,
-	IStatsCalculationMiscDebug,
+	IStatsCalculationPipeline,
 	IStatsCalculationResult,
 	IStatsCalculationVariables,
 	IVariableModifyMeta,
@@ -3674,11 +3674,13 @@ interface ICalculateChampionStatsHook<T extends (self: DamageSource, args: any) 
 		stats: Parameters<T>[1],
 		meta: {
 			/** see the type definition for info */
-			calculatedVariables: IStatsCalculationVariables;
+			variables: IStatsCalculationVariables;
+			/** see the type definition for info */
+			pipeline: IStatsCalculationPipeline;
+			/** loosely typed inspection-only debug values */
+			debug: Record<string, number>;
 			/** see the type definition for info */
 			debuffs: IStatsCalculationDebuffs;
-			/** see the type definition for info */
-			miscDebug: IStatsCalculationMiscDebug;
 			/** see the type definition for info */
 			effectVars: IStatsCalculationEffectVars;
 		},

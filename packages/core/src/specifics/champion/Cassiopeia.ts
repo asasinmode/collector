@@ -7,7 +7,7 @@ import { defineChampionVariables } from './shared.ts';
 export default {
 	calculateHooks: {
 		postInit: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				const msMultiplier = championAbilityVariableValue('PercentHasteMod', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -16,7 +16,7 @@ export default {
 				});
 
 				if (typeof msMultiplier.value === 'number') {
-					calculatedVariables.cassiopeiaPassiveMSMultiplier = msMultiplier.value;
+					pipeline.cassiopeiaPassiveMSMultiplier = msMultiplier.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS cassiopeia] failed to calculate passive ms multiplier');
 				}

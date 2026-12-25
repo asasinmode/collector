@@ -57,7 +57,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const ms = championAbilityVariableValue('PassiveMovementSpeed', {
 						abilityKey: 'passive',
@@ -66,7 +66,7 @@ export default {
 						damageSource: { level: { value: self.level.value } } as DamageSource,
 					});
 					if (typeof ms.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += ms.value;
+						pipeline.totalBonusPercentMoveSpeed += ms.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS mordekaiser] failed to calculate passive ms', ms);
 					}

@@ -34,9 +34,9 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				championPassiveStats.abilityPower = self.internalData.value.passiveStacks;
-				calculatedVariables.apMultipliersBase += self.internalData.value.passiveStacks;
+				pipeline.apMultipliersBase += self.internalData.value.passiveStacks;
 			},
 		},
 	},

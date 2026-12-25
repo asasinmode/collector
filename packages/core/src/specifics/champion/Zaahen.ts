@@ -48,7 +48,7 @@ export default {
 	},
 	calculateHooks: {
 		postTotal: {
-			handler(self, { totalPreMultipliersStats, totalMultipliersStats, championPassiveStats, bonusStats, totalStats, dragonStats }, { calculatedVariables }) {
+			handler(self, { totalPreMultipliersStats, totalMultipliersStats, championPassiveStats, bonusStats, totalStats, dragonStats }, { variables, pipeline }) {
 				const { passiveStacks } = self.internalData.value;
 				if (!passiveStacks) {
 					return;
@@ -68,19 +68,19 @@ export default {
 
 				const maxStacks = passiveMaxStacks(self);
 				const bonusADPercent = passiveStacks * adPercentPerStack.value * (passiveStacks === maxStacks ? maxStacksMult.value : 1);
-				calculatedVariables.zaahenPassiveAdMultiplier = bonusADPercent;
+				variables.zaahenPassiveAdMultiplier = bonusADPercent;
 
 				const passiveAd = totalPreMultipliersStats.attackDamage * bonusADPercent;
 
-				if (calculatedVariables.midQuestMultiplier) {
-					const preMultiplierBonusAd = bonusStats.attackDamage - (dragonStats.attackDamage ?? 0) - calculatedVariables.midQuestAd!;
-					const midQuestAd = preMultiplierBonusAd * calculatedVariables.midQuestMultiplier * bonusADPercent;
+				if (pipeline.midQuestMultiplier) {
+					const preMultiplierBonusAd = bonusStats.attackDamage - (dragonStats.attackDamage ?? 0) - variables.midQuestAd!;
+					const midQuestAd = preMultiplierBonusAd * pipeline.midQuestMultiplier * bonusADPercent;
 
-					calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + midQuestAd;
+					variables.midQuestAd = (variables.midQuestAd ?? 0) + midQuestAd;
 					totalMultipliersStats.attackDamage += midQuestAd;
 					totalStats.attackDamage += midQuestAd;
 					bonusStats.attackDamage += midQuestAd;
-					calculatedVariables.bloodmailRetributionExcludedAd = (calculatedVariables.bloodmailRetributionExcludedAd ?? 0) + midQuestAd;
+					pipeline.bloodmailRetributionExcludedAd = (pipeline.bloodmailRetributionExcludedAd ?? 0) + midQuestAd;
 				}
 
 				championPassiveStats.attackDamage = passiveAd;
@@ -88,7 +88,7 @@ export default {
 				totalStats.attackDamage += passiveAd;
 				bonusStats.attackDamage += passiveAd;
 
-				calculatedVariables.bloodmailRetributionExcludedAd += passiveAd;
+				pipeline.bloodmailRetributionExcludedAd += passiveAd;
 			},
 			priority: HOOK_PRIORITIES.postTotal.Zaahen,
 		},

@@ -79,7 +79,7 @@ export default {
 	},
 	calculateHooks: {
 		postTotal: {
-			handler(self, { bonusStats, totalStats }, { calculatedVariables }) {
+			handler(self, { bonusStats, totalStats }, { variables, pipeline }) {
 				const currentHpPercent = Math.min(self.currentHealth.value, totalStats.hp) / totalStats.hp;
 				const missingHealthPercent = (1 - currentHpPercent) * 100;
 
@@ -97,11 +97,11 @@ export default {
 					return;
 				}
 
-				calculatedVariables.briarHealingMult = (calculatesFrom[0].value * missingHealthPercent) / 10_000 + ((bonusStats.hp / 100) * missingHealthPercent * calculatesFrom[1].value) / 100;
+				variables.briarHealingMult = (calculatesFrom[0].value * missingHealthPercent) / 10_000 + ((bonusStats.hp / 100) * missingHealthPercent * calculatesFrom[1].value) / 100;
 
-				calculatedVariables.hpRegenMult = combineCompounding(calculatedVariables.hpRegenMult, calculatedVariables.briarHealingMult);
+				pipeline.hpRegenMult = combineCompounding(pipeline.hpRegenMult, variables.briarHealingMult);
 				/* self-sourced heals only, additive with Spirit Visage; see `packages/core/docs/special_mechanics.md#briar`. */
-				calculatedVariables.healShieldMults.selfOnlyHealAdditive += calculatedVariables.briarHealingMult;
+				variables.healShieldMults.selfOnlyHealAdditive += variables.briarHealingMult;
 			},
 			priority: HOOK_PRIORITIES.postTotal.Briar,
 		},

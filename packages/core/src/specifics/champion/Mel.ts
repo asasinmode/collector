@@ -140,7 +140,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				const { wSnapshotAP } = self.internalData.value;
 				if (wSnapshotAP === undefined) return;
 
@@ -152,7 +152,7 @@ export default {
 					damageSource: { level: { value: self.level.value }, stats: { value: { total: { abilityPower: wSnapshotAP } } } } as DamageSource,
 				});
 				if (typeof ms.value === 'number') {
-					calculatedVariables.totalBonusPercentMoveSpeed += ms.value;
+					pipeline.totalBonusPercentMoveSpeed += ms.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS mel] failed to calculate W ms', ms);
 				}

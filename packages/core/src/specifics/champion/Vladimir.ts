@@ -174,7 +174,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.currentAbilityResource.value >= 2 && self.abilityLevels.value.q) {
 					const bonusMS = championAbilityVariableValue('MovementSpeedOnQ2', {
 						abilityKey: 'q',
@@ -182,7 +182,7 @@ export default {
 						damageSource: self,
 					});
 					if (typeof bonusMS.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += bonusMS.value * 0.01;
+						pipeline.totalBonusPercentMoveSpeed += bonusMS.value * 0.01;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS vladimir] failed to calculate q2 move speed', bonusMS);
 					}
@@ -190,7 +190,7 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { totalStats, bonusStats, dragonStatMultipliers, championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStats }, { calculatedVariables }) {
+			handler(self, { totalStats, bonusStats, dragonStatMultipliers, championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStats }, { variables, pipeline }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -203,34 +203,33 @@ export default {
 					return;
 				}
 
-				const totalApMultiplier = calculatedVariables.totalItemApMultipliers + dragonStatMultipliers.abilityPower + calculatedVariables.midQuestMultiplier;
+				const totalApMultiplier = pipeline.totalItemApMultipliers + dragonStatMultipliers.abilityPower + pipeline.midQuestMultiplier;
 
 				const baseAP = bonusStats.hp / hpToAp.value;
-				const riftmakerBonusHpToAp = calculatedVariables.riftmakerBonusHPToAP ?? 0;
+				const riftmakerBonusHpToAp = pipeline.riftmakerBonusHPToAP ?? 0;
 				const hpAPBase = totalStats.abilityPower + baseAP * (totalApMultiplier - 1);
 				const passiveHP = (hpAPBase * apToHp.value) / (1 - riftmakerBonusHpToAp * totalApMultiplier * apToHp.value);
 
 				/* not tracking stats to `totalPreMultipliersStats`, which maybe should be done but don't really know if anything else I'm trying to track below makes sense. Revisit if there are any issues */
-				calculatedVariables.vladimirPassiveHp = passiveHP;
-				calculatedVariables.apMultipliersBase += baseAP;
+				variables.vladimirPassiveHp = passiveHP;
+				pipeline.apMultipliersBase += baseAP;
 				championPassiveStats.hp = passiveHP;
 				totalStats.hp += passiveHP;
 				bonusStats.hp += passiveHP;
 
 				let passiveAP = baseAP;
 				championPassiveStats.abilityPower = passiveAP;
-				calculatedVariables.vladimirPassiveAp = passiveAP;
+				variables.vladimirPassiveAp = passiveAP;
 
-				if (calculatedVariables.rabadonApMultiplier) {
-					const value = baseAP * calculatedVariables.rabadonApMultiplier;
-					calculatedVariables.rabadonMagicalOpus! += value;
+				if (pipeline.rabadonApMultiplier) {
+					const value = baseAP * pipeline.rabadonApMultiplier;
+					variables.rabadonMagicalOpus! += value;
 					passiveAP += value;
 					itemPassivesStats.abilityPower += value;
 					itemTotalStats.abilityPower += value;
 				}
-				if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-					const value = baseAP * calculatedVariables.blackfireTorchBBlazeMultiplier;
-					calculatedVariables.blackfireTorchBBlazeAP! += value;
+				if (pipeline.blackfireTorchBBlazeMultiplier) {
+					const value = baseAP * pipeline.blackfireTorchBBlazeMultiplier;
 					passiveAP += value;
 					itemPassivesStats.abilityPower += value;
 					itemTotalStats.abilityPower += value;
@@ -241,10 +240,10 @@ export default {
 					dragonStats.abilityPower! += value;
 					totalMultipliersStats.abilityPower += value;
 				}
-				if (calculatedVariables.midQuestMultiplier) {
-					const value = baseAP * calculatedVariables.midQuestMultiplier;
+				if (pipeline.midQuestMultiplier) {
+					const value = baseAP * pipeline.midQuestMultiplier;
 					passiveAP += value;
-					calculatedVariables.midQuestAp! += value;
+					variables.midQuestAp! += value;
 					totalMultipliersStats.abilityPower += value;
 				}
 
@@ -253,17 +252,16 @@ export default {
 
 				if (riftmakerBonusHpToAp) {
 					const passiveHPInfusion = passiveHP * riftmakerBonusHpToAp;
-					calculatedVariables.riftmakerVoidInfusion! += passiveHPInfusion;
+					variables.riftmakerVoidInfusion! += passiveHPInfusion;
 
 					let riftmakerTotalAp = passiveHPInfusion;
-					if (calculatedVariables.rabadonApMultiplier) {
-						const value = passiveHPInfusion * calculatedVariables.rabadonApMultiplier;
-						calculatedVariables.rabadonMagicalOpus! += value;
+					if (pipeline.rabadonApMultiplier) {
+						const value = passiveHPInfusion * pipeline.rabadonApMultiplier;
+						variables.rabadonMagicalOpus! += value;
 						riftmakerTotalAp += value;
 					}
-					if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-						const value = passiveHPInfusion * calculatedVariables.blackfireTorchBBlazeMultiplier;
-						calculatedVariables.blackfireTorchBBlazeAP! += value;
+					if (pipeline.blackfireTorchBBlazeMultiplier) {
+						const value = passiveHPInfusion * pipeline.blackfireTorchBBlazeMultiplier;
 						riftmakerTotalAp += value;
 					}
 					if (dragonStatMultipliers.abilityPower) {
@@ -272,10 +270,10 @@ export default {
 						dragonStats.abilityPower! += value;
 						totalMultipliersStats.abilityPower += value;
 					}
-					if (calculatedVariables.midQuestMultiplier) {
-						const value = passiveHPInfusion * calculatedVariables.midQuestMultiplier;
+					if (pipeline.midQuestMultiplier) {
+						const value = passiveHPInfusion * pipeline.midQuestMultiplier;
 						riftmakerTotalAp += value;
-						calculatedVariables.midQuestAp! += value;
+						variables.midQuestAp! += value;
 						totalMultipliersStats.abilityPower += value;
 					}
 

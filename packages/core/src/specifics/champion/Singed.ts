@@ -112,7 +112,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				if (self.internalData.value.passiveStacks) {
 					const ms = championAbilityVariableValue('MSPercent', {
 						abilityKey: 'passive',
@@ -120,8 +120,8 @@ export default {
 						allAbilitiesVariants: self.allAbilityVariants.value,
 					});
 					if (typeof ms.value === 'number') {
-						calculatedVariables.singedPassiveBonusMS = ms.value * self.internalData.value.passiveStacks;
-						calculatedVariables.totalBonusPercentMoveSpeed += calculatedVariables.singedPassiveBonusMS;
+						variables.singedPassiveBonusMS = ms.value * self.internalData.value.passiveStacks;
+						pipeline.totalBonusPercentMoveSpeed += variables.singedPassiveBonusMS;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS singed] failed to calculate passive ms', ms);
 					}
@@ -135,7 +135,7 @@ export default {
 					});
 					if (typeof statAmount.value === 'number') {
 						championPassiveStats.abilityPower = statAmount.value;
-						calculatedVariables.apMultipliersBase += statAmount.value;
+						pipeline.apMultipliersBase += statAmount.value;
 						championPassiveStats.armor = statAmount.value;
 						championPassiveStats.magicResist = statAmount.value;
 						championPassiveStats.moveSpeed = statAmount.value;

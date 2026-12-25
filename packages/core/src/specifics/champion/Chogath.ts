@@ -146,7 +146,7 @@ export default {
 	},
 	calculateHooks: {
 		postItemTotal: {
-			handler(self, { championPassiveStats, itemTotalStats, itemPassivesStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, itemTotalStats, itemPassivesStats }, { variables, pipeline }) {
 				const params: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'r',
 					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
@@ -158,13 +158,13 @@ export default {
 					const hp = hpPerStack.value * self.internalData.value.ultStacks;
 					championPassiveStats.hp = hp;
 
-					if (calculatedVariables.riftmakerBonusHPToAP) {
-						const ap = hp * calculatedVariables.riftmakerBonusHPToAP;
+					if (pipeline.riftmakerBonusHPToAP) {
+						const ap = hp * pipeline.riftmakerBonusHPToAP;
 						itemTotalStats.abilityPower += ap;
 						itemPassivesStats.abilityPower += ap;
-						calculatedVariables.riftmakerVoidInfusion! += ap;
-						calculatedVariables.apMultipliersBase += ap;
-						calculatedVariables.additionalAdaptiveForceCheckAp -= ap;
+						variables.riftmakerVoidInfusion! += ap;
+						pipeline.apMultipliersBase += ap;
+						pipeline.additionalAdaptiveForceCheckAp -= ap;
 					}
 				} else {
 					console.warn('[CHAMPION_SPECIFICS chogath] failed to calculate hp per ult stack', hpPerStack);

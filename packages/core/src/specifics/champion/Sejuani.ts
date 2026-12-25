@@ -54,7 +54,7 @@ export default {
 	},
 	calculateHooks: {
 		preShred: {
-			handler(self, { totalStats, championPassiveStats, bonusStats, itemPassivesStats, itemTotalStats, dragonStatMultipliers, totalMultipliersStats, dragonStats }, { calculatedVariables }) {
+			handler(self, { totalStats, championPassiveStats, bonusStats, itemPassivesStats, itemTotalStats, dragonStatMultipliers, totalMultipliersStats, dragonStats }, { variables, pipeline }) {
 				if (!self.internalData.value.isPassiveActive) {
 					return;
 				}
@@ -82,18 +82,18 @@ export default {
 					return;
 				}
 
-				const armorMultBase = bonusStats.armor - (calculatedVariables.jakShoArmor ?? 0) - (dragonStats.armor ?? 0);
-				const mrMultBase = bonusStats.magicResist - (calculatedVariables.jakShoMagicResist ?? 0) - (dragonStats.magicResist ?? 0);
+				const armorMultBase = bonusStats.armor - (variables.jakShoArmor ?? 0) - (dragonStats.armor ?? 0);
+				const mrMultBase = bonusStats.magicResist - (variables.jakShoMagicResist ?? 0) - (dragonStats.magicResist ?? 0);
 
 				/* rounding is sus but it matches the test cases from the game */
 				let armor = Math.round(armorConst + armorPercent * armorMultBase);
 				let mr = Math.round(mrConst + mrPercent * mrMultBase);
 
-				if (calculatedVariables.jakShoBonusResistMultiplier) {
-					const jakShoArmor = armor * calculatedVariables.jakShoBonusResistMultiplier;
-					const jakShoMR = mr * calculatedVariables.jakShoBonusResistMultiplier;
-					calculatedVariables.jakShoArmor! += jakShoArmor;
-					calculatedVariables.jakShoMagicResist! += jakShoMR;
+				if (pipeline.jakShoBonusResistMultiplier) {
+					const jakShoArmor = armor * pipeline.jakShoBonusResistMultiplier;
+					const jakShoMR = mr * pipeline.jakShoBonusResistMultiplier;
+					variables.jakShoArmor! += jakShoArmor;
+					variables.jakShoMagicResist! += jakShoMR;
 					armor += jakShoArmor;
 					mr += jakShoMR;
 					itemPassivesStats.armor += jakShoArmor;

@@ -41,7 +41,7 @@ export default {
 	},
 	calculateHooks: {
 		preItemTotal: {
-			handler(self, { championPassiveStats, itemPassivesStats, itemBaseStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, itemPassivesStats, itemBaseStats }, { pipeline }) {
 				const hpToAd = championAbilityVariableValue('HPPerBAD', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -50,23 +50,23 @@ export default {
 				});
 
 				if (typeof hpToAd.value === 'number') {
-					calculatedVariables.pykePassiveHpToAd = hpToAd.value;
+					pipeline.pykePassiveHpToAd = hpToAd.value;
 					const bonusHp = itemBaseStats.hp + itemPassivesStats.hp;
-					championPassiveStats.attackDamage = bonusHp / calculatedVariables.pykePassiveHpToAd;
+					championPassiveStats.attackDamage = bonusHp / pipeline.pykePassiveHpToAd;
 
 					itemBaseStats.hp = 0;
 					itemPassivesStats.hp = 0;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS pyke] failed to calculate passive hp to ad', hpToAd);
-					calculatedVariables.pykePassiveHpToAd = 0;
+					pipeline.pykePassiveHpToAd = 0;
 				}
 			},
 			priority: HOOK_PRIORITIES.preItemTotal.Pyke,
 		},
 		preBonus: {
-			handler(_self, { runeShardStats, championPassiveStats }, { calculatedVariables }) {
+			handler(_self, { runeShardStats, championPassiveStats }, { pipeline }) {
 				if (runeShardStats.hp) {
-					championPassiveStats.attackDamage! += runeShardStats.hp / calculatedVariables.pykePassiveHpToAd!;
+					championPassiveStats.attackDamage! += runeShardStats.hp / pipeline.pykePassiveHpToAd!;
 					runeShardStats.hp = 0;
 				}
 			},

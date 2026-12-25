@@ -107,9 +107,9 @@ export default {
 	},
 	calculateHooks: {
 		postTotal: {
-			handler(self, { totalStats, totalPreMultipliersStats, bonusStats, championPassiveStats }, { calculatedVariables }) {
+			handler(self, { totalStats, totalPreMultipliersStats, bonusStats, championPassiveStats }, { variables }) {
 				/* technically there's a MaxGrit W var but it's just half of hp so might as well do it by hand */
-				calculatedVariables.settMaxGrit = totalStats.hp / 2;
+				variables.settMaxGrit = totalStats.hp / 2;
 
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',

@@ -217,8 +217,8 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { baseStats, championPassiveStats }, { calculatedVariables }) {
-				calculatedVariables.attackSpeedCap = Number.POSITIVE_INFINITY;
+			handler(self, { baseStats, championPassiveStats }, { pipeline }) {
+				pipeline.attackSpeedCap = Number.POSITIVE_INFINITY;
 
 				const rParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'r',
@@ -249,17 +249,17 @@ export default {
 			},
 		},
 		postItemTotal: {
-			handler(self, { itemTotalStats }, { calculatedVariables }) {
-				if (!self.currentAbilityResource.value || !self.abilityLevels.value.r || !calculatedVariables.riftmakerBonusHPToAP) {
+			handler(self, { itemTotalStats }, { variables, pipeline }) {
+				if (!self.currentAbilityResource.value || !self.abilityLevels.value.r || !pipeline.riftmakerBonusHPToAP) {
 					return;
 				}
-				const apMult = (calculatedVariables.rabadonApMultiplier ?? 0) + (calculatedVariables.blackfireTorchBBlazeMultiplier ?? 0);
+				const apMult = (pipeline.rabadonApMultiplier ?? 0) + (pipeline.blackfireTorchBBlazeMultiplier ?? 0);
 				if (!apMult) {
 					return;
 				}
 
 				const ultUsedBonusAD = itemTotalStats.attackDamage;
-				const ultUsedTotalAP = itemTotalStats.abilityPower - (calculatedVariables.riftmakerVoidInfusion ?? 0) * calculatedVariables.totalItemApMultipliers;
+				const ultUsedTotalAP = itemTotalStats.abilityPower - (variables.riftmakerVoidInfusion ?? 0) * pipeline.totalItemApMultipliers;
 				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
 					abilityKey: 'r',
 					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
@@ -282,20 +282,20 @@ export default {
 
 				let devourHP = maxHP.value;
 				const hpADScaling = maxHP.calculatesFrom?.[1]?.value;
-				if (calculatedVariables.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
-					devourHP /= 1 - hpADScaling * calculatedVariables.bloodmailTyrannyBonusHpToAd;
+				if (pipeline.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
+					devourHP /= 1 - hpADScaling * pipeline.bloodmailTyrannyBonusHpToAd;
 				}
 
 				/*
 				 * Bel'Veth R bonus HP -> Riftmaker -> Rabadon/Blackfire Torch AP counts toward adaptive force check (only the multiplied portion, not Riftmaker's base AP)
 				 * this is a slight approximation that misses a few things but they are so small it should be ok to not cover them
 				 */
-				calculatedVariables.additionalAdaptiveForceCheckAp += devourHP * calculatedVariables.riftmakerBonusHPToAP * apMult;
+				pipeline.additionalAdaptiveForceCheckAp += devourHP * pipeline.riftmakerBonusHPToAP * apMult;
 			},
 			priority: HOOK_PRIORITIES.postItemTotal.Belveth,
 		},
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const { passiveStacks, hasPassiveStack } = self.internalData.value;
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
@@ -309,7 +309,7 @@ export default {
 					const sheenBonusAS = championAbilityVariableValue('SheenSpeedPerStack', passiveParams);
 					if (typeof sheenBonusAS.value === 'number') {
 						championPassiveStats.bonusAttackSpeedPercent += sheenBonusAS.value;
-						calculatedVariables.belvethPostAbilityBonusAS = sheenBonusAS.value;
+						variables.belvethPostAbilityBonusAS = sheenBonusAS.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate passive post ability as', sheenBonusAS);
 					}
@@ -329,7 +329,7 @@ export default {
 						damageSource: self,
 					});
 					if (typeof totalASMult.value === 'number') {
-						calculatedVariables.totalAttackSpeedMult = totalASMult.value;
+						pipeline.totalAttackSpeedMult = totalASMult.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate true form total as', totalASMult);
 					}
@@ -337,7 +337,7 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { itemPassivesStats, itemTotalStats, dragonStats, runeShardStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, bonusStats, championPassiveStats }, { calculatedVariables }) {
+			handler(self, { itemPassivesStats, itemTotalStats, dragonStats, runeShardStats, totalStats, totalPreMultipliersStats, totalMultipliersStats, dragonStatMultipliers, bonusStats, championPassiveStats }, { variables, pipeline }) {
 				if (!self.currentAbilityResource.value || !self.abilityLevels.value.r) {
 					return;
 				}
@@ -347,7 +347,7 @@ export default {
 				const ultUsedTotalAP =
 					totalStats.abilityPower -
 					totalMultipliersStats.abilityPower /* infernal, mid quest & swiftmarch excluded */ -
-					((calculatedVariables.riftmakerVoidInfusion ?? 0) + (runeShardStats.abilityPower ?? 0)) * calculatedVariables.totalItemApMultipliers; /* riftmaker & adaptive force shards excluded */
+					((variables.riftmakerVoidInfusion ?? 0) + (runeShardStats.abilityPower ?? 0)) * pipeline.totalItemApMultipliers; /* riftmaker & adaptive force shards excluded */
 
 				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
 					abilityKey: 'r',
@@ -371,7 +371,7 @@ export default {
 
 				let devourHP = maxHP.value;
 				const hpADScaling = maxHP.calculatesFrom?.[1]?.value;
-				if (calculatedVariables.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
+				if (pipeline.bloodmailTyrannyBonusHpToAd && typeof hpADScaling === 'number') {
 					/*
 					 * Overlord's Bloodmail Tyranny loops into Bel'Veth R bonus HP, and Retribution also contributes via `(ultUsedBonusAD + tyrannyFromUlt + 25) * retributionPercent`
 					 * the +25 ad offset is a magic number that was empirically isolated across 26.18/26.23 in-game tests
@@ -384,7 +384,7 @@ export default {
 						const totalHP = Math.max(preUltHP + devourHP, 1);
 						const currentHealthP = Math.min(1, self.currentHealth.value / totalHP);
 						const retributionPercent = maxRetribution * Math.min(1, (1 - currentHealthP) / missingHealthThreshold);
-						const tyrUltAD = devourHP * calculatedVariables.bloodmailTyrannyBonusHpToAd;
+						const tyrUltAD = devourHP * pipeline.bloodmailTyrannyBonusHpToAd;
 						const retributionAD = (ultUsedBonusAD + tyrUltAD + 25) * retributionPercent;
 						const nextDevourHP = baseDevourHP + hpADScaling * (tyrUltAD + retributionAD);
 						if (Math.abs(nextDevourHP - devourHP) < 1e-9) {
@@ -395,30 +395,29 @@ export default {
 					}
 				}
 
-				calculatedVariables.belvethDevourBonusHP = devourHP;
+				variables.belvethDevourBonusHP = devourHP;
 
 				championPassiveStats.hp = devourHP;
 				totalStats.hp += devourHP;
 				bonusStats.hp += devourHP;
 
-				if (calculatedVariables.riftmakerBonusHPToAP) {
-					let infusion = championPassiveStats.hp * calculatedVariables.riftmakerBonusHPToAP;
+				if (pipeline.riftmakerBonusHPToAP) {
+					let infusion = championPassiveStats.hp * pipeline.riftmakerBonusHPToAP;
 
 					totalPreMultipliersStats.abilityPower += infusion;
-					calculatedVariables.riftmakerVoidInfusion! += infusion;
-					if (calculatedVariables.apMultipliersBase) {
-						calculatedVariables.apMultipliersBase += infusion;
+					variables.riftmakerVoidInfusion! += infusion;
+					if (pipeline.apMultipliersBase) {
+						pipeline.apMultipliersBase += infusion;
 					}
 
 					let multValue = 0;
-					if (calculatedVariables.rabadonApMultiplier) {
-						const value = infusion * calculatedVariables.rabadonApMultiplier;
-						calculatedVariables.rabadonMagicalOpus! += value;
+					if (pipeline.rabadonApMultiplier) {
+						const value = infusion * pipeline.rabadonApMultiplier;
+						variables.rabadonMagicalOpus! += value;
 						multValue += value;
 					}
-					if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-						const value = infusion * calculatedVariables.blackfireTorchBBlazeMultiplier;
-						calculatedVariables.blackfireTorchBBlazeAP! += value;
+					if (pipeline.blackfireTorchBBlazeMultiplier) {
+						const value = infusion * pipeline.blackfireTorchBBlazeMultiplier;
 						multValue += value;
 					}
 					if (dragonStatMultipliers.abilityPower) {
@@ -426,9 +425,9 @@ export default {
 						dragonStats.abilityPower! += value;
 						multValue += value;
 					}
-					if (calculatedVariables.midQuestMultiplier) {
-						const value = infusion * calculatedVariables.midQuestMultiplier;
-						calculatedVariables.midQuestAp! += value;
+					if (pipeline.midQuestMultiplier) {
+						const value = infusion * pipeline.midQuestMultiplier;
+						variables.midQuestAp! += value;
 						multValue += value;
 					}
 					infusion += multValue;

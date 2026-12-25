@@ -168,12 +168,12 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				if (self.internalData.value.wMSProgress) {
 					const ms = calculateWMS(self.internalData.value.wMSProgress, self.champion.value!, self.abilityLevels.value.w);
 					if (!Number.isNaN(ms)) {
-						calculatedVariables.oriannaWBonusMS = ms;
-						calculatedVariables.totalBonusPercentMoveSpeed += ms * 0.01;
+						variables.oriannaWBonusMS = ms;
+						pipeline.totalBonusPercentMoveSpeed += ms * 0.01;
 					}
 				}
 				if (self.internalData.value.applyEResists) {
@@ -182,8 +182,8 @@ export default {
 						championPassiveStats.armor = resists;
 						championPassiveStats.magicResist = resists;
 						/* 26.22 were not calculated in dragon resists */
-						calculatedVariables.ignoredMountainArmor += resists;
-						calculatedVariables.ignoredMountainMR += resists;
+						pipeline.ignoredMountainArmor += resists;
+						pipeline.ignoredMountainMR += resists;
 					}
 				}
 			},

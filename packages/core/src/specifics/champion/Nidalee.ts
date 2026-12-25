@@ -71,7 +71,7 @@ export default {
 			},
 		},
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (!self.internalData.value.passiveVariantActive) {
 					return;
 				}
@@ -95,7 +95,7 @@ export default {
 					bonusMS *= 3;
 				}
 
-				calculatedVariables.totalBonusPercentMoveSpeed += bonusMS;
+				pipeline.totalBonusPercentMoveSpeed += bonusMS;
 			},
 		},
 	},

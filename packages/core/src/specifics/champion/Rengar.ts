@@ -48,7 +48,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const bonusMS = championAbilityVariableValue('EmpoweredMS', {
 						abilityKey: 'passive',
@@ -57,7 +57,7 @@ export default {
 						damageSource: self,
 					});
 					if (typeof bonusMS.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += bonusMS.value;
+						pipeline.totalBonusPercentMoveSpeed += bonusMS.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS rengar] failed to calculate passive empowered ms', bonusMS);
 					}
@@ -65,15 +65,15 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { championPassiveStats, dragonStatMultipliers, itemPassivesStats, itemTotalStats, dragonStats, totalStats, bonusStats, totalMultipliersStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats, dragonStatMultipliers, itemPassivesStats, itemTotalStats, dragonStats, totalStats, bonusStats, totalMultipliersStats }, { variables, pipeline }) {
 				const bonusADPercent = self.internalData.value.passiveStacks ** 2 / 100;
 				if (!bonusADPercent) {
 					return;
 				}
 
 				const dragonMult = dragonStatMultipliers?.attackDamage ?? 0;
-				const midQuestMult = calculatedVariables.midQuestMultiplier;
-				const bloodmailMult = calculatedVariables.bloodmailRetributionPercentage ?? 0;
+				const midQuestMult = pipeline.midQuestMultiplier;
+				const bloodmailMult = pipeline.bloodmailRetributionPercentage ?? 0;
 
 				const dDragon = dragonMult;
 				const dMidQuest = (1 + dragonMult) * midQuestMult;
@@ -90,7 +90,7 @@ export default {
 
 				if (midQuestMult) {
 					const midQuestDiff = passiveAd * dMidQuest;
-					calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + midQuestDiff;
+					variables.midQuestAd = (variables.midQuestAd ?? 0) + midQuestDiff;
 					totalMultipliersStats.attackDamage += midQuestDiff;
 					bonusStats.attackDamage += midQuestDiff;
 					totalStats.attackDamage += midQuestDiff;
@@ -106,7 +106,7 @@ export default {
 
 				if (bloodmailMult) {
 					const bloodmailDiff = passiveAd * dBloodmail;
-					calculatedVariables.bloodmailRetribution! += bloodmailDiff;
+					variables.bloodmailRetribution! += bloodmailDiff;
 					itemPassivesStats.attackDamage += bloodmailDiff;
 					itemTotalStats.attackDamage += bloodmailDiff;
 					totalMultipliersStats.attackDamage += bloodmailDiff;

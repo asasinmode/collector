@@ -241,7 +241,7 @@ export default {
 	},
 	calculateHooks: {
 		postBonus: {
-			handler(self, { baseOnLevelStats, championPassiveStats, totalPreMultipliersStats, bonusStats }, { calculatedVariables }) {
+			handler(self, { baseOnLevelStats, championPassiveStats, totalPreMultipliersStats, bonusStats }, { pipeline }) {
 				const eParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'e',
 					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
@@ -258,7 +258,7 @@ export default {
 				if (self.internalData.value.eBuff & eBuffOptions.moveSpeed) {
 					const msPercent = championAbilityVariableValue('TotalMoveSpeed', eParams);
 					if (typeof msPercent.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += msPercent.value;
+						pipeline.totalBonusPercentMoveSpeed += msPercent.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS kaisa] failed to calculate E bonus ms', msPercent);
 					}

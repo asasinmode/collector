@@ -76,7 +76,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				const { wMSActive } = self.internalData.value;
 				if (!wMSActive) {
 					return;
@@ -89,7 +89,7 @@ export default {
 					abilityLevel: self.abilityLevels.value.w,
 				});
 				if (typeof ms.value === 'number') {
-					calculatedVariables.totalBonusPercentMoveSpeed += ms.value * 0.01;
+					pipeline.totalBonusPercentMoveSpeed += ms.value * 0.01;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS neeko] failed to calculate W ms', ms);
 				}

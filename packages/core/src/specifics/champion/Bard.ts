@@ -204,7 +204,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				if (!self.internalData.value.chimeMoveSpeed) {
 					return;
 				}
@@ -219,7 +219,7 @@ export default {
 				const maxStacks = championAbilityVariableValue('MaxSpeedStacks', passiveParams);
 				if (typeof msPerChime.value === 'number' && typeof maxMS.value === 'number' && typeof maxStacks.value === 'number') {
 					const perStackAfterFirst = (maxMS.value - msPerChime.value) / (maxStacks.value - 1);
-					calculatedVariables.totalBonusPercentMoveSpeed += (msPerChime.value + (self.internalData.value.chimeMoveSpeed - 1) * perStackAfterFirst) / 100;
+					pipeline.totalBonusPercentMoveSpeed += (msPerChime.value + (self.internalData.value.chimeMoveSpeed - 1) * perStackAfterFirst) / 100;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS bard] failed to calculate chime move speed', msPerChime, maxMS, maxStacks);
 				}

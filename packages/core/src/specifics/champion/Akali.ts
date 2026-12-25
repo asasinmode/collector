@@ -179,7 +179,7 @@ export default {
 			},
 		},
 		onChampionPassive: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { variables, pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
 					const msPercent = championAbilityVariableValue('PassiveSpeedBonus', {
 						abilityKey: 'passive',
@@ -187,7 +187,7 @@ export default {
 						damageSource: { level: { value: self.level.value } } as DamageSource,
 					});
 					if (typeof msPercent.value === 'number') {
-						calculatedVariables.totalBonusPercentMoveSpeed += msPercent.value;
+						pipeline.totalBonusPercentMoveSpeed += msPercent.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS akali] failed to calculate passive ms', msPercent);
 					}
@@ -195,8 +195,8 @@ export default {
 				if (self.internalData.value.wMSProgress) {
 					const ms = calculateWMS(self.internalData.value.wMSProgress, self.champion.value!, self.abilityLevels.value.w);
 					if (!Number.isNaN(ms)) {
-						calculatedVariables.akaliWBonusMS = ms;
-						calculatedVariables.totalBonusPercentMoveSpeed += ms * 0.01;
+						variables.akaliWBonusMS = ms;
+						pipeline.totalBonusPercentMoveSpeed += ms * 0.01;
 					}
 				}
 			},

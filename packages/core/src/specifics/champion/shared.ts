@@ -23,14 +23,14 @@ export { cooldownReductionPercentageFromHaste } from '../../calculate/util.ts';
 export function windBrotherCalculateHooks(id: 'Yasuo' | 'Yone'): ICalculateChampionStatsHookSource {
 	return {
 		postInit: {
-			handler(self, _stats, { calculatedVariables }) {
+			handler(self, _stats, { pipeline }) {
 				const critDamageMod = championAbilityVariableValue('CritDamageMod', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
 					damageSource: self,
 				});
 				if (typeof critDamageMod.value === 'number') {
-					calculatedVariables.critMultiplierMod = critDamageMod.value;
+					pipeline.critMultiplierMod = critDamageMod.value;
 				} else {
 					console.warn(`[CHAMPION_SPECIFICS ${id}] failed to calculate passive crit multiplier`, critDamageMod);
 				}

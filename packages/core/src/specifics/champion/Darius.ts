@@ -23,7 +23,7 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				if (!self.internalData.value.isChampionAtMaxBleed) {
 					return;
 				}
@@ -35,8 +35,8 @@ export default {
 				});
 				if (typeof passiveAd.value === 'number') {
 					championPassiveStats.attackDamage = passiveAd.value;
-					if (calculatedVariables.midQuestMultiplier) {
-						calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + championPassiveStats.attackDamage * calculatedVariables.midQuestMultiplier;
+					if (pipeline.midQuestMultiplier) {
+						variables.midQuestAd = (variables.midQuestAd ?? 0) + championPassiveStats.attackDamage * pipeline.midQuestMultiplier;
 					}
 				} else {
 					console.warn('[CHAMPION_SPECIFICS darius] failed to calculate passive ad');

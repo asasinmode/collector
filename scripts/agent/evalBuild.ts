@@ -22,7 +22,7 @@
  *   --hp <list>               Current HP values to sweep, comma-separated or repeatable (e.g. `full,2880,870`)
  *   --fixture <patch>         Load patch fixture from `packages/core/test/fixtures/<patch>.fixture.json` (e.g. `26.18.1`)
  *   --only <sections>         Comma-separated sections (default: `summary,formattedStats,meta`)
- *                             Available: summary, formattedStats, stats, statsAll, variables, debug, meta, abilities, items, url
+ *                             Available: summary, formattedStats, stats, statsAll, variables, pipeline, debug, meta, abilities, items, url
  *   --pick <paths>            Comma-separated dot-paths on `DamageSource` (repeatable), e.g. `stats.value.variables`
  *   --json                    Output JSON instead of `util.inspect`
  *
@@ -338,8 +338,12 @@ function collectSnapshot(ds: DamageSource, sections: string[], pickPaths: string
 				result.variables = ds.stats.value.variables;
 				break;
 			}
+			case 'pipeline': {
+				result.pipeline = ds.stats.value.pipeline;
+				break;
+			}
 			case 'debug': {
-				result.debug = ds.stats.value.miscDebug;
+				result.debug = ds.stats.value.debug;
 				break;
 			}
 			case 'meta': {
@@ -395,7 +399,7 @@ async function main() {
 				'  --resource <n>            --data <k=v,...>          --item-data <k=v,...>',
 				'  --dragon-data <k=v,...>   --hp <full|n,...>         --fixture <patch>',
 				'  --only <sections>         --pick <paths>            --json',
-				'Sections: summary, formattedStats, stats, statsAll, variables, debug, meta, abilities, items, url',
+				'Sections: summary, formattedStats, stats, statsAll, variables, pipeline, debug, meta, abilities, items, url',
 			].join('\n'),
 		);
 		process.exit(args.length ? 0 : 1);

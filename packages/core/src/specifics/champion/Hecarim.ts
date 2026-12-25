@@ -6,7 +6,7 @@ import { HOOK_PRIORITIES } from '../index.ts';
 export default {
 	calculateHooks: {
 		postTotal: {
-			handler(self, { bonusStats, championPassiveStats, totalStats, totalMultipliersStats }, { calculatedVariables }) {
+			handler(self, { bonusStats, championPassiveStats, totalStats, totalMultipliersStats }, { variables, pipeline }) {
 				const bonusAd = championAbilityVariableValue('BonusAD', {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -19,9 +19,9 @@ export default {
 
 				if (typeof bonusAd.value === 'number') {
 					championPassiveStats.attackDamage = bonusAd.value;
-					const multiplierValue = calculatedVariables.midQuestMultiplier * championPassiveStats.attackDamage;
+					const multiplierValue = pipeline.midQuestMultiplier * championPassiveStats.attackDamage;
 					totalMultipliersStats.attackDamage += multiplierValue;
-					calculatedVariables.midQuestAd = (calculatedVariables.midQuestAd ?? 0) + multiplierValue;
+					variables.midQuestAd = (variables.midQuestAd ?? 0) + multiplierValue;
 					const value = bonusAd.value + multiplierValue;
 					bonusStats.attackDamage += value;
 					totalStats.attackDamage += value;

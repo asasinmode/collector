@@ -56,7 +56,7 @@ export default {
 	},
 	calculateHooks: {
 		preShred: {
-			handler(self, { totalStats, championPassiveStats, totalPreMultipliersStats, bonusStats }, { calculatedVariables }) {
+			handler(self, { totalStats, championPassiveStats, totalPreMultipliersStats, bonusStats }, { variables }) {
 				if (!self.abilityLevels.value.w) {
 					return;
 				}
@@ -68,16 +68,16 @@ export default {
 					console.warn('[CHAMPION_SPECIFICS malphite] failed to calculate w base armor', baseArmorPercent);
 					return;
 				}
-				calculatedVariables.malphiteWBaseArmor = totalStats.armor * baseArmorPercent.value;
+				variables.malphiteWBaseArmor = totalStats.armor * baseArmorPercent.value;
 
 				const withPassiveMult = championAbilityVariableValue('BonusArmorPassiveMultiplier', wParams);
 				if (typeof withPassiveMult.value === 'number') {
-					calculatedVariables.malphiteWWithPassiveArmor = calculatedVariables.malphiteWBaseArmor * withPassiveMult.value;
+					variables.malphiteWWithPassiveArmor = variables.malphiteWBaseArmor * withPassiveMult.value;
 				} else {
 					console.warn('[CHAMPION_SPECIFICS malphite] failed to calculate w passive armor mult', withPassiveMult);
 				}
 
-				const wBonusArmor = self.internalData.value.isPassiveActive ? calculatedVariables.malphiteWWithPassiveArmor : calculatedVariables.malphiteWBaseArmor;
+				const wBonusArmor = self.internalData.value.isPassiveActive ? variables.malphiteWWithPassiveArmor : variables.malphiteWBaseArmor;
 				if (wBonusArmor !== undefined) {
 					championPassiveStats.armor = wBonusArmor;
 					totalPreMultipliersStats.armor += wBonusArmor;

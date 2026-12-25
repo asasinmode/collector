@@ -181,7 +181,7 @@ export default {
 	},
 	calculateHooks: {
 		onChampionPassive: {
-			handler(self, { championPassiveStats }, { calculatedVariables }) {
+			handler(self, { championPassiveStats }, { pipeline }) {
 				const { passiveVariantActive } = self.internalData.value;
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
@@ -196,7 +196,7 @@ export default {
 
 					const asCap = championAbilityVariableValue('NewASCap', passiveParams);
 					if (typeof asCap.value === 'number') {
-						calculatedVariables.attackSpeedCap = asCap.value;
+						pipeline.attackSpeedCap = asCap.value;
 					} else {
 						console.warn('[CHAMPION_SPECIFICS varus] failed to calculate passive as cap', asCap);
 					}
@@ -214,7 +214,7 @@ export default {
 			},
 		},
 		onTotalPreMultipliers: {
-			handler(self, { bonusStats, totalPreMultipliersStats, championPassiveStats, itemPassivesStats, itemTotalStats }, { calculatedVariables }) {
+			handler(self, { bonusStats, totalPreMultipliersStats, championPassiveStats, itemPassivesStats, itemTotalStats }, { variables, pipeline }) {
 				const { passiveVariantActive } = self.internalData.value;
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
@@ -247,25 +247,24 @@ export default {
 				if (asToAP) {
 					if (typeof asToAP.value === 'number') {
 						const value = asToAP.value * bonusASPercent;
-						calculatedVariables.apMultipliersBase += value;
+						pipeline.apMultipliersBase += value;
 						championPassiveStats.abilityPower = value;
 						bonusStats.abilityPower += value;
 						totalPreMultipliersStats.abilityPower += value;
 
-						if (calculatedVariables.rabadonApMultiplier) {
-							const rabadonAP = calculatedVariables.rabadonApMultiplier * value;
+						if (pipeline.rabadonApMultiplier) {
+							const rabadonAP = pipeline.rabadonApMultiplier * value;
 							itemPassivesStats.abilityPower += rabadonAP;
 							itemTotalStats.abilityPower += rabadonAP;
 							totalPreMultipliersStats.abilityPower += rabadonAP;
-							calculatedVariables.rabadonMagicalOpus! += rabadonAP;
+							variables.rabadonMagicalOpus! += rabadonAP;
 						}
 
-						if (calculatedVariables.blackfireTorchBBlazeMultiplier) {
-							const rabadonAP = calculatedVariables.blackfireTorchBBlazeMultiplier * value;
+						if (pipeline.blackfireTorchBBlazeMultiplier) {
+							const rabadonAP = pipeline.blackfireTorchBBlazeMultiplier * value;
 							itemPassivesStats.abilityPower += rabadonAP;
 							itemTotalStats.abilityPower += rabadonAP;
 							totalPreMultipliersStats.abilityPower += rabadonAP;
-							calculatedVariables.blackfireTorchBBlazeAP! += rabadonAP;
 						}
 					} else {
 						console.warn('[CHAMPION_SPECIFICS varus] failed to calculate passive bonus ap', asToAP);

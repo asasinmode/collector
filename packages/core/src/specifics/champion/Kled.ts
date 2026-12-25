@@ -73,10 +73,10 @@ export default {
 	},
 	calculateHooks: {
 		postInit: {
-			handler(self, { baseStats, championPassiveStats }, { calculatedVariables }) {
-				calculatedVariables.kledIsDismounted = self.internalData.value.skaarlCurrentHP === 0;
+			handler(self, { baseStats, championPassiveStats }, { variables }) {
+				variables.kledIsDismounted = self.internalData.value.skaarlCurrentHP === 0;
 
-				if (!calculatedVariables.kledIsDismounted) {
+				if (!variables.kledIsDismounted) {
 					return;
 				}
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
@@ -104,7 +104,7 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { totalStats, bonusStats, championPassiveStats, totalPreMultipliersStats, dragonStatMultipliers, dragonStats, totalMultipliersStats }, { calculatedVariables }) {
+			handler(self, { totalStats, bonusStats, championPassiveStats, totalPreMultipliersStats, dragonStatMultipliers, dragonStats, totalMultipliersStats }, { variables, pipeline }) {
 				const passiveParams: IGameVariableValueParameters['championAbility'] = {
 					abilityKey: 'passive',
 					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
@@ -121,11 +121,11 @@ export default {
 					return;
 				}
 
-				calculatedVariables.kledSkaarlHP = skaarlBaseHP.value;
+				variables.kledSkaarlHP = skaarlBaseHP.value;
 				totalStats.hp += skaarlBaseHP.value;
 				totalPreMultipliersStats.hp += skaarlBaseHP.value;
 
-				if (!calculatedVariables.kledIsDismounted) {
+				if (!variables.kledIsDismounted) {
 					return;
 				}
 
@@ -152,13 +152,13 @@ export default {
 				championPassiveStats.armor = resists;
 				championPassiveStats.magicResist = resists;
 
-				if (calculatedVariables.jakShoBonusResistMultiplier) {
-					const value = resists * calculatedVariables.jakShoBonusResistMultiplier;
+				if (pipeline.jakShoBonusResistMultiplier) {
+					const value = resists * pipeline.jakShoBonusResistMultiplier;
 					resists += value;
 					totalMultipliersStats.armor += value;
 					totalMultipliersStats.magicResist += value;
-					calculatedVariables.jakShoArmor! += value;
-					calculatedVariables.jakShoMagicResist! += value;
+					variables.jakShoArmor! += value;
+					variables.jakShoMagicResist! += value;
 				}
 
 				if (dragonStatMultipliers.armor) {
