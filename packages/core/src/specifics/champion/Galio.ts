@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Galio', typeof IGalio, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['ChargeRatePerHit'],
 		}),

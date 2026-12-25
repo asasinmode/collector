@@ -20,9 +20,7 @@ export default {
 				const baseDamage = readAbilityVar(self, 'q', 'PassiveMaxDamage');
 				const percentHPDmg = readAbilityVar(self, 'q', 'PassiveMaxChargePercentHealth');
 				return {
-					TotalFullChargeDamage: {
-						value: baseDamage !== undefined && percentHPDmg !== undefined ? baseDamage + (target?.stats.value.total.hp ?? 0) * percentHPDmg : Number.NaN,
-					},
+					TotalFullChargeDamage: baseDamage !== undefined && percentHPDmg !== undefined ? baseDamage + (target?.stats.value.total.hp ?? 0) * percentHPDmg : Number.NaN,
 				};
 			},
 			meta: {
@@ -30,12 +28,8 @@ export default {
 					isCustom: true,
 					type: VariableType.magic,
 				},
-				MinDamage: {
-					type: VariableType.magic,
-				},
-				PassiveMaxDamage: {
-					type: VariableType.magic,
-				},
+				MinDamage: VariableType.magic,
+				PassiveMaxDamage: VariableType.magic,
 			},
 		}),
 	},
@@ -46,15 +40,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusAD: {
-						value: self.stats.value.championPassive.attackDamage ?? 0,
-					},
+					BonusAD: self.stats.value.championPassive.attackDamage ?? 0,
 				};
 			},
 			meta: {
-				ActiveDamageThatCanCrit: {
-					type: VariableType.physical,
-				},
+				ActiveDamageThatCanCrit: VariableType.physical,
 				BonusAD: {
 					isCustom: true,
 				},
@@ -68,15 +58,9 @@ export default {
 				WallCritDamage: ['TODO'],
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.physical,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 				WallDamage: {
 					type: VariableType.physical,
 					modifyMeta: {
@@ -97,9 +81,7 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Zeri', typeof IZeri, 'e'>()({
 			meta: {
-				BonusDamageTotal: {
-					type: VariableType.magic,
-				},
+				BonusDamageTotal: VariableType.magic,
 			},
 			uninteresting: ['BuffDuration', 'CDReductionPerHit', 'CritCDReductionPerHit', 'CritScalingMod'],
 		}),
@@ -107,12 +89,8 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Zeri', typeof IZeri, 'r'>()({
 			meta: {
-				TotalActiveDamage: {
-					type: VariableType.magic,
-				},
-				ChainPhysicalDamage: {
-					type: VariableType.physical,
-				},
+				TotalActiveDamage: VariableType.magic,
+				ChainPhysicalDamage: VariableType.physical,
 			},
 			uninteresting: ['BaseASPercent', 'BaseBonusMS', 'RDuration', 'MaxHyperchargeDuration', 'MSPercent'],
 		}),

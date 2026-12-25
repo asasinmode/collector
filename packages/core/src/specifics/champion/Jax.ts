@@ -18,9 +18,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					AttackSpeedPercent: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					AttackSpeedPercent: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {

@@ -15,9 +15,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'{bba88b2a}': {
-						value: self.internalData.value.passiveStacks,
-					},
+					'{bba88b2a}': self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {

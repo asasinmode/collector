@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Diana', typeof IDiana, 'passive'>()({
 			meta: {
-				CleaveDamage: {
-					type: VariableType.magic,
-				},
+				CleaveDamage: VariableType.magic,
 			},
 			uninteresting: ['BuffDuration', 'MonsterMod'],
 		}),

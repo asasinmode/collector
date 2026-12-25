@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Gangplank', typeof IGangplank, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.true,
-				},
+				TotalDamage: VariableType.true,
 			},
 			uninteresting: ['DoTDuration', 'MoveSpeedDuration', 'TurretDamageMult'],
 		}),

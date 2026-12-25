@@ -22,21 +22,13 @@ export default {
 				const ok = passiveDamage !== undefined && aoeDamage !== undefined && monsterMult !== undefined;
 
 				return {
-					MonsterDamage: {
-						value: ok ? passiveDamage * monsterMult : Number.NaN,
-					},
-					MonsterAOEDamage: {
-						value: ok ? aoeDamage * monsterMult : Number.NaN,
-					},
+					MonsterDamage: ok ? passiveDamage * monsterMult : Number.NaN,
+					MonsterAOEDamage: ok ? aoeDamage * monsterMult : Number.NaN,
 				};
 			},
 			meta: {
-				PassiveDamage: {
-					type: VariableType.magic,
-				},
-				PassiveAoEDamage: {
-					type: VariableType.magic,
-				},
+				PassiveDamage: VariableType.magic,
+				PassiveAoEDamage: VariableType.magic,
 				MonsterDamage: {
 					isCustom: true,
 					type: VariableType.magic,

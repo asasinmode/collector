@@ -12,9 +12,7 @@ export default {
 			calculate(self, target) {
 				const healPercent = readAbilityVar(self, 'passive', 'PercentHealthHeal');
 				return {
-					PossessHeal: {
-						value: healPercent !== undefined ? healPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					PossessHeal: healPercent !== undefined ? healPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {

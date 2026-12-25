@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Darius', typeof IDarius, 'passive'>()({
 			meta: {
-				BleedDamagePerStack: {
-					type: VariableType.physical,
-				},
+				BleedDamagePerStack: VariableType.physical,
 			},
 			uninteresting: ['BleedDuration', 'MaxStacks', 'MonsterMod'],
 		}),

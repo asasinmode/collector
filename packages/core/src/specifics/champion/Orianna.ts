@@ -34,21 +34,13 @@ export default {
 				const baseDamage = readAbilityVar(self, 'passive', 'TotalDamage');
 				const stackDamage = readAbilityVar(self, 'passive', 'StackDamage');
 				return {
-					WithStacksDamage: {
-						value: baseDamage !== undefined && stackDamage !== undefined ? baseDamage + stackDamage * self.internalData.value.passiveStacksOnTarget : Number.NaN,
-					},
+					WithStacksDamage: baseDamage !== undefined && stackDamage !== undefined ? baseDamage + stackDamage * self.internalData.value.passiveStacksOnTarget : Number.NaN,
 				};
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				StackDamage: {
-					type: VariableType.magic,
-				},
-				StackDamageMax: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
+				StackDamage: VariableType.magic,
+				StackDamageMax: VariableType.magic,
 				WithStacksDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -60,12 +52,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Orianna', typeof IOrianna, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				ReducedDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
+				ReducedDamage: VariableType.magic,
 			},
 		}),
 	},
@@ -78,18 +66,12 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.oriannaWBonusMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.oriannaWBonusMS ?? 0,
 				};
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
+				TotalDamage: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
 				BonusMS: {
 					isCustom: true,
 					resultsIsPercentage: true,
@@ -108,12 +90,8 @@ export default {
 		}) as IExtraOnValueUpdate,
 		variables: defineChampionVariables<'Orianna', typeof IOrianna, 'e'>()({
 			meta: {
-				TotalDamageTooltip: {
-					type: VariableType.magic,
-				},
-				TotalShieldTooltip: {
-					type: VariableType.shield,
-				},
+				TotalDamageTooltip: VariableType.magic,
+				TotalShieldTooltip: VariableType.shield,
 			},
 			uninteresting: ['ShieldDuration'],
 		}),
@@ -121,9 +99,7 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Orianna', typeof IOrianna, 'r'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 		}),
 	},

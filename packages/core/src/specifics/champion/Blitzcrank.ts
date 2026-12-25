@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Blitzcrank', typeof IBlitzcrank, 'passive'>()({
 			meta: {
-				ShieldAmount: {
-					type: VariableType.shield,
-				},
+				ShieldAmount: VariableType.shield,
 			},
 			uninteresting: ['HealthThreshold', 'ShieldDuration'],
 		}),

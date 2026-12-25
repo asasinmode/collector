@@ -74,18 +74,10 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				BonusMissileDamage: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				BonusMissileDamage: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['MinionMod'],
 		}),
@@ -95,9 +87,7 @@ export default {
 		effectControls: apSnapshotControls<'Lulu'>('wSnapshotAP', EffectObjectName.luluWBuff),
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'w'>()({
 			meta: {
-				CCDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				CCDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['MSDuration', 'SlowAmount'],
 		}),
@@ -114,12 +104,8 @@ export default {
 		}) as IExtraOnValueUpdate,
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'e'>()({
 			meta: {
-				TotalShield: {
-					type: VariableType.shield,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalShield: VariableType.shield,
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['PixOnAllyDuration', 'ShieldDuration', 'PixOnEnemyDuration'],
 		}),
@@ -129,9 +115,7 @@ export default {
 		effectControls: apSnapshotControls<'Lulu'>('rSnapshotAP', EffectObjectName.luluRWildGrowth),
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'r'>()({
 			meta: {
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['KnockbackDuration', 'BuffDuration'],
 		}),

@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Annie', typeof IAnnie, 'passive'>()({
 			meta: {
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				StunDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},

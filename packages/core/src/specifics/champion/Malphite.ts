@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Malphite', typeof IMalphite, 'passive'>()({
 			meta: {
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				TotalShield: VariableType.shield,
 			},
 		}),
 	},
@@ -26,21 +24,13 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f1: {
-						value: self.stats.value.variables.malphiteWBaseArmor ?? 0,
-					},
-					f2: {
-						value: self.stats.value.variables.malphiteWWithPassiveArmor ?? 0,
-					},
+					f1: self.stats.value.variables.malphiteWBaseArmor ?? 0,
+					f2: self.stats.value.variables.malphiteWWithPassiveArmor ?? 0,
 				};
 			},
 			meta: {
-				TotalBonusDamage: {
-					type: VariableType.physical,
-				},
-				ThunderclapSplash: {
-					type: VariableType.physical,
-				},
+				TotalBonusDamage: VariableType.physical,
+				ThunderclapSplash: VariableType.physical,
 				f1: {
 					displayedName: 'BonusArmor',
 				},

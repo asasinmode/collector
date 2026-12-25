@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'RekSai', typeof RekSai, 'passive'>()({
 			meta: {
-				HealAmount: {
-					type: VariableType.heal,
-				},
+				HealAmount: VariableType.heal,
 			},
 			uninteresting: ['FuryFromAttacks', 'FuryFromAbilities', 'HealDuration', 'PauseDuration', 'FuryMinionMod'],
 		}),

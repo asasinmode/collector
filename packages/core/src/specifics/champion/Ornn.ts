@@ -41,18 +41,10 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f1: {
-						value: self.stats.value.variables.ornnPassiveStatAmp ?? 0,
-					},
-					f2: {
-						value: self.stats.value.championPassive.armor ?? 0,
-					},
-					f3: {
-						value: self.stats.value.championPassive.magicResist ?? 0,
-					},
-					f4: {
-						value: self.stats.value.championPassive.hp ?? 0,
-					},
+					f1: self.stats.value.variables.ornnPassiveStatAmp ?? 0,
+					f2: self.stats.value.championPassive.armor ?? 0,
+					f3: self.stats.value.championPassive.magicResist ?? 0,
+					f4: self.stats.value.championPassive.hp ?? 0,
 				};
 			},
 			meta: {

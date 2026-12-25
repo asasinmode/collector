@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Evelynn', typeof IEvelynn, 'passive'>()({
 			meta: {
-				HealPerSecondTOOLTIP: {
-					type: VariableType.hpRegen,
-				},
+				HealPerSecondTOOLTIP: VariableType.hpRegen,
 			},
 			uninteresting: ['DemonShadeTimer', 'StealthDropTimer'],
 		}),

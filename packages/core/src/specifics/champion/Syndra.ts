@@ -20,9 +20,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					AbilityPower: {
-						value: self.stats.value.championPassive.abilityPower ?? 0,
-					},
+					AbilityPower: self.stats.value.championPassive.abilityPower ?? 0,
 				};
 			},
 			meta: {
@@ -37,9 +35,7 @@ export default {
 		/* Q1UpgradeThreshold is from passive */
 		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'q', 'Q1UpgradeThreshold'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['SphereDuration', 'Q1UpgradeThreshold', 'Upgrade1MaxAmmo'],
 		}),
@@ -66,12 +62,8 @@ export default {
 						abilityVariant: self.champion.value!.abilities.w.variants[0]!,
 						damageSource: self,
 					}),
-					f3: {
-						value: f3,
-					},
-					EvolvedBonusTrueDamage: {
-						value: EvolvedBonusTrueDamage,
-					},
+					f3,
+					EvolvedBonusTrueDamage,
 				};
 			},
 			meta: {
@@ -80,15 +72,9 @@ export default {
 					type: VariableType.affectedByTenacity,
 					roundReplaced: 2,
 				},
-				ThrowDamage: {
-					type: VariableType.magic,
-				},
-				TotalSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				ThrowDamage: VariableType.magic,
+				TotalSlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 				EvolvedBonusTrueDamage: {
 					type: VariableType.true,
 					isCustom: true,
@@ -104,18 +90,10 @@ export default {
 		/* EUpgradeThreshold is from passive */
 		variables: defineChampionVariables<'Syndra', typeof ISyndra, 'e', 'EUpgradeThreshold'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				UpgradedSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				UpgradedSlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				StunDuration: VariableType.affectedByTenacity,
+				UpgradedSlowAmount: VariableType.affectedBySlowResist,
+				UpgradedSlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['EUpgradeThreshold'],
 		}),
@@ -129,18 +107,12 @@ export default {
 			calculate(self, target) {
 				const thresholdPercent = readAbilityVar(self, 'r', 'UpgradeExecuteThreshold');
 				return {
-					ExecutesBelowHP: {
-						value: thresholdPercent !== undefined ? thresholdPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					ExecutesBelowHP: thresholdPercent !== undefined ? thresholdPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
-				DamageCalc: {
-					type: VariableType.magic,
-				},
-				MaxDamageCalc: {
-					type: VariableType.magic,
-				},
+				DamageCalc: VariableType.magic,
+				MaxDamageCalc: VariableType.magic,
 				ExecutesBelowHP: {
 					isCustom: true,
 				},

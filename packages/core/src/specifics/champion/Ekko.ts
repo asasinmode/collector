@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Ekko', typeof IEkko, 'passive'>()({
 			meta: {
-				ThreeHitDamage: {
-					type: VariableType.magic,
-				},
+				ThreeHitDamage: VariableType.magic,
 			},
 			uninteresting: ['SpeedDuration', 'LockoutTime', 'MonsterMod'],
 		}),
@@ -22,15 +20,9 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Ekko', typeof IEkko, 'q'>()({
 			meta: {
-				InitialDamage: {
-					type: VariableType.magic,
-				},
-				RecallDamage: {
-					type: VariableType.magic,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
+				InitialDamage: VariableType.magic,
+				RecallDamage: VariableType.magic,
+				SlowPercent: VariableType.affectedBySlowResist,
 			},
 		}),
 	},
@@ -55,9 +47,7 @@ export default {
 				}
 
 				return {
-					MissingHealthDamage: {
-						value: MissingHealthDamage,
-					},
+					MissingHealthDamage,
 				};
 			},
 			meta: {
@@ -65,15 +55,9 @@ export default {
 					type: VariableType.magic,
 					isCustom: true,
 				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
+				StunDuration: VariableType.affectedByTenacity,
+				TotalShield: VariableType.shield,
 			},
 			uninteresting: ['BelowHealthThreshold', 'SlowZoneDuration', 'OnHitMinMinionDamage', 'OnHitMaxMinionDamage'],
 		}),
@@ -81,21 +65,15 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Ekko', typeof IEkko, 'e'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Ekko', typeof IEkko, 'r'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				TotalBaseHeal: {
-					type: VariableType.heal,
-				},
+				TotalDamage: VariableType.magic,
+				TotalBaseHeal: VariableType.heal,
 			},
 			uninteresting: ['PercentHealAmpPerPercentMissingHealth'],
 		}),

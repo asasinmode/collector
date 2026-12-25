@@ -29,12 +29,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Ivern', typeof IIvern, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				RootDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
@@ -81,18 +77,10 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Ivern', typeof IIvern, 'e'>()({
 			meta: {
-				TotalShield: {
-					type: VariableType.shield,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalShield: VariableType.shield,
+				TotalDamage: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['ShieldDuration'],
 		}),
@@ -108,9 +96,7 @@ export default {
 				};
 			},
 			meta: {
-				TotalShockwaveDamage: {
-					type: VariableType.magic,
-				},
+				TotalShockwaveDamage: VariableType.magic,
 				DaisyTotalBasicAttackDamage: {
 					isCustom: true,
 					type: VariableType.physical,

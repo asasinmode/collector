@@ -19,9 +19,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					AttackSpeed: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					AttackSpeed: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {
@@ -37,9 +35,7 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Ezreal', typeof IEzreal, 'q'>()({
 			meta: {
-				Damage: {
-					type: VariableType.physical,
-				},
+				Damage: VariableType.physical,
 			},
 			uninteresting: ['CDRefund'],
 		}),
@@ -47,9 +43,7 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Ezreal', typeof IEzreal, 'w'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
 			},
 			uninteresting: ['DetonationTimeout', 'ManaReturn'],
 		}),
@@ -57,21 +51,15 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Ezreal', typeof IEzreal, 'e'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Ezreal', typeof IEzreal, 'r'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				DamageMinionMonster: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
+				DamageMinionMonster: VariableType.magic,
 			},
 		}),
 	},

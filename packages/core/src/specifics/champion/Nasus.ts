@@ -1,5 +1,5 @@
 import type INasus from '@lolcalc/data/files/champion/Nasus.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
@@ -33,18 +33,12 @@ export default {
 			},
 			calculate(self) {
 				return {
-					MoveSpeedSlow: {
-						value: self.effectsOntoTargetVars.value.nasusWSlow ?? 0,
-					},
-					AttackSpeedSlow: {
-						value: self.effectsOntoTargetVars.value.nasusWCripple ?? 0,
-					},
+					MoveSpeedSlow: self.effectsOntoTargetVars.value.nasusWSlow ?? 0,
+					AttackSpeedSlow: self.effectsOntoTargetVars.value.nasusWCripple ?? 0,
 				};
 			},
 			meta: {
-				MaxSlowTooltipOnly: {
-					type: VariableType.affectedBySlowResist,
-				},
+				MaxSlowTooltipOnly: VariableType.affectedBySlowResist,
 				MoveSpeedSlow: {
 					isCustom: true,
 					resultsIsPercentage: true,
@@ -54,9 +48,7 @@ export default {
 					isCustom: true,
 					resultsIsPercentage: true,
 				},
-				Duration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Duration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['SlowBase', 'AttackSpeedSlowMult'],
 		}),

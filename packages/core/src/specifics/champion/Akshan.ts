@@ -1,5 +1,5 @@
 import type IAkshan from '@lolcalc/data/files/champion/Akshan.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
@@ -25,15 +25,9 @@ export default {
 		}) satisfies IDeriveProgressFn,
 		variables: defineChampionVariables<'Akshan', typeof IAkshan, 'passive'>()({
 			meta: {
-				SecondAutoDamage: {
-					type: VariableType.physical,
-				},
-				PassiveProcDamage: {
-					type: VariableType.magic,
-				},
-				TotalShieldAmount: {
-					type: VariableType.shield,
-				},
+				SecondAutoDamage: VariableType.physical,
+				PassiveProcDamage: VariableType.magic,
+				TotalShieldAmount: VariableType.shield,
 			},
 			uninteresting: ['HasteDuration', 'ShieldDuration', 'SecondAutoCritRatio'],
 		}),

@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Hwei', typeof IHwei, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['Duration'],
 		}),

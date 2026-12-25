@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Alistar', typeof IAlistar, 'passive'>()({
 			meta: {
-				BaseHeal: {
-					type: VariableType.heal,
-				},
-				AllyHeal: {
-					type: VariableType.heal,
-				},
+				BaseHeal: VariableType.heal,
+				AllyHeal: VariableType.heal,
 			},
 			uninteresting: ['PassiveMaxStacks'],
 		}),

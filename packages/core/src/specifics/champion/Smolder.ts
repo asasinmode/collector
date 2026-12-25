@@ -15,9 +15,7 @@ export default {
 		},
 		calculate(self) {
 			return {
-				'{32bcea5d}': {
-					value: self.internalData.value.passiveStacks,
-				},
+				'{32bcea5d}': self.internalData.value.passiveStacks,
 			};
 		},
 	}),
@@ -32,9 +30,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f1.0': {
-						value: self.internalData.value.passiveStacks,
-					},
+					'f1.0': self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -48,12 +44,8 @@ export default {
 		/* Passive_QDamageIncrease is from passive */
 		variables: defineChampionVariables<'Smolder', typeof ISmolder, 'q', 'Passive_QDamageIncrease'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				Passive_QDamageIncrease: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
+				Passive_QDamageIncrease: VariableType.physical,
 			},
 			uninteresting: ['StackTier1', 'StackTier2', 'StackTier3', 'ManaRestore', 'Tier2_BlowbackPercentageDamage', 'Tier3_DotLength', 'Tier3_ExecuteThreshold', 'LifestealMod', 'CritRatio'],
 		}),

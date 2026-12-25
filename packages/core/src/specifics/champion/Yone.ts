@@ -34,18 +34,10 @@ export default {
 				const magicSplit = getMagicDamageSplit(self);
 				const ad = self.stats.value.total.attackDamage;
 				return {
-					f2: {
-						value: self.stats.value.championPassive.critChance ?? 0,
-					},
-					f3: {
-						value: self.stats.value.championPassive.attackDamage,
-					},
-					MixedBladePhysicalDamage: {
-						value: ad * (1 - magicSplit),
-					},
-					MixedBladeMagicDamage: {
-						value: ad * magicSplit,
-					},
+					f2: self.stats.value.championPassive.critChance ?? 0,
+					f3: self.stats.value.championPassive.attackDamage,
+					MixedBladePhysicalDamage: ad * (1 - magicSplit),
+					MixedBladeMagicDamage: ad * magicSplit,
 				};
 			},
 			meta: {
@@ -99,8 +91,8 @@ export default {
 				const halfDamage = baseDamage !== undefined && maxHealthDamage !== undefined ? baseDamage * 0.5 + maxHealthDamage * 0.5 * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
-					PhysicalDamage: { value: halfDamage },
-					MagicDamage: { value: halfDamage },
+					PhysicalDamage: halfDamage,
+					MagicDamage: halfDamage,
 				};
 			},
 			meta: {
@@ -112,9 +104,7 @@ export default {
 					isCustom: true,
 					type: VariableType.magic,
 				},
-				WShield: {
-					type: VariableType.shield,
-				},
+				WShield: VariableType.shield,
 			},
 			uninteresting: ['ShieldDuration', 'FirstChampShieldMultiplier', 'SecondChampShieldMultiplier', 'MinimumDamageMinions'],
 		}),

@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Gragas', typeof IGragas, 'passive'>()({
 			meta: {
-				HealAmount: {
-					type: VariableType.heal,
-				},
+				HealAmount: VariableType.heal,
 			},
 		}),
 	},

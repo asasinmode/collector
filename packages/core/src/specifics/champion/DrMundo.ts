@@ -16,12 +16,8 @@ export default {
 				const hpRestore = cannisterPercentRestore !== undefined ? cannisterPercentRestore * self.stats.value.total.hp : 0;
 
 				return {
-					HealthRegen: {
-						value: self.stats.value.championPassive.hpRegen ?? 0,
-					},
-					CannisterHpRestore: {
-						value: hpRestore,
-					},
+					HealthRegen: self.stats.value.championPassive.hpRegen ?? 0,
+					CannisterHpRestore: hpRestore,
 				};
 			},
 			meta: {

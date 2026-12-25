@@ -17,12 +17,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Heimerdinger', typeof IHeimerdinger, 'q'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				DamageBeam: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
+				DamageBeam: VariableType.magic,
 			},
 			uninteresting: ['MaxTurrets', 'MaxKits'],
 		}),
@@ -30,18 +26,10 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Heimerdinger', typeof IHeimerdinger, 'w'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				ExtraHitDamage: {
-					type: VariableType.magic,
-				},
-				ExtraHitDamageMinions: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
+				TotalDamage: VariableType.magic,
+				ExtraHitDamage: VariableType.magic,
+				ExtraHitDamageMinions: VariableType.magic,
 			},
 			uninteresting: ['Rockets'],
 		}),
@@ -49,39 +37,21 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Heimerdinger', typeof IHeimerdinger, 'e'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Damage: VariableType.magic,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				StunDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Heimerdinger', typeof IHeimerdinger, 'r'>()({
 			meta: {
-				QUltDamage: {
-					type: VariableType.magic,
-				},
-				QUltDamageBeam: {
-					type: VariableType.magic,
-				},
-				WUltDamage: {
-					type: VariableType.magic,
-				},
-				WUltTotalDamage: {
-					type: VariableType.magic,
-				},
-				EUltDamage: {
-					type: VariableType.magic,
-				},
+				QUltDamage: VariableType.magic,
+				QUltDamageBeam: VariableType.magic,
+				WUltDamage: VariableType.magic,
+				WUltTotalDamage: VariableType.magic,
+				EUltDamage: VariableType.magic,
 			},
 		}),
 	},

@@ -1,5 +1,5 @@
 import type IGnar from '@lolcalc/data/files/champion/Gnar.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
@@ -41,24 +41,12 @@ export default {
 		additionalVariantsObjectNames: ['GnarBigQ'],
 		variables: defineChampionVariables<'Gnar', typeof IGnar, 'q'>()({
 			meta: {
-				MiniTotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				MegaTotalDamage: {
-					type: VariableType.physical,
-				},
-				MegaSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				MegaSlowDuration: {
-					type: VariableType.affectedBySlowResist,
-				},
+				MiniTotalDamage: VariableType.physical,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				MegaTotalDamage: VariableType.physical,
+				MegaSlowAmount: VariableType.affectedBySlowResist,
+				MegaSlowDuration: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['MiniCDRefund', 'MiniSubsequentMult', 'MegaCDRefund'],
 		}),

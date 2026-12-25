@@ -21,12 +21,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusADPercent: {
-						value: self.internalData.value.passiveStacks ** 2,
-					},
-					BonusAD: {
-						value: self.stats.value.championPassive.attackDamage ?? 0,
-					},
+					BonusADPercent: self.internalData.value.passiveStacks ** 2,
+					BonusAD: self.stats.value.championPassive.attackDamage ?? 0,
 				};
 			},
 			meta: {

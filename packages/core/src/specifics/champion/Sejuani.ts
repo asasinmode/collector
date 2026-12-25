@@ -20,9 +20,7 @@ export default {
 			calculate(self, target) {
 				const procDamage = readAbilityVar(self, 'passive', 'PercentHPDamage');
 				return {
-					StunnedTargetDamage: {
-						value: procDamage !== undefined ? procDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					StunnedTargetDamage: procDamage !== undefined ? procDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {

@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Kennen', typeof IKennen, 'passive'>()({
 			meta: {
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				ReducedStunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				StunDuration: VariableType.affectedByTenacity,
+				ReducedStunDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['MarkDuration', 'EnergyRestore', 'DiminishingReturnDuration'],
 		}),

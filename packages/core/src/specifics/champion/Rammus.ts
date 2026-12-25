@@ -17,9 +17,7 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Rammus', typeof IRammus, 'w'>()({
 			meta: {
-				ReturnDamageCalc: {
-					type: VariableType.magic,
-				},
+				ReturnDamageCalc: VariableType.magic,
 			},
 			uninteresting: ['BuffDuration'],
 		}),

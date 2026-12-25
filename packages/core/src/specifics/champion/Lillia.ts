@@ -12,9 +12,7 @@ export default {
 			calculate(self, target) {
 				const dotPercent = readAbilityVar(self, 'passive', 'DotPercentTooltip');
 				return {
-					DotDamage: {
-						value: dotPercent !== undefined ? dotPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					DotDamage: dotPercent !== undefined ? dotPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
@@ -22,12 +20,8 @@ export default {
 					type: VariableType.magic,
 					isCustom: true,
 				},
-				MonsterHealTT: {
-					type: VariableType.heal,
-				},
-				ChampionHealTT: {
-					type: VariableType.heal,
-				},
+				MonsterHealTT: VariableType.heal,
+				ChampionHealTT: VariableType.heal,
 			},
 			uninteresting: ['Duration', 'MonsterDamageCap', 'MultiHealMod'],
 		}),

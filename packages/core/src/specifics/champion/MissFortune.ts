@@ -8,12 +8,8 @@ export default {
 		/* LoveTapRefund is from W */
 		variables: defineChampionVariables<'MissFortune', typeof IMissFortune, 'passive', 'LoveTapRefund'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				MinionDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
+				MinionDamage: VariableType.physical,
 			},
 			uninteresting: ['LoveTapRefund'],
 		}),
@@ -21,12 +17,8 @@ export default {
 	r: {
 		variables: defineChampionVariables<'MissFortune', typeof IMissFortune, 'r'>()({
 			meta: {
-				PhysicalDamagePerWave: {
-					type: VariableType.physical,
-				},
-				TotalPhysicalDamage: {
-					type: VariableType.physical,
-				},
+				PhysicalDamagePerWave: VariableType.physical,
+				TotalPhysicalDamage: VariableType.physical,
 				CritDamagePerWave: {
 					type: VariableType.physical,
 					modifyMeta: {

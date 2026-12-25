@@ -43,12 +43,8 @@ export default {
 		maxStacks: passiveMaxStacks,
 		variables: defineChampionVariables<'Naafiri', typeof INaafiri, 'passive'>()({
 			meta: {
-				PackmateTotalDamage: {
-					type: VariableType.physical,
-				},
-				FrenzyDamageTooltipOnly: {
-					type: VariableType.physical,
-				},
+				PackmateTotalDamage: VariableType.physical,
+				FrenzyDamageTooltipOnly: VariableType.physical,
 			},
 			uninteresting: ['CooldownReduceOnAbilityHit', 'CooldownReduceOnKill', 'PackmateMonsterMod', 'PackmateTowerModifier', 'NonChampDamageModifier', 'MeleeAttackDamageModifier'],
 		}),

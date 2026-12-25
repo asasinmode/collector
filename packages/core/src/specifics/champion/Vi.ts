@@ -1,5 +1,5 @@
 import type IVi from '@lolcalc/data/files/champion/Vi.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
@@ -14,9 +14,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Vi', typeof IVi, 'passive'>()({
 			meta: {
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				TotalShield: VariableType.shield,
 			},
 			uninteresting: ['ShieldDuration', 'CDReductionOn3Hit'],
 		}),
@@ -24,12 +22,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Vi', typeof IVi, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				MaxDamageTooltip: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
+				MaxDamageTooltip: VariableType.physical,
 			},
 			uninteresting: ['SelfSlow'],
 		}),
@@ -49,12 +43,8 @@ export default {
 				const thirdHitPercent = readAbilityVar(self, 'w', 'TotalDamageTooltip');
 
 				return {
-					AdditionalPercentDamage: {
-						value: thirdHitPercent !== undefined ? thirdHitPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
-					ArmorRemoved: {
-						value: (self.internalData.value.applyWPen && target?.stats.value.effectVars.viWArmorReduced) ?? 0,
-					},
+					AdditionalPercentDamage: thirdHitPercent !== undefined ? thirdHitPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
+					ArmorRemoved: (self.internalData.value.applyWPen && target?.stats.value.effectVars.viWArmorReduced) ?? 0,
 				};
 			},
 			meta: {
@@ -72,21 +62,15 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Vi', typeof IVi, 'e'>()({
 			meta: {
-				TotalDamageTooltip: {
-					type: VariableType.physical,
-				},
+				TotalDamageTooltip: VariableType.physical,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Vi', typeof IVi, 'r'>()({
 			meta: {
-				SecondaryTargetStunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				Damage: {
-					type: VariableType.physical,
-				},
+				SecondaryTargetStunDuration: VariableType.affectedByTenacity,
+				Damage: VariableType.physical,
 			},
 			uninteresting: ['RStunDuration'],
 		}),

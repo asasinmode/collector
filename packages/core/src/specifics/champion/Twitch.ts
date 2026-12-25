@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Twitch', typeof ITwitch, 'passive'>()({
 			meta: {
-				DamagePerSecond: {
-					type: VariableType.true,
-				},
-				DamagePerSecondMax: {
-					type: VariableType.true,
-				},
+				DamagePerSecond: VariableType.true,
+				DamagePerSecondMax: VariableType.true,
 			},
 			uninteresting: ['Duration', 'MaxStacks'],
 		}),

@@ -12,9 +12,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					HPRegen: {
-						value: self.stats.value.championPassive.hpRegen ?? 0,
-					},
+					HPRegen: self.stats.value.championPassive.hpRegen ?? 0,
 				};
 			},
 			meta: {
@@ -22,9 +20,7 @@ export default {
 					isCustom: true,
 					type: VariableType.hpRegen,
 				},
-				RightPunchBonus: {
-					type: VariableType.physical,
-				},
+				RightPunchBonus: VariableType.physical,
 			},
 			uninteresting: ['MissingHealthUnit'],
 		}),
@@ -48,18 +44,10 @@ export default {
 				const TotalShield = shieldScaling !== undefined ? currentGrit * shieldScaling : Number.NaN;
 
 				return {
-					f1: {
-						value: self.stats.value.variables.settMaxGrit ?? 0,
-					},
-					TotalCenterDamage: {
-						value: TotalDamage,
-					},
-					TotalSideDamage: {
-						value: TotalDamage,
-					},
-					TotalShield: {
-						value: TotalShield,
-					},
+					f1: self.stats.value.variables.settMaxGrit ?? 0,
+					TotalCenterDamage: TotalDamage,
+					TotalSideDamage: TotalDamage,
+					TotalShield,
 				};
 			},
 			meta: {
@@ -67,9 +55,7 @@ export default {
 					displayedName: 'MaxDamage',
 					type: VariableType.true,
 				},
-				DamageCalc: {
-					type: VariableType.true,
-				},
+				DamageCalc: VariableType.true,
 				TotalCenterDamage: {
 					isCustom: true,
 					type: VariableType.true,

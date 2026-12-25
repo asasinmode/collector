@@ -30,15 +30,9 @@ export default {
 				const FourthShotDamage = Number.isNaN(FourthShotExecuteDamage) ? Number.NaN : self.stats.value.total.attackDamage * self.stats.value.total.critDamageMultiplier + FourthShotExecuteDamage;
 
 				return {
-					BonusAD: {
-						value: self.stats.value.championPassive.attackDamage,
-					},
-					FourthShotExecuteDamage: {
-						value: FourthShotExecuteDamage,
-					},
-					FourthShotDamage: {
-						value: FourthShotDamage,
-					},
+					BonusAD: self.stats.value.championPassive.attackDamage,
+					FourthShotExecuteDamage,
+					FourthShotDamage,
 				};
 			},
 			meta: {
@@ -87,18 +81,12 @@ export default {
 				}
 
 				return {
-					BonusDamagePerBounce: {
-						value: BonusDamagePerBounce,
-					},
-					MaxDamage: {
-						value: MaxDamage,
-					},
+					BonusDamagePerBounce,
+					MaxDamage,
 				};
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
 				BonusDamagePerBounce: {
 					isCustom: true,
 					type: VariableType.physical,
@@ -116,12 +104,8 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Jhin', typeof IJhin, 'w'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.physical,
+				RootDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['SpottingDuration', 'MinionMod'],
 		}),
@@ -130,12 +114,8 @@ export default {
 		cdIsAmmo: true,
 		variables: defineChampionVariables<'Jhin', typeof IJhin, 'e'>()({
 			meta: {
-				TrapSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TrapSlowAmount: VariableType.affectedBySlowResist,
+				TotalDamage: VariableType.magic,
 				AmmoRechargeRateTooltip: {
 					roundReplaced: 2,
 				},
@@ -166,21 +146,13 @@ export default {
 				}
 
 				return {
-					ShotDamage: {
-						value: ShotDamage,
-					},
-					FourthShotDamage: {
-						value: FourthShotDamage,
-					},
+					ShotDamage,
+					FourthShotDamage,
 				};
 			},
 			meta: {
-				DamageCalc: {
-					type: VariableType.physical,
-				},
-				MaxIncreaseCalc: {
-					type: VariableType.physical,
-				},
+				DamageCalc: VariableType.physical,
+				MaxIncreaseCalc: VariableType.physical,
 				ShotDamage: {
 					isCustom: true,
 					type: VariableType.physical,
@@ -194,12 +166,8 @@ export default {
 					},
 					additionalInfo: "Damage of the 4th shot based on the <u>target's</u> missing health",
 				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['FourthShotMultiplier'],
 		}),

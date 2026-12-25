@@ -1,5 +1,5 @@
 import type IKogMaw from '@lolcalc/data/files/champion/KogMaw.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
@@ -29,15 +29,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.kogMawPassiveMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.kogMawPassiveMS ?? 0,
 				};
 			},
 			meta: {
-				PassiveDamage: {
-					type: VariableType.true,
-				},
+				PassiveDamage: VariableType.true,
 				BonusMS: {
 					resultsMultiplier: 100,
 					isCustom: true,

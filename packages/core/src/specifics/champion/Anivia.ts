@@ -13,21 +13,11 @@ export default {
 		/* SlowAmount is from R */
 		variables: defineChampionVariables<'Anivia', typeof IAnivia, 'q', 'SlowAmount'>()({
 			meta: {
-				TotalPassthroughDamage: {
-					type: VariableType.magic,
-				},
-				TotalExplosionDamage: {
-					type: VariableType.magic,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
+				TotalPassthroughDamage: VariableType.magic,
+				TotalExplosionDamage: VariableType.magic,
+				SlowDuration: VariableType.affectedByTenacity,
+				StunDuration: VariableType.affectedByTenacity,
+				SlowAmount: VariableType.affectedBySlowResist,
 			},
 		}),
 	},

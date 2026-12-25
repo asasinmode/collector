@@ -38,12 +38,8 @@ export default {
 				const mitigatedDamage = baseDamage !== undefined ? applyModifyVarFns(baseDamage, self, VariableType.magic, { source: 'abilityOnHit' }) : Number.NaN;
 
 				return {
-					Healing: {
-						value: baseDamage !== undefined && healRatio !== undefined ? mitigatedDamage * healRatio : Number.NaN,
-					},
-					EmpoweredHealing: {
-						value: baseDamage !== undefined && empoweredHealRatio !== undefined ? mitigatedDamage * empoweredHealRatio : Number.NaN,
-					},
+					Healing: baseDamage !== undefined && healRatio !== undefined ? mitigatedDamage * healRatio : Number.NaN,
+					EmpoweredHealing: baseDamage !== undefined && empoweredHealRatio !== undefined ? mitigatedDamage * empoweredHealRatio : Number.NaN,
 				};
 			},
 			meta: {
@@ -80,14 +76,12 @@ export default {
 				const DamageHeal = healPercent !== undefined ? applyModifyVarFns(TotalDamage, self, VariableType.magic, { source: 'ability' }) * healPercent * 0.01 : Number.NaN;
 
 				return {
-					TotalDamage: { value: TotalDamage },
-					DamageHeal: { value: DamageHeal },
+					TotalDamage,
+					DamageHeal,
 				};
 			},
 			meta: {
-				BaseBiteDamage: {
-					type: VariableType.magic,
-				},
+				BaseBiteDamage: VariableType.magic,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -97,7 +91,6 @@ export default {
 					type: VariableType.heal,
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	w: {
@@ -106,9 +99,7 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Warwick', typeof IWarwick, 'e'>()({
 			meta: {
-				FearDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				FearDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['DRDuration'],
 		}),
@@ -125,12 +116,8 @@ export default {
 				const DamageHeal = rawDamage !== undefined ? applyModifyVarFns(rawDamage, self, VariableType.magic, { source: 'ability', ticks: rDamageTicks }) + TotalOnHitDamage : Number.NaN;
 
 				return {
-					DamageHeal: {
-						value: DamageHeal,
-					},
-					TotalOnHitDamage: {
-						value: TotalOnHitDamage,
-					},
+					DamageHeal,
+					TotalOnHitDamage,
 				};
 			},
 			meta: {

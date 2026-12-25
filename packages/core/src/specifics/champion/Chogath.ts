@@ -10,18 +10,14 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Chogath', typeof IChogath, 'passive'>()({
 			meta: {
-				ChogathCarnivoreHeal: {
-					type: VariableType.heal,
-				},
+				ChogathCarnivoreHeal: VariableType.heal,
 			},
 		}),
 	},
 	q: {
 		variables: defineChampionVariables<'Chogath', typeof IChogath, 'q'>()({
 			meta: {
-				TotalDamageTooltip: {
-					type: VariableType.magic,
-				},
+				TotalDamageTooltip: VariableType.magic,
 				Effect2Amount: {
 					type: VariableType.affectedBySlowResist,
 					displayedName: 'SlowAmount',
@@ -41,9 +37,7 @@ export default {
 					type: VariableType.affectedByTenacity,
 					displayedName: 'SilenceDuration',
 				},
-				TotalDamageTooltip: {
-					type: VariableType.magic,
-				},
+				TotalDamageTooltip: VariableType.magic,
 			},
 		}),
 	},
@@ -60,30 +54,16 @@ export default {
 				const TotalDamage = flat !== undefined && percent !== undefined ? flat + (target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0) * percent : Number.NaN;
 
 				return {
-					'{8682fc00}': {
-						value: self.internalData.value.ultStacks,
-					},
-					TotalDamage: {
-						value: TotalDamage,
-					},
+					'{8682fc00}': self.internalData.value.ultStacks,
+					TotalDamage,
 				};
 			},
 			meta: {
-				FlatDamageCalc: {
-					type: VariableType.magic,
-				},
-				SlowAmountPercentage: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				MaxHealthPercentCalc: {
-					type: VariableType.magic,
-				},
-				ModifiedMonsterCap: {
-					type: VariableType.magic,
-				},
+				FlatDamageCalc: VariableType.magic,
+				SlowAmountPercentage: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				MaxHealthPercentCalc: VariableType.magic,
+				ModifiedMonsterCap: VariableType.magic,
 				TotalDamage: {
 					type: VariableType.magic,
 					isCustom: true,
@@ -103,21 +83,13 @@ export default {
 			},
 			calculate(self) {
 				return {
-					HealthFromStacks: {
-						value: self.stats.value.championPassive.hp ?? 0,
-					},
-					Stacks: {
-						value: self.internalData.value.ultStacks,
-					},
+					HealthFromStacks: self.stats.value.championPassive.hp ?? 0,
+					Stacks: self.internalData.value.ultStacks,
 				};
 			},
 			meta: {
-				RDamage: {
-					type: VariableType.true,
-				},
-				RMonsterDamage: {
-					type: VariableType.true,
-				},
+				RDamage: VariableType.true,
+				RMonsterDamage: VariableType.true,
 				HealthFromStacks: {
 					isCustom: true,
 				},

@@ -19,12 +19,8 @@ export default {
 				const passiveBonus = getPassiveBasicAttackDamage(self);
 				const totalRaw = self.stats.value.total.attackDamage + passiveBonus;
 				return {
-					TotalAttackDamage: {
-						value: totalRaw,
-					},
-					TotalAttackCritDamage: {
-						value: totalRaw * self.stats.value.total.critDamageMultiplier,
-					},
+					TotalAttackDamage: totalRaw,
+					TotalAttackCritDamage: totalRaw * self.stats.value.total.critDamageMultiplier,
 				};
 			},
 			meta: {
@@ -34,12 +30,8 @@ export default {
 						source: 'basicAttack',
 					},
 				},
-				ShivDamage: {
-					type: VariableType.magic,
-				},
-				ShivDamageExecute: {
-					type: VariableType.magic,
-				},
+				ShivDamage: VariableType.magic,
+				ShivDamageExecute: VariableType.magic,
 				TotalAttackDamage: {
 					type: VariableType.physical,
 					isCustom: true,
@@ -58,7 +50,6 @@ export default {
 					additionalInfo: `Total physical damage of a <u>critical</u> basic attack from behind ${beforeOnHitDisclaimer}`,
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	q: {
@@ -97,10 +88,10 @@ export default {
 				}
 
 				return {
-					FrontAttackDamage: { value: FrontAttackDamage },
-					FrontCritDamage: { value: FrontCritDamage },
-					BackstabAttackDamage: { value: BackstabAttackDamage },
-					BackstabCritDamage: { value: BackstabCritDamage },
+					FrontAttackDamage,
+					FrontCritDamage,
+					BackstabAttackDamage,
+					BackstabCritDamage,
 				};
 			},
 			meta: {

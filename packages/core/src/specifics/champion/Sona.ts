@@ -20,9 +20,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'{1705b20f}': {
-						value: self.internalData.value.passiveStacks,
-					},
+					'{1705b20f}': self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -30,18 +28,10 @@ export default {
 					displayedName: 'Stacks',
 					isCustom: true,
 				},
-				PowerChordDamage: {
-					type: VariableType.magic,
-				},
-				TotalStaccatoDamage: {
-					type: VariableType.magic,
-				},
-				TotalTempoMoveSpeedSlow: {
-					type: VariableType.affectedBySlowResist,
-				},
-				TempoDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				PowerChordDamage: VariableType.magic,
+				TotalStaccatoDamage: VariableType.magic,
+				TotalTempoMoveSpeedSlow: VariableType.affectedBySlowResist,
+				TempoDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['AccelerandoAHPerStack', 'AccelerandoCap', 'AccelerandoUltCDR', 'PowerChordPassiveCountMax', 'DiminuendoDuration'],
 		}),

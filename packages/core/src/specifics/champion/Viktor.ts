@@ -28,18 +28,10 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Viktor', typeof IViktor, 'q'>()({
 			meta: {
-				TotalMissileDamage: {
-					type: VariableType.magic,
-				},
-				ShieldLevelScaling: {
-					type: VariableType.shield,
-				},
-				AttackTotalDMG: {
-					type: VariableType.magic,
-				},
-				TotalAugmentedShieldValue: {
-					type: VariableType.shield,
-				},
+				TotalMissileDamage: VariableType.magic,
+				ShieldLevelScaling: VariableType.shield,
+				AttackTotalDMG: VariableType.magic,
+				TotalAugmentedShieldValue: VariableType.shield,
 			},
 			uninteresting: ['BuffDuration', 'AugmentMoveSpeedBonus'],
 		}),
@@ -47,15 +39,9 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Viktor', typeof IViktor, 'w'>()({
 			meta: {
-				SlowPotency: {
-					type: VariableType.affectedBySlowResist,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				AugmentSlow: {
-					type: VariableType.affectedBySlowResist,
-				},
+				SlowPotency: VariableType.affectedBySlowResist,
+				StunDuration: VariableType.affectedByTenacity,
+				AugmentSlow: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['FieldDuration'],
 		}),
@@ -63,24 +49,16 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Viktor', typeof IViktor, 'e'>()({
 			meta: {
-				LaserDamage: {
-					type: VariableType.magic,
-				},
-				AftershockDamage: {
-					type: VariableType.magic,
-				},
+				LaserDamage: VariableType.magic,
+				AftershockDamage: VariableType.magic,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Viktor', typeof IViktor, 'r'>()({
 			meta: {
-				InitialBurstDamage: {
-					type: VariableType.magic,
-				},
-				SubsequentBurstDamage: {
-					type: VariableType.magic,
-				},
+				InitialBurstDamage: VariableType.magic,
+				SubsequentBurstDamage: VariableType.magic,
 			},
 			uninteresting: ['StormDuration', 'AugmentBoost', 'Tooltip_DurationExtension', 'MaxGrowths'],
 		}),

@@ -13,9 +13,7 @@ export default {
 			calculate(self) {
 				const percent = readAbilityVar(self, 'passive', 'MissingHPPercentHeal');
 				return {
-					HealOnHit: {
-						value: percent !== undefined ? percent * (self.stats.value.total.hp - Math.min(self.stats.value.total.hp, self.currentHealth.value)) : Number.NaN,
-					},
+					HealOnHit: percent !== undefined ? percent * (self.stats.value.total.hp - Math.min(self.stats.value.total.hp, self.currentHealth.value)) : Number.NaN,
 				};
 			},
 			meta: {
@@ -23,9 +21,7 @@ export default {
 					isCustom: true,
 					type: VariableType.heal,
 				},
-				TentacleDamageTotal: {
-					type: VariableType.physical,
-				},
+				TentacleDamageTotal: VariableType.physical,
 			},
 			uninteresting: ['TentacleDisabledLifetime', 'MissingHPPercentHeal'],
 		}),

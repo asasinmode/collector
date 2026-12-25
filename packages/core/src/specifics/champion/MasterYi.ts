@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'MasterYi', typeof IMasterYi, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
 			},
 			uninteresting: ['AttackCount'],
 		}),

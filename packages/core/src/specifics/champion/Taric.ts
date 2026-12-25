@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Taric', typeof ITaric, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['Duration', 'CDR'],
 		}),

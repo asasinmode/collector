@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Caitlyn', typeof ICaitlyn, 'passive'>()({
 			meta: {
-				HeadShotBonusDamage: {
-					type: VariableType.physical,
-				},
-				HeadShotMinionBonusDamage: {
-					type: VariableType.physical,
-				},
+				HeadShotBonusDamage: VariableType.physical,
+				HeadShotMinionBonusDamage: VariableType.physical,
 			},
 			uninteresting: ['AttacksPerHeadshot', 'BrushAttackTotal'],
 		}),
@@ -20,49 +16,32 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Caitlyn', typeof ICaitlyn, 'q'>()({
 			meta: {
-				InitialDamage: {
-					type: VariableType.physical,
-				},
-				SecondaryDamage: {
-					type: VariableType.physical,
-				},
+				InitialDamage: VariableType.physical,
+				SecondaryDamage: VariableType.physical,
 			},
 		}),
 	},
 	w: {
 		variables: defineChampionVariables<'Caitlyn', typeof ICaitlyn, 'w'>()({
 			meta: {
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				HeadShotBonusDamage: {
-					type: VariableType.physical,
-				},
+				RootDuration: VariableType.affectedByTenacity,
+				HeadShotBonusDamage: VariableType.physical,
 			},
-			uninteresting: [],
 		}),
 	},
 	e: {
 		variables: defineChampionVariables<'Caitlyn', typeof ICaitlyn, 'e'>()({
 			meta: {
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				NetDamage: {
-					type: VariableType.magic,
-				},
+				SlowDuration: VariableType.affectedByTenacity,
+				SlowAmount: VariableType.affectedBySlowResist,
+				NetDamage: VariableType.magic,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Caitlyn', typeof ICaitlyn, 'r'>()({
 			meta: {
-				RTotalDamage: {
-					type: VariableType.physical,
-				},
+				RTotalDamage: VariableType.physical,
 			},
 		}),
 	},

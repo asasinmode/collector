@@ -13,21 +13,16 @@ export default {
 				const baseDamage = readAbilityVar(self, 'passive', 'ADDamage');
 				const percentDamage = readAbilityVar(self, 'passive', 'PercentHPRatio');
 				return {
-					TotalDamage: {
-						value: baseDamage !== undefined && percentDamage !== undefined ? baseDamage + percentDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					TotalDamage: baseDamage !== undefined && percentDamage !== undefined ? baseDamage + percentDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
-				ADDamage: {
-					type: VariableType.physical,
-				},
+				ADDamage: VariableType.physical,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.physical,
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 } satisfies IChampionSpecific<'Urgot'>;

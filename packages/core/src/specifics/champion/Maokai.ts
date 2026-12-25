@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Maokai', typeof IMaokai, 'passive'>()({
 			meta: {
-				PassiveHealingTotal: {
-					type: VariableType.heal,
-				},
+				PassiveHealingTotal: VariableType.heal,
 			},
 			uninteresting: ['PassiveCooldownReduction', 'JungPassCooldownReduction'],
 		}),

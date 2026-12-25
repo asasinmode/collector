@@ -12,18 +12,12 @@ export default {
 			calculate(self) {
 				const baseCD = readAbilityVar(self, 'r', 'HarrierCooldown');
 				return {
-					f1: {
-						value: baseCD !== undefined ? baseCD * 0.99 ** (self.stats.value.total.critChance * 100) : Number.NaN,
-					},
+					f1: baseCD !== undefined ? baseCD * 0.99 ** (self.stats.value.total.critChance * 100) : Number.NaN,
 				};
 			},
 			meta: {
-				BonusDamage: {
-					type: VariableType.physical,
-				},
-				BonusMonsterDmg: {
-					type: VariableType.physical,
-				},
+				BonusDamage: VariableType.physical,
+				BonusMonsterDmg: VariableType.physical,
 				f1: {
 					displayedName: 'Cooldown',
 				},

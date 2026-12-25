@@ -12,9 +12,7 @@ function evolvedVariables(bit: number) {
 		},
 		calculate(self) {
 			return {
-				IsEvolved: {
-					value: self.internalData.value.rEvolvesMask & bit ? 1 : 0,
-				},
+				IsEvolved: self.internalData.value.rEvolvesMask & bit ? 1 : 0,
 			};
 		},
 	});
@@ -29,15 +27,9 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Khazix', typeof IKhazix, 'passive'>()({
 			meta: {
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				TotalDamage: VariableType.magic,
 			},
 		}),
 	},

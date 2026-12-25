@@ -34,9 +34,7 @@ export default {
 					f12: championAbilityVariableValue('PFeatherDuration', passiveParams),
 					f14: championAbilityVariableValue('PStacksPerCast', passiveParams),
 					f16: damagePercent,
-					Damage: {
-						value: Damage,
-					},
+					Damage,
 				};
 			},
 			meta: {

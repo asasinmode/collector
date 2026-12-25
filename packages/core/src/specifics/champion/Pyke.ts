@@ -12,9 +12,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f1: {
-						value: self.stats.value.championPassive.attackDamage,
-					},
+					f1: self.stats.value.championPassive.attackDamage,
 				};
 			},
 			meta: {
@@ -31,9 +29,7 @@ export default {
 				f10: [],
 			},
 			meta: {
-				ReducedDamageFinal: {
-					type: VariableType.physical,
-				},
+				ReducedDamageFinal: VariableType.physical,
 			},
 			uninteresting: ['f9', 'f10', 'RRecastDuration', 'ReducedDamage'],
 		}),

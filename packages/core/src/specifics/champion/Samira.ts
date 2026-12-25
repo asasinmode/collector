@@ -35,21 +35,13 @@ export default {
 						: Number.NaN;
 
 				return {
-					TotalMS: {
-						value: self.stats.value.variables.samiraPassiveBonusMS ?? 0,
-					},
-					EmpoweredMeleeDamage: {
-						value: EmpoweredMeleeDamage,
-					},
+					TotalMS: self.stats.value.variables.samiraPassiveBonusMS ?? 0,
+					EmpoweredMeleeDamage,
 				};
 			},
 			meta: {
-				BonusMeleeDamage: {
-					type: VariableType.magic,
-				},
-				EmpoweredMeleeDamageTooltip: {
-					type: VariableType.magic,
-				},
+				BonusMeleeDamage: VariableType.magic,
+				EmpoweredMeleeDamageTooltip: VariableType.magic,
 				TotalMS: {
 					isCustom: true,
 					resultsIsPercentage: true,

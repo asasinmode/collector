@@ -17,12 +17,8 @@ export default {
 				const MonsterDamage = monsterMod !== undefined ? Damage * monsterMod : Number.NaN;
 
 				return {
-					Damage: {
-						value: Damage,
-					},
-					MonsterDamage: {
-						value: MonsterDamage,
-					},
+					Damage,
+					MonsterDamage,
 				};
 			},
 			meta: {

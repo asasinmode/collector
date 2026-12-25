@@ -7,15 +7,9 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Leblanc', typeof ILeblanc, 'q'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				MarkDamage: {
-					type: VariableType.magic,
-				},
-				BonusMinionDamage: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
+				MarkDamage: VariableType.magic,
+				BonusMinionDamage: VariableType.magic,
 			},
 			uninteresting: ['MarkDuration', 'ManaRefund', 'CooldownRefund'],
 		}),

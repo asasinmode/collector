@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Yuumi', typeof IYuumi, 'passive'>()({
 			meta: {
-				HealAmount: {
-					type: VariableType.heal,
-				},
+				HealAmount: VariableType.heal,
 			},
 			uninteresting: ['HealDelayTime'],
 		}),

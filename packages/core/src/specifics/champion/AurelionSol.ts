@@ -48,24 +48,12 @@ export default {
 				}
 
 				return {
-					'{c9372c6b}': {
-						value: passiveStacks,
-					},
-					QDamage: {
-						value: QDamage,
-					},
-					f1: {
-						value: passiveStacks,
-					},
-					'f2.1': {
-						value: WDistanceIncrease,
-					},
-					'f3.1': {
-						value: EAreaIncrease,
-					},
-					'f4.1': {
-						value: EAreaIncrease,
-					},
+					'{c9372c6b}': passiveStacks,
+					QDamage,
+					f1: passiveStacks,
+					'f2.1': WDistanceIncrease,
+					'f3.1': EAreaIncrease,
+					'f4.1': EAreaIncrease,
 				};
 			},
 			meta: {
@@ -91,7 +79,6 @@ export default {
 					additionalInfo: "This value is wrong. While it is the one the game data and the wiki, as of patch 26.19, point to, the game shows a different one. Can't figure it out at the moment.",
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	r: {

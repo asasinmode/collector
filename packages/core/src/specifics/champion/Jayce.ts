@@ -33,12 +33,8 @@ export default {
 					type: VariableType.physical,
 					displayedName: 'LeapDamage',
 				},
-				Slow: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Slow: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 				'JayceShockBlast:Damage': {
 					type: VariableType.physical,
 					displayedName: 'ShockDamage',
@@ -54,12 +50,8 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Jayce', typeof IJayce, 'w'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				ActualDamage: {
-					type: VariableType.physical,
-				},
+				Damage: VariableType.magic,
+				ActualDamage: VariableType.physical,
 			},
 			uninteresting: ['Duration', 'NumAttacks'],
 		}),
@@ -77,16 +69,12 @@ export default {
 				const TotalDamage = baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
-					TotalDamage: { value: TotalDamage },
-					BonusMS: {
-						value: self.stats.value.variables.jayceEBonusMS ?? 0,
-					},
+					TotalDamage,
+					BonusMS: self.stats.value.variables.jayceEBonusMS ?? 0,
 				};
 			},
 			meta: {
-				FlatDamage: {
-					type: VariableType.magic,
-				},
+				FlatDamage: VariableType.magic,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -111,21 +99,13 @@ export default {
 			},
 			calculate(self, target) {
 				return {
-					BonusResists: {
-						value: self.stats.value.championPassive.armor ?? 0,
-					},
-					ShreddedMR: {
-						value: (self.internalData.value.applyRShred && target?.stats.value.effectVars.jayceRShreddedMR) ?? 0,
-					},
-					ShreddedArmor: {
-						value: (self.internalData.value.applyRShred && target?.stats.value.effectVars.jayceRShreddedArmor) ?? 0,
-					},
+					BonusResists: self.stats.value.championPassive.armor ?? 0,
+					ShreddedMR: (self.internalData.value.applyRShred && target?.stats.value.effectVars.jayceRShreddedMR) ?? 0,
+					ShreddedArmor: (self.internalData.value.applyRShred && target?.stats.value.effectVars.jayceRShreddedArmor) ?? 0,
 				};
 			},
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
 				BonusResists: {
 					isCustom: true,
 					additionalInfo: "This is the actual resists value that Jayce's R grants. The displayed <var>Resists</var> ignores some AD when actually calculating the value",
@@ -137,7 +117,6 @@ export default {
 					isCustom: true,
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	calculateHooks: {

@@ -18,15 +18,11 @@ export default {
 				const flatDamage = readAbilityVar(self, 'passive', 'TotalBaseDamage');
 				const percentDamage = readAbilityVar(self, 'passive', 'OverheatPercBonusDamage');
 				return {
-					OverheatedAADamage: {
-						value: flatDamage !== undefined && percentDamage !== undefined ? flatDamage + percentDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					OverheatedAADamage: flatDamage !== undefined && percentDamage !== undefined ? flatDamage + percentDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
-				TotalBaseDamage: {
-					type: VariableType.magic,
-				},
+				TotalBaseDamage: VariableType.magic,
 				OverheatedAADamage: {
 					type: VariableType.magic,
 					isCustom: true,

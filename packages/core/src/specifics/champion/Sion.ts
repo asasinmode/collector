@@ -41,9 +41,7 @@ export default {
 			calculate(self, target) {
 				const damagePercent = readAbilityVar(self, 'passive', 'PercentMaxHP');
 				return {
-					MaxHPDamage: {
-						value: damagePercent !== undefined ? damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					MaxHPDamage: damagePercent !== undefined ? damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
@@ -71,21 +69,15 @@ export default {
 				const TotalDamageWithPercent = baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
-					f1: {
-						value: self.internalData.value.wStacks,
-					},
-					TotalDamageWithPercent: {
-						value: TotalDamageWithPercent,
-					},
+					f1: self.internalData.value.wStacks,
+					TotalDamageWithPercent,
 				};
 			},
 			meta: {
 				f1: {
 					displayedName: 'Stacks',
 				},
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				TotalShield: VariableType.shield,
 				TotalDamage: {
 					type: VariableType.magic,
 					displayedName: 'BaseDamage',

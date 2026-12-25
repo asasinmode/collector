@@ -19,12 +19,8 @@ export default {
 				const Heal = healPercent !== undefined && maxHeal !== undefined ? Math.min(maxHeal, healPercent * CutsDamage) : Number.NaN;
 
 				return {
-					'1000CutsDamage': {
-						value: CutsDamage,
-					},
-					Heal: {
-						value: Heal,
-					},
+					'1000CutsDamage': CutsDamage,
+					Heal,
 				};
 			},
 			meta: {
@@ -36,9 +32,7 @@ export default {
 					isCustom: true,
 					type: VariableType.heal,
 				},
-				MonsterDamageCap: {
-					type: VariableType.magic,
-				},
+				MonsterDamageCap: VariableType.magic,
 			},
 			uninteresting: ['ExecuteThreshold', 'HealingPercent'],
 		}),

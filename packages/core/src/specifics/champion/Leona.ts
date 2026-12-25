@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Leona', typeof ILeona, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['MarkDuration'],
 		}),

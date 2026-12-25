@@ -22,9 +22,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.championPassive.moveSpeed,
-					},
+					BonusMS: self.stats.value.championPassive.moveSpeed,
 				};
 			},
 			meta: {

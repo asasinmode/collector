@@ -33,27 +33,13 @@ export default {
 				const SiphonCurrentHealthDamage = siphonHpPercent !== undefined ? (siphonHpPercent / 100) * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
-					'{e88568f8}': {
-						value: self.internalData.value.passiveStacks,
-					},
-					SiphonCurrentHealthDamage: {
-						value: SiphonCurrentHealthDamage,
-					},
-					MoveSpeedFromTarget: {
-						value: self.stats.value.championPassive.moveSpeed ?? 0,
-					},
-					SoulsAD: {
-						value: self.stats.value.championPassive.attackDamage ?? 0,
-					},
-					SoulsRange: {
-						value: self.stats.value.championPassive.attackRange ?? 0,
-					},
-					SoulsLifesteal: {
-						value: self.stats.value.championPassive.lifeSteal ?? 0,
-					},
-					BonusOnHitDamageOnCrit: {
-						value: getPassiveBonusOnHitDamage(self),
-					},
+					'{e88568f8}': self.internalData.value.passiveStacks,
+					SiphonCurrentHealthDamage,
+					MoveSpeedFromTarget: self.stats.value.championPassive.moveSpeed ?? 0,
+					SoulsAD: self.stats.value.championPassive.attackDamage ?? 0,
+					SoulsRange: self.stats.value.championPassive.attackRange ?? 0,
+					SoulsLifesteal: self.stats.value.championPassive.lifeSteal ?? 0,
+					BonusOnHitDamageOnCrit: getPassiveBonusOnHitDamage(self),
 				};
 			},
 			meta: {

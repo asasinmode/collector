@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Katarina', typeof IKatarina, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['ResetWindow', 'ResetCDR'],
 		}),

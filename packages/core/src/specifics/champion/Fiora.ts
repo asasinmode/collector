@@ -1,5 +1,5 @@
 import type IFiora from '@lolcalc/data/files/champion/Fiora.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
@@ -35,12 +35,8 @@ export default {
 				const vitalDamagePercent = readAbilityVar(self, 'passive', 'PassiveDamageTotal');
 
 				return {
-					VitalDamage: {
-						value: vitalDamagePercent !== undefined ? vitalDamagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
-					BonusMS: {
-						value: self.stats.value.variables.fioraPassiveBonusMS,
-					},
+					VitalDamage: vitalDamagePercent !== undefined ? vitalDamagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
+					BonusMS: self.stats.value.variables.fioraPassiveBonusMS,
 				};
 			},
 			meta: {
@@ -51,9 +47,7 @@ export default {
 				PercentMS: {
 					displayedName: 'MaxBonusMS',
 				},
-				PassiveHealAmount: {
-					type: VariableType.heal,
-				},
+				PassiveHealAmount: VariableType.heal,
 				BonusMS: {
 					isCustom: true,
 					resultsIsPercentage: true,
@@ -65,9 +59,7 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
 			},
 			uninteresting: ['CDRefundPercent'],
 		}),
@@ -79,15 +71,9 @@ export default {
 		},
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'w'>()({
 			meta: {
-				StabDamage: {
-					type: VariableType.magic,
-				},
-				MSSlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				CCDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				StabDamage: VariableType.magic,
+				MSSlowPercent: VariableType.affectedBySlowResist,
+				CCDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['ParryDuration', 'AttackSlowPercent'],
 		}),
@@ -100,18 +86,12 @@ export default {
 			calculate(self) {
 				const secondAttackMult = readAbilityVar(self, 'e', 'AttackTwoPercentTAD');
 				return {
-					SecondAttackDamage: {
-						value: secondAttackMult !== undefined ? self.stats.value.total.attackDamage * secondAttackMult : Number.NaN,
-					},
+					SecondAttackDamage: secondAttackMult !== undefined ? self.stats.value.total.attackDamage * secondAttackMult : Number.NaN,
 				};
 			},
 			meta: {
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 				SecondAttackDamage: {
 					type: VariableType.physical,
 					isCustom: true,
@@ -127,9 +107,7 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r'>()({
 			meta: {
-				HealPerSecondCalc: {
-					type: VariableType.heal,
-				},
+				HealPerSecondCalc: VariableType.heal,
 			},
 			uninteresting: ['MarkDuration', 'HealDuration'],
 		}),

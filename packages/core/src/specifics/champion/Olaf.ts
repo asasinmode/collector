@@ -12,12 +12,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					Lifesteal: {
-						value: self.stats.value.championPassive.lifeSteal ?? 0,
-					},
-					AttackSpeed: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					Lifesteal: self.stats.value.championPassive.lifeSteal ?? 0,
+					AttackSpeed: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {

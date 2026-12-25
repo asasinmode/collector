@@ -1,5 +1,5 @@
 import type IRell from '@lolcalc/data/files/champion/Rell.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
@@ -49,21 +49,13 @@ export default {
 			},
 			calculate(self, target) {
 				return {
-					ResistsStealPercent: {
-						value: self.effectsOntoTargetVars.value.rellPResistsStealPercent ?? 0,
-					},
-					StolenArmor: {
-						value: (self.internalData.value.passiveStacksOnTarget && target?.stats.value.effectVars.rellPArmorStolen) ?? 0,
-					},
-					StolenMagicResist: {
-						value: (self.internalData.value.passiveStacksOnTarget && target?.stats.value.effectVars.rellPMRStolen) ?? 0,
-					},
+					ResistsStealPercent: self.effectsOntoTargetVars.value.rellPResistsStealPercent ?? 0,
+					StolenArmor: (self.internalData.value.passiveStacksOnTarget && target?.stats.value.effectVars.rellPArmorStolen) ?? 0,
+					StolenMagicResist: (self.internalData.value.passiveStacksOnTarget && target?.stats.value.effectVars.rellPMRStolen) ?? 0,
 				};
 			},
 			meta: {
-				OnHitDamage: {
-					type: VariableType.magic,
-				},
+				OnHitDamage: VariableType.magic,
 				ResistsStealPercent: {
 					isCustom: true,
 					resultsIsPercentage: true,

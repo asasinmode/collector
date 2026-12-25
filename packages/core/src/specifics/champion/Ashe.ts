@@ -28,18 +28,10 @@ export default {
 		calculateSlow: calculatePassiveSlow,
 		variables: defineChampionVariables<'Ashe', typeof IAshe, 'passive'>()({
 			meta: {
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				EmpoweredSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				DamageBonus: {
-					type: VariableType.physical,
-				},
+				SlowDuration: VariableType.affectedByTenacity,
+				SlowAmount: VariableType.affectedBySlowResist,
+				EmpoweredSlowAmount: VariableType.affectedBySlowResist,
+				DamageBonus: VariableType.physical,
 			},
 		}),
 	},

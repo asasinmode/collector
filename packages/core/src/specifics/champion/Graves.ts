@@ -14,12 +14,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Graves', typeof IGraves, 'passive'>()({
 			meta: {
-				SingleBulletDamage: {
-					type: VariableType.physical,
-				},
-				MultiBulletDamage: {
-					type: VariableType.physical,
-				},
+				SingleBulletDamage: VariableType.physical,
+				MultiBulletDamage: VariableType.physical,
 				CritDamageMult: {
 					/* game doesn't show anything there */
 					calculatesFrom({ abilityVariant, damageSource }) {
@@ -51,12 +47,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusArmor: {
-						value: self.stats.value.championPassive.armor ?? 0,
-					},
-					BonusMR: {
-						value: self.stats.value.championPassive.magicResist ?? 0,
-					},
+					BonusArmor: self.stats.value.championPassive.armor ?? 0,
+					BonusMR: self.stats.value.championPassive.magicResist ?? 0,
 				};
 			},
 			meta: {

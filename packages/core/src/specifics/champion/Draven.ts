@@ -29,9 +29,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					Stacks: {
-						value: self.internalData.value.passiveStacks,
-					},
+					Stacks: self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -45,9 +43,7 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Draven', typeof IDraven, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
 			},
 			uninteresting: ['DurationTOOLTIP'],
 		}),
@@ -60,9 +56,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.dravenWBonusMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.dravenWBonusMS ?? 0,
 				};
 			},
 			meta: {
@@ -77,15 +71,9 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Draven', typeof IDraven, 'e'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.physical,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
@@ -99,13 +87,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'{577427b5}': { value: self.internalData.value.passiveStacks },
+					'{577427b5}': self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
-				RCalculatedDamage: {
-					type: VariableType.physical,
-				},
+				RCalculatedDamage: VariableType.physical,
 			},
 			uninteresting: ['f1', 'RDamageReductionPerHit', 'RMinDamagePercent', 'RPassiveStacksCoefficient'],
 		}),

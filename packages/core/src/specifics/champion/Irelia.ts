@@ -24,15 +24,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					AttackSpeedPercent: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					AttackSpeedPercent: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {
-				OnHitBonus: {
-					type: VariableType.magic,
-				},
+				OnHitBonus: VariableType.magic,
 				AttackSpeedPercent: {
 					isCustom: true,
 					resultsIsPercentage: true,

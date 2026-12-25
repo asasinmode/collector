@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Qiyana', typeof IQiyana, 'passive'>()({
 			meta: {
-				FinalDamage: {
-					type: VariableType.physical,
-				},
+				FinalDamage: VariableType.physical,
 			},
 		}),
 	},

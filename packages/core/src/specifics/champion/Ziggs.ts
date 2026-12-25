@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Ziggs', typeof IZiggs, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				StructureDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
+				StructureDamage: VariableType.magic,
 			},
 			uninteresting: ['Cooldown'],
 		}),

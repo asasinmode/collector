@@ -19,18 +19,14 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusRange: {
-						value: self.stats.value.championPassive.attackRange ?? 0,
-					},
+					BonusRange: self.stats.value.championPassive.attackRange ?? 0,
 				};
 			},
 			meta: {
 				BonusRange: {
 					isCustom: true,
 				},
-				AutoDamage: {
-					type: VariableType.magic,
-				},
+				AutoDamage: VariableType.magic,
 			},
 			uninteresting: ['BonusAARange', 'NoteDuration', 'MaxNotes', 'AllyNoteDamagePercent'],
 		}),

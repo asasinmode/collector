@@ -1,6 +1,6 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import type IAphelios from '@lolcalc/data/files/champion/Aphelios.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import type { UnwrapRef } from 'vue';
 import { watch } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
@@ -119,20 +119,14 @@ export default {
 				const f4 = weaponStringtableIndex(fourthWeaponIndex);
 
 				return {
-					AttackDamage: {
-						value: self.stats.value.championPassive.attackDamage,
-					},
-					AttackSpeed: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent,
-					},
-					ArPenBonus: {
-						value: self.stats.value.championPassive.lethality,
-					},
-					f1: { value: f1 },
-					f2: { value: f2 },
-					f3: { value: f3 },
-					f4: { value: f4 },
-					f5: { value: f5 },
+					AttackDamage: self.stats.value.championPassive.attackDamage,
+					AttackSpeed: self.stats.value.championPassive.bonusAttackSpeedPercent,
+					ArPenBonus: self.stats.value.championPassive.lethality,
+					f1,
+					f2,
+					f3,
+					f4,
+					f5,
 				};
 			},
 			meta: {
@@ -165,12 +159,10 @@ export default {
 				const f5: number = q === WEAPON_NAME_TO_VARIANT_INDEX.gravitum ? 0 : offhandWeaponIndex;
 
 				return {
-					f1: { value: mainWeaponIndex },
-					f3: { value: mainWeaponIndex },
-					f5: { value: f5 },
-					f7: {
-						value: `${mainWeaponIndex}${offhandWeaponIndex}`,
-					},
+					f1: mainWeaponIndex,
+					f3: mainWeaponIndex,
+					f5,
+					f7: `${mainWeaponIndex}${offhandWeaponIndex}`,
 				};
 			},
 		}),
@@ -208,10 +200,10 @@ export default {
 
 							return {
 								/* 1 - main, 2 - offhand, 3 - next. The numbers are for stringtable. The ability indexes of q/w/e are used in Aphelios' abilities component */
-								f1: { value: i === e ? 3 : i === w ? 2 : 1 },
+								f1: i === e ? 3 : i === w ? 2 : 1,
 								/* when it's main hand weapon, a more detailed description is displayed and the stringtable key is under `1`. If offhand/next, less details - 2 */
-								f2: { value: q === i ? 1 : 2 },
-								f3: { value: stringtableIndex },
+								f2: q === i ? 1 : 2,
+								f3: stringtableIndex,
 							};
 						},
 					}),
@@ -229,7 +221,7 @@ export default {
 				const qVariantIndex = weaponStringtableIndex(qVariant);
 
 				return {
-					f1: { value: qVariantIndex },
+					f1: qVariantIndex,
 				};
 			},
 		}),

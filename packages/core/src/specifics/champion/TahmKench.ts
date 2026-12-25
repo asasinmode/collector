@@ -22,15 +22,11 @@ export default {
 				}
 
 				return {
-					DamageAPRatio: {
-						value: DamageAPRatio,
-					},
+					DamageAPRatio,
 				};
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 				DamageAPRatio: {
 					isCustom: true,
 					resultsIsPercentage: true,

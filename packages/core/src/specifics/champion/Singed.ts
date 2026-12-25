@@ -20,9 +20,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.singedPassiveBonusMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.singedPassiveBonusMS ?? 0,
 				};
 			},
 			meta: {
@@ -38,12 +36,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Singed', typeof ISinged, 'q'>()({
 			meta: {
-				DamagePerSecond: {
-					type: VariableType.magic,
-				},
-				ApproximateTotalDamageTooltip: {
-					type: VariableType.magic,
-				},
+				DamagePerSecond: VariableType.magic,
+				ApproximateTotalDamageTooltip: VariableType.magic,
 			},
 			uninteresting: ['CloudDuration', 'PoisonDuration'],
 		}),
@@ -54,9 +48,7 @@ export default {
 		},
 		variables: defineChampionVariables<'Singed', typeof ISinged, 'w'>()({
 			meta: {
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['WDuration'],
 		}),
@@ -70,18 +62,12 @@ export default {
 				const baseDamage = readAbilityVar(self, 'e', 'BaseDamage');
 				const damagePercent = readAbilityVar(self, 'e', 'MaxHPDamage');
 				return {
-					TotalDamage: {
-						value: baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					TotalDamage: baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
-				BaseDamage: {
-					type: VariableType.magic,
-				},
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				BaseDamage: VariableType.magic,
+				RootDuration: VariableType.affectedByTenacity,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,

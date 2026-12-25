@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Azir', typeof IAzir, 'passive'>()({
 			meta: {
-				TowerDamage: {
-					type: VariableType.magic,
-				},
+				TowerDamage: VariableType.magic,
 			},
 			uninteresting: ['TowerDisintegrationTime'],
 		}),

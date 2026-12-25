@@ -7,15 +7,9 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Braum', typeof IBraum, 'passive'>()({
 			meta: {
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				OnHitDamage: {
-					type: VariableType.magic,
-				},
+				StunDuration: VariableType.affectedByTenacity,
+				TotalDamage: VariableType.magic,
+				OnHitDamage: VariableType.magic,
 			},
 			uninteresting: ['StackDuration', 'StackCap'],
 		}),

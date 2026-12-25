@@ -15,9 +15,7 @@ export default {
 		},
 		calculate(self) {
 			return {
-				'{0dc6979e}': {
-					value: self.internalData.value.passiveStacks,
-				},
+				'{0dc6979e}': self.internalData.value.passiveStacks,
 			};
 		},
 	}),
@@ -30,12 +28,8 @@ export default {
 			calculate(self) {
 				const stackHealPercent = readAbilityVar(self, 'passive', 'PassiveHealPercent');
 				return {
-					StackCollectionHeal: {
-						value: stackHealPercent !== undefined ? stackHealPercent * self.stats.value.total.hp : Number.NaN,
-					},
-					f1: {
-						value: self.internalData.value.passiveStacks,
-					},
+					StackCollectionHeal: stackHealPercent !== undefined ? stackHealPercent * self.stats.value.total.hp : Number.NaN,
+					f1: self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -47,7 +41,6 @@ export default {
 					type: VariableType.heal,
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	calculateHooks: {

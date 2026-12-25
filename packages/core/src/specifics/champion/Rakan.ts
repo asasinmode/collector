@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Rakan', typeof IRakan, 'passive'>()({
 			meta: {
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				TotalShield: VariableType.shield,
 			},
 			uninteresting: ['HitCooldown'],
 		}),

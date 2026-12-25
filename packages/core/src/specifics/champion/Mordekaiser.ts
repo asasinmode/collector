@@ -18,18 +18,12 @@ export default {
 				const auraPercent = readAbilityVar(self, 'passive', 'PercentHealthForAura');
 				const baseDamage = readAbilityVar(self, 'passive', 'AuraDamagePerStack');
 				return {
-					AuraTotalDamage: {
-						value: auraPercent !== undefined && baseDamage !== undefined ? baseDamage + auraPercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					AuraTotalDamage: auraPercent !== undefined && baseDamage !== undefined ? baseDamage + auraPercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
-				BonusAPAuto: {
-					type: VariableType.magic,
-				},
-				AuraDamagePerStack: {
-					type: VariableType.magic,
-				},
+				BonusAPAuto: VariableType.magic,
+				AuraDamagePerStack: VariableType.magic,
 				AuraTotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,

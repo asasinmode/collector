@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Lux', typeof ILux, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['DebuffDuration'],
 		}),

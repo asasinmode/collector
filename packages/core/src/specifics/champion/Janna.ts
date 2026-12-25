@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Janna', typeof IJanna, 'passive'>()({
 			meta: {
-				BonusDamage: {
-					type: VariableType.magic,
-				},
+				BonusDamage: VariableType.magic,
 			},
 			uninteresting: ['MSPercentAlly'],
 		}),

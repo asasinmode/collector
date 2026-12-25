@@ -14,15 +14,9 @@ export default {
 		/* PassiveFlatDamage, PassiveStackDamage, and FlatMinionMod are from R */
 		variables: defineChampionVariables<'Mel', typeof IMel, 'passive', 'PassiveFlatDamage' | 'PassiveStackDamage' | 'FlatMinionMod'>()({
 			meta: {
-				PassiveFlatDamage: {
-					type: VariableType.magic,
-				},
-				PassiveStackDamage: {
-					type: VariableType.magic,
-				},
-				PassiveBonusMissileDamage: {
-					type: VariableType.magic,
-				},
+				PassiveFlatDamage: VariableType.magic,
+				PassiveStackDamage: VariableType.magic,
+				PassiveBonusMissileDamage: VariableType.magic,
 			},
 			uninteresting: ['FlatMinionMod', 'PassiveBonusMissiles', 'MaxPassiveBonusMissiles', 'OverwhelmDuration'],
 		}),
@@ -30,12 +24,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Mel', typeof IMel, 'q'>()({
 			meta: {
-				InitialDamage: {
-					type: VariableType.magic,
-				},
-				SubsequentDamage: {
-					type: VariableType.magic,
-				},
+				InitialDamage: VariableType.magic,
+				SubsequentDamage: VariableType.magic,
 				TotalDamageTT: {
 					type: VariableType.magic,
 					scalesWithStatIcon: undefined,
@@ -53,22 +43,15 @@ export default {
 					},
 				},
 			},
-			uninteresting: [],
 		}),
 	},
 	w: {
 		extraControls: apSnapshotControls<'Mel'>('wSnapshotAP'),
 		variables: defineChampionVariables<'Mel', typeof IMel, 'w'>()({
 			meta: {
-				InitialDamage: {
-					type: VariableType.magic,
-				},
-				SubsequentDamage: {
-					type: VariableType.magic,
-				},
-				TotalShield: {
-					type: VariableType.shield,
-				},
+				InitialDamage: VariableType.magic,
+				SubsequentDamage: VariableType.magic,
+				TotalShield: VariableType.shield,
 			},
 			uninteresting: ['BuffDuration', 'MaxRetaliation'],
 		}),
@@ -76,21 +59,11 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Mel', typeof IMel, 'e'>()({
 			meta: {
-				RootDurationMin: {
-					type: VariableType.affectedByTenacity,
-				},
-				RootDurationMax: {
-					type: VariableType.affectedByTenacity,
-				},
-				Damage: {
-					type: VariableType.magic,
-				},
-				AreaSlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				AreaDamagePerSecond: {
-					type: VariableType.magic,
-				},
+				RootDurationMin: VariableType.affectedByTenacity,
+				RootDurationMax: VariableType.affectedByTenacity,
+				Damage: VariableType.magic,
+				AreaSlowAmount: VariableType.affectedBySlowResist,
+				AreaDamagePerSecond: VariableType.magic,
 			},
 			uninteresting: ['MinionModTooltip'],
 		}),
@@ -98,18 +71,10 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Mel', typeof IMel, 'r'>()({
 			meta: {
-				PassiveFlatDamage: {
-					type: VariableType.magic,
-				},
-				PassiveStackDamage: {
-					type: VariableType.magic,
-				},
-				UltFlatDamage: {
-					type: VariableType.magic,
-				},
-				UltStackDamage: {
-					type: VariableType.magic,
-				},
+				PassiveFlatDamage: VariableType.magic,
+				PassiveStackDamage: VariableType.magic,
+				UltFlatDamage: VariableType.magic,
+				UltStackDamage: VariableType.magic,
 			},
 		}),
 	},

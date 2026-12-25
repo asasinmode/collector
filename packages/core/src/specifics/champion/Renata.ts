@@ -13,9 +13,7 @@ export default {
 				/* on patch 26.20 self & ally damage is the same value. Update if it changes */
 				const percent = readAbilityVar(self, 'passive', 'PercentAmpCalc');
 				return {
-					MarkDamage: {
-						value: percent !== undefined ? percent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					MarkDamage: percent !== undefined ? percent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {

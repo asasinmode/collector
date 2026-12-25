@@ -12,12 +12,8 @@ export default {
 		/* PassiveTotalDamage, PassiveTotalHealing, and BaseSpiderlingsStored are from R */
 		variables: defineChampionVariables<'Elise', typeof IElise, 'passive', 'PassiveTotalDamage' | 'PassiveTotalHealing' | 'BaseSpiderlingsStored'>()({
 			meta: {
-				PassiveTotalDamage: {
-					type: VariableType.magic,
-				},
-				PassiveTotalHealing: {
-					type: VariableType.heal,
-				},
+				PassiveTotalDamage: VariableType.magic,
+				PassiveTotalHealing: VariableType.heal,
 			},
 			uninteresting: ['BaseSpiderlingsStored'],
 		}),

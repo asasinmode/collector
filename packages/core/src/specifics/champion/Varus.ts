@@ -24,15 +24,9 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Varus', typeof IVarus, 'q'>()({
 			meta: {
-				TotalDamageMin: {
-					type: VariableType.physical,
-				},
-				TotalDamageMax: {
-					type: VariableType.physical,
-				},
-				MoveSpeedMod: {
-					type: VariableType.affectedBySlowResist,
-				},
+				TotalDamageMin: VariableType.physical,
+				TotalDamageMax: VariableType.physical,
+				MoveSpeedMod: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['MaxChannelDuration', 'ManaRefund', 'FalloffPercent', 'MinDamagePercent', 'MaxChannelAmp'],
 		}),
@@ -56,18 +50,10 @@ export default {
 				const maxQEmpowerPercentHP = readAbilityVar(self, 'w', 'MaxQEmpowerPercentHP');
 
 				return {
-					PercentHPDamagePerStack: {
-						value: percentHPPerStack !== undefined ? percentHPPerStack * targetMaxHP : Number.NaN,
-					},
-					MaxPercentHPDamage: {
-						value: maxPercentHPPerStack !== undefined ? maxPercentHPPerStack * targetMaxHP : Number.NaN,
-					},
-					QEmpowerDamage: {
-						value: qEmpowerPercentHP !== undefined ? qEmpowerPercentHP * targetMissingHP : Number.NaN,
-					},
-					MaxQEmpowerDamage: {
-						value: maxQEmpowerPercentHP !== undefined ? maxQEmpowerPercentHP * targetMissingHP : Number.NaN,
-					},
+					PercentHPDamagePerStack: percentHPPerStack !== undefined ? percentHPPerStack * targetMaxHP : Number.NaN,
+					MaxPercentHPDamage: maxPercentHPPerStack !== undefined ? maxPercentHPPerStack * targetMaxHP : Number.NaN,
+					QEmpowerDamage: qEmpowerPercentHP !== undefined ? qEmpowerPercentHP * targetMissingHP : Number.NaN,
+					MaxQEmpowerDamage: maxQEmpowerPercentHP !== undefined ? maxQEmpowerPercentHP * targetMissingHP : Number.NaN,
 				};
 			},
 			meta: {
@@ -100,12 +86,8 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Varus', typeof IVarus, 'e'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
+				TotalDamage: VariableType.physical,
+				SlowPercent: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['GroundDuration', 'GrievousAmount'],
 		}),
@@ -113,12 +95,8 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Varus', typeof IVarus, 'r'>()({
 			meta: {
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				RootDuration: VariableType.affectedByTenacity,
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['PassiveStacks'],
 		}),

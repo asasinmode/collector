@@ -28,12 +28,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'XinZhao', typeof IXinZhao, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				TotalHealing: {
-					type: VariableType.heal,
-				},
+				TotalDamage: VariableType.physical,
+				TotalHealing: VariableType.heal,
 			},
 		}),
 	},
@@ -44,9 +40,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f1: {
-						value: calculateEBonusAS(self),
-					},
+					f1: calculateEBonusAS(self),
 				};
 			},
 			meta: {
@@ -54,15 +48,9 @@ export default {
 					displayedName: 'BonusAS',
 					multiplier: 100,
 				},
-				ChargeDamage: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				ChargeDamage: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['ASDuration', 'PermanentASToASRatio', 'APToASRatio'],
 		}),

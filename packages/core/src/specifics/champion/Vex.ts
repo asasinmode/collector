@@ -13,18 +13,12 @@ export default {
 				const baseDamage = readAbilityVar(self, 'passive', 'GloomProcCalc');
 				const percentDamage = readAbilityVar(self, 'passive', 'GloomMinionMod');
 				return {
-					NonChampionDamage: {
-						value: baseDamage !== undefined && percentDamage !== undefined ? baseDamage * percentDamage : Number.NaN,
-					},
+					NonChampionDamage: baseDamage !== undefined && percentDamage !== undefined ? baseDamage * percentDamage : Number.NaN,
 				};
 			},
 			meta: {
-				FearDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				GloomProcCalc: {
-					type: VariableType.magic,
-				},
+				FearDuration: VariableType.affectedByTenacity,
+				GloomProcCalc: VariableType.magic,
 				NonChampionDamage: {
 					isCustom: true,
 					type: VariableType.magic,

@@ -12,12 +12,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Trundle', typeof ITrundle, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
+				TotalDamage: VariableType.physical,
+				SlowAmount: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['BonusRange', 'SapDebuffDuration'],
 		}),

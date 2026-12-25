@@ -12,9 +12,7 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Xerath', typeof IXerath, 'q'>()({
 			meta: {
-				TooltipTotalDamage: {
-					type: VariableType.magic,
-				},
+				TooltipTotalDamage: VariableType.magic,
 			},
 		}),
 	},

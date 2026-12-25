@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Riven', typeof IRiven, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				MonsterBonusDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
+				MonsterBonusDamage: VariableType.physical,
 			},
 			uninteresting: ['Charges'],
 		}),

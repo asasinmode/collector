@@ -12,9 +12,7 @@ export default {
 			calculate(self, target) {
 				const procDamage = readAbilityVar(self, 'passive', 'ProcDamage');
 				return {
-					CalculatedProcDamage: {
-						value: procDamage !== undefined ? procDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					CalculatedProcDamage: procDamage !== undefined ? procDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {
@@ -22,9 +20,7 @@ export default {
 					isCustom: true,
 					type: VariableType.magic,
 				},
-				HealCalc: {
-					type: VariableType.heal,
-				},
+				HealCalc: VariableType.heal,
 			},
 			uninteresting: ['SpiritModeDuration'],
 		}),

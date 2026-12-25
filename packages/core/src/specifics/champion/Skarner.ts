@@ -12,9 +12,7 @@ export default {
 			calculate(self, target) {
 				const damagePercent = readAbilityVar(self, 'passive', 'PercentHealthDamage');
 				return {
-					MaxHPDamage: {
-						value: damagePercent !== undefined ? damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
-					},
+					MaxHPDamage: damagePercent !== undefined ? damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 				};
 			},
 			meta: {

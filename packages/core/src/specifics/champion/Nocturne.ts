@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Nocturne', typeof INocturne, 'passive'>()({
 			meta: {
-				TotalDamageNoCrit: {
-					type: VariableType.physical,
-				},
-				TotalHealing: {
-					type: VariableType.heal,
-				},
+				TotalDamageNoCrit: VariableType.physical,
+				TotalHealing: VariableType.heal,
 			},
 			uninteresting: ['Cooldown', 'AACDR', 'AAChampMonsterCDR', 'DamageMinionMod', 'HealMinionMod'],
 		}),

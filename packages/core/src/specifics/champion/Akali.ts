@@ -1,7 +1,7 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { ITEMS_BY_NAME, STAT_ICON } from '@lolcalc/data';
 import type IAkali from '@lolcalc/data/files/champion/Akali.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import { computed } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
@@ -35,9 +35,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Akali', typeof IAkali, 'passive'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
+				Damage: VariableType.magic,
 			},
 		}),
 		extraControls: {
@@ -65,15 +63,9 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Akali', typeof IAkali, 'q'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				SlowPercentage: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Damage: VariableType.magic,
+				SlowPercentage: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
@@ -85,9 +77,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.variables.akaliWBonusMS ?? 0,
-					},
+					BonusMS: self.stats.value.variables.akaliWBonusMS ?? 0,
 				};
 			},
 			meta: {
@@ -102,12 +92,8 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Akali', typeof IAkali, 'e'>()({
 			meta: {
-				E1Damage: {
-					type: VariableType.magic,
-				},
-				E2DamageCalc: {
-					type: VariableType.magic,
-				},
+				E1Damage: VariableType.magic,
+				E2DamageCalc: VariableType.magic,
 			},
 		}),
 	},
@@ -129,21 +115,13 @@ export default {
 				}
 
 				return {
-					Cast2Damage: {
-						value: Cast2Damage,
-					},
+					Cast2Damage,
 				};
 			},
 			meta: {
-				Cast1Damage: {
-					type: VariableType.magic,
-				},
-				Cast2DamageMin: {
-					type: VariableType.magic,
-				},
-				Cast2DamageMax: {
-					type: VariableType.magic,
-				},
+				Cast1Damage: VariableType.magic,
+				Cast2DamageMin: VariableType.magic,
+				Cast2DamageMax: VariableType.magic,
 				Cast2Damage: {
 					isCustom: true,
 					type: VariableType.magic,

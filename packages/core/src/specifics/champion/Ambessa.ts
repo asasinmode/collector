@@ -12,9 +12,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Ambessa', typeof IAmbessa, 'passive'>()({
 			meta: {
-				Calc_OnHit_Damage_Flat: {
-					type: VariableType.physical,
-				},
+				Calc_OnHit_Damage_Flat: VariableType.physical,
 			},
 			uninteresting: ['Calc_Attack_Speed', 'Attack_Buff_Duration', 'Attack_Buff_Max_Stacks', 'Calc_OnHit_Energy_Refund', 'Attack_Range_Amount'],
 		}),
@@ -37,12 +35,8 @@ export default {
 				const SlamTotalDamage = slamBase !== undefined && slamPercent !== undefined ? slamBase + targetTotalHP * slamPercent : Number.NaN;
 
 				return {
-					SweepTotalDamage: {
-						value: SweepTotalDamage,
-					},
-					SlamTotalDamage: {
-						value: SlamTotalDamage,
-					},
+					SweepTotalDamage,
+					SlamTotalDamage,
 				};
 			},
 			meta: {
@@ -75,15 +69,9 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Ambessa', typeof IAmbessa, 'w'>()({
 			meta: {
-				Calc_Shield: {
-					type: VariableType.shield,
-				},
-				Calc_Damage_Low: {
-					type: VariableType.physical,
-				},
-				Calc_Damage_High: {
-					type: VariableType.physical,
-				},
+				Calc_Shield: VariableType.shield,
+				Calc_Damage_Low: VariableType.physical,
+				Calc_Damage_High: VariableType.physical,
 			},
 			uninteresting: ['Shield_Duration', 'Buff_Duration'],
 		}),
@@ -91,28 +79,17 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Ambessa', typeof IAmbessa, 'e'>()({
 			meta: {
-				Calc_Damage_Flat: {
-					type: VariableType.physical,
-				},
-				Slow_Amount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				Slow_Duration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Calc_Damage_Flat: VariableType.physical,
+				Slow_Amount: VariableType.affectedBySlowResist,
+				Slow_Duration: VariableType.affectedByTenacity,
 			},
-			uninteresting: [],
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Ambessa', typeof IAmbessa, 'r'>()({
 			meta: {
-				Calc_Damage: {
-					type: VariableType.physical,
-				},
-				Stun_Duration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Calc_Damage: VariableType.physical,
+				Stun_Duration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['Omnivamp_MonsterMod', 'Omnivamp_MinionMod', 'Suppress_Duration'],
 		}),

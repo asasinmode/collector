@@ -13,15 +13,11 @@ export default {
 				const baseDamage = readAbilityVar(self, 'passive', 'YorickPassiveGhoulDamage');
 				const monsterMod = readAbilityVar(self, 'passive', 'GhoulMonsterDamageMod');
 				return {
-					GhoulMonsterDamage: {
-						value: baseDamage !== undefined && monsterMod !== undefined ? baseDamage * monsterMod : Number.NaN,
-					},
+					GhoulMonsterDamage: baseDamage !== undefined && monsterMod !== undefined ? baseDamage * monsterMod : Number.NaN,
 				};
 			},
 			meta: {
-				YorickPassiveGhoulDamage: {
-					type: VariableType.physical,
-				},
+				YorickPassiveGhoulDamage: VariableType.physical,
 				GhoulMonsterDamage: {
 					isCustom: true,
 					type: VariableType.physical,

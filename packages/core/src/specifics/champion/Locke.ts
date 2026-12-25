@@ -28,18 +28,12 @@ export default {
 				}
 
 				return {
-					OnHitDamage: {
-						value: OnHitDamage,
-					},
+					OnHitDamage,
 				};
 			},
 			meta: {
-				MinOnHitDamage: {
-					type: VariableType.magic,
-				},
-				MaxOnHitDamage: {
-					type: VariableType.magic,
-				},
+				MinOnHitDamage: VariableType.magic,
+				MaxOnHitDamage: VariableType.magic,
 				OnHitDamage: {
 					type: VariableType.magic,
 					isCustom: true,
@@ -50,12 +44,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Locke', typeof ILocke, 'q'>()({
 			meta: {
-				MissileDamage: {
-					type: VariableType.magic,
-				},
-				NailDamage: {
-					type: VariableType.magic,
-				},
+				MissileDamage: VariableType.magic,
+				NailDamage: VariableType.magic,
 			},
 			uninteresting: ['SlowAmount1', 'SlowAmount2', 'SlowAmount3', 'SlowDuration1', 'SlowDuration2', 'SlowDuration3', 'TwoMarkBonusPercent', 'ThreeMarkBonusPercent'],
 		}),
@@ -63,15 +53,9 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Locke', typeof ILocke, 'w'>()({
 			meta: {
-				DamageRestoreAmount: {
-					type: VariableType.heal,
-				},
-				AdditionalHeal: {
-					type: VariableType.heal,
-				},
-				MaxHealingThreshold: {
-					type: VariableType.heal,
-				},
+				DamageRestoreAmount: VariableType.heal,
+				AdditionalHeal: VariableType.heal,
+				MaxHealingThreshold: VariableType.heal,
 			},
 			uninteresting: ['DecayTimeHelper', 'BaseDuration', 'HealthCost'],
 		}),
@@ -83,21 +67,13 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'{b5c3348f}': {
-						value: self.internalData.value.rStacks,
-					},
+					'{b5c3348f}': self.internalData.value.rStacks,
 				};
 			},
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				SlowAmount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Damage: VariableType.magic,
+				SlowAmount: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 				'{b5c3348f}': {
 					isCustom: true,
 					displayedName: 'EnemiesSealed',

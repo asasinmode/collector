@@ -20,15 +20,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					AttackSpeedPercent: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					AttackSpeedPercent: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {
-				ChainLightningDamage: {
-					type: VariableType.magic,
-				},
+				ChainLightningDamage: VariableType.magic,
 				AttackSpeedPercent: {
 					isCustom: true,
 					resultsIsPercentage: true,

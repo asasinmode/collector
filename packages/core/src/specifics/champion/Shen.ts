@@ -12,9 +12,7 @@ export default {
 				'{7dfdcd99}': [],
 			},
 			meta: {
-				ShieldValue: {
-					type: VariableType.shield,
-				},
+				ShieldValue: VariableType.shield,
 			},
 			uninteresting: ['ShieldDuration', 'ShieldCooldown'],
 		}),
@@ -32,24 +30,14 @@ export default {
 				const empPercent = readAbilityVar(self, 'q', 'EmpPercentHealth');
 
 				return {
-					TotalDamage: {
-						value: baseDamage !== undefined && basePercent !== undefined ? baseDamage + targetTotalHP * basePercent : Number.NaN,
-					},
-					TotalEmpoweredDamage: {
-						value: baseDamage !== undefined && empPercent !== undefined ? baseDamage + targetTotalHP * empPercent : Number.NaN,
-					},
+					TotalDamage: baseDamage !== undefined && basePercent !== undefined ? baseDamage + targetTotalHP * basePercent : Number.NaN,
+					TotalEmpoweredDamage: baseDamage !== undefined && empPercent !== undefined ? baseDamage + targetTotalHP * empPercent : Number.NaN,
 				};
 			},
 			meta: {
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				BaseFlatDamage: {
-					type: VariableType.magic,
-				},
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				BaseFlatDamage: VariableType.magic,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -70,12 +58,8 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Shen', typeof IShen, 'e'>()({
 			meta: {
-				CCDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TauntDamage: {
-					type: VariableType.physical,
-				},
+				CCDuration: VariableType.affectedByTenacity,
+				TauntDamage: VariableType.physical,
 			},
 		}),
 	},
@@ -97,18 +81,12 @@ export default {
 				}
 
 				return {
-					ShieldOnTarget: {
-						value: ShieldOnTarget,
-					},
+					ShieldOnTarget,
 				};
 			},
 			meta: {
-				Shield: {
-					type: VariableType.shield,
-				},
-				MaxShield: {
-					type: VariableType.shield,
-				},
+				Shield: VariableType.shield,
+				MaxShield: VariableType.shield,
 				ShieldOnTarget: {
 					isCustom: true,
 					type: VariableType.shield,

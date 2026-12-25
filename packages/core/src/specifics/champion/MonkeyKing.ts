@@ -21,12 +21,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					CalculatedBonusArmor: {
-						value: self.stats.value.championPassive.armor ?? 0,
-					},
-					HPRegenPer5: {
-						value: self.stats.value.championPassive.hpRegen ?? 0,
-					},
+					CalculatedBonusArmor: self.stats.value.championPassive.armor ?? 0,
+					HPRegenPer5: self.stats.value.championPassive.hpRegen ?? 0,
 				};
 			},
 			meta: {

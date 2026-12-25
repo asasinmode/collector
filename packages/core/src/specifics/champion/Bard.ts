@@ -70,18 +70,10 @@ export default {
 				const MeepDamage = baseMeepDmg !== undefined && checkpointDmg !== undefined && chimesPerCheckpoint !== undefined ? baseMeepDmg + Math.floor(passiveStacks / chimesPerCheckpoint) * checkpointDmg : Number.NaN;
 
 				return {
-					MeepDamage: {
-						value: MeepDamage,
-					},
-					f2: {
-						value: lookupStep(passiveStacks, SPLASH_SLOW_STEPS, 0),
-					},
-					f4: {
-						value: lookupStep(passiveStacks, MEEP_CAP_STEPS, 1),
-					},
-					f5: {
-						value: lookupStep(passiveStacks, MEEP_RECHARGE_CD_STEPS, 8),
-					},
+					MeepDamage,
+					f2: lookupStep(passiveStacks, SPLASH_SLOW_STEPS, 0),
+					f4: lookupStep(passiveStacks, MEEP_CAP_STEPS, 1),
+					f5: lookupStep(passiveStacks, MEEP_RECHARGE_CD_STEPS, 8),
 				};
 			},
 			meta: {
@@ -89,15 +81,9 @@ export default {
 					type: VariableType.magic,
 					isCustom: true,
 				},
-				MeepDamageNoChime: {
-					type: VariableType.magic,
-				},
-				DamagePerCheckpoint: {
-					type: VariableType.magic,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				MeepDamageNoChime: VariableType.magic,
+				DamagePerCheckpoint: VariableType.magic,
+				SlowDuration: VariableType.affectedByTenacity,
 				f1: {
 					displayedName: 'ChimeExperience',
 					additionalInfo: 'Not accurate 100%. It starts at <const>20</const> but scales with game time',
@@ -122,18 +108,10 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Bard', typeof IBard, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				SlowAmountPercentage: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				SlowAmountPercentage: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				StunDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
@@ -155,12 +133,8 @@ export default {
 				};
 			},
 			meta: {
-				InitialHeal: {
-					type: VariableType.heal,
-				},
-				MaxHeal: {
-					type: VariableType.heal,
-				},
+				InitialHeal: VariableType.heal,
+				MaxHeal: VariableType.heal,
 			},
 			uninteresting: ['f1', 'f2', 'MoveSpeed_Duration', 'ChargeupTime', 'MaxPacks', 'Ammo_Limit'],
 		}),

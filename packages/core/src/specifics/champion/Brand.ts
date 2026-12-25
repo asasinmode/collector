@@ -15,12 +15,8 @@ export default {
 				const burnPercent = readAbilityVar(self, 'passive', 'PercentHealthDamage');
 				const explosionPercent = readAbilityVar(self, 'passive', 'ExplosionDamage');
 				return {
-					HealthDamage: {
-						value: burnPercent !== undefined ? (burnPercent * targetHP) / 100 : Number.NaN,
-					},
-					CalculatedExplosionDamage: {
-						value: explosionPercent !== undefined ? explosionPercent * targetHP : Number.NaN,
-					},
+					HealthDamage: burnPercent !== undefined ? (burnPercent * targetHP) / 100 : Number.NaN,
+					CalculatedExplosionDamage: explosionPercent !== undefined ? explosionPercent * targetHP : Number.NaN,
 				};
 			},
 			meta: {

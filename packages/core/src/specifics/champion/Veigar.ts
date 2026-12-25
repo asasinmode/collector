@@ -36,9 +36,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f1: {
-						value: self.internalData.value.passiveStacks,
-					},
+					f1: self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -70,15 +68,11 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f2.0': {
-						value: calculateWCdr(self),
-					},
+					'f2.0': calculateWCdr(self),
 				};
 			},
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 				'f2.0': {
 					displayedName: 'CurrentCDR',
 				},
@@ -89,12 +83,8 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Veigar', typeof IVeigar, 'r'>()({
 			meta: {
-				MinDamage: {
-					type: VariableType.magic,
-				},
-				MaxDamage: {
-					type: VariableType.magic,
-				},
+				MinDamage: VariableType.magic,
+				MaxDamage: VariableType.magic,
 			},
 		}),
 	},

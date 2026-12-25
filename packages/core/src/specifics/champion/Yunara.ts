@@ -12,9 +12,7 @@ export default {
 			calculate(self) {
 				const percent = readAbilityVar(self, 'passive', 'Calc_Damage_Amp');
 				return {
-					AdditionalDamage: {
-						value: percent !== undefined ? self.stats.value.total.attackDamage * percent : Number.NaN,
-					},
+					AdditionalDamage: percent !== undefined ? self.stats.value.total.attackDamage * percent : Number.NaN,
 				};
 			},
 			meta: {
@@ -33,9 +31,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f3.0': {
-						value: Math.max(0, self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent),
-					},
+					'f3.0': Math.max(0, self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent),
 				};
 			},
 			meta: {
@@ -43,27 +39,13 @@ export default {
 					displayedName: 'CurrentBonusAS',
 					multiplier: 100,
 				},
-				Calc_Damage_Initial: {
-					type: VariableType.magic,
-				},
-				Calc_Slow: {
-					type: VariableType.affectedBySlowResist,
-				},
-				Slow_Duration: {
-					type: VariableType.affectedByTenacity,
-				},
-				Calc_Damage_Per_Second: {
-					type: VariableType.magic,
-				},
-				Calc_RW_Damage: {
-					type: VariableType.magic,
-				},
-				Calc_RW_Slow_Amount: {
-					type: VariableType.affectedBySlowResist,
-				},
-				RW_Slow_Duration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Calc_Damage_Initial: VariableType.magic,
+				Calc_Slow: VariableType.affectedBySlowResist,
+				Slow_Duration: VariableType.affectedByTenacity,
+				Calc_Damage_Per_Second: VariableType.magic,
+				Calc_RW_Damage: VariableType.magic,
+				Calc_RW_Slow_Amount: VariableType.affectedBySlowResist,
+				RW_Slow_Duration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['Cast_Time_Attack_Speed_Cap_Empowered'],
 		}),

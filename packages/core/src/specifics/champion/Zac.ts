@@ -12,9 +12,7 @@ export default {
 			calculate(self) {
 				const percent = readAbilityVar(self, 'passive', 'HealPercent');
 				return {
-					GooHeal: {
-						value: percent !== undefined ? percent * self.stats.value.total.hp : Number.NaN,
-					},
+					GooHeal: percent !== undefined ? percent * self.stats.value.total.hp : Number.NaN,
 				};
 			},
 			meta: {

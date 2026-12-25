@@ -17,12 +17,8 @@ export default {
 				const allOutDamagePercentVar = readAbilityVar(self, 'passive', 'MaxHealthDamagePercent');
 
 				return {
-					MarkDamage: {
-						value: markFlatVar !== undefined && markDamagePercentVar !== undefined ? markFlatVar + targetTotalHp * markDamagePercentVar : Number.NaN,
-					},
-					AllOutDamage: {
-						value: allOutDamagePercentVar !== undefined ? targetTotalHp * allOutDamagePercentVar : Number.NaN,
-					},
+					MarkDamage: markFlatVar !== undefined && markDamagePercentVar !== undefined ? markFlatVar + targetTotalHp * markDamagePercentVar : Number.NaN,
+					AllOutDamage: allOutDamagePercentVar !== undefined ? targetTotalHp * allOutDamagePercentVar : Number.NaN,
 				};
 			},
 			meta: {
@@ -57,18 +53,10 @@ export default {
 				};
 			},
 			meta: {
-				BaseDamage: {
-					type: VariableType.physical,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				BaseDamage: VariableType.physical,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				StunDuration: VariableType.affectedByTenacity,
 				f2: {
 					displayedName: 'CurrentResists',
 				},

@@ -12,12 +12,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Poppy', typeof IPoppy, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				ShieldValue: {
-					type: VariableType.shield,
-				},
+				TotalDamage: VariableType.magic,
+				ShieldValue: VariableType.shield,
 			},
 			uninteresting: ['BonusRange'],
 		}),

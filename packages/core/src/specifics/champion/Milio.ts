@@ -29,15 +29,11 @@ export default {
 				const adRatio = readAbilityVar(self, 'passive', 'ADBurstRatio');
 				const burn = readAbilityVar(self, 'passive', 'BurnDamage');
 				return {
-					TotalDamage: {
-						value: adRatio !== undefined && burn !== undefined ? burn + adRatio * toValue(self.internalData.value._passiveAllyAD) : Number.NaN,
-					},
+					TotalDamage: adRatio !== undefined && burn !== undefined ? burn + adRatio * toValue(self.internalData.value._passiveAllyAD) : Number.NaN,
 				};
 			},
 			meta: {
-				BurnDamage: {
-					type: VariableType.magic,
-				},
+				BurnDamage: VariableType.magic,
 				TotalDamage: {
 					type: VariableType.magic,
 					isCustom: true,

@@ -10,9 +10,9 @@ const passiveFormOptions = {
 	rhaast: 2,
 };
 
-const modifyVariantImages: IChampionAbilitySpecific['modifyVariantData'] = (abillityVariant, _binData, variantData) => {
+const modifyVariantImages: IChampionAbilitySpecific['modifyVariantData'] = (abilityVariant, _binData, variantData) => {
 	if (variantData.mSpell?.mImgIconName) {
-		abillityVariant.image = variantData.mSpell.mImgIconName.map(formatImagePath);
+		abilityVariant.image = variantData.mSpell.mImgIconName.map(formatImagePath);
 	}
 };
 
@@ -31,9 +31,7 @@ export default {
 		},
 		calculate(self) {
 			return {
-				f1: {
-					value: self.internalData.value.form,
-				},
+				f1: self.internalData.value.form,
 			};
 		},
 	}),

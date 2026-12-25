@@ -23,21 +23,13 @@ export default {
 						: Number.NaN;
 
 				return {
-					HealthDamage: {
-						value: HealthDamage,
-					},
-					HealthDamageFeared: {
-						value: HealthDamageFeared,
-					},
+					HealthDamage,
+					HealthDamageFeared,
 				};
 			},
 			meta: {
-				FearDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				MinimumDamage: {
-					type: VariableType.magic,
-				},
+				FearDuration: VariableType.affectedByTenacity,
+				MinimumDamage: VariableType.magic,
 				HealthDamage: {
 					isCustom: true,
 					type: VariableType.magic,

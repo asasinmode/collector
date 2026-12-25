@@ -26,9 +26,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					HealIncrease: {
-						value: self.stats.value.variables.briarHealingMult ?? 0,
-					},
+					HealIncrease: self.stats.value.variables.briarHealingMult ?? 0,
 				};
 			},
 			meta: {
@@ -56,24 +54,12 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Briar', typeof IBriar, 'e'>()({
 			meta: {
-				PercentMaxHPHeal: {
-					type: VariableType.heal,
-				},
-				Damage: {
-					type: VariableType.magic,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				WallHitDamage: {
-					type: VariableType.magic,
-				},
-				WallStunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				PercentMaxHPHeal: VariableType.heal,
+				Damage: VariableType.magic,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
+				WallHitDamage: VariableType.magic,
+				WallStunDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},

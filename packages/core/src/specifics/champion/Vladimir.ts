@@ -22,9 +22,7 @@ export default {
 				const percentMissing = readAbilityVar(self, 'q', 'EmpoweredHealPercentTooltip');
 				const missingHealth = Math.max(0, self.stats.value.total.hp - self.currentHealth.value);
 				return {
-					EmpoweredHeal: {
-						value: baseHeal !== undefined && percentMissing !== undefined ? baseHeal + missingHealth * percentMissing : 0,
-					},
+					EmpoweredHeal: baseHeal !== undefined && percentMissing !== undefined ? baseHeal + missingHealth * percentMissing : 0,
 				};
 			},
 			meta: {
@@ -32,18 +30,10 @@ export default {
 					type: VariableType.heal,
 					isCustom: true,
 				},
-				BaseDamageTooltip: {
-					type: VariableType.magic,
-				},
-				BaseHealTooltip: {
-					type: VariableType.heal,
-				},
-				EmpoweredDamageTooltip: {
-					type: VariableType.magic,
-				},
-				EmpoweredHealTooltip: {
-					type: VariableType.heal,
-				},
+				BaseDamageTooltip: VariableType.magic,
+				BaseHealTooltip: VariableType.heal,
+				EmpoweredDamageTooltip: VariableType.magic,
+				EmpoweredHealTooltip: VariableType.heal,
 			},
 			uninteresting: ['FrenzyDuration'],
 		}),
@@ -51,12 +41,8 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Vladimir', typeof IVladimir, 'w'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				TotalHeal: {
-					type: VariableType.heal,
-				},
+				TotalDamage: VariableType.magic,
+				TotalHeal: VariableType.heal,
 			},
 			uninteresting: ['HasteBoost', 'HasteDuration', 'MoveSpeedMod', 'MinionHealingMod'],
 		}),
@@ -64,15 +50,9 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Vladimir', typeof IVladimir, 'e'>()({
 			meta: {
-				MinDamageTooltip: {
-					type: VariableType.magic,
-				},
-				MaxDamageTooltip: {
-					type: VariableType.magic,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
+				MinDamageTooltip: VariableType.magic,
+				MaxDamageTooltip: VariableType.magic,
+				SlowPercent: VariableType.affectedBySlowResist,
 			},
 			uninteresting: ['MaxChannelTime'],
 		}),
@@ -109,15 +89,9 @@ export default {
 				};
 			},
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				Heal: {
-					type: VariableType.heal,
-				},
-				SecondaryHealingTooltip: {
-					type: VariableType.heal,
-				},
+				Damage: VariableType.magic,
+				Heal: VariableType.heal,
+				SecondaryHealingTooltip: VariableType.heal,
 			},
 			uninteresting: ['DamageAmp', 'Duration'],
 		}),
@@ -130,12 +104,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusAP: {
-						value: self.stats.value.variables.vladimirPassiveAp ?? 0,
-					},
-					BonusHP: {
-						value: self.stats.value.variables.vladimirPassiveHp ?? 0,
-					},
+					BonusAP: self.stats.value.variables.vladimirPassiveAp ?? 0,
+					BonusHP: self.stats.value.variables.vladimirPassiveHp ?? 0,
 				};
 			},
 			meta: {

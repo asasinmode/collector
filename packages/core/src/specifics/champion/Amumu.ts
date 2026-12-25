@@ -18,12 +18,8 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'q'>()({
 			meta: {
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				StunDuration: VariableType.affectedByTenacity,
+				TotalDamage: VariableType.magic,
 			},
 		}),
 	},
@@ -36,15 +32,11 @@ export default {
 				const baseDamage = readAbilityVar(self, 'w', 'BaseDamage');
 				const maxHealthPercent = readAbilityVar(self, 'w', 'TotalHealthDamage');
 				return {
-					TotalDamage: {
-						value: baseDamage !== undefined && maxHealthPercent !== undefined ? baseDamage + (target?.stats.value.total.hp ?? 0) * maxHealthPercent * 0.01 : Number.NaN,
-					},
+					TotalDamage: baseDamage !== undefined && maxHealthPercent !== undefined ? baseDamage + (target?.stats.value.total.hp ?? 0) * maxHealthPercent * 0.01 : Number.NaN,
 				};
 			},
 			meta: {
-				BaseDamage: {
-					type: VariableType.magic,
-				},
+				BaseDamage: VariableType.magic,
 				TotalDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -55,9 +47,7 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'e'>()({
 			meta: {
-				TantrumDamage: {
-					type: VariableType.magic,
-				},
+				TantrumDamage: VariableType.magic,
 			},
 			uninteresting: ['CDROnHit', 'FlatDamageReductionMax'],
 		}),
@@ -65,12 +55,8 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Amumu', typeof IAmumu, 'r'>()({
 			meta: {
-				RCalculatedDamage: {
-					type: VariableType.magic,
-				},
-				RDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				RCalculatedDamage: VariableType.magic,
+				RDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},

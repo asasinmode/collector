@@ -6,7 +6,7 @@ import { imgUrl, ITEMS_BY_NAME } from '@lolcalc/data';
 import type IBelveth from '@lolcalc/data/files/champion/Belveth.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
-import type { IChampionRole } from '@lolcalc/shared/types.js';
+import type { IChampionRole } from '@lolcalc/shared/types.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
 import { clampInt, cooldownReductionPercentageFromHaste, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
@@ -48,9 +48,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'{7f3c01cf}': {
-						value: self.internalData.value.passiveStacks,
-					},
+					'{7f3c01cf}': self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {
@@ -68,9 +66,9 @@ export default {
 		}),
 	},
 	q: {
-		modifyVariantData(abillityVariant, _binData, variantData) {
+		modifyVariantData(abilityVariant, _binData, variantData) {
 			if (variantData.mSpell?.mImgIconName) {
-				abillityVariant.image = formatImagePath(variantData.mSpell.mImgIconName.at(-1));
+				abilityVariant.image = formatImagePath(variantData.mSpell.mImgIconName.at(-1));
 			}
 		},
 		variables: defineChampionVariables<'Belveth', typeof IBelveth, 'q'>()({
@@ -94,18 +92,14 @@ export default {
 						value: f1,
 						roundReplaced: 1,
 					},
-					TotalMonsterDamage: {
-						value: baseDamage !== undefined && monsterMod !== undefined ? baseDamage + monsterMod : Number.NaN,
-					},
+					TotalMonsterDamage: baseDamage !== undefined && monsterMod !== undefined ? baseDamage + monsterMod : Number.NaN,
 				};
 			},
 			meta: {
 				f1: {
 					displayedName: 'PerSideCD',
 				},
-				BaseDamage: {
-					type: VariableType.physical,
-				},
+				BaseDamage: VariableType.physical,
 				TotalMonsterDamage: {
 					isCustom: true,
 					type: VariableType.physical,
@@ -117,15 +111,9 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Belveth', typeof IBelveth, 'w'>()({
 			meta: {
-				Damage: {
-					type: VariableType.magic,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				Damage: VariableType.magic,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['Duration'],
 		}),
@@ -137,21 +125,15 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f2.0': {
-						value: readAbilityVar(self, 'e', 'TotalStrikes'),
-					},
+					'f2.0': readAbilityVar(self, 'e', 'TotalStrikes'),
 				};
 			},
 			meta: {
 				'f2.0': {
 					displayedName: 'TotalStrikes',
 				},
-				DamagePerStrike: {
-					type: VariableType.physical,
-				},
-				MaxDamagePerStrikeTooltip: {
-					type: VariableType.physical,
-				},
+				DamagePerStrike: VariableType.physical,
+				MaxDamagePerStrikeTooltip: VariableType.physical,
 			},
 			uninteresting: ['TotalDuration', 'OnHitRatio', 'MonsterMod'],
 		}),
@@ -169,18 +151,12 @@ export default {
 					baseDamage !== undefined && missingHealthPercent !== undefined ? baseDamage + Math.max(0, (target?.stats.value.total.hp ?? 0) - (target?.currentHealth.value ?? 0)) * missingHealthPercent : Number.NaN;
 
 				return {
-					TotalComputedExplosionDamage: {
-						value: TotalComputedExplosionDamage,
-					},
-					ComputedMaxHealthDevour: {
-						value: self.stats.value.variables.belvethDevourBonusHP ?? 0,
-					},
+					TotalComputedExplosionDamage,
+					ComputedMaxHealthDevour: self.stats.value.variables.belvethDevourBonusHP ?? 0,
 				};
 			},
 			meta: {
-				FinalOnHitDamage: {
-					type: VariableType.true,
-				},
+				FinalOnHitDamage: VariableType.true,
 				TotalExplosionDamage: {
 					type: VariableType.true,
 					displayedName: 'ExplosionDamage',
@@ -190,12 +166,8 @@ export default {
 					type: VariableType.true,
 					displayedName: 'TotalDamage',
 				},
-				MaxMonsterOnHitTooltip: {
-					type: VariableType.true,
-				},
-				BaseMaxHealth: {
-					type: VariableType.heal,
-				},
+				MaxMonsterOnHitTooltip: VariableType.true,
+				BaseMaxHealth: VariableType.heal,
 				MaxHealthOnDevour: {
 					displayedName: 'TooltipMaxHealthOnDevour',
 				},

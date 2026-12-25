@@ -45,21 +45,15 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Malzahar', typeof IMalzahar, 'q'>()({
 			meta: {
-				TotalDamageTooltip: {
-					type: VariableType.magic,
-				},
-				SilenceDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamageTooltip: VariableType.magic,
+				SilenceDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	w: {
 		variables: defineChampionVariables<'Malzahar', typeof IMalzahar, 'w'>()({
 			meta: {
-				VoidlingBonusDamageTooltip: {
-					type: VariableType.magic,
-				},
+				VoidlingBonusDamageTooltip: VariableType.magic,
 			},
 			uninteresting: ['StackCap', 'VoidlingDuration', 'LaneMinionMod', 'EpicMonsterMod'],
 		}),
@@ -77,9 +71,7 @@ export default {
 					damageSource: self,
 				});
 				return {
-					TickDamage: {
-						value: damage !== undefined && ticks !== undefined ? damage / ticks : Number.NaN,
-					},
+					TickDamage: damage !== undefined && ticks !== undefined ? damage / ticks : Number.NaN,
 				};
 			},
 			meta: {
@@ -127,15 +119,9 @@ export default {
 				}
 
 				return {
-					GraspTickDamage: {
-						value: GraspTickDamage,
-					},
-					ZoneDamage: {
-						value: ZoneDamage,
-					},
-					ZoneTickDamage: {
-						value: ZoneTickDamage,
-					},
+					GraspTickDamage,
+					ZoneDamage,
+					ZoneTickDamage,
 				};
 			},
 			meta: {

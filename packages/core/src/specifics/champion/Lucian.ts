@@ -12,15 +12,9 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Lucian', typeof ILucian, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				MinionDamage: {
-					type: VariableType.physical,
-				},
-				PassiveTotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.physical,
+				MinionDamage: VariableType.physical,
+				PassiveTotalDamage: VariableType.magic,
 			},
 			uninteresting: ['PassiveDuration', 'NumAuto', 'MaxAutos'],
 		}),
@@ -28,18 +22,14 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Lucian', typeof ILucian, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
+				TotalDamage: VariableType.physical,
 			},
 		}),
 	},
 	w: {
 		variables: defineChampionVariables<'Lucian', typeof ILucian, 'w'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['MoveSpeedAmount'],
 		}),
@@ -63,9 +53,7 @@ export default {
 					extendedEquals: undefined,
 					scalesWithStatIcon: undefined,
 				},
-				DamagePerBullet: {
-					type: VariableType.physical,
-				},
+				DamagePerBullet: VariableType.physical,
 			},
 			uninteresting: ['Duration', 'CritValueMod', 'PercentDamageAmpToMinions'],
 		}),

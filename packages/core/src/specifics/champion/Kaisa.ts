@@ -40,18 +40,10 @@ export default {
 				const TotalStackDamage = stackBaseDmg !== undefined && perStackDmg !== undefined ? stackBaseDmg + perStackDmg * self.internalData.value.passiveStacksOnTarget : Number.NaN;
 
 				return {
-					'f1.1': {
-						value: self.stats.value.bonus.attackDamage,
-					},
-					'f2.1': {
-						value: self.stats.value.total.abilityPower,
-					},
-					'f3.1': {
-						value: self.stats.value.bonus.bonusAttackSpeedPercent,
-					},
-					TotalStackDamage: {
-						value: TotalStackDamage,
-					},
+					'f1.1': self.stats.value.bonus.attackDamage,
+					'f2.1': self.stats.value.total.abilityPower,
+					'f3.1': self.stats.value.bonus.bonusAttackSpeedPercent,
+					TotalStackDamage,
 				};
 			},
 			meta: {
@@ -66,12 +58,8 @@ export default {
 					multiplier: 100,
 					roundReplaced: 1,
 				},
-				PBaseDamage: {
-					type: VariableType.magic,
-				},
-				PCurrentPerStackDamage: {
-					type: VariableType.magic,
-				},
+				PBaseDamage: VariableType.magic,
+				PCurrentPerStackDamage: VariableType.magic,
 				TotalStackDamage: {
 					isCustom: true,
 					type: VariableType.magic,
@@ -91,18 +79,14 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f11.1': {
-						value: self.stats.value.bonus.attackDamage,
-					},
+					'f11.1': self.stats.value.bonus.attackDamage,
 				};
 			},
 			meta: {
 				'f11.1': {
 					displayedName: 'EvolveAttackDamage',
 				},
-				TotalIndividualMissileDamage: {
-					type: VariableType.physical,
-				},
+				TotalIndividualMissileDamage: VariableType.physical,
 				MaxDamageDisplay: {
 					type: VariableType.physical,
 					calculatesFrom: [],
@@ -119,18 +103,14 @@ export default {
 			},
 			calculate(self) {
 				return {
-					'f2.1': {
-						value: self.stats.value.total.abilityPower,
-					},
+					'f2.1': self.stats.value.total.abilityPower,
 				};
 			},
 			meta: {
 				'f2.1': {
 					displayedName: 'EvolveAbilityPower',
 				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['Effect2Amount', 'Effect4Amount', 'Effect3Amount', 'Effect5Amount', 'PDuration'],
 		}),
@@ -154,9 +134,7 @@ export default {
 							},
 						} as DamageSource,
 					}),
-					'f10.1': {
-						value: self.stats.value.bonus.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0),
-					},
+					'f10.1': self.stats.value.bonus.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0),
 				};
 			},
 			meta: {
@@ -205,9 +183,7 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'r'>()({
 			meta: {
-				RCalculatedShieldValue: {
-					type: VariableType.shield,
-				},
+				RCalculatedShieldValue: VariableType.shield,
 			},
 			uninteresting: ['RShieldDuration'],
 		}),

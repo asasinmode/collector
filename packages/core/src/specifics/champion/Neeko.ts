@@ -18,15 +18,9 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Neeko', typeof INeeko, 'q'>()({
 			meta: {
-				ExplosionDamage: {
-					type: VariableType.magic,
-				},
-				SecondDamage: {
-					type: VariableType.magic,
-				},
-				MonsterBonus: {
-					type: VariableType.magic,
-				},
+				ExplosionDamage: VariableType.magic,
+				SecondDamage: VariableType.magic,
+				MonsterBonus: VariableType.magic,
 			},
 		}),
 	},
@@ -34,12 +28,8 @@ export default {
 		msOptions: wMSOptions,
 		variables: defineChampionVariables<'Neeko', typeof INeeko, 'w'>()({
 			meta: {
-				PassiveBonusDamageCalc: {
-					type: VariableType.magic,
-				},
-				MonsterBonus: {
-					type: VariableType.magic,
-				},
+				PassiveBonusDamageCalc: VariableType.magic,
+				MonsterBonus: VariableType.magic,
 			},
 			uninteresting: ['PassiveHasteDuration', 'StealthDuration', 'CloneDuration', 'HasteDuration'],
 		}),
@@ -47,27 +37,17 @@ export default {
 	e: {
 		variables: defineChampionVariables<'Neeko', typeof INeeko, 'e'>()({
 			meta: {
-				BaseDamage: {
-					type: VariableType.magic,
-				},
-				MinRootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
-				MaxRootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				BaseDamage: VariableType.magic,
+				MinRootDuration: VariableType.affectedByTenacity,
+				MaxRootDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	r: {
 		variables: defineChampionVariables<'Neeko', typeof INeeko, 'r'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				StunDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				StunDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['DelayUntilExplosion', 'DelayBeforePassiveRemoval'],
 		}),

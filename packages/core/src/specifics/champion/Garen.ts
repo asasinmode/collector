@@ -17,9 +17,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					HPRegen: {
-						value: self.stats.value.championPassive.hpRegen ?? 0,
-					},
+					HPRegen: self.stats.value.championPassive.hpRegen ?? 0,
 				};
 			},
 			meta: {
@@ -47,12 +45,8 @@ export default {
 				const NearestTickDamage = baseTickDamage !== undefined && nearestBonus !== undefined ? baseTickDamage * (1 + nearestBonus) : Number.NaN;
 
 				return {
-					f1: {
-						value: DamageTicks,
-					},
-					NearestTickDamage: {
-						value: NearestTickDamage,
-					},
+					f1: DamageTicks,
+					NearestTickDamage,
 				};
 			},
 			meta: {

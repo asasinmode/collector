@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Zoe', typeof IZoe, 'passive'>()({
 			meta: {
-				PassiveDamage: {
-					type: VariableType.magic,
-				},
+				PassiveDamage: VariableType.magic,
 			},
 		}),
 	},

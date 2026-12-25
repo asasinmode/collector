@@ -1,6 +1,6 @@
 import type IJinx from '@lolcalc/data/files/champion/Jinx.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IAbilityImgIndexGetter, IDeriveProgressFn } from '../index.ts';
@@ -26,7 +26,7 @@ export default {
 		return {
 			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks),
 			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100, 100),
-			qBuff: clampInt(self.internalData.value.qBuff, 4),
+			qBuff: clampInt(self.internalData.value.qBuff, qBuffOptions.fishbones),
 		};
 	},
 	passive: {
@@ -41,12 +41,8 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMSPercent: {
-						value: self.stats.value.variables.jinxPassiveMS ?? 0,
-					},
-					BonusAS: {
-						value: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
-					},
+					BonusMSPercent: self.stats.value.variables.jinxPassiveMS ?? 0,
+					BonusAS: self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0,
 				};
 			},
 			meta: {
@@ -66,9 +62,9 @@ export default {
 	},
 	q: {
 		buffOptions: qBuffOptions,
-		modifyVariantData(abillityVariant, _binData, variantData) {
+		modifyVariantData(abilityVariant, _binData, variantData) {
 			if (variantData.mSpell?.mImgIconName) {
-				abillityVariant.image = variantData.mSpell.mImgIconName.map(formatImagePath);
+				abilityVariant.image = variantData.mSpell.mImgIconName.map(formatImagePath);
 			}
 		},
 		abilityImgVariantIndex: [(self) => self.internalData.value.qBuff, (qBuff) => (qBuff === qBuffOptions.fishbones ? 0 : 1)] as IAbilityImgIndexGetter<number, 'Jinx'>,
@@ -78,9 +74,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					MinigunAS: {
-						value: self.stats.value.variables.jinxQAS ?? 0,
-					},
+					MinigunAS: self.stats.value.variables.jinxQAS ?? 0,
 				};
 			},
 			meta: {
@@ -89,9 +83,7 @@ export default {
 					resultsMultiplier: 100,
 					resultsIsPercentage: true,
 				},
-				RocketDamage: {
-					type: VariableType.physical,
-				},
+				RocketDamage: VariableType.physical,
 			},
 			uninteresting: ['RocketASPDPenalty', 'MinigunAttackSpeedDuration', 'MinigunAttackSpeedStacks'],
 		}),
@@ -99,27 +91,17 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Jinx', typeof IJinx, 'w'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.physical,
-				},
-				SlowPercent: {
-					type: VariableType.affectedBySlowResist,
-				},
-				SlowDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.physical,
+				SlowPercent: VariableType.affectedBySlowResist,
+				SlowDuration: VariableType.affectedByTenacity,
 			},
 		}),
 	},
 	e: {
 		variables: defineChampionVariables<'Jinx', typeof IJinx, 'e'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				RootDuration: {
-					type: VariableType.affectedByTenacity,
-				},
+				TotalDamage: VariableType.magic,
+				RootDuration: VariableType.affectedByTenacity,
 			},
 			uninteresting: ['GrenadeDuration'],
 		}),
@@ -132,18 +114,12 @@ export default {
 			calculate(self, target) {
 				const percentDamage = readAbilityVar(self, 'r', 'PercentDamage');
 				return {
-					CalculatedPercentDamage: {
-						value: percentDamage !== undefined ? percentDamage * 0.01 * (target ? (target.stats.value.total.hp ?? 0) - Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0) : Number.NaN,
-					},
+					CalculatedPercentDamage: percentDamage !== undefined ? percentDamage * 0.01 * (target ? target.stats.value.total.hp - Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0) : Number.NaN,
 				};
 			},
 			meta: {
-				DamageFloor: {
-					type: VariableType.physical,
-				},
-				DamageMax: {
-					type: VariableType.physical,
-				},
+				DamageFloor: VariableType.physical,
+				DamageMax: VariableType.physical,
 				PercentDamage: {
 					displayedName: 'MissingHPPercent',
 				},

@@ -1,4 +1,4 @@
-import type { DetectChampionVariables } from '@lolcalc/core/types.js';
+import type { DetectChampionVariables } from '@lolcalc/core/types.ts';
 import type IRyze from '@lolcalc/data/files/champion/Ryze.json';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
@@ -12,9 +12,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					PassiveMana: {
-						value: self.stats.value.variables.ryzePMana ?? 0,
-					},
+					PassiveMana: self.stats.value.variables.ryzePMana ?? 0,
 				};
 			},
 			meta: {

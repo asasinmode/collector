@@ -7,12 +7,8 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Zyra', typeof IZyra, 'passive'>()({
 			meta: {
-				PlantDamage: {
-					type: VariableType.magic,
-				},
-				monstermod: {
-					type: VariableType.magic,
-				},
+				PlantDamage: VariableType.magic,
+				monstermod: VariableType.magic,
 			},
 		}),
 	},

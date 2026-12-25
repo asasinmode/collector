@@ -7,9 +7,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Velkoz', typeof IVelkoz, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.true,
-				},
+				TotalDamage: VariableType.true,
 			},
 			uninteresting: ['Duration'],
 		}),

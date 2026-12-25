@@ -20,12 +20,8 @@ export default {
 	w: {
 		variables: defineChampionVariables<'Nami', typeof INami, 'w'>()({
 			meta: {
-				TotalHeal: {
-					type: VariableType.heal,
-				},
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalHeal: VariableType.heal,
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['MaxTargets'],
 		}),
@@ -40,9 +36,7 @@ export default {
 			},
 			calculate(self) {
 				return {
-					BonusMS: {
-						value: self.stats.value.championPassive.moveSpeed ?? 0,
-					},
+					BonusMS: self.stats.value.championPassive.moveSpeed ?? 0,
 				};
 			},
 			meta: {

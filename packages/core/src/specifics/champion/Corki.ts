@@ -3,7 +3,7 @@ import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
 import type { IChampionAbilityVariableParams } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue, itemVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ICorki from '@lolcalc/data/files/champion/Corki.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
@@ -82,9 +82,7 @@ export default {
 				}
 
 				return {
-					SpellbladeTrueDamage: {
-						value: SpellbladeTrueDamage,
-					},
+					SpellbladeTrueDamage,
 				};
 			},
 			meta: {
@@ -111,9 +109,7 @@ export default {
 	q: {
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'q'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['RevealDuration'],
 		}),
@@ -131,9 +127,7 @@ export default {
 					damageSource: self,
 				});
 				return {
-					TickDamage: {
-						value: maxDamage !== undefined && ticks !== undefined ? maxDamage / ticks : Number.NaN,
-					},
+					TickDamage: maxDamage !== undefined && ticks !== undefined ? maxDamage / ticks : Number.NaN,
 				};
 			},
 			meta: {
@@ -169,9 +163,7 @@ export default {
 					damageSource: self,
 				});
 				return {
-					TickDamage: {
-						value: totalDamage !== undefined && ticks !== undefined ? totalDamage / ticks : Number.NaN,
-					},
+					TickDamage: totalDamage !== undefined && ticks !== undefined ? totalDamage / ticks : Number.NaN,
 				};
 			},
 			meta: {
@@ -194,12 +186,8 @@ export default {
 		cdIsAmmo: true,
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'r'>()({
 			meta: {
-				RSmallMissileDamage: {
-					type: VariableType.physical,
-				},
-				RBigMissileDamage: {
-					type: VariableType.physical,
-				},
+				RSmallMissileDamage: VariableType.physical,
+				RBigMissileDamage: VariableType.physical,
 			},
 			uninteresting: ['MaxAmmoTOOLTIP'],
 		}),

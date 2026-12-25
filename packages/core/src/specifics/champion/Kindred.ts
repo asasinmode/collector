@@ -14,9 +14,7 @@ export default {
 		},
 		calculate(self) {
 			return {
-				'{64290302}': {
-					value: self.internalData.value.passiveStacks,
-				},
+				'{64290302}': self.internalData.value.passiveStacks,
 			};
 		},
 		meta: {
@@ -38,15 +36,9 @@ export default {
 				const FirstTierRangeIncreaseTT = rangePerStack !== undefined && firstTierMult !== undefined ? rangePerStack * firstTierMult : Number.NaN;
 
 				return {
-					f1: {
-						value: self.stats.value.championPassive.attackRange ?? 0,
-					},
-					FirstTierRangeIncreaseTT: {
-						value: FirstTierRangeIncreaseTT,
-					},
-					Marks: {
-						value: self.internalData.value.passiveStacks,
-					},
+					f1: self.stats.value.championPassive.attackRange ?? 0,
+					FirstTierRangeIncreaseTT,
+					Marks: self.internalData.value.passiveStacks,
 				};
 			},
 			meta: {

@@ -1,5 +1,5 @@
 import type INunu from '@lolcalc/data/files/champion/Nunu.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
@@ -28,9 +28,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Nunu', typeof INunu, 'passive'>()({
 			meta: {
-				CleaveDamage: {
-					type: VariableType.physical,
-				},
+				CleaveDamage: VariableType.physical,
 			},
 			uninteresting: ['ASIncrease', 'MSIncrease'],
 		}),
@@ -50,9 +48,7 @@ export default {
 	r: {
 		variables: defineChampionVariables<'Nunu', typeof INunu, 'r'>()({
 			meta: {
-				MaximumDamage: {
-					type: VariableType.magic,
-				},
+				MaximumDamage: VariableType.magic,
 			},
 		}),
 	},

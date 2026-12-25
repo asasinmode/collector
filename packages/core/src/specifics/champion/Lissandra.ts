@@ -1,5 +1,5 @@
 import type ILissandra from '@lolcalc/data/files/champion/Lissandra.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
@@ -13,9 +13,7 @@ export default {
 	passive: {
 		variables: defineChampionVariables<'Lissandra', typeof ILissandra, 'passive'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
 			},
 			uninteresting: ['MoveSpeedMod', 'ExplosionDelay'],
 		}),

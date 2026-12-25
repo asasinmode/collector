@@ -12,18 +12,12 @@ export default {
 			},
 			calculate(self) {
 				return {
-					f2: {
-						value: self.stats.value.championPassive.critChance ?? 0,
-					},
-					f3: {
-						value: self.stats.value.championPassive.attackDamage,
-					},
+					f2: self.stats.value.championPassive.critChance ?? 0,
+					f3: self.stats.value.championPassive.attackDamage,
 				};
 			},
 			meta: {
-				ShieldValue: {
-					type: VariableType.shield,
-				},
+				ShieldValue: VariableType.shield,
 				f2: {
 					displayedName: 'BonusCritChance',
 					resultsIsPercentage: true,
@@ -51,12 +45,8 @@ export default {
 		},
 		variables: defineChampionVariables<'Yasuo', typeof IYasuo, 'e'>()({
 			meta: {
-				TotalDamage: {
-					type: VariableType.magic,
-				},
-				BonusDamagePerStack: {
-					type: VariableType.magic,
-				},
+				TotalDamage: VariableType.magic,
+				BonusDamagePerStack: VariableType.magic,
 			},
 			uninteresting: ['StackDuration', 'MaxStacks', 'PerTargetCooldown'],
 		}),
