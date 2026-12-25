@@ -101,7 +101,6 @@ function highlightJson(value: unknown): string {
 					debug
 					<span>{{ damageSource?.champion.value?.name ?? 'no champion' }}</span>
 				</h1>
-				<span v-if="damageSource" class="meta-pill">lv {{ damageSource.level.value }}</span>
 				<span v-if="damageSource" class="meta-pill mono">#{{ damageSource.id }}</span>
 			</div>
 			<div class="header-actions">
@@ -180,7 +179,7 @@ function highlightJson(value: unknown): string {
 			}
 
 			> .header-actions {
-				--at-apply: 'ms-auto flex items-center gap-2';
+				--at-apply: 'ms-auto flex items-center gap-3';
 
 				> .action-btn {
 					--at-apply: 'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-500 text-neutral-200 rounded-sm transition-colors';
