@@ -13,7 +13,7 @@ export default {
 	setupData(self) {
 		self.abilityLevels.value.r ||= 1;
 		return {
-			passiveVariantActive: clampInt(self.internalData.value.passiveVariantActive, passiveShapeshiftOptions.none),
+			passiveVariantActive: clampInt(self.internalData.value.passiveVariantActive, passiveShapeshiftOptions.towardsChampion),
 		};
 	},
 	passive: {
