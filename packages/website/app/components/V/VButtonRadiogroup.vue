@@ -1,5 +1,5 @@
-<script setup vapor lang="ts" generic="T, ValueKey extends keyof T, Required extends boolean = false, ClearValue extends T[ValueKey] | undefined = undefined">
-type TModelValue = true extends Required ? T[ValueKey] : undefined extends ClearValue ? T[ValueKey] | undefined : T[ValueKey];
+<script setup vapor lang="ts" generic="T, ValueKey extends keyof T, IsRequired extends boolean = false, ClearValue extends T[ValueKey] | undefined = undefined">
+type TModelValue = true extends IsRequired ? T[ValueKey] : undefined extends ClearValue ? T[ValueKey] | undefined : T[ValueKey];
 
 const props = defineProps<{
 	id: string;
@@ -7,7 +7,7 @@ const props = defineProps<{
 	options: T[];
 	valueKey: ValueKey;
 	titleKey?: keyof T | '';
-	required?: Required;
+	required?: IsRequired & boolean;
 	clearValue?: ClearValue;
 	optionBindTooltipTriggerAttrs?: (value: T) => any;
 }>();
