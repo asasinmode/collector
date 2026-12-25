@@ -15,22 +15,21 @@ allowBuilds:
   simple-git-hooks: true
   unrs-resolver: true
 
-overrides:
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-
 catalog:
   '@types/node': ^26.6.4
+  # TODO switch to a caret range once @vue/content-mapper 4.0 stable is released
+  '@vue/content-mapper': 4.0.0-alpha.18
   bumpp: ^12.3.0
   lint-staged: ^17.6.0
   npm-run-all2: ^9.0.3
   oxfmt: ^0.72.0
   oxlint: ^1.87.0
-  oxlint-tsgolint: ^7.0.2003
+  # TODO unpin from 7.0.2003 once oxlint passes --runExternalCode to oxlint-tsgolint 7.1+ (which otherwise fails with TS18068 on contentMappers)
+  oxlint-tsgolint: 7.0.2003
   simple-git-hooks: ^2.14.0
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+  typescript: ^7.1.2
   vue: ^3.6.0-rc.20
   vue-component-type-helpers: ^3.4.4
-  vue-tsc: ^3.4.4
 
 catalogs:
   scripts:
@@ -41,11 +40,13 @@ catalogs:
     '@iconify-json/logos': ^1.2.15
     '@iconify-json/ph': ^1.2.2
     '@nuxt/kit': ^4.7.0
+    # TODO remove along with hooks['vite:extend'] in packages/website/nuxt.config.ts once @vue/compiler-sfc supports TS 7
+    '@typescript/typescript6': ^6.0.2
     '@unocss/nuxt': ^66.14.0
     lightningcss: ^1.33.0
     nuxt: ^4.7.0
     unocss: ^66.14.0
-    vue-router: ^5.4.0
+    vue-router: ^5.7.6
 minimumReleaseAgeExclude:
   - '@unocss/autocomplete@66.14.0'
   - '@unocss/cli@66.14.0'
@@ -74,3 +75,4 @@ minimumReleaseAgeExclude:
   - '@unocss/vite@66.14.0'
   - '@unocss/webpack@66.14.0'
   - unocss@66.14.0
+  - '@vue/content-mapper@4.0.0-alpha.18'

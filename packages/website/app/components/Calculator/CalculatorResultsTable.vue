@@ -1968,10 +1968,10 @@ const variableTypeOptionNames: Partial<Record<VariableType, string>> = {
 };
 
 const newCustomValueRowType = ref<VariableType>(VariableType.physical);
-const newCustomValueRowValue = ref<number>(0);
+const newCustomValueRowValue = ref<number | ''>(0);
 
 function submitCustomValueRow() {
-	if (!computedResults.has(ResultSectionId.CustomValue)) return;
+	if (!computedResults.has(ResultSectionId.CustomValue) || typeof newCustomValueRowValue.value !== 'number') return;
 	const id = crypto.randomUUID();
 	const rows = (customSections.customValue.rows as Ref<IDamageResultTableSectionCustomValueRow[]>).value;
 	rows.push({ id, name: id, type: newCustomValueRowType.value, value: newCustomValueRowValue.value });
@@ -2331,7 +2331,7 @@ defineExpose({
 									<LolChampionAbilityHoverTooltip v-else-if="section.abilityId.type === AbilityType.champion" v-bind="toValue(section.hoverTooltipData) as any" />
 									<LolEffectHoverTooltip v-else-if="section.abilityId.type === AbilityType.effect" v-bind="toValue(section.hoverTooltipData) as any" />
 									<LolDragonHoverTooltip v-else-if="section.abilityId.type === AbilityType.dragon" v-bind="toValue(section.hoverTooltipData) as any" />
-									<article v-else-if="typeof toValue(section.hoverTooltipData) === 'string'" popover="hint" class="hover-tooltip custom game-description info-tooltip" v-html="toValue(section.hoverTooltipData)" />
+									<article v-else-if="typeof toValue(section.hoverTooltipData) === 'string'" popover="hint" class="hover-tooltip custom game-description info-tooltip" v-html="toValue(section.hoverTooltipData) as string" />
 								</template>
 								<template v-if="section.selectOptions?.length">
 									<label :for="`results-header-select-${section.id}`">

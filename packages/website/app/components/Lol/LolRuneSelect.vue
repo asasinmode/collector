@@ -273,7 +273,7 @@ defineExpose({
 				@update:model-value="updateValue(['paths', 'primary'], $event)"
 			>
 				<template #default="{ option: { title, icon, iconColor } }">
-					<span :style="`background-color: ${iconColor}; mask: url(${icon}) no-repeat center;`" aria-hidden="true" width="32" height="32" />
+					<span :style="`background-color: ${iconColor}; mask: url(${icon}) no-repeat center;`" aria-hidden="true" />
 					<span class="sr-only">{{ title }}</span>
 				</template>
 			</VButtonRadiogroup>
@@ -311,7 +311,7 @@ defineExpose({
 				@update:model-value="updateValue(['paths', 'secondary'], $event)"
 			>
 				<template #default="{ option: { title, icon, iconColor } }">
-					<span :style="`background-color: ${iconColor}; mask: url(${icon}) no-repeat center;`" aria-hidden="true" width="32" height="32" />
+					<span :style="`background-color: ${iconColor}; mask: url(${icon}) no-repeat center;`" aria-hidden="true" />
 					<span class="sr-only">{{ title }}</span>
 				</template>
 			</VButtonRadiogroup>

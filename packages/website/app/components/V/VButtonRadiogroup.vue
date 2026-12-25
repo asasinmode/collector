@@ -1,12 +1,14 @@
-<script setup vapor lang="ts" generic="T, ValueKey extends keyof T">
+<script setup vapor lang="ts" generic="T, ValueKey extends keyof T, Required extends boolean = false, ClearValue extends T[ValueKey] | undefined = undefined">
+type TModelValue = true extends Required ? T[ValueKey] : undefined extends ClearValue ? T[ValueKey] | undefined : T[ValueKey];
+
 const props = defineProps<{
 	id: string;
 	label: string;
 	options: T[];
 	valueKey: ValueKey;
 	titleKey?: keyof T | '';
-	required?: boolean;
-	clearValue?: T[ValueKey];
+	required?: Required;
+	clearValue?: ClearValue;
 	optionBindTooltipTriggerAttrs?: (value: T) => any;
 }>();
 
@@ -14,7 +16,7 @@ defineEmits<{
 	optionRightClick: [event: MouseEvent, option: T];
 }>();
 
-const value = defineModel<T[ValueKey]>();
+const value = defineModel<TModelValue>({ default: undefined as any });
 // TODO could use ref on `v-for` but the order isn't guaranteed https://github.com/vuejs/core/issues/4010
 const container = useTemplateRef('container');
 
@@ -49,7 +51,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 function selectOption(tab: T[ValueKey]) {
-	value.value = !props.required && value.value === tab ? props.clearValue : tab;
+	value.value = (!props.required && value.value === tab ? props.clearValue : tab) as TModelValue;
 }
 </script>
 

@@ -16,7 +16,7 @@
 		"generate": "nuxt generate",
 		"preview": "echo \"run: 'pnpx serve .output/public'\"",
 		"postinstall": "nuxt prepare",
-		"typecheck": "nuxt typecheck"
+		"typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode"
 	},
 	"dependencies": {
 		"@iconify-json/logos": "catalog:website",
@@ -34,6 +34,8 @@
 		"vue-router": "catalog:website"
 	},
 	"devDependencies": {
+		"@typescript/typescript6": "catalog:website",
+		"@vue/content-mapper": "catalog:",
 		"vue-component-type-helpers": "catalog:"
 	}
 }

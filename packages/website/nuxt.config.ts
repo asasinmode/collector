@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+import type { registerTS } from 'vue/compiler-sfc';
+
 export default defineNuxtConfig({
 	compatibilityDate: '2025-07-15',
 	devtools: { enabled: true },
@@ -23,6 +26,32 @@ export default defineNuxtConfig({
 					entry.assets = entry.assets.filter((asset) => !asset.endsWith('.webp'));
 				}
 			}
+		},
+		'vite:extend'() {
+			// TODO remove this hook (and @typescript/typescript6) once @vue/compiler-sfc supports TS 7 without needing the TS 6 JS compiler API (ts.sys / resolveModuleName) for defineProps<ImportedType>()
+			const require = createRequire(import.meta.url);
+			(require('vue/compiler-sfc') as { registerTS: typeof registerTS }).registerTS(() => require('@typescript/typescript6'));
+		},
+		'prepare:types'({ tsConfig }) {
+			// TODO remove this hook (or move into typescript.tsConfig) once Nuxt natively emits contentMappers with vue-router/content-mapper/sfc-typed-router and @nuxt/cli's `nuxt typecheck` supports `tsc --runExternalCode` (also switch packages/website/package.json back to `nuxt typecheck`)
+			Object.assign(tsConfig, {
+				contentMappers: [
+					{
+						package: '@vue/content-mapper',
+						extensions: ['.vue'],
+						options: {
+							plugins: [
+								{
+									name: 'vue-router/content-mapper/sfc-typed-router',
+									options: {
+										rootDir: '..',
+									},
+								},
+							],
+						},
+					},
+				],
+			});
 		},
 	},
 	vite: {

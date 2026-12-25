@@ -35,8 +35,7 @@
 		"oxlint": "catalog:",
 		"oxlint-tsgolint": "catalog:",
 		"simple-git-hooks": "catalog:",
-		"typescript": "catalog:",
-		"vue-tsc": "catalog:"
+		"typescript": "catalog:"
 	},
 	"simple-git-hooks": {
 		"pre-commit": "pnpm exec lint-staged",

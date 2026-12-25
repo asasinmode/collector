@@ -4,6 +4,7 @@ import type { IGameImageData } from '@lolcalc/core/misc';
 import type { IReplacedGameVariable, IVariableMeta } from '@lolcalc/core/variables/game';
 import type { IItem } from '@lolcalc/data/types';
 import type { IChampionAbilityKey, VariableType } from '@lolcalc/shared/index';
+import type { HTMLAttributes } from '@vue/runtime-dom';
 
 export interface IDamageResultTableSection {
 	/** stringified `GameAbilityId` or freestyled for `all` */
@@ -153,4 +154,34 @@ export interface IScoreboardItemChampionAbilityTooltipShowData {
 	variantIndex?: number;
 	fromConfig?: boolean;
 	damageSource?: DamageSource;
+}
+
+// TODO check if upstream Vue (@vue/runtime-dom) adds popover*, true-value/false-value, and ThHTMLAttributes.width so these augmentations can be dropped
+declare module '@vue/runtime-dom' {
+	export interface HTMLAttributes {
+		popover?: boolean | '' | 'auto' | 'manual' | 'hint' | undefined;
+	}
+
+	export interface ButtonHTMLAttributes {
+		popovertarget?: string | undefined;
+		popovertargetaction?: 'hide' | 'show' | 'toggle' | undefined;
+	}
+
+	export interface InputHTMLAttributes {
+		'true-value'?: unknown;
+		'false-value'?: unknown;
+	}
+
+	export interface ThHTMLAttributes {
+		width?: string | number | undefined;
+	}
+}
+
+declare module 'vue' {
+	export interface GlobalComponents {
+		/* declared as custom elements in nuxt.config.ts (vue.compilerOptions.isCustomElement) */
+		// TODO remove if @vue/content-mapper adds isCustomElement support or Nuxt wires vue.compilerOptions.isCustomElement into contentMappers
+		rules: new () => { $props: HTMLAttributes };
+		unknown: new () => { $props: HTMLAttributes };
+	}
 }
