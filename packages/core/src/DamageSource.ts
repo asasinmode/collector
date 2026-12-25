@@ -3683,7 +3683,7 @@ interface ICalculateChampionStatsHook<T extends (self: DamageSource, args: any) 
 			effectVars: IStatsCalculationEffectVars;
 		},
 	) => void;
-	/** the higher the, the **later** it will run */
+	/** the higher, the **later** it will run */
 	priority?: number;
 }
 
