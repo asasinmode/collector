@@ -1,11 +1,7 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type ISamira from '@lolcalc/data/files/champion/Samira.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 const passiveStyleOptions = {
 	none: 0,
@@ -20,7 +16,7 @@ const passiveStyleOptions = {
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveStyleOptions.s),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveStyleOptions.s),
 		};
 	},
 	passive: {
@@ -31,21 +27,12 @@ export default {
 				EmpoweredMeleeDamage: [],
 			},
 			calculate(self, target) {
-				let EmpoweredMeleeDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('BonusMeleeDamage', passiveParams);
-				const maxDamage = championAbilityVariableValue('EmpoweredMeleeDamageTooltip', passiveParams);
-				if (typeof baseDamage.value === 'number' && typeof maxDamage.value === 'number') {
-					const targetMissingHPPercent = target ? Math.max(0, (target.stats.value.total.hp - Math.min(target.stats.value.total.hp, target.currentHealth.value)) / target.stats.value.total.hp) : 0;
-					EmpoweredMeleeDamage = baseDamage.value + (maxDamage.value - baseDamage.value) * targetMissingHPPercent;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS samira] failed to calculate passive damage vars', baseDamage, maxDamage);
-				}
+				const baseDamage = readAbilityVar(self, 'passive', 'BonusMeleeDamage');
+				const maxDamage = readAbilityVar(self, 'passive', 'EmpoweredMeleeDamageTooltip');
+				const EmpoweredMeleeDamage =
+					baseDamage !== undefined && maxDamage !== undefined
+						? baseDamage + (maxDamage - baseDamage) * (target ? Math.max(0, (target.stats.value.total.hp - Math.min(target.stats.value.total.hp, target.currentHealth.value)) / target.stats.value.total.hp) : 0)
+						: Number.NaN;
 
 				return {
 					TotalMS: {
@@ -80,17 +67,10 @@ export default {
 		onChampionPassive: {
 			handler(self, _stats, { variables, pipeline }) {
 				if (self.internalData.value.passiveStacks) {
-					const ms = championAbilityVariableValue('MSBonusNew', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { level: { value: self.level.value } } as DamageSource,
-					});
-					if (typeof ms.value === 'number') {
-						variables.samiraPassiveBonusMS = ms.value * self.internalData.value.passiveStacks;
+					const ms = readAbilityVar(self, 'passive', 'MSBonusNew', { level: self.level.value });
+					if (ms !== undefined) {
+						variables.samiraPassiveBonusMS = ms * self.internalData.value.passiveStacks;
 						pipeline.totalBonusPercentMoveSpeed += variables.samiraPassiveBonusMS;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS samira] failed to calculate passive ms', ms);
 					}
 				}
 			},

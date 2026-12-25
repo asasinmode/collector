@@ -1,12 +1,9 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISion from '@lolcalc/data/files/champion/Sion.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionAbilitySpecific, IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn, IExtraInactiveFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 const deathPassiveCommonAttrs: IChampionAbilitySpecific<'Sion'> = {
 	additionalVariantsObjectNames: ['SionPassiveSpeed'],
@@ -27,8 +24,8 @@ const passiveBonusMS: IDeriveProgressFn = (progress) => {
 export default {
 	setupData(self) {
 		return {
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
-			wStacks: Math.max(0, Math.round(self.internalData.value.wStacks ?? 0)),
+			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100),
+			wStacks: nonNegInt(self.internalData.value.wStacks),
 		};
 	},
 	passive: {
@@ -42,22 +39,10 @@ export default {
 				MaxHPDamage: [],
 			},
 			calculate(self, target) {
-				let MaxHPDamage = Number.NaN;
-
-				const damagePercent = championAbilityVariableValue('PercentMaxHP', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof damagePercent.value === 'number') {
-					MaxHPDamage = damagePercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS sion] failed to calculate passive percent dmg', damagePercent);
-				}
-
+				const damagePercent = readAbilityVar(self, 'passive', 'PercentMaxHP');
 				return {
 					MaxHPDamage: {
-						value: MaxHPDamage,
+						value: damagePercent !== undefined ? damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 				};
 			},
@@ -81,20 +66,9 @@ export default {
 				TotalDamageWithPercent: [],
 			},
 			calculate(self, target) {
-				let TotalDamageWithPercent = Number.NaN;
-
-				const wParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'w',
-					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('TotalDamage', wParams);
-				const damagePercent = championAbilityVariableValue('MaxHPDamageRatio', wParams);
-				if (typeof baseDamage.value === 'number' && typeof damagePercent.value === 'number') {
-					TotalDamageWithPercent = baseDamage.value + damagePercent.value * 0.01 * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS sion] failed to calculate w damage vars', baseDamage, damagePercent);
-				}
+				const baseDamage = readAbilityVar(self, 'w', 'TotalDamage');
+				const damagePercent = readAbilityVar(self, 'w', 'MaxHPDamageRatio');
+				const TotalDamageWithPercent = baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * 0.01 * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
 					f1: {
@@ -142,11 +116,9 @@ export default {
 					debug.sionPassiveBonusMS = bonusMS;
 					pipeline.totalBonusPercentMoveSpeed += bonusMS / 100;
 
-					const ls = championAbilityVariableValue('Lifesteal', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]! });
-					if (typeof ls.value === 'number') {
-						championPassiveStats.lifeSteal = ls.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS sion] failed to calculate passive lifesteal');
+					const ls = readAbilityVar(self.champion.value!, 'passive', 'Lifesteal');
+					if (ls !== undefined) {
+						championPassiveStats.lifeSteal = ls;
 					}
 				}
 			},

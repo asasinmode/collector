@@ -1,19 +1,14 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IKayle from '@lolcalc/data/files/champion/Kayle.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Kayle'>): number {
-	return (self.champion.value! as typeof IKayle).abilities.passive.variants[0]!.dataValues.EnrageMaxStacks[1]!;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Kayle', typeof IKayle>('passive', 'EnrageMaxStacks');
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveMaxStacks(self)),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -56,16 +51,9 @@ export default {
 		},
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { pipeline }) {
-				const attackSpeedPerStack = championAbilityVariableValue('EnrageTotalASPerStack', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				});
-				if (typeof attackSpeedPerStack.value === 'number') {
-					championPassiveStats.bonusAttackSpeedPercent = (self.internalData.value.passiveStacks * attackSpeedPerStack.value) / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kayle] failed to calculate passive attack speed', attackSpeedPerStack);
+				const attackSpeedPerStack = readAbilityVar(self, 'passive', 'EnrageTotalASPerStack', { level: self.level.value });
+				if (attackSpeedPerStack !== undefined) {
+					championPassiveStats.bonusAttackSpeedPercent = (self.internalData.value.passiveStacks * attackSpeedPerStack) / 100;
 				}
 
 				if (self.internalData.value.passiveStacks === passiveMaxStacks(self)) {

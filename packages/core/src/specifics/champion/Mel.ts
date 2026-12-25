@@ -1,18 +1,13 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { calculatesFromPartExtendedEquals, championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import { STAT_ICON } from '@lolcalc/data';
 import type IMel from '@lolcalc/data/files/champion/Mel.json';
 import { VariableType } from '@lolcalc/shared';
-import { roundNumber } from '@lolcalc/shared/utils.ts';
-import { computed } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
-import type { IEffectControlsProps } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { apSnapshotControls, defineChampionVariables, readAbilityVar, snapshotStat } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			wSnapshotAP: self.internalData.value.wSnapshotAP !== undefined ? Math.max(0, self.internalData.value.wSnapshotAP) : undefined,
+			wSnapshotAP: snapshotStat(self.internalData.value.wSnapshotAP),
 		};
 	},
 	passive: {
@@ -62,27 +57,7 @@ export default {
 		}),
 	},
 	w: {
-		extraControls: {
-			model: (self) =>
-				computed({
-					get() {
-						return self.internalData.value.wSnapshotAP === undefined ? 0 : 1;
-					},
-					set(value) {
-						if (value) {
-							self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
-						} else {
-							self.internalData.value.wSnapshotAP = undefined;
-						}
-					},
-				}),
-			refresh(self) {
-				self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
-			},
-			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(self.internalData.value.wSnapshotAP === undefined ? self.stats.value.total.abilityPower : self.internalData.value.wSnapshotAP, 3)}</scaleap>`;
-			},
-		} satisfies IEffectControlsProps<[], 'Mel'>,
+		extraControls: apSnapshotControls<'Mel'>('wSnapshotAP'),
 		variables: defineChampionVariables<'Mel', typeof IMel, 'w'>()({
 			meta: {
 				InitialDamage: {
@@ -144,17 +119,12 @@ export default {
 				const { wSnapshotAP } = self.internalData.value;
 				if (wSnapshotAP === undefined) return;
 
-				const ms = championAbilityVariableValue('TotalMS', {
-					abilityKey: 'w',
-					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.w,
-					damageSource: { level: { value: self.level.value }, stats: { value: { total: { abilityPower: wSnapshotAP } } } } as DamageSource,
+				const ms = readAbilityVar(self, 'w', 'TotalMS', {
+					level: self.level.value,
+					stats: { total: { abilityPower: wSnapshotAP } },
 				});
-				if (typeof ms.value === 'number') {
-					pipeline.totalBonusPercentMoveSpeed += ms.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS mel] failed to calculate W ms', ms);
+				if (ms !== undefined) {
+					pipeline.totalBonusPercentMoveSpeed += ms;
 				}
 			},
 		},

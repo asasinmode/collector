@@ -1,24 +1,44 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import { simpleFormattingGameAbilityImage } from '@lolcalc/core/misc.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import { imgUrl, ITEMS_BY_NAME } from '@lolcalc/data';
 import type IBelveth from '@lolcalc/data/files/champion/Belveth.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
 import { AbilityType, ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
 import type { IChampionRole } from '@lolcalc/shared/types.js';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { cooldownReductionPercentageFromHaste, defineChampionVariables } from './shared.ts';
+import { clampInt, cooldownReductionPercentageFromHaste, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
+
+function calculateDevourMaxHP(self: DamageSource<'Belveth'>, bonusAD: number, totalAP: number) {
+	const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
+		abilityKey: 'r',
+		abilityVariant: self.champion.value!.abilities.r.variants[0]!,
+		allAbilitiesVariants: self.allAbilityVariants.value,
+		abilityLevel: self.abilityLevels.value.r,
+		damageSource: {
+			stats: {
+				value: {
+					total: { abilityPower: totalAP },
+					bonus: { attackDamage: bonusAD },
+				},
+			},
+		} as DamageSource,
+	});
+	if (typeof maxHP.value !== 'number') {
+		console.warn('[CHAMPION_SPECIFICS Belveth] failed to calculate true form max hp', maxHP);
+		return undefined;
+	}
+	return { value: maxHP.value, calculatesFrom: maxHP.calculatesFrom };
+}
 
 export default {
 	abilityResourceStartAt: 0,
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
-			hasPassiveStack: clamp(0, Math.round(self.internalData.value.hasPassiveStack ?? 0), 1),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
+			hasPassiveStack: clampInt(self.internalData.value.hasPassiveStack, 1),
 		};
 	},
 	passive: {
@@ -59,28 +79,15 @@ export default {
 				TotalMonsterDamage: [],
 			},
 			calculate(self) {
-				let f1 = Number.NaN;
-				const qParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const perSideCD = championAbilityVariableValue('PerSideCooldown', qParams);
-
-				if (typeof perSideCD.value === 'number') {
-					f1 = perSideCD.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate q per side cd', perSideCD);
-				}
-
-				const perSideASToAHRatio = championAbilityVariableValue('PerSideCDAttackSpeedMultiplier', qParams);
-				if (typeof perSideASToAHRatio.value === 'number') {
-					const haste = (self.stats.value.total.bonusAttackSpeedPercent - (self.stats.value.variables.belvethPostAbilityBonusAS ?? 0)) * perSideASToAHRatio.value * 100;
+				let f1 = readAbilityVar(self, 'q', 'PerSideCooldown') ?? Number.NaN;
+				const perSideASToAHRatio = readAbilityVar(self, 'q', 'PerSideCDAttackSpeedMultiplier');
+				if (perSideASToAHRatio !== undefined) {
+					const haste = (self.stats.value.total.bonusAttackSpeedPercent - (self.stats.value.variables.belvethPostAbilityBonusAS ?? 0)) * perSideASToAHRatio * 100;
 					const cdr = cooldownReductionPercentageFromHaste(haste);
 					f1 *= 1 - cdr / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate q as to ah ratio', perSideASToAHRatio);
 				}
+				const baseDamage = readAbilityVar(self, 'q', 'BaseDamage');
+				const monsterMod = readAbilityVar(self, 'q', 'MonsterMod');
 
 				return {
 					f1: {
@@ -88,7 +95,7 @@ export default {
 						roundReplaced: 1,
 					},
 					TotalMonsterDamage: {
-						value: (championAbilityVariableValue('BaseDamage', qParams).value as number) + (championAbilityVariableValue('MonsterMod', qParams).value as number),
+						value: baseDamage !== undefined && monsterMod !== undefined ? baseDamage + monsterMod : Number.NaN,
 					},
 				};
 			},
@@ -131,11 +138,7 @@ export default {
 			calculate(self) {
 				return {
 					'f2.0': {
-						value: championAbilityVariableValue('TotalStrikes', {
-							abilityKey: 'e',
-							abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-							damageSource: self,
-						}).value,
+						value: readAbilityVar(self, 'e', 'TotalStrikes'),
 					},
 				};
 			},
@@ -160,20 +163,10 @@ export default {
 				ComputedMaxHealthDevour: [],
 			},
 			calculate(self, target) {
-				let TotalComputedExplosionDamage = Number.NaN;
-
-				const ultParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('TotalExplosionDamage', ultParams);
-				const missingHealthPercent = championAbilityVariableValue('MissingHealthDamage', ultParams);
-				if (typeof baseDamage.value === 'number' && typeof missingHealthPercent.value === 'number') {
-					TotalComputedExplosionDamage = baseDamage.value + Math.max(0, (target?.stats.value.total.hp ?? 0) - (target?.currentHealth.value ?? 0)) * missingHealthPercent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate ult total computed damage', baseDamage, missingHealthPercent);
-				}
+				const baseDamage = readAbilityVar(self, 'r', 'TotalExplosionDamage');
+				const missingHealthPercent = readAbilityVar(self, 'r', 'MissingHealthDamage');
+				const TotalComputedExplosionDamage =
+					baseDamage !== undefined && missingHealthPercent !== undefined ? baseDamage + Math.max(0, (target?.stats.value.total.hp ?? 0) - (target?.currentHealth.value ?? 0)) * missingHealthPercent : Number.NaN;
 
 				return {
 					TotalComputedExplosionDamage: {
@@ -220,30 +213,21 @@ export default {
 			handler(self, { baseStats, championPassiveStats }, { pipeline }) {
 				pipeline.attackSpeedCap = Number.POSITIVE_INFINITY;
 
-				const rParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					damageSource: self,
-				};
-				const firstDurationIncreaseThreshold = championAbilityVariableValue('StackThresholdForUpgrade', rParams);
-				const firstDurationIncrease = championAbilityVariableValue('SteroidDurationUpgrade', rParams);
-				const secondDurationIncreaseThreshold = championAbilityVariableValue('StackThresholdForPermanent', rParams);
-				if (typeof firstDurationIncreaseThreshold.value === 'number' && typeof secondDurationIncreaseThreshold.value === 'number' && typeof firstDurationIncrease.value === 'number') {
-					if (self.internalData.value.passiveStacks >= secondDurationIncreaseThreshold.value) {
+				const firstDurationIncreaseThreshold = readAbilityVar(self, 'r', 'StackThresholdForUpgrade');
+				const firstDurationIncrease = readAbilityVar(self, 'r', 'SteroidDurationUpgrade');
+				const secondDurationIncreaseThreshold = readAbilityVar(self, 'r', 'StackThresholdForPermanent');
+				if (firstDurationIncreaseThreshold !== undefined && secondDurationIncreaseThreshold !== undefined && firstDurationIncrease !== undefined) {
+					if (self.internalData.value.passiveStacks >= secondDurationIncreaseThreshold) {
 						baseStats.mana = 1;
-					} else if (self.internalData.value.passiveStacks >= firstDurationIncreaseThreshold.value) {
-						baseStats.mana = firstDurationIncrease.value;
+					} else if (self.internalData.value.passiveStacks >= firstDurationIncreaseThreshold) {
+						baseStats.mana = firstDurationIncrease;
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate true form duration modifiers', firstDurationIncrease, firstDurationIncrease, secondDurationIncreaseThreshold);
 				}
 
 				if (self.currentAbilityResource.value && self.abilityLevels.value.r) {
-					const trueFormRange = championAbilityVariableValue('BonusAARange', rParams);
-					if (typeof trueFormRange.value === 'number') {
-						championPassiveStats.attackRange = trueFormRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate true form range', trueFormRange);
+					const trueFormRange = readAbilityVar(self, 'r', 'BonusAARange');
+					if (trueFormRange !== undefined) {
+						championPassiveStats.attackRange = trueFormRange;
 					}
 				}
 			},
@@ -260,23 +244,8 @@ export default {
 
 				const ultUsedBonusAD = itemTotalStats.attackDamage;
 				const ultUsedTotalAP = itemTotalStats.abilityPower - (variables.riftmakerVoidInfusion ?? 0) * pipeline.totalItemApMultipliers;
-				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.r,
-					damageSource: {
-						stats: {
-							value: {
-								total: { abilityPower: ultUsedTotalAP },
-								bonus: { attackDamage: ultUsedBonusAD },
-							},
-						},
-					} as DamageSource,
-				});
-
-				if (typeof maxHP.value !== 'number') {
-					console.warn("[CHAMPION_SPECIFICS Bel'Veth] failed to calculate R hp for adaptive force", maxHP.value);
+				const maxHP = calculateDevourMaxHP(self, ultUsedBonusAD, ultUsedTotalAP);
+				if (maxHP === undefined) {
 					return;
 				}
 
@@ -297,41 +266,25 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const { passiveStacks, hasPassiveStack } = self.internalData.value;
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-
 				championPassiveStats.bonusAttackSpeedPercent = 0;
 
 				if (hasPassiveStack) {
-					const sheenBonusAS = championAbilityVariableValue('SheenSpeedPerStack', passiveParams);
-					if (typeof sheenBonusAS.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent += sheenBonusAS.value;
-						variables.belvethPostAbilityBonusAS = sheenBonusAS.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate passive post ability as', sheenBonusAS);
+					const sheenBonusAS = readAbilityVar(self, 'passive', 'SheenSpeedPerStack');
+					if (sheenBonusAS !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent += sheenBonusAS;
+						variables.belvethPostAbilityBonusAS = sheenBonusAS;
 					}
 				}
 
-				const asPerStack = championAbilityVariableValue('AttackSpeedPerStack', passiveParams);
-				if (typeof asPerStack.value === 'number') {
-					championPassiveStats.bonusAttackSpeedPercent += (passiveStacks * asPerStack.value) / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate passive stack as', asPerStack);
+				const asPerStack = readAbilityVar(self, 'passive', 'AttackSpeedPerStack');
+				if (asPerStack !== undefined) {
+					championPassiveStats.bonusAttackSpeedPercent += (passiveStacks * asPerStack) / 100;
 				}
 
 				if (self.currentAbilityResource.value && self.abilityLevels.value.r) {
-					const totalASMult = championAbilityVariableValue('TotalASMod', {
-						abilityKey: 'r',
-						abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-						damageSource: self,
-					});
-					if (typeof totalASMult.value === 'number') {
-						pipeline.totalAttackSpeedMult = totalASMult.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate true form total as', totalASMult);
+					const totalASMult = readAbilityVar(self, 'r', 'TotalASMod');
+					if (totalASMult !== undefined) {
+						pipeline.totalAttackSpeedMult = totalASMult;
 					}
 				}
 			},
@@ -349,23 +302,8 @@ export default {
 					totalMultipliersStats.abilityPower /* infernal, mid quest & swiftmarch excluded */ -
 					((variables.riftmakerVoidInfusion ?? 0) + (runeShardStats.abilityPower ?? 0)) * pipeline.totalItemApMultipliers; /* riftmaker & adaptive force shards excluded */
 
-				const maxHP = championAbilityVariableValue('MaxHealthOnDevour', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.r,
-					damageSource: {
-						stats: {
-							value: {
-								total: { abilityPower: ultUsedTotalAP },
-								bonus: { attackDamage: ultUsedBonusAD },
-							},
-						},
-					} as DamageSource,
-				});
-
-				if (typeof maxHP.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS belveth] failed to calculate true form max hp', maxHP);
+				const maxHP = calculateDevourMaxHP(self, ultUsedBonusAD, ultUsedTotalAP);
+				if (maxHP === undefined) {
 					return;
 				}
 

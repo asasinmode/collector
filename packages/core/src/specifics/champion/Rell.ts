@@ -1,16 +1,10 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IRell from '@lolcalc/data/files/champion/Rell.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Rell'>): number {
-	return (self.champion.value as typeof IRell)?.abilities?.passive.variants[0]!.dataValues.MaxStacks[1] ?? 5;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Rell', typeof IRell>('passive', 'MaxStacks', 1, 5);
 
 function passiveStolenResists(
 	[stacks, totalArmor = 0, totalMR = 0]: [stacks: number, totalArmor?: number, totalMR?: number],
@@ -21,36 +15,29 @@ function passiveStolenResists(
 	stolenArmor: number;
 	stolenMR: number;
 } {
-	const passiveParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-		damageSource: { level: { value: level } } as DamageSource,
-	};
-	const minResistsSteal = championAbilityVariableValue('StealFloor', passiveParams);
-	const stackStealPercent = championAbilityVariableValue('StealPercent', passiveParams);
-	if (typeof minResistsSteal.value === 'number' && typeof stackStealPercent.value === 'number') {
-		const minSteal = stacks * minResistsSteal.value;
-		const stealPercent = stacks * stackStealPercent.value;
+	const minResistsSteal = readAbilityVar(champion, 'passive', 'StealFloor', { level });
+	const stackStealPercent = readAbilityVar(champion, 'passive', 'StealPercent', { level });
+	if (minResistsSteal !== undefined && stackStealPercent !== undefined) {
+		const minSteal = stacks * minResistsSteal;
+		const stealPercent = stacks * stackStealPercent;
 		return {
 			stealPercent,
 			stolenArmor: Math.max(minSteal, totalArmor * stealPercent),
 			stolenMR: Math.max(minSteal, totalMR * stealPercent),
 		};
-	} else {
-		console.warn('[CHAMPION_SPECIFICS rell] failed to calculate passive steal variables', minResistsSteal, stackStealPercent);
-		return {
-			stealPercent: Number.NaN,
-			stolenArmor: Number.NaN,
-			stolenMR: Number.NaN,
-		};
 	}
+	return {
+		stealPercent: Number.NaN,
+		stolenArmor: Number.NaN,
+		stolenMR: Number.NaN,
+	};
 }
 
 export default {
 	statsDependOnTarget: true,
 	setupData(self) {
 		return {
-			passiveStacksOnTarget: clamp(0, Math.round(self.internalData.value.passiveStacksOnTarget ?? 0), passiveMaxStacks(self)),
+			passiveStacksOnTarget: clampInt(self.internalData.value.passiveStacksOnTarget, passiveMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -96,14 +83,9 @@ export default {
 	},
 	effectOntoTargetVars(self, vars) {
 		const { passiveStacksOnTarget } = self.internalData.value;
-		const stealPercent = championAbilityVariableValue('StealPercent', {
-			abilityKey: 'passive',
-			abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		});
-		if (typeof stealPercent.value === 'number') {
-			vars.rellPResistsStealPercent = passiveStacksOnTarget * stealPercent.value;
-		} else {
-			console.warn('[CHAMPION_SPECIFICS rell] failed to calculate passive resists steal percent', stealPercent);
+		const stealPercent = readAbilityVar(self.champion.value!, 'passive', 'StealPercent');
+		if (stealPercent !== undefined) {
+			vars.rellPResistsStealPercent = passiveStacksOnTarget * stealPercent;
 		}
 	},
 	calculateHooks: {

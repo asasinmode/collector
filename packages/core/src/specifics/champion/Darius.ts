@@ -1,14 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IDarius from '@lolcalc/data/files/champion/Darius.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isChampionAtMaxBleed: clamp(0, Math.round(self.internalData.value.isChampionAtMaxBleed ?? 0), 1),
+			isChampionAtMaxBleed: clampInt(self.internalData.value.isChampionAtMaxBleed, 1),
 		};
 	},
 	passive: {
@@ -28,18 +26,12 @@ export default {
 					return;
 				}
 
-				const passiveAd = championAbilityVariableValue('NoxianMightBonusAD', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof passiveAd.value === 'number') {
-					championPassiveStats.attackDamage = passiveAd.value;
+				const passiveAd = readAbilityVar(self, 'passive', 'NoxianMightBonusAD');
+				if (passiveAd !== undefined) {
+					championPassiveStats.attackDamage = passiveAd;
 					if (pipeline.midQuestMultiplier) {
 						variables.midQuestAd = (variables.midQuestAd ?? 0) + championPassiveStats.attackDamage * pipeline.midQuestMultiplier;
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS darius] failed to calculate passive ad');
 				}
 			},
 		},

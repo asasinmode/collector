@@ -1,40 +1,28 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type INunu from '@lolcalc/data/files/champion/Nunu.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function passiveCalculateBuffs(champion: IChampion): {
 	bonusMSPercent: number;
 	bonusASPercent: number;
 } {
-	const moveSpeed = championAbilityVariableValue('MSIncrease', {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-	});
-	const attackSpeed = championAbilityVariableValue('ASIncrease', {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-	});
-
-	if (typeof moveSpeed.value === 'number' && typeof attackSpeed.value === 'number') {
+	const moveSpeed = readAbilityVar(champion, 'passive', 'MSIncrease');
+	const attackSpeed = readAbilityVar(champion, 'passive', 'ASIncrease');
+	if (moveSpeed !== undefined && attackSpeed !== undefined) {
 		return {
-			bonusMSPercent: moveSpeed.value,
-			bonusASPercent: attackSpeed.value,
+			bonusMSPercent: moveSpeed,
+			bonusASPercent: attackSpeed,
 		};
 	}
-
-	console.warn('[CHAMPION_SPECIFICS nunu] failed to calculate passive move/attack speed', moveSpeed, attackSpeed);
-
 	return { bonusMSPercent: Number.NaN, bonusASPercent: Number.NaN };
 }
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveActive: clamp(0, Math.round(self.internalData.value.isPassiveActive ?? 0), 1),
+			isPassiveActive: clampInt(self.internalData.value.isPassiveActive, 1),
 		};
 	},
 	passive: {

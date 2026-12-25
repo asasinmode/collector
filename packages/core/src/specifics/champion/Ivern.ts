@@ -4,41 +4,24 @@ import { STAT_ICON } from '@lolcalc/data';
 import type IIvern from '@lolcalc/data/files/champion/Ivern.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IExtraOnValueUpdate } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function calculateWOnHitDamage(ivernChampion: IChampion, isIvern: boolean, source?: DamageSource): number {
-	const onHitDamage = championAbilityVariableValue(isIvern ? 'TotalDamage' : 'TotalAllyDamage', {
-		abilityKey: 'w',
-		abilityVariant: ivernChampion.abilities.w.variants[0]!,
-		damageSource: source,
-	});
-
-	if (typeof onHitDamage.value === 'number') {
-		return onHitDamage.value;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS ivern] failed to calculate W on-hit damage', onHitDamage);
-	return Number.NaN;
+	return readAbilityVar(ivernChampion, 'w', isIvern ? 'TotalDamage' : 'TotalAllyDamage', { damageSource: source }) ?? Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			applyW: clamp(0, Math.round(self.internalData.value.applyW ?? 0), 1),
+			applyW: clampInt(self.internalData.value.applyW, 1),
 		};
 	},
 	passive: {
 		variables: defineChampionVariables<'Ivern', typeof IIvern, 'passive'>()({
-			known: {
+			staticKnown: {
 				SpellModifierDescriptionAppend: [''],
-			},
-			calculate() {
-				return {
-					SpellModifierDescriptionAppend: { value: '' },
-				};
 			},
 			uninteresting: ['SpellModifierDescriptionAppend'],
 		}),

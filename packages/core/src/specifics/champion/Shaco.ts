@@ -1,21 +1,11 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IShaco from '@lolcalc/data/files/champion/Shaco.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables, beforeOnHitDisclaimer } from './shared.ts';
+import { beforeOnHitDisclaimer, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function getPassiveBasicAttackDamage(self: DamageSource<'Shaco'>): number {
-	const passiveDamage = championAbilityVariableValue('BasicAttackDamage', {
-		abilityKey: 'passive',
-		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		damageSource: self,
-	});
-	if (typeof passiveDamage.value === 'number') {
-		return passiveDamage.value;
-	}
-	console.warn('[CHAMPION_SPECIFICS shaco] failed to calculate passive basic attack damage', passiveDamage);
-	return Number.NaN;
+	return readAbilityVar(self, 'passive', 'BasicAttackDamage') ?? Number.NaN;
 }
 
 export default {
@@ -85,19 +75,14 @@ export default {
 				let BackstabAttackDamage = Number.NaN;
 				let BackstabCritDamage = Number.NaN;
 
-				const qParams = {
-					abilityKey: 'q' as const,
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const qBonus = championAbilityVariableValue('TotalDamage', qParams);
-				const qCritMod = championAbilityVariableValue('QCritDamageMod', qParams);
+				const qBonus = readAbilityVar(self, 'q', 'TotalDamage');
+				const qCritMod = readAbilityVar(self, 'q', 'QCritDamageMod');
 				const passiveBonus = getPassiveBasicAttackDamage(self);
 				const ad = self.stats.value.total.attackDamage;
 				const critMult = self.stats.value.total.critDamageMultiplier;
 
-				if (typeof qBonus.value === 'number') {
-					const frontRaw = ad + qBonus.value;
+				if (qBonus !== undefined) {
+					const frontRaw = ad + qBonus;
 					FrontAttackDamage = frontRaw;
 					FrontCritDamage = frontRaw * critMult;
 
@@ -105,14 +90,10 @@ export default {
 						const backstabRaw = frontRaw + passiveBonus;
 						BackstabCritDamage = backstabRaw * critMult;
 
-						if (typeof qCritMod.value === 'number') {
-							BackstabAttackDamage = backstabRaw * qCritMod.value;
-						} else {
-							console.warn('[CHAMPION_SPECIFICS shaco] failed to calculate q backstab crit damage mod', qCritMod);
+						if (qCritMod !== undefined) {
+							BackstabAttackDamage = backstabRaw * qCritMod;
 						}
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS shaco] failed to calculate q total damage', qBonus);
 				}
 
 				return {

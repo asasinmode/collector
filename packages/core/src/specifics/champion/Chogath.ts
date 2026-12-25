@@ -1,13 +1,11 @@
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IChogath from '@lolcalc/data/files/champion/Chogath.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
-		return { ultStacks: Math.max(0, self.internalData.value.ultStacks ?? 0) };
+		return { ultStacks: nonNegInt(self.internalData.value.ultStacks) };
 	},
 	passive: {
 		variables: defineChampionVariables<'Chogath', typeof IChogath, 'passive'>()({
@@ -56,24 +54,10 @@ export default {
 				TotalDamage: [],
 			},
 			calculate(self, target) {
-				const variableParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					damageSource: self,
-					dynamicVariables: {
-						values: { '{8682fc00}': { value: self.internalData.value.ultStacks } },
-					},
-				};
-				const flat = championAbilityVariableValue('FlatDamageCalc', variableParams);
-				const percent = championAbilityVariableValue('MaxHealthPercentCalc', variableParams);
-
-				let TotalDamage = Number.NaN;
-
-				if (typeof flat.value === 'number' && typeof percent.value === 'number') {
-					TotalDamage = flat.value + (target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0) * percent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS chogath] failed to calculate E damage variables', flat, percent);
-				}
+				const dynamicVariables = { values: { '{8682fc00}': { value: self.internalData.value.ultStacks } } };
+				const flat = readAbilityVar(self, 'e', 'FlatDamageCalc', { dynamicVariables });
+				const percent = readAbilityVar(self, 'e', 'MaxHealthPercentCalc', { dynamicVariables });
+				const TotalDamage = flat !== undefined && percent !== undefined ? flat + (target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0) * percent : Number.NaN;
 
 				return {
 					'{8682fc00}': {
@@ -147,15 +131,9 @@ export default {
 	calculateHooks: {
 		postItemTotal: {
 			handler(self, { championPassiveStats, itemTotalStats, itemPassivesStats }, { variables, pipeline }) {
-				const params: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					damageSource: self,
-				};
-				const hpPerStack = championAbilityVariableValue('RHealthPerStack', params);
-
-				if (typeof hpPerStack.value === 'number') {
-					const hp = hpPerStack.value * self.internalData.value.ultStacks;
+				const hpPerStack = readAbilityVar(self, 'r', 'RHealthPerStack');
+				if (hpPerStack !== undefined) {
+					const hp = hpPerStack * self.internalData.value.ultStacks;
 					championPassiveStats.hp = hp;
 
 					if (pipeline.riftmakerBonusHPToAP) {
@@ -166,15 +144,11 @@ export default {
 						pipeline.apMultipliersBase += ap;
 						pipeline.additionalAdaptiveForceCheckAp -= ap;
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS chogath] failed to calculate hp per ult stack', hpPerStack);
 				}
 
-				const rangePerStack = championAbilityVariableValue('AttackRangePerStack', params);
-				if (typeof rangePerStack.value === 'number') {
-					championPassiveStats.attackRange = rangePerStack.value * self.internalData.value.ultStacks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS chogath] failed to calculate range per ult stack', rangePerStack);
+				const rangePerStack = readAbilityVar(self, 'r', 'AttackRangePerStack');
+				if (rangePerStack !== undefined) {
+					championPassiveStats.attackRange = rangePerStack * self.internalData.value.ultStacks;
 				}
 			},
 		},

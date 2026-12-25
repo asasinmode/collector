@@ -1,13 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IAurelionSol from '@lolcalc/data/files/champion/AurelionSol.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
 		};
 	},
 	passive: {
@@ -26,51 +25,26 @@ export default {
 				let WDistanceIncrease = Number.NaN;
 				// TODO figure areas out
 				let EAreaIncrease = Number.NaN;
-				// const RAreaIncrease = Number.NaN;
 
-				const percent = championAbilityVariableValue('QPassiveScaling', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
+				const percent = readAbilityVar(self.champion.value!, 'passive', 'QPassiveScaling', {
 					allAbilitiesVariants: self.allAbilityVariants.value,
 					dynamicVariables: { values: { '{c9372c6b}': { value: passiveStacks } } },
 				});
-				if (typeof percent.value === 'number') {
-					QDamage = percent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aurelion sol] failed to calculate passive q dmg percent', percent);
+				if (percent !== undefined) {
+					QDamage = percent * (target?.stats.value.total.hp ?? 0);
 				}
 
-				const wDistancePerStack = championAbilityVariableValue('DistancePerMass', {
-					abilityKey: 'w',
-					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				});
-				if (typeof wDistancePerStack.value === 'number') {
-					WDistanceIncrease = (wDistancePerStack.value * passiveStacks) / ((self.champion.value!.abilities.w.variants[0]!.castRange?.[self.abilityLevels.value.w] ?? 100) * 0.01);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aurelion sol] failed to calculate w distance per stack', wDistancePerStack);
+				const wDistancePerStack = readAbilityVar(self.champion.value!, 'w', 'DistancePerMass', { allAbilitiesVariants: self.allAbilityVariants.value });
+				if (wDistancePerStack !== undefined) {
+					WDistanceIncrease = (wDistancePerStack * passiveStacks) / ((self.champion.value!.abilities.w.variants[0]!.castRange?.[self.abilityLevels.value.w] ?? 100) * 0.01);
 				}
 
-				const outerRadiusAreaPerStack = championAbilityVariableValue('OuterRadiusAreaPerStack', {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				});
+				const outerRadiusAreaPerStack = readAbilityVar(self.champion.value!, 'e', 'OuterRadiusAreaPerStack', { allAbilitiesVariants: self.allAbilityVariants.value });
+				const startingRadius = readAbilityVar(self.champion.value!, 'e', 'StartingRadius', { allAbilitiesVariants: self.allAbilityVariants.value });
 
-				const startingRadius = championAbilityVariableValue('StartingRadius', {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				});
-
-				if (typeof outerRadiusAreaPerStack.value === 'number' && typeof startingRadius.value === 'number') {
-					const baseRadius = startingRadius.value;
-					const areaPerStack = outerRadiusAreaPerStack.value;
-
-					const newRadius = Math.sqrt(baseRadius ** 2 + (areaPerStack * passiveStacks) / Math.PI);
-					EAreaIncrease = ((newRadius - baseRadius) / baseRadius) * 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aurelion sol] failed to calculate e area increase', outerRadiusAreaPerStack, startingRadius);
+				if (outerRadiusAreaPerStack !== undefined && startingRadius !== undefined) {
+					const newRadius = Math.sqrt(startingRadius ** 2 + (outerRadiusAreaPerStack * passiveStacks) / Math.PI);
+					EAreaIncrease = ((newRadius - startingRadius) / startingRadius) * 100;
 				}
 
 				return {

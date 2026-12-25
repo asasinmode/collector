@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IYunara from '@lolcalc/data/files/champion/Yunara.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -11,22 +10,10 @@ export default {
 				AdditionalDamage: [],
 			},
 			calculate(self) {
-				let AdditionalDamage = Number.NaN;
-
-				const percent = championAbilityVariableValue('Calc_Damage_Amp', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof percent.value === 'number') {
-					AdditionalDamage = self.stats.value.total.attackDamage * percent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS yunara] failed to calculate passive additonal damage', percent);
-				}
-
+				const percent = readAbilityVar(self, 'passive', 'Calc_Damage_Amp');
 				return {
 					AdditionalDamage: {
-						value: AdditionalDamage,
+						value: percent !== undefined ? self.stats.value.total.attackDamage * percent : Number.NaN,
 					},
 				};
 			},

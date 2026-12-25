@@ -1,14 +1,12 @@
 import { calculateModifiedDamage } from '@lolcalc/core/calculate/damage.ts';
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
 import type { IChampionAbilityVariableParams } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue, itemVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ICorki from '@lolcalc/data/files/champion/Corki.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { ITEM_NAME_TO_ID, VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 const SPELLBLADE_ITEMS: [id: string, damageType: typeof VariableType.physical | typeof VariableType.magic][] = [
 	[ITEM_NAME_TO_ID.lichBane, VariableType.magic],
@@ -20,9 +18,7 @@ const SPELLBLADE_ITEMS: [id: string, damageType: typeof VariableType.physical | 
 	[ITEM_NAME_TO_ID.sheen, VariableType.physical],
 ];
 
-function eMaxStacks(self: DamageSource<'Corki'>): number {
-	return (self.champion.value as typeof ICorki)?.abilities?.e.variants[0]!.dataValues.ShredCap[1] ?? 4;
-}
+const eMaxStacks = dataValueMaxStacks<'Corki', typeof ICorki, 'e'>('e', 'ShredCap', 1, 4);
 
 function wTicks(params: IChampionAbilityVariableParams): number | undefined {
 	const maxTicks = championAbilityVariableValue('MaximumTicks', params);
@@ -46,7 +42,7 @@ function eTicks(params: IChampionAbilityVariableParams): number | undefined {
 export default {
 	setupData(self) {
 		return {
-			eStacksOnTarget: clamp(0, Math.round(self.internalData.value.eStacksOnTarget ?? 0), eMaxStacks(self)),
+			eStacksOnTarget: clampInt(self.internalData.value.eStacksOnTarget, eMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -68,24 +64,17 @@ export default {
 					}
 				}
 				if (spellblade) {
-					const passiveVariant = self.champion.value?.abilities.passive.variants[0];
-					const attackConversion = passiveVariant
-						? championAbilityVariableValue('AttackConversion', {
-								abilityKey: 'passive',
-								abilityVariant: passiveVariant,
-								damageSource: self,
-							})
-						: undefined;
+					const attackConversion = self.champion.value ? readAbilityVar(self, 'passive', 'AttackConversion') : undefined;
 					const rawSpellblade = itemVariableValue('SpellbladeDamage', {
 						item: spellblade.item,
 						damageSource: self,
 						isRanged: self.stats.value.isRanged,
 					});
-					if (typeof attackConversion?.value === 'number' && typeof rawSpellblade.value === 'number') {
+					if (attackConversion !== undefined && typeof rawSpellblade.value === 'number') {
 						/* uses Stage 2 damage and takes 1x universal target amps on Spellblade procs (unlike AA procs); see `packages/core/docs/special_mechanics.md#corki`. */
 						const out: { stage2Damage?: number } = {};
 						calculateModifiedDamage(rawSpellblade.value, spellblade.damageType, self, target, { source: 'item' }, { out });
-						SpellbladeTrueDamage = (out.stage2Damage ?? 0) * attackConversion.value * (target?.damageIOVars.value.taken.ampMult.all ?? 1);
+						SpellbladeTrueDamage = (out.stage2Damage ?? 0) * attackConversion * (target?.damageIOVars.value.taken.ampMult.all ?? 1);
 					} else {
 						SpellbladeTrueDamage = Number.NaN;
 						console.warn('[CHAMPION_SPECIFICS corki] failed to calculate passive spellblade true damage', attackConversion, rawSpellblade);
@@ -135,22 +124,15 @@ export default {
 				TickDamage: [],
 			},
 			calculate(self) {
-				let TickDamage = Number.NaN;
-				const wParams: IChampionAbilityVariableParams = {
+				const maxDamage = readAbilityVar(self, 'w', 'MaximumDamage');
+				const ticks = wTicks({
 					abilityKey: 'w',
 					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
 					damageSource: self,
-				};
-				const maxDamage = championAbilityVariableValue('MaximumDamage', wParams);
-				const ticks = wTicks(wParams);
-				if (typeof maxDamage.value === 'number' && ticks !== undefined) {
-					TickDamage = maxDamage.value / ticks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS corki] failed to calculate w tick damage', maxDamage, ticks);
-				}
+				});
 				return {
 					TickDamage: {
-						value: TickDamage,
+						value: maxDamage !== undefined && ticks !== undefined ? maxDamage / ticks : Number.NaN,
 					},
 				};
 			},
@@ -172,34 +154,23 @@ export default {
 	e: {
 		maxStacks: eMaxStacks,
 		shreddedResists(stacks: number, champion: IChampion, abilityLevel = 1): number {
-			const shred = championAbilityVariableValue('ShredMax', { abilityKey: 'e', abilityVariant: champion.abilities.e.variants[0]!, abilityLevel });
-			if (typeof shred.value === 'number') {
-				return (shred.value * -stacks) / eMaxStacks({ champion: { value: champion } } as DamageSource);
-			} else {
-				return Number.NaN;
-			}
+			const shred = readAbilityVar(champion, 'e', 'ShredMax', { abilityLevel });
+			return shred !== undefined ? (shred * -stacks) / eMaxStacks(champion) : Number.NaN;
 		},
 		variables: defineChampionVariables<'Corki', typeof ICorki, 'e'>()({
 			known: {
 				TickDamage: [],
 			},
 			calculate(self) {
-				let TickDamage = Number.NaN;
-				const eParams: IChampionAbilityVariableParams = {
+				const totalDamage = readAbilityVar(self, 'e', 'TotalDamage');
+				const ticks = eTicks({
 					abilityKey: 'e',
 					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
 					damageSource: self,
-				};
-				const totalDamage = championAbilityVariableValue('TotalDamage', eParams);
-				const ticks = eTicks(eParams);
-				if (typeof totalDamage.value === 'number' && ticks !== undefined) {
-					TickDamage = totalDamage.value / ticks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS corki] failed to calculate e tick damage', totalDamage, ticks);
-				}
+				});
 				return {
 					TickDamage: {
-						value: TickDamage,
+						value: totalDamage !== undefined && ticks !== undefined ? totalDamage / ticks : Number.NaN,
 					},
 				};
 			},
@@ -234,19 +205,12 @@ export default {
 		}),
 	},
 	damageIOVars(self, vars) {
-		const variant = self.champion.value?.abilities.passive.variants[0];
-		if (!variant) {
+		if (!self.champion.value?.abilities.passive.variants[0]) {
 			return;
 		}
-		const attackConversion = championAbilityVariableValue('AttackConversion', {
-			abilityKey: 'passive',
-			abilityVariant: variant,
-			damageSource: self,
-		});
-		if (typeof attackConversion.value === 'number') {
-			vars.dealt.attackBonusTrueDamageRatio = attackConversion.value;
-		} else {
-			console.warn('[CHAMPION_SPECIFICS corki] failed to calculate passive attack conversion', attackConversion);
+		const attackConversion = readAbilityVar(self, 'passive', 'AttackConversion');
+		if (attackConversion !== undefined) {
+			vars.dealt.attackBonusTrueDamageRatio = attackConversion;
 		}
 	},
 } satisfies IChampionSpecific<'Corki'>;

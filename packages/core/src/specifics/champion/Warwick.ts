@@ -1,14 +1,11 @@
 import { GameAbilityId } from '@lolcalc/core/GameAbilityId.ts';
 import { linkedFormattedChampionImage, linkedFormattedItemImage, simpleFormattingGameAbilityImage } from '@lolcalc/core/misc.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { STAT_ICON } from '@lolcalc/data';
 import type IWarwick from '@lolcalc/data/files/champion/Warwick.json';
 import { AbilityType, VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { applyModifyVarFns } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 /* doesn't seem to be in the data, tested on 26.24 */
 const rDamageTicks = 6;
@@ -23,8 +20,8 @@ const wOptions = {
 export default {
 	setupData(self) {
 		return {
-			wVariantActive: clamp(0, Math.round(self.internalData.value.wVariantActive ?? 0), wOptions.enhanced),
-			isEActive: clamp(0, Math.round(self.internalData.value.isEActive ?? 0), 1),
+			wVariantActive: clampInt(self.internalData.value.wVariantActive, wOptions.enhanced),
+			isEActive: clampInt(self.internalData.value.isEActive, 1),
 		};
 	},
 	passive: {
@@ -35,36 +32,17 @@ export default {
 			},
 			calculate(self) {
 				/* scales off post-mitigation passive damage and still benefits from Actualizer on the heal; see `packages/core/docs/special_mechanics.md#warwick`. */
-				let Healing = Number.NaN;
-				let EmpoweredHealing = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('OnHitDamage', passiveParams);
-				const healRatio = championAbilityVariableValue('HealingRatio', passiveParams);
-				const mitigatedDamage = typeof baseDamage.value === 'number' ? applyModifyVarFns(baseDamage.value, self, VariableType.magic, { source: 'abilityOnHit' }) : Number.NaN;
-				if (typeof baseDamage.value === 'number' && typeof healRatio.value === 'number') {
-					Healing = mitigatedDamage * healRatio.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive damage & healing ratio', baseDamage, healRatio);
-				}
-
-				const empoweredHealRatio = championAbilityVariableValue('EmpoweredHealingRatio', passiveParams);
-				if (typeof baseDamage.value === 'number' && typeof empoweredHealRatio.value === 'number') {
-					EmpoweredHealing = mitigatedDamage * empoweredHealRatio.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive empowered healing ratio', empoweredHealRatio);
-				}
+				const baseDamage = readAbilityVar(self, 'passive', 'OnHitDamage');
+				const healRatio = readAbilityVar(self, 'passive', 'HealingRatio');
+				const empoweredHealRatio = readAbilityVar(self, 'passive', 'EmpoweredHealingRatio');
+				const mitigatedDamage = baseDamage !== undefined ? applyModifyVarFns(baseDamage, self, VariableType.magic, { source: 'abilityOnHit' }) : Number.NaN;
 
 				return {
 					Healing: {
-						value: Healing,
+						value: baseDamage !== undefined && healRatio !== undefined ? mitigatedDamage * healRatio : Number.NaN,
 					},
 					EmpoweredHealing: {
-						value: EmpoweredHealing,
+						value: baseDamage !== undefined && empoweredHealRatio !== undefined ? mitigatedDamage * empoweredHealRatio : Number.NaN,
 					},
 				};
 			},
@@ -94,28 +72,12 @@ export default {
 				DamageHeal: [],
 			},
 			calculate(self, target) {
-				let TotalDamage = Number.NaN;
-				let DamageHeal = Number.NaN;
+				const baseDamage = readAbilityVar(self, 'q', 'BaseBiteDamage');
+				const damagePercent = readAbilityVar(self, 'q', 'TargetPercentHPDamage');
+				const TotalDamage = baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * 0.01 * (target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0) : Number.NaN;
 
-				const qParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('BaseBiteDamage', qParams);
-				const damagePercent = championAbilityVariableValue('TargetPercentHPDamage', qParams);
-				if (typeof baseDamage.value === 'number' && typeof damagePercent.value === 'number') {
-					TotalDamage = baseDamage.value + damagePercent.value * 0.01 * (target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) : 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate q damage vars', baseDamage, damagePercent);
-				}
-
-				const healPercent = championAbilityVariableValue('LifestealPercent', qParams);
-				if (typeof healPercent.value === 'number') {
-					DamageHeal = applyModifyVarFns(TotalDamage, self, VariableType.magic, { source: 'ability' }) * healPercent.value * 0.01;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate q damage heal percent', healPercent);
-				}
+				const healPercent = readAbilityVar(self, 'q', 'LifestealPercent');
+				const DamageHeal = healPercent !== undefined ? applyModifyVarFns(TotalDamage, self, VariableType.magic, { source: 'ability' }) * healPercent * 0.01 : Number.NaN;
 
 				return {
 					TotalDamage: { value: TotalDamage },
@@ -158,18 +120,9 @@ export default {
 				TotalOnHitDamage: [],
 			},
 			calculate(self) {
-				const rawDamage = championAbilityVariableValue('DamageCumulative', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					damageSource: self,
-				});
+				const rawDamage = readAbilityVar(self, 'r', 'DamageCumulative');
 				const TotalOnHitDamage = (self.basicAttackVars.value.onHit.total + self.basicAttackVars.value.onHit.periodicTotal) * rOnHitCount;
-				let DamageHeal = Number.NaN;
-				if (typeof rawDamage.value === 'number') {
-					DamageHeal = applyModifyVarFns(rawDamage.value, self, VariableType.magic, { source: 'ability', ticks: rDamageTicks }) + TotalOnHitDamage;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate r damage heal', rawDamage);
-				}
+				const DamageHeal = rawDamage !== undefined ? applyModifyVarFns(rawDamage, self, VariableType.magic, { source: 'ability', ticks: rDamageTicks }) + TotalOnHitDamage : Number.NaN;
 
 				return {
 					DamageHeal: {
@@ -201,43 +154,27 @@ export default {
 		}),
 	},
 	basicAttackVars(self, { onHit }) {
-		const variant = self.champion.value?.abilities.passive.variants[0];
-		if (!variant) {
+		if (!self.champion.value?.abilities.passive.variants[0]) {
 			return;
 		}
-		const onHitDamage = championAbilityVariableValue('OnHitDamage', {
-			abilityKey: 'passive',
-			abilityVariant: variant,
-			damageSource: self,
-		});
-		if (typeof onHitDamage.value === 'number') {
-			onHit.push({ type: VariableType.magic, value: onHitDamage.value, modifyMeta: { source: 'abilityOnHit' } });
-		} else {
-			console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate passive on-hit damage', onHitDamage);
+		const onHitDamage = readAbilityVar(self, 'passive', 'OnHitDamage');
+		if (onHitDamage !== undefined) {
+			onHit.push({ type: VariableType.magic, value: onHitDamage, modifyMeta: { source: 'abilityOnHit' } });
 		}
 	},
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { pipeline }) {
 				if (self.internalData.value.wVariantActive) {
-					const wParams: IGameVariableValueParameters['championAbility'] = {
-						abilityKey: 'w',
-						abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					};
 					/* doesn't seem to be in a variable */
 					const mult = self.internalData.value.wVariantActive === wOptions.enhanced ? 2 : 1;
-					const ms = championAbilityVariableValue('MoveSpeedBonus', wParams);
-					if (typeof ms.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += ms.value * 0.01 * mult;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate W ms', ms);
+					const ms = readAbilityVar(self.champion.value!, 'w', 'MoveSpeedBonus', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (ms !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += ms * 0.01 * mult;
 					}
-					const as = championAbilityVariableValue('PassiveASBonus', wParams);
-					if (typeof as.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = as.value * 0.01 * mult;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS warwick] failed to calculate W as', as);
+					const as = readAbilityVar(self.champion.value!, 'w', 'PassiveASBonus', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (as !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = as * 0.01 * mult;
 					}
 				}
 			},

@@ -4,15 +4,8 @@ import { defineChampionVariables } from './shared.ts';
 
 export default {
 	variables: defineChampionVariables<'Kalista', typeof IKalista>()({
-		known: {
+		staticKnown: {
 			GameModeInteger: [1],
-		},
-		calculate() {
-			return {
-				GameModeInteger: {
-					value: 1,
-				},
-			};
 		},
 	}),
 } satisfies IChampionSpecific<'Kalista'>;

@@ -1,13 +1,10 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IJinx from '@lolcalc/data/files/champion/Jinx.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import type { IDeriveProgressFn, IAbilityImgIndexGetter } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import type { IAbilityImgIndexGetter, IDeriveProgressFn } from '../index.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 /* doesn't seem to be in passive's data */
 const passiveMaxStacks = 5;
@@ -20,23 +17,16 @@ const qBuffOptions = {
 };
 
 function calculatePassiveMS(champion: IChampion, progress: number, passiveStacks: number): number {
-	const ms = championAbilityVariableValue('MSBuff', {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-	});
-	if (typeof ms.value === 'number') {
-		return ms.value * progress * passiveStacks * 0.0001;
-	}
-	console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate passive ms', ms);
-	return Number.NaN;
+	const ms = readAbilityVar(champion, 'passive', 'MSBuff');
+	return ms !== undefined ? ms * progress * passiveStacks * 0.0001 : Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveMaxStacks),
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 100), 100),
-			qBuff: clamp(0, Math.round(self.internalData.value.qBuff ?? 0), 4),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks),
+			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100, 100),
+			qBuff: clampInt(self.internalData.value.qBuff, 4),
 		};
 	},
 	passive: {
@@ -44,7 +34,6 @@ export default {
 		derivedMS: ((progress, self): number => {
 			return (self?.stats.value.variables.jinxPassiveMS ?? calculatePassiveMS(self.champion.value!, progress, self.internalData.value.passiveStacks)) * 100;
 		}) satisfies IDeriveProgressFn<false, 'Jinx'>,
-		calculateSlow: calculatePassiveMS,
 		variables: defineChampionVariables<'Jinx', typeof IJinx, 'passive'>()({
 			known: {
 				BonusMSPercent: [],
@@ -141,18 +130,10 @@ export default {
 				CalculatedPercentDamage: [],
 			},
 			calculate(self, target) {
-				let CalculatedPercentDamage = Number.NaN;
-
-				const percentDamage = championAbilityVariableValue('PercentDamage', { abilityKey: 'r', abilityVariant: self.champion.value!.abilities.r.variants[0]!, damageSource: self });
-				if (typeof percentDamage.value === 'number') {
-					CalculatedPercentDamage = percentDamage.value * 0.01 * (target ? (target.stats.value.total.hp ?? 0) - Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate r percent damage', percentDamage);
-				}
-
+				const percentDamage = readAbilityVar(self, 'r', 'PercentDamage');
 				return {
 					CalculatedPercentDamage: {
-						value: CalculatedPercentDamage,
+						value: percentDamage !== undefined ? percentDamage * 0.01 * (target ? (target.stats.value.total.hp ?? 0) - Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0) : Number.NaN,
 					},
 				};
 			},
@@ -179,48 +160,31 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }, { variables, pipeline }) {
 				const { passiveStacks, passiveMSProgress, qBuff } = self.internalData.value;
+				const champion = self.champion.value!;
+				const allAbilitiesVariants = self.allAbilityVariants.value;
 				if (passiveStacks) {
 					pipeline.attackSpeedCap = 90;
 
-					const passiveParams: IGameVariableValueParameters['championAbility'] = {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					};
-
-					variables.jinxPassiveMS = calculatePassiveMS(self.champion.value!, passiveMSProgress, passiveStacks);
+					variables.jinxPassiveMS = calculatePassiveMS(champion, passiveMSProgress, passiveStacks);
 					pipeline.totalBonusPercentMoveSpeed += variables.jinxPassiveMS;
 
-					const as = championAbilityVariableValue('ASBuff', passiveParams);
-					if (typeof as.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = as.value * passiveStacks * 0.01;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate passive as', as);
+					const as = readAbilityVar(champion, 'passive', 'ASBuff', { allAbilitiesVariants });
+					if (as !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = as * passiveStacks * 0.01;
 					}
 				}
 
-				const qParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.q,
-				};
-
 				if (qBuff === qBuffOptions.fishbones) {
-					const range = championAbilityVariableValue('RocketBonusRange', qParams);
-					if (typeof range.value === 'number') {
-						championPassiveStats.attackRange = range.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate q range', range);
+					const range = readAbilityVar(champion, 'q', 'RocketBonusRange', { allAbilitiesVariants, abilityLevel: self.abilityLevels.value.q });
+					if (range !== undefined) {
+						championPassiveStats.attackRange = range;
 					}
 				} else if (qBuff) {
-					const maxAS = championAbilityVariableValue('MinigunAttackSpeedMax', qParams);
-					if (typeof maxAS.value === 'number') {
-						const firstStackAS = maxAS.value / 2;
+					const maxAS = readAbilityVar(champion, 'q', 'MinigunAttackSpeedMax', { allAbilitiesVariants, abilityLevel: self.abilityLevels.value.q });
+					if (maxAS !== undefined) {
+						const firstStackAS = maxAS / 2;
 						championPassiveStats.bonusAttackSpeedPercent = (championPassiveStats.bonusAttackSpeedPercent ?? 0) + (firstStackAS + firstStackAS * 0.5 * (qBuff - 1)) * 0.01;
 						variables.jinxQAS = championPassiveStats.bonusAttackSpeedPercent;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate q as', maxAS);
 					}
 				}
 			},
@@ -228,21 +192,14 @@ export default {
 		postBonus: {
 			handler(self, { totalPreMultipliersStats, bonusStats, baseOnLevelStats }) {
 				if (self.internalData.value.qBuff === qBuffOptions.fishbones) {
-					const asPenalty = championAbilityVariableValue('RocketASPDPenalty', {
-						abilityKey: 'q',
-						abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						abilityLevel: self.abilityLevels.value.q,
-					});
-					if (typeof asPenalty.value === 'number') {
-						const penaltyPercent = bonusStats.bonusAttackSpeedPercent * asPenalty.value;
+					const asPenalty = readAbilityVar(self.champion.value!, 'q', 'RocketASPDPenalty', { allAbilitiesVariants: self.allAbilityVariants.value, abilityLevel: self.abilityLevels.value.q });
+					if (asPenalty !== undefined) {
+						const penaltyPercent = bonusStats.bonusAttackSpeedPercent * asPenalty;
 						const penalty = baseOnLevelStats.attackSpeedRatio * penaltyPercent;
 						totalPreMultipliersStats.bonusAttackSpeedPercent -= penaltyPercent;
 						totalPreMultipliersStats.attackSpeed -= penalty;
 						bonusStats.bonusAttackSpeedPercent -= penaltyPercent;
 						bonusStats.attackSpeed -= penalty;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jinx] failed to calculate q as penalty', asPenalty);
 					}
 				}
 			},

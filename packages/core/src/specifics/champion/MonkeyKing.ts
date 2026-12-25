@@ -1,19 +1,15 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IMonkeyKing from '@lolcalc/data/files/champion/MonkeyKing.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-const passiveMaxStacks = (self: DamageSource<'MonkeyKing'>): number => (self.champion.value! as typeof IMonkeyKing).abilities.passive.variants[0]!.dataValues.MaxStacks[1]!;
+const passiveMaxStacks = dataValueMaxStacks<'MonkeyKing', typeof IMonkeyKing>('passive', 'MaxStacks');
 
 export default {
 	setupData(self) {
-		const maxStacks: number = passiveMaxStacks(self);
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), maxStacks),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -52,35 +48,21 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const bonusArmor = championAbilityVariableValue('BonusArmor', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				});
-				if (typeof bonusArmor.value === 'number') {
-					championPassiveStats.armor = (self.internalData.value.passiveStacks + 1) * bonusArmor.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS wukong] failed to calculate passive armor', bonusArmor);
+				const bonusArmor = readAbilityVar(self, 'passive', 'BonusArmor', { level: self.level.value });
+				if (bonusArmor !== undefined) {
+					championPassiveStats.armor = (self.internalData.value.passiveStacks + 1) * bonusArmor;
 				}
 			},
 		},
 		postTotal: {
 			handler(self, { totalStats, totalPreMultipliersStats, bonusStats, championPassiveStats }) {
-				const bonusHPRegen = championAbilityVariableValue('HealthPercentPer5', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				});
-				if (typeof bonusHPRegen.value === 'number') {
-					const regenPer5 = totalStats.hp * (self.internalData.value.passiveStacks + 1) * bonusHPRegen.value;
+				const bonusHPRegen = readAbilityVar(self, 'passive', 'HealthPercentPer5', { level: self.level.value });
+				if (bonusHPRegen !== undefined) {
+					const regenPer5 = totalStats.hp * (self.internalData.value.passiveStacks + 1) * bonusHPRegen;
 					championPassiveStats.hpRegen = regenPer5;
 					totalPreMultipliersStats.hpRegen += championPassiveStats.hpRegen;
 					totalStats.hpRegen += championPassiveStats.hpRegen;
 					bonusStats.hpRegen += championPassiveStats.hpRegen;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS wukong] failed to calculate passive hp regen', bonusHPRegen);
 				}
 			},
 			priority: HOOK_PRIORITIES.postTotal.MonkeyKing,

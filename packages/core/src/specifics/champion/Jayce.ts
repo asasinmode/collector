@@ -1,37 +1,23 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IJayce from '@lolcalc/data/files/champion/Jayce.json';
-import type { IChampion } from '@lolcalc/data/types.js';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { HOOK_PRIORITIES } from '../index.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { HOOK_PRIORITIES } from '../index.ts';
+import { applyPostTotalResists, clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function eCalculateMS(progress: number, champion: IChampion, abilityLevel: number): number {
-	const bonusMS = championAbilityVariableValue('MovementSpeed', {
-		abilityKey: 'e',
-		abilityVariant: champion.abilities.e.variants[1]!,
-		abilityLevel,
-	});
-
-	if (typeof bonusMS.value === 'number') {
-		return bonusMS.value * progress;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate e bonus MS', bonusMS);
-	return Number.NaN;
+	const bonusMS = readAbilityVar(champion, 'e', 'MovementSpeed', { variantIndex: 1, abilityLevel });
+	return bonusMS !== undefined ? bonusMS * progress : Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		self.abilityLevels.value.r = 1;
 		return {
-			isPassiveMSActive: clamp(0, Math.round(self.internalData.value.isPassiveMSActive ?? 0), 1),
-			eMSProgress: clamp(0, Math.round(self.internalData.value.eMSProgress ?? 0), 100),
-			applyRShred: clamp(0, Math.round(self.internalData.value.applyRShred ?? 0), 1),
+			isPassiveMSActive: clampInt(self.internalData.value.isPassiveMSActive, 1),
+			eMSProgress: clampInt(self.internalData.value.eMSProgress, 100),
+			applyRShred: clampInt(self.internalData.value.applyRShred, 1),
 		};
 	},
 	passive: {
@@ -86,20 +72,9 @@ export default {
 				BonusMS: [],
 			},
 			calculate(self, target) {
-				let TotalDamage = Number.NaN;
-
-				const eParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('FlatDamage', eParams);
-				const damagePercent = championAbilityVariableValue('PercHPDamage', eParams);
-				if (typeof baseDamage.value === 'number' && typeof damagePercent.value === 'number') {
-					TotalDamage = baseDamage.value + damagePercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate e damage vars', baseDamage, damagePercent);
-				}
+				const baseDamage = readAbilityVar(self, 'e', 'FlatDamage');
+				const damagePercent = readAbilityVar(self, 'e', 'PercHPDamage');
+				const TotalDamage = baseDamage !== undefined && damagePercent !== undefined ? baseDamage + damagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
 					TotalDamage: { value: TotalDamage },
@@ -126,14 +101,7 @@ export default {
 	},
 	r: {
 		calculateResistsShred(champion: IChampion, level: number): number {
-			const rv = championAbilityVariableValue('RangedFormShred', { abilityKey: 'r', abilityVariant: champion.abilities.r.variants[0]!, damageSource: { level: { value: level } } as DamageSource });
-
-			if (typeof rv.value === 'number') {
-				return rv.value;
-			} else {
-				console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate R resists reduce percent', rv);
-				return Number.NaN;
-			}
+			return readAbilityVar(champion, 'r', 'RangedFormShred', { level }) ?? Number.NaN;
 		},
 		variables: defineChampionVariables<'Jayce', typeof IJayce, 'r'>()({
 			known: {
@@ -178,28 +146,16 @@ export default {
 			handler(self, { championPassiveStats }) {
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 				if (q & w & e) {
-					const bonusRange = championAbilityVariableValue('RangedFormRangeIncrease', {
-						abilityKey: 'r',
-						abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					});
-					if (typeof bonusRange.value === 'number') {
-						championPassiveStats.attackRange = bonusRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate cannon range', bonusRange);
+					const bonusRange = readAbilityVar(self.champion.value!, 'r', 'RangedFormRangeIncrease');
+					if (bonusRange !== undefined) {
+						championPassiveStats.attackRange = bonusRange;
 					}
 				}
 
 				if (self.internalData.value.isPassiveMSActive) {
-					const ms = championAbilityVariableValue('FlatMovementSpeed', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						damageSource: self,
-					});
-
-					if (typeof ms.value === 'number') {
-						championPassiveStats.moveSpeed = ms.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate passive move speed', ms);
+					const ms = readAbilityVar(self, 'passive', 'FlatMovementSpeed');
+					if (ms !== undefined) {
+						championPassiveStats.moveSpeed = ms;
 					}
 				}
 			},
@@ -216,7 +172,11 @@ export default {
 			},
 		},
 		postTotal: {
-			handler(self, { championPassiveStats, bonusStats, adaptiveForceMeta, totalStats, totalMultipliersStats, totalPreMultipliersStats, dragonStats, dragonStatMultipliers, baseOnLevelStats }, { variables, pipeline }) {
+			handler(
+				self,
+				{ championPassiveStats, bonusStats, adaptiveForceMeta, totalStats, totalMultipliersStats, totalPreMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers, baseOnLevelStats },
+				{ variables, pipeline },
+			) {
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 				if (!(q & w & e)) {
 					/* i really dislike the whole `baseAdRatio` business going on and getting the bloodmail value for it but the jayce resists seem really weird and i can't come up with anything better, the `bonusAD` below was mostly guessed at by an llm until tests passed */
@@ -235,54 +195,18 @@ export default {
 						(adaptiveForceMeta[1] ? 0 : pipeline.totalAdaptiveForce) -
 						baseOnLevelStats.attackDamage * dragonStatMultipliers.attackDamage;
 
-					const rawResists = championAbilityVariableValue('Resists', {
-						abilityKey: 'r',
-						abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-						damageSource: {
-							level: { value: self.level.value },
-							stats: { value: { bonus: { attackDamage: Math.max(0, bonusAD) } } },
-						} as DamageSource,
+					const resists = readAbilityVar(self, 'r', 'Resists', {
+						level: self.level.value,
+						stats: { bonus: { attackDamage: Math.max(0, bonusAD) } },
 					});
 
-					if (typeof rawResists.value === 'number') {
-						const resists = rawResists.value;
-						championPassiveStats.armor = resists;
-						championPassiveStats.magicResist = resists;
-						totalPreMultipliersStats.armor += resists;
-						totalPreMultipliersStats.magicResist += resists;
-
-						let jakShoResists = 0;
-						if (pipeline.jakShoBonusResistMultiplier) {
-							jakShoResists = resists * pipeline.jakShoBonusResistMultiplier;
-							variables.jakShoArmor! += jakShoResists;
-							variables.jakShoMagicResist! += jakShoResists;
-						}
-
-						let multArmor = jakShoResists;
-						let multMR = jakShoResists;
-
-						if (dragonStatMultipliers.armor) {
-							const value = (resists + jakShoResists) * dragonStatMultipliers.armor;
-							dragonStats.armor! += value;
-							multArmor += value;
-						}
-						if (dragonStatMultipliers.magicResist) {
-							const value = (resists + jakShoResists) * dragonStatMultipliers.magicResist;
-							dragonStats.magicResist! += value;
-							multMR += value;
-						}
-
-						totalMultipliersStats.armor += multArmor;
-						totalMultipliersStats.magicResist += multMR;
-
-						const totalAddedArmor = resists + multArmor;
-						const totalAddedMR = resists + multMR;
-						bonusStats.armor += totalAddedArmor;
-						bonusStats.magicResist += totalAddedMR;
-						totalStats.armor += totalAddedArmor;
-						totalStats.magicResist += totalAddedMR;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS jayce] failed to calculate r resists', rawResists);
+					if (resists !== undefined) {
+						applyPostTotalResists(
+							resists,
+							resists,
+							{ championPassiveStats, totalPreMultipliersStats, totalMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers, bonusStats, totalStats },
+							{ variables, pipeline },
+						);
 					}
 				}
 			},

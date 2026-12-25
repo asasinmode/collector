@@ -1,16 +1,12 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IEkko from '@lolcalc/data/files/champion/Ekko.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveMSActive: clamp(0, Math.round(self.internalData.value.isPassiveMSActive ?? 0), 1),
+			isPassiveMSActive: clampInt(self.internalData.value.isPassiveMSActive, 1),
 		};
 	},
 	passive: {
@@ -45,23 +41,17 @@ export default {
 			},
 			calculate(self, target) {
 				let MissingHealthDamage = Number.NaN;
-				const wParams: IGameVariableValueParameters['championAbility'] = { abilityKey: 'w', abilityVariant: self.champion.value!.abilities.w.variants[0]!, damageSource: self };
-
-				const healthThreshold = championAbilityVariableValue('BelowHealthThreshold', wParams);
-				if (typeof healthThreshold.value === 'number') {
+				const healthThreshold = readAbilityVar(self, 'w', 'BelowHealthThreshold');
+				if (healthThreshold !== undefined) {
 					const targetCurrentHP = target ? Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0;
-					if (targetCurrentHP / (target?.stats.value.total.hp || 1) <= healthThreshold.value) {
-						const percentDamage = championAbilityVariableValue('MissingHealthPercent', wParams);
-						if (typeof percentDamage.value === 'number') {
-							MissingHealthDamage = percentDamage.value * ((target?.stats.value.total.hp ?? 0) - targetCurrentHP);
-						} else {
-							console.warn('[CHAMPION_SPECIFICS ekko] failed to calculate w percent damage', percentDamage);
+					if (targetCurrentHP / (target?.stats.value.total.hp || 1) <= healthThreshold) {
+						const percentDamage = readAbilityVar(self, 'w', 'MissingHealthPercent');
+						if (percentDamage !== undefined) {
+							MissingHealthDamage = percentDamage * ((target?.stats.value.total.hp ?? 0) - targetCurrentHP);
 						}
 					} else {
 						MissingHealthDamage = 0;
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS ekko] failed to calculate w damage threshold', healthThreshold);
 				}
 
 				return {
@@ -114,16 +104,9 @@ export default {
 		onChampionPassive: {
 			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
-					const ms = championAbilityVariableValue('BonusMS', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { level: { value: self.level.value } } as DamageSource,
-					});
-					if (typeof ms.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += ms.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS ekko] failed to calculate passive ms', ms);
+					const ms = readAbilityVar(self, 'passive', 'BonusMS', { level: self.level.value });
+					if (ms !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += ms;
 					}
 				}
 			},

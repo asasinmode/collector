@@ -1,17 +1,15 @@
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IVladimir from '@lolcalc/data/files/champion/Vladimir.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	abilityResourceStartAt: 0,
 	setupData(self) {
 		return {
-			applyR: clamp(0, Math.round(self.internalData.value.applyR ?? 0), 1),
+			applyR: clampInt(self.internalData.value.applyR, 1),
 		};
 	},
 	q: {
@@ -20,21 +18,12 @@ export default {
 				EmpoweredHeal: [],
 			},
 			calculate(self) {
-				const qParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const baseHeal = championAbilityVariableValue('EmpoweredHealTooltip', qParams);
-				const percentMissing = championAbilityVariableValue('EmpoweredHealPercentTooltip', qParams);
+				const baseHeal = readAbilityVar(self, 'q', 'EmpoweredHealTooltip');
+				const percentMissing = readAbilityVar(self, 'q', 'EmpoweredHealPercentTooltip');
 				const missingHealth = Math.max(0, self.stats.value.total.hp - self.currentHealth.value);
-				let EmpoweredHeal = 0;
-				if (typeof baseHeal.value === 'number' && typeof percentMissing.value === 'number') {
-					EmpoweredHeal = baseHeal.value + missingHealth * percentMissing.value;
-				}
 				return {
 					EmpoweredHeal: {
-						value: EmpoweredHeal,
+						value: baseHeal !== undefined && percentMissing !== undefined ? baseHeal + missingHealth * percentMissing : 0,
 					},
 				};
 			},
@@ -176,39 +165,27 @@ export default {
 		onChampionPassive: {
 			handler(self, _stats, { pipeline }) {
 				if (self.currentAbilityResource.value >= 2 && self.abilityLevels.value.q) {
-					const bonusMS = championAbilityVariableValue('MovementSpeedOnQ2', {
-						abilityKey: 'q',
-						abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-						damageSource: self,
-					});
-					if (typeof bonusMS.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += bonusMS.value * 0.01;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS vladimir] failed to calculate q2 move speed', bonusMS);
+					const bonusMS = readAbilityVar(self, 'q', 'MovementSpeedOnQ2');
+					if (bonusMS !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += bonusMS * 0.01;
 					}
 				}
 			},
 		},
 		postTotal: {
 			handler(self, { totalStats, bonusStats, dragonStatMultipliers, championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats, dragonStats }, { variables, pipeline }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-				};
-				const hpToAp = championAbilityVariableValue('HPforAP', passiveParams);
-				const apToHp = championAbilityVariableValue('APRatioBonusHP', passiveParams);
-
-				if (typeof hpToAp.value !== 'number' || typeof apToHp.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS vladimir] failed to calculate passive ratios', hpToAp, apToHp);
+				const hpToAp = readAbilityVar(self.champion.value!, 'passive', 'HPforAP');
+				const apToHp = readAbilityVar(self.champion.value!, 'passive', 'APRatioBonusHP');
+				if (hpToAp === undefined || apToHp === undefined) {
 					return;
 				}
 
 				const totalApMultiplier = pipeline.totalItemApMultipliers + dragonStatMultipliers.abilityPower + pipeline.midQuestMultiplier;
 
-				const baseAP = bonusStats.hp / hpToAp.value;
+				const baseAP = bonusStats.hp / hpToAp;
 				const riftmakerBonusHpToAp = pipeline.riftmakerBonusHPToAP ?? 0;
 				const hpAPBase = totalStats.abilityPower + baseAP * (totalApMultiplier - 1);
-				const passiveHP = (hpAPBase * apToHp.value) / (1 - riftmakerBonusHpToAp * totalApMultiplier * apToHp.value);
+				const passiveHP = (hpAPBase * apToHp) / (1 - riftmakerBonusHpToAp * totalApMultiplier * apToHp);
 
 				/* not tracking stats to `totalPreMultipliersStats`, which maybe should be done but don't really know if anything else I'm trying to track below makes sense. Revisit if there are any issues */
 				variables.vladimirPassiveHp = passiveHP;

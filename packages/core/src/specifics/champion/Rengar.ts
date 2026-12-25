@@ -1,17 +1,15 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IRengar from '@lolcalc/data/files/champion/Rengar.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 const passiveMaxStacks = 6;
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveMaxStacks),
-			isPassiveMSActive: clamp(0, Math.round(self.internalData.value.isPassiveMSActive ?? 0), 1),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks),
+			isPassiveMSActive: clampInt(self.internalData.value.isPassiveMSActive, 1),
 		};
 	},
 	passive: {
@@ -50,16 +48,9 @@ export default {
 		onChampionPassive: {
 			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
-					const bonusMS = championAbilityVariableValue('EmpoweredMS', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: self,
-					});
-					if (typeof bonusMS.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += bonusMS.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS rengar] failed to calculate passive empowered ms', bonusMS);
+					const bonusMS = readAbilityVar(self, 'passive', 'EmpoweredMS');
+					if (bonusMS !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += bonusMS;
 					}
 				}
 			},

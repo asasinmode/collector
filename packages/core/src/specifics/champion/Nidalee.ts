@@ -1,8 +1,7 @@
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type INidalee from '@lolcalc/data/files/champion/Nidalee.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 const passiveShapeshiftOptions = {
 	none: 0,
@@ -14,7 +13,7 @@ export default {
 	setupData(self) {
 		self.abilityLevels.value.r ||= 1;
 		return {
-			passiveVariantActive: clamp(0, Math.round(self.internalData.value.passiveVariantActive ?? 0), passiveShapeshiftOptions.none),
+			passiveVariantActive: clampInt(self.internalData.value.passiveVariantActive, passiveShapeshiftOptions.none),
 		};
 	},
 	passive: {
@@ -76,20 +75,8 @@ export default {
 					return;
 				}
 
-				const msVariable = championAbilityVariableValue('PassivePercentMS', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.r,
-					damageSource: self,
-				});
-				let bonusMS = 0;
-
-				if (typeof msVariable.value === 'number') {
-					bonusMS = msVariable.value * 0.01;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS nidalee] failed to calculate passive move speed');
-				}
+				const msValue = readAbilityVar(self, 'r', 'PassivePercentMS');
+				let bonusMS = msValue !== undefined ? msValue * 0.01 : 0;
 
 				if (self.internalData.value.passiveVariantActive === passiveShapeshiftOptions.towardsChampion) {
 					bonusMS *= 3;

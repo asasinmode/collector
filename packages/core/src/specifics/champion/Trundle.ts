@@ -1,14 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ITrundle from '@lolcalc/data/files/champion/Trundle.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isQActive: clamp(0, Math.round(self.internalData.value.isQActive ?? 0), 1),
+			isQActive: clampInt(self.internalData.value.isQActive, 1),
 		};
 	},
 	q: {
@@ -28,16 +26,9 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.isQActive) {
-					const ad = championAbilityVariableValue('BonusAD', {
-						abilityKey: 'q',
-						abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						abilityLevel: self.abilityLevels.value.q,
-					});
-					if (typeof ad.value === 'number') {
-						championPassiveStats.attackDamage = ad.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS trundle] failed to calculate q ad', ad);
+					const ad = readAbilityVar(self.champion.value!, 'q', 'BonusAD', { allAbilitiesVariants: self.allAbilityVariants.value, abilityLevel: self.abilityLevels.value.q });
+					if (ad !== undefined) {
+						championPassiveStats.attackDamage = ad;
 					}
 				}
 			},

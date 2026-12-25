@@ -1,19 +1,13 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IJax from '@lolcalc/data/files/champion/Jax.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function maxPassiveStacks(self: DamageSource<'Jax'>): number {
-	return (self.champion.value! as typeof IJax).abilities.passive.variants[0]!.dataValues.MaxStacks[1]!;
-}
+const maxPassiveStacks = dataValueMaxStacks<'Jax', typeof IJax>('passive', 'MaxStacks');
 
 export default {
 	setupData(self) {
-		const maxStacks: number = maxPassiveStacks(self);
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), maxStacks),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, maxPassiveStacks(self)),
 		};
 	},
 	passive: {
@@ -41,16 +35,9 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const attackSpeedPerStack = championAbilityVariableValue('AttackSpeedPerStack', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				});
-				if (typeof attackSpeedPerStack.value === 'number') {
-					championPassiveStats.bonusAttackSpeedPercent = self.internalData.value.passiveStacks * attackSpeedPerStack.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS jax] failed to calculate passive attack speed', attackSpeedPerStack);
+				const attackSpeedPerStack = readAbilityVar(self, 'passive', 'AttackSpeedPerStack', { level: self.level.value });
+				if (attackSpeedPerStack !== undefined) {
+					championPassiveStats.bonusAttackSpeedPercent = self.internalData.value.passiveStacks * attackSpeedPerStack;
 				}
 			},
 		},

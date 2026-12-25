@@ -1,13 +1,10 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IKled from '@lolcalc/data/files/champion/Kled.json';
 import { clamp } from '@lolcalc/shared/utils.ts';
 import { watch } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IExtraInactiveFn } from '../index.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { applyPostTotalResists, clampInt, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
@@ -15,8 +12,8 @@ export default {
 		return {
 			kledCurrentHP: clamp(0, Math.round(self.internalData.value.kledCurrentHP ?? self.stats.value.baseOnLevel.hp), self.stats.value.baseOnLevel.hp),
 			skaarlCurrentHP: clamp(0, Math.round(self.internalData.value.skaarlCurrentHP ?? initSkaarlMaxHP), initSkaarlMaxHP),
-			runningTowardsEnemy: clamp(0, Math.round(self.internalData.value.runningTowardsEnemy ?? 0), 1),
-			enemiesNearby: Math.max(0, Math.round(self.internalData.value.enemiesNearby ?? 0)),
+			runningTowardsEnemy: clampInt(self.internalData.value.runningTowardsEnemy, 1),
+			enemiesNearby: nonNegInt(self.internalData.value.enemiesNearby),
 			_watchHandles: [
 				watch(
 					() => self.internalData.value.kledCurrentHP + self.internalData.value.skaarlCurrentHP,
@@ -79,101 +76,54 @@ export default {
 				if (!variables.kledIsDismounted) {
 					return;
 				}
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-
-				const msPenalty = championAbilityVariableValue('DismountedMSPenalty', passiveParams);
-
-				if (typeof msPenalty.value === 'number') {
-					baseStats.moveSpeed -= msPenalty.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kled] failed to calculate dismounted ms penalty', msPenalty);
+				const msPenalty = readAbilityVar(self, 'passive', 'DismountedMSPenalty');
+				if (msPenalty !== undefined) {
+					baseStats.moveSpeed -= msPenalty;
 				}
 
 				if (self.internalData.value.runningTowardsEnemy) {
-					const msTowardsEnemy = championAbilityVariableValue('DismountedMS', passiveParams);
-					if (typeof msTowardsEnemy.value === 'number') {
-						championPassiveStats.moveSpeed = msTowardsEnemy.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS kled] failed to calculate dismounted ms towards enemies', msTowardsEnemy);
+					const msTowardsEnemy = readAbilityVar(self, 'passive', 'DismountedMS');
+					if (msTowardsEnemy !== undefined) {
+						championPassiveStats.moveSpeed = msTowardsEnemy;
 					}
 				}
 			},
 		},
 		postTotal: {
-			handler(self, { totalStats, bonusStats, championPassiveStats, totalPreMultipliersStats, dragonStatMultipliers, dragonStats, totalMultipliersStats }, { variables, pipeline }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: {
-						level: { value: self.level.value },
-						stats: { value: { bonus: { hp: bonusStats.hp } } },
-					} as DamageSource,
+			handler(self, { totalStats, bonusStats, championPassiveStats, itemPassivesStats, itemTotalStats, totalPreMultipliersStats, dragonStatMultipliers, dragonStats, totalMultipliersStats }, { variables, pipeline }) {
+				const passiveOpts = {
+					level: self.level.value,
+					stats: { bonus: { hp: bonusStats.hp } },
 				};
-
-				const skaarlBaseHP = championAbilityVariableValue('SkaarlHealth', passiveParams);
-				if (typeof skaarlBaseHP.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS kled] failed to calculate passive skaarl base hp', skaarlBaseHP);
+				const skaarlBaseHP = readAbilityVar(self, 'passive', 'SkaarlHealth', passiveOpts);
+				if (skaarlBaseHP === undefined) {
 					return;
 				}
 
-				variables.kledSkaarlHP = skaarlBaseHP.value;
-				totalStats.hp += skaarlBaseHP.value;
-				totalPreMultipliersStats.hp += skaarlBaseHP.value;
+				variables.kledSkaarlHP = skaarlBaseHP;
+				totalStats.hp += skaarlBaseHP;
+				totalPreMultipliersStats.hp += skaarlBaseHP;
 
 				if (!variables.kledIsDismounted) {
 					return;
 				}
 
-				let resists = 0;
-				const bonusResist = championAbilityVariableValue('DismountedResistBonus', passiveParams);
-				if (typeof bonusResist.value === 'number') {
-					resists = bonusResist.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kled] failed to calculate dismounted bonus resist', bonusResist);
-				}
+				let resists = readAbilityVar(self, 'passive', 'DismountedResistBonus', passiveOpts) ?? 0;
 
 				if (self.internalData.value.enemiesNearby) {
-					const bonusResistPerEnemy = championAbilityVariableValue('ResistBonusPerEnemy', passiveParams);
-					const maxBonusResist = championAbilityVariableValue('DismountedResistBonusMax', passiveParams);
-					if (typeof maxBonusResist.value === 'number' && typeof bonusResistPerEnemy.value === 'number') {
-						resists = Math.min(maxBonusResist.value, resists * (1 + self.internalData.value.enemiesNearby * bonusResistPerEnemy.value));
-					} else {
-						console.warn('[CHAMPION_SPECIFICS kled] failed to calculate dismounted bonus resist per enemy', bonusResistPerEnemy, maxBonusResist);
+					const bonusResistPerEnemy = readAbilityVar(self, 'passive', 'ResistBonusPerEnemy', passiveOpts);
+					const maxBonusResist = readAbilityVar(self, 'passive', 'DismountedResistBonusMax', passiveOpts);
+					if (maxBonusResist !== undefined && bonusResistPerEnemy !== undefined) {
+						resists = Math.min(maxBonusResist, resists * (1 + self.internalData.value.enemiesNearby * bonusResistPerEnemy));
 					}
 				}
 
-				totalPreMultipliersStats.armor += resists;
-				totalPreMultipliersStats.magicResist += resists;
-				championPassiveStats.armor = resists;
-				championPassiveStats.magicResist = resists;
-
-				if (pipeline.jakShoBonusResistMultiplier) {
-					const value = resists * pipeline.jakShoBonusResistMultiplier;
-					resists += value;
-					totalMultipliersStats.armor += value;
-					totalMultipliersStats.magicResist += value;
-					variables.jakShoArmor! += value;
-					variables.jakShoMagicResist! += value;
-				}
-
-				if (dragonStatMultipliers.armor) {
-					const value = resists * dragonStatMultipliers.armor;
-					resists += value;
-					totalMultipliersStats.armor += value;
-					totalMultipliersStats.magicResist += value;
-					dragonStats.armor! += value;
-					dragonStats.magicResist! += value;
-				}
-
-				bonusStats.armor += resists;
-				totalStats.armor += resists;
-				bonusStats.magicResist += resists;
-				totalStats.magicResist += resists;
+				applyPostTotalResists(
+					resists,
+					resists,
+					{ championPassiveStats, totalPreMultipliersStats, totalMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers, bonusStats, totalStats },
+					{ variables, pipeline },
+				);
 			},
 			priority: HOOK_PRIORITIES.postTotal.Kled,
 		},

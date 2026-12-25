@@ -1,9 +1,8 @@
 import type IKayn from '@lolcalc/data/files/champion/Kayn.json';
 import { formatImagePath } from '@lolcalc/data/meta.ts';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionAbilitySpecific, IChampionSpecific } from '../champion.ts';
 import type { IAbilityImgIndexGetter } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables } from './shared.ts';
 
 const passiveFormOptions = {
 	base: 0,
@@ -22,8 +21,8 @@ const abilityImgVariantIndex: IAbilityImgIndexGetter<number, 'Kayn'> = [(self) =
 export default {
 	setupData(self) {
 		return {
-			form: clamp(0, Math.round(self.internalData.value.form ?? 0), passiveFormOptions.rhaast),
-			shadowDmgAmp: clamp(0, Math.round(self.internalData.value.shadowDmgAmp ?? 0), 1),
+			form: clampInt(self.internalData.value.form, passiveFormOptions.rhaast),
+			shadowDmgAmp: clampInt(self.internalData.value.shadowDmgAmp, 1),
 		};
 	},
 	variables: defineChampionVariables<'Kayn', typeof IKayn>()({

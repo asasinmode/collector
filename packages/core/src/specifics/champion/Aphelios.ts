@@ -1,14 +1,11 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IAphelios from '@lolcalc/data/files/champion/Aphelios.json';
 import type { IChampion } from '@lolcalc/data/types.js';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { UnwrapRef } from 'vue';
 import { watch } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export type IApheliosWeapon = 'calibrum' | 'severum' | 'gravitum' | 'infernum' | 'crescendum';
 
@@ -30,6 +27,10 @@ const WEAPON_NAME_TO_STRINGTABLE_INDEX = {
 	gravitum: 5,
 } satisfies Record<IApheliosWeapon, number>;
 
+function weaponStringtableIndex(variantIndex: number): number {
+	return WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[variantIndex]!];
+}
+
 function nextWeapon(afterIndex: number, usedIndexes: number[]): number {
 	let rv = (afterIndex + 1) % WEAPON_VARIANT_INDEX_TO_NAME.length;
 
@@ -41,17 +42,11 @@ function nextWeapon(afterIndex: number, usedIndexes: number[]): number {
 }
 
 function calculateQGravitumSlow(champion: IChampion, progress: number) {
-	const qParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'q',
-		abilityVariant: champion.abilities.q.variants[WEAPON_NAME_TO_VARIANT_INDEX.gravitum]!,
-	};
-	const slow = championAbilityVariableValue('SlowAmountInitial', qParams);
-	const minSlow = championAbilityVariableValue('{dec81e53}', qParams);
-	if (typeof slow.value === 'number' && typeof minSlow.value === 'number') {
-		return progress === 1 ? minSlow.value * 100 : minSlow.value * 100 + (slow.value - minSlow.value) * progress;
+	const slow = readAbilityVar(champion, 'q', 'SlowAmountInitial', { variantIndex: WEAPON_NAME_TO_VARIANT_INDEX.gravitum });
+	const minSlow = readAbilityVar(champion, 'q', '{dec81e53}', { variantIndex: WEAPON_NAME_TO_VARIANT_INDEX.gravitum });
+	if (slow !== undefined && minSlow !== undefined) {
+		return progress === 1 ? minSlow * 100 : minSlow * 100 + (slow - minSlow) * progress;
 	}
-
-	console.warn('[CHAMPION_SPECIFICS aphelios] failed to calculate gravitum slow vars', slow, minSlow);
 	return Number.NaN;
 }
 
@@ -88,7 +83,7 @@ export default {
 
 		return {
 			lastRotatedVariantIndex,
-			gravitumSlowProgress: clamp(0, Math.round(self.internalData.value.gravitumSlowProgress ?? 0), 100),
+			gravitumSlowProgress: clampInt(self.internalData.value.gravitumSlowProgress, 100),
 			_watchHandles: [
 				watch(
 					self.level,
@@ -115,13 +110,13 @@ export default {
 			calculate(self) {
 				const { q: qVariant, w: wVariant, e: eVariant } = self.abilityVariantsIndexes.value;
 
-				const f1: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[qVariant]!];
-				const f2: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[wVariant]!];
-				const f3: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[eVariant]!];
-				const f5: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[self.internalData.value.lastRotatedVariantIndex]!];
+				const f1 = weaponStringtableIndex(qVariant);
+				const f2 = weaponStringtableIndex(wVariant);
+				const f3 = weaponStringtableIndex(eVariant);
+				const f5 = weaponStringtableIndex(self.internalData.value.lastRotatedVariantIndex);
 
 				const fourthWeaponIndex = 4 ^ qVariant ^ wVariant ^ eVariant ^ self.internalData.value.lastRotatedVariantIndex;
-				const f4: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[fourthWeaponIndex]!];
+				const f4 = weaponStringtableIndex(fourthWeaponIndex);
 
 				return {
 					AttackDamage: {
@@ -164,8 +159,8 @@ export default {
 				/* check e variables for more details on what's going on with indexes */
 				const { q, w } = self.abilityVariantsIndexes.value;
 
-				const mainWeaponIndex: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[q]!];
-				const offhandWeaponIndex: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[w]!];
+				const mainWeaponIndex = weaponStringtableIndex(q);
+				const offhandWeaponIndex = weaponStringtableIndex(w);
 				/* offhand weapon reminder in rules, gravitum special case as it doesnt use offhand */
 				const f5: number = q === WEAPON_NAME_TO_VARIANT_INDEX.gravitum ? 0 : offhandWeaponIndex;
 
@@ -187,21 +182,13 @@ export default {
 	},
 	e: {
 		variables: defineChampionVariables<'Aphelios', typeof IAphelios, 'e'>()({
-			known: {
+			staticKnown: {
 				/* "[main|next|offhand] weapons" text */
 				f1: [1, 2, 3],
 				/* seem to be variants for the same thing f1 is */
 				f2: [1, 2, 3],
 				/* each weapon's stringtable indexes */
 				f3: [1, 2, 3, 4, 5],
-			},
-			/** unused, overwritten by indexes' variables */
-			calculate() {
-				return {
-					f1: { value: Number.NaN },
-					f2: { value: Number.NaN },
-					f3: { value: Number.NaN },
-				};
 			},
 		}),
 		...Object.fromEntries(
@@ -217,7 +204,7 @@ export default {
 						calculate(self) {
 							const { q, w, e } = self.abilityVariantsIndexes.value;
 
-							const stringtableIndex: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[i]!];
+							const stringtableIndex = weaponStringtableIndex(i);
 
 							return {
 								/* 1 - main, 2 - offhand, 3 - next. The numbers are for stringtable. The ability indexes of q/w/e are used in Aphelios' abilities component */
@@ -239,7 +226,7 @@ export default {
 			},
 			calculate(self) {
 				const { q: qVariant } = self.abilityVariantsIndexes.value;
-				const qVariantIndex: number = WEAPON_NAME_TO_STRINGTABLE_INDEX[WEAPON_VARIANT_INDEX_TO_NAME[qVariant]!];
+				const qVariantIndex = weaponStringtableIndex(qVariant);
 
 				return {
 					f1: { value: qVariantIndex },
@@ -251,43 +238,25 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				const { q, w, e } = self.abilityLevels.value;
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					abilityKey: 'passive',
-					damageSource: self,
-				};
-
-				const adPerRank = championAbilityVariableValue('ADPerRank', passiveParams);
-				if (typeof adPerRank.value === 'number') {
-					championPassiveStats.attackDamage = adPerRank.value * q;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aphelios] failed to calculate passive ad per rank', adPerRank);
+				const adPerRank = readAbilityVar(self, 'passive', 'ADPerRank');
+				if (adPerRank !== undefined) {
+					championPassiveStats.attackDamage = adPerRank * q;
 				}
 
-				const asPerRank = championAbilityVariableValue('ASPerRank', passiveParams);
-				if (typeof asPerRank.value === 'number') {
-					championPassiveStats.bonusAttackSpeedPercent = asPerRank.value * w;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aphelios] failed to calculate passive as per rank', asPerRank);
+				const asPerRank = readAbilityVar(self, 'passive', 'ASPerRank');
+				if (asPerRank !== undefined) {
+					championPassiveStats.bonusAttackSpeedPercent = asPerRank * w;
 				}
 
-				const lethalityPerRank = championAbilityVariableValue('APPerRank', passiveParams);
-				if (typeof lethalityPerRank.value === 'number') {
-					championPassiveStats.lethality = lethalityPerRank.value * e;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS aphelios] failed to calculate passive lethality per rank', lethalityPerRank);
+				const lethalityPerRank = readAbilityVar(self, 'passive', 'APPerRank');
+				if (lethalityPerRank !== undefined) {
+					championPassiveStats.lethality = lethalityPerRank * e;
 				}
 
-				if (self.abilityVariantsIndexes.value.q === WEAPON_VARIANT_INDEX_TO_NAME.indexOf('calibrum')) {
-					const bonusRange = championAbilityVariableValue('BonusRange', {
-						abilityKey: 'q',
-						abilityVariant: self.champion.value!.abilities.q.variants[WEAPON_VARIANT_INDEX_TO_NAME.indexOf('calibrum')]!,
-						damageSource: self,
-					});
-					if (typeof bonusRange.value === 'number') {
-						championPassiveStats.attackRange = bonusRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS aphelios] failed to calculate passive calibrum bonus range', bonusRange);
+				if (self.abilityVariantsIndexes.value.q === WEAPON_NAME_TO_VARIANT_INDEX.calibrum) {
+					const bonusRange = readAbilityVar(self, 'q', 'BonusRange', { variantIndex: WEAPON_NAME_TO_VARIANT_INDEX.calibrum });
+					if (bonusRange !== undefined) {
+						championPassiveStats.attackRange = bonusRange;
 					}
 				}
 			},

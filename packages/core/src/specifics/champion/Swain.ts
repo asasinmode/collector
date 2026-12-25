@@ -1,13 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISwain from '@lolcalc/data/files/champion/Swain.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
 		};
 	},
 	variables: defineChampionVariables<'Swain', typeof ISwain>()({
@@ -29,22 +28,10 @@ export default {
 				StackCollectionHeal: [],
 			},
 			calculate(self) {
-				let StackCollectionHeal = Number.NaN;
-
-				const stackHealPercent = championAbilityVariableValue('PassiveHealPercent', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof stackHealPercent.value === 'number') {
-					StackCollectionHeal = stackHealPercent.value * self.stats.value.total.hp;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS swain] failed to calculate passive stack heal', stackHealPercent);
-				}
-
+				const stackHealPercent = readAbilityVar(self, 'passive', 'PassiveHealPercent');
 				return {
 					StackCollectionHeal: {
-						value: StackCollectionHeal,
+						value: stackHealPercent !== undefined ? stackHealPercent * self.stats.value.total.hp : Number.NaN,
 					},
 					f1: {
 						value: self.internalData.value.passiveStacks,
@@ -66,11 +53,9 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const hpPerStack = championAbilityVariableValue('HealthIncrement', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]!, allAbilitiesVariants: self.allAbilityVariants.value });
-				if (typeof hpPerStack.value === 'number') {
-					championPassiveStats.hp = self.internalData.value.passiveStacks * hpPerStack.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS swain] failed to calculate passive hp per stack', hpPerStack.value);
+				const hpPerStack = readAbilityVar(self.champion.value!, 'passive', 'HealthIncrement', { allAbilitiesVariants: self.allAbilityVariants.value });
+				if (hpPerStack !== undefined) {
+					championPassiveStats.hp = self.internalData.value.passiveStacks * hpPerStack;
 				}
 			},
 		},

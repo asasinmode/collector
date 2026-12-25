@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IJarvanIV from '@lolcalc/data/files/champion/JarvanIV.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -11,17 +10,10 @@ export default {
 				Damage: [],
 			},
 			calculate(self, target) {
-				let Damage = Number.NaN;
-
-				const percent = championAbilityVariableValue('TooltipCurrentHealthDamage', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]!, damageSource: self });
-				if (typeof percent.value === 'number') {
-					Damage = percent.value * (target ? Math.min(target.stats.value.total.hp, target?.currentHealth.value) : 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS jarvan] failed to calculate passive damage percent', percent);
-				}
+				const percent = readAbilityVar(self, 'passive', 'TooltipCurrentHealthDamage');
 				return {
 					Damage: {
-						value: Damage,
+						value: percent !== undefined ? percent * (target ? Math.min(target.stats.value.total.hp, target.currentHealth.value) : 0) : Number.NaN,
 					},
 				};
 			},

@@ -1,12 +1,12 @@
 import type ISmolder from '@lolcalc/data/files/champion/Smolder.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
 		};
 	},
 	variables: defineChampionVariables<'Smolder', typeof ISmolder>()({

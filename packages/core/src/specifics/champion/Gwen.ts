@@ -1,9 +1,7 @@
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IGwen from '@lolcalc/data/files/champion/Gwen.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -13,24 +11,12 @@ export default {
 				Heal: [],
 			},
 			calculate(self, target) {
-				let CutsDamage = Number.NaN;
-				let Heal = Number.NaN;
+				const cutsPercent = readAbilityVar(self, 'passive', 'PercentHealth1000Cuts');
+				const CutsDamage = cutsPercent !== undefined ? cutsPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
-				const passiveParams: IGameVariableValueParameters['championAbility'] = { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]!, damageSource: self };
-				const cutsPercent = championAbilityVariableValue('PercentHealth1000Cuts', passiveParams);
-				if (typeof cutsPercent.value === 'number') {
-					CutsDamage = cutsPercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS gwen] failed to calculate passive damage percent', cutsPercent);
-				}
-
-				const healPercent = championAbilityVariableValue('HealingPercent', passiveParams);
-				const maxHeal = championAbilityVariableValue('healcap', passiveParams);
-				if (typeof healPercent.value === 'number' && typeof maxHeal.value === 'number') {
-					Heal = Math.min(maxHeal.value, healPercent.value * CutsDamage);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS gwen] failed to calculate passive heal vars', healPercent, maxHeal);
-				}
+				const healPercent = readAbilityVar(self, 'passive', 'HealingPercent');
+				const maxHeal = readAbilityVar(self, 'passive', 'healcap');
+				const Heal = healPercent !== undefined && maxHeal !== undefined ? Math.min(maxHeal, healPercent * CutsDamage) : Number.NaN;
 
 				return {
 					'1000CutsDamage': {
@@ -58,25 +44,15 @@ export default {
 		}),
 	},
 	basicAttackVars(self, { onHit }, damageTarget) {
-		if (!damageTarget) {
+		if (!damageTarget || !self.champion.value?.abilities.passive.variants[0]) {
 			return;
 		}
-		const variant = self.champion.value?.abilities.passive.variants[0];
-		if (!variant) {
-			return;
-		}
-		const cutsPercent = championAbilityVariableValue('PercentHealth1000Cuts', {
-			abilityKey: 'passive',
-			abilityVariant: variant,
-			damageSource: self,
-		});
-		if (typeof cutsPercent.value === 'number') {
+		const cutsPercent = readAbilityVar(self, 'passive', 'PercentHealth1000Cuts');
+		if (cutsPercent !== undefined) {
 			const targetMaxHP = damageTarget.stats.value.total.hp;
 			if (targetMaxHP > 0) {
-				onHit.push({ type: VariableType.magic, value: cutsPercent.value * targetMaxHP, modifyMeta: { source: 'abilityOnHit' } });
+				onHit.push({ type: VariableType.magic, value: cutsPercent * targetMaxHP, modifyMeta: { source: 'abilityOnHit' } });
 			}
-		} else {
-			console.warn('[CHAMPION_SPECIFICS gwen] failed to calculate passive on-hit damage', cutsPercent);
 		}
 	},
 } satisfies IChampionSpecific<'Gwen'>;

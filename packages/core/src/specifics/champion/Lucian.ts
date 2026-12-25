@@ -1,14 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ILucian from '@lolcalc/data/files/champion/Lucian.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isWMSActive: clamp(0, Math.round(self.internalData.value.isWMSActive ?? 0), 1),
+			isWMSActive: clampInt(self.internalData.value.isWMSActive, 1),
 		};
 	},
 	passive: {
@@ -53,10 +51,6 @@ export default {
 	},
 	r: {
 		variables: defineChampionVariables<'Lucian', typeof ILucian, 'r'>()({
-			known: {},
-			calculate() {
-				return {};
-			},
 			meta: {
 				TotalNumShots: {
 					/* 26.21 doesn't show what it scales with */
@@ -80,11 +74,9 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.isWMSActive) {
-					const ms = championAbilityVariableValue('MoveSpeedAmount', { abilityKey: 'w', abilityVariant: self.champion.value!.abilities.w.variants[0]!, abilityLevel: self.abilityLevels.value.w });
-					if (typeof ms.value === 'number') {
-						championPassiveStats.moveSpeed = ms.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS lucian] failed to calculate W ms', ms);
+					const ms = readAbilityVar(self.champion.value!, 'w', 'MoveSpeedAmount', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
+					if (ms !== undefined) {
+						championPassiveStats.moveSpeed = ms;
 					}
 				}
 			},

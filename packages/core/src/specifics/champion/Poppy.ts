@@ -1,14 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IPoppy from '@lolcalc/data/files/champion/Poppy.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveActive: clamp(0, self.internalData.value.isPassiveActive ?? 0, 1),
+			isPassiveActive: clampInt(self.internalData.value.isPassiveActive, 1),
 		};
 	},
 	passive: {
@@ -28,15 +26,9 @@ export default {
 		postInit: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.isPassiveActive) {
-					const attackRange = championAbilityVariableValue('BonusRange', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					});
-					if (typeof attackRange.value === 'number') {
-						championPassiveStats.attackRange = attackRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS poppy] failed to calculate passive attack range', attackRange);
+					const attackRange = readAbilityVar(self.champion.value!, 'passive', 'BonusRange', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (attackRange !== undefined) {
+						championPassiveStats.attackRange = attackRange;
 					}
 				}
 			},

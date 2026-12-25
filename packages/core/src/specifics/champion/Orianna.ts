@@ -1,53 +1,27 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IOrianna from '@lolcalc/data/files/champion/Orianna.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn, IExtraOnValueUpdate } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Orianna'>): number {
-	return (self.champion.value! as typeof IOrianna).abilities.passive.variants[0]!.dataValues.StackCount[1]!;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Orianna', typeof IOrianna>('passive', 'StackCount');
 
 function calculateWMS(progress: number, champion: IChampion, abilityLevel: number) {
-	const msPercent = championAbilityVariableValue('HasteAmount', {
-		abilityKey: 'w',
-		abilityVariant: champion.abilities.w.variants[0]!,
-		abilityLevel,
-	});
-
-	if (typeof msPercent.value === 'number') {
-		return msPercent.value * progress;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS orianna] failed to calculate W bonus MS', msPercent);
-	return Number.NaN;
+	const msPercent = readAbilityVar(champion, 'w', 'HasteAmount', { abilityLevel });
+	return msPercent !== undefined ? msPercent * progress : Number.NaN;
 }
 
 function calculateEBonusResists(champion: IChampion, abilityLevel: number) {
-	const resists = championAbilityVariableValue('DefenseBonus', {
-		abilityKey: 'e',
-		abilityVariant: champion.abilities.e.variants[0]!,
-		abilityLevel,
-	});
-	if (typeof resists.value === 'number') {
-		return resists.value;
-	} else {
-		console.warn('[CHAMPION_SPECIFICS orianna] failed to calculate E bonus resists', resists);
-		return Number.NaN;
-	}
+	return readAbilityVar(champion, 'e', 'DefenseBonus', { abilityLevel }) ?? Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacksOnTarget: clamp(0, Math.round(self.internalData.value.passiveStacksOnTarget ?? 0), passiveMaxStacks(self)),
-			wMSProgress: clamp(0, Math.round(self.internalData.value.wMSProgress ?? 0), 100),
-			applyEResists: clamp(0, Math.round(self.internalData.value.applyEResists ?? 0), 1),
+			passiveStacksOnTarget: clampInt(self.internalData.value.passiveStacksOnTarget, passiveMaxStacks(self)),
+			wMSProgress: clampInt(self.internalData.value.wMSProgress, 100),
+			applyEResists: clampInt(self.internalData.value.applyEResists, 1),
 		};
 	},
 	passive: {
@@ -57,24 +31,11 @@ export default {
 				WithStacksDamage: [],
 			},
 			calculate(self) {
-				let WithStacksDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					abilityKey: 'passive',
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('TotalDamage', passiveParams);
-				const stackDamage = championAbilityVariableValue('StackDamage', passiveParams);
-				if (typeof baseDamage.value === 'number' && typeof stackDamage.value === 'number') {
-					WithStacksDamage = baseDamage.value + stackDamage.value * self.internalData.value.passiveStacksOnTarget;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS orianna] failed to calculate passive damage', baseDamage, stackDamage);
-				}
-
+				const baseDamage = readAbilityVar(self, 'passive', 'TotalDamage');
+				const stackDamage = readAbilityVar(self, 'passive', 'StackDamage');
 				return {
 					WithStacksDamage: {
-						value: WithStacksDamage,
+						value: baseDamage !== undefined && stackDamage !== undefined ? baseDamage + stackDamage * self.internalData.value.passiveStacksOnTarget : Number.NaN,
 					},
 				};
 			},

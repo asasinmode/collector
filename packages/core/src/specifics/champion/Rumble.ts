@@ -1,16 +1,12 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IRumble from '@lolcalc/data/files/champion/Rumble.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isOverheated: clamp(0, Math.round(self.internalData.value.isOverheated ?? 0), 1),
+			isOverheated: clampInt(self.internalData.value.isOverheated, 1),
 		};
 	},
 	passive: {
@@ -19,24 +15,11 @@ export default {
 				OverheatedAADamage: [],
 			},
 			calculate(self, target) {
-				let OverheatedAADamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const flatDamage = championAbilityVariableValue('TotalBaseDamage', passiveParams);
-				const percentDamage = championAbilityVariableValue('OverheatPercBonusDamage', passiveParams);
-				if (typeof flatDamage.value === 'number' && typeof percentDamage.value === 'number') {
-					OverheatedAADamage = flatDamage.value + percentDamage.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS rumble] failed to calculate passive proc percent dmg', flatDamage);
-				}
-
+				const flatDamage = readAbilityVar(self, 'passive', 'TotalBaseDamage');
+				const percentDamage = readAbilityVar(self, 'passive', 'OverheatPercBonusDamage');
 				return {
 					OverheatedAADamage: {
-						value: OverheatedAADamage,
+						value: flatDamage !== undefined && percentDamage !== undefined ? flatDamage + percentDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 				};
 			},
@@ -56,16 +39,9 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.isOverheated) {
-					const as = championAbilityVariableValue('OverheatAS', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { level: { value: self.level.value } } as DamageSource,
-					});
-					if (typeof as.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = as.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS rumble] failed to calculate passive as', as);
+					const as = readAbilityVar(self, 'passive', 'OverheatAS', { level: self.level.value });
+					if (as !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = as;
 					}
 				}
 			},

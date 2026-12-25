@@ -4,15 +4,14 @@ import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IRammus from '@lolcalc/data/files/champion/Rammus.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			defensiveCurl: clamp(0, self.internalData.value.defensiveCurl ?? 0, 1),
+			defensiveCurl: clampInt(self.internalData.value.defensiveCurl, 1),
 		};
 	},
 	w: {
@@ -84,20 +83,12 @@ export default {
 				totalStats.armor += wBonusArmor;
 				totalStats.magicResist += wBonusMr;
 
-				const bonusAd = championAbilityVariableValue('TotalDamage', {
-					abilityKey: 'passive',
-					abilityVariant: (self.champion.value as typeof IRammus).abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { stats: { value: { total: totalStats } } } as DamageSource,
-				});
-
-				if (typeof bonusAd.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS Rammus] failed to resolve passive bonus ad', bonusAd);
-
+				const bonusAd = readAbilityVar(self, 'passive', 'TotalDamage', { stats: { total: totalStats } });
+				if (bonusAd === undefined) {
 					return;
 				}
 
-				championPassiveStats.attackDamage = bonusAd.value;
+				championPassiveStats.attackDamage = bonusAd;
 				const passiveAd = championPassiveStats.attackDamage;
 
 				const infernalMultiplierValue = passiveAd * dragonStatMultipliers.attackDamage;

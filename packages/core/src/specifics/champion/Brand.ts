@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IBrand from '@lolcalc/data/files/champion/Brand.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -12,37 +11,15 @@ export default {
 				CalculatedExplosionDamage: [],
 			},
 			calculate(self, target) {
-				let HealthDamage = Number.NaN;
-				let CalculatedExplosionDamage = Number.NaN;
-
-				const burnPercent = championAbilityVariableValue('PercentHealthDamage', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof burnPercent.value === 'number') {
-					HealthDamage = (burnPercent.value * (target?.stats.value.total.hp ?? 0)) / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS brand] failed to calculate passive burn percent', burnPercent);
-				}
-
-				const explosionPercent = championAbilityVariableValue('ExplosionDamage', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof explosionPercent.value === 'number') {
-					CalculatedExplosionDamage = explosionPercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS brand] failed to calculate passive explosion percent', explosionPercent);
-				}
-
+				const targetHP = target?.stats.value.total.hp ?? 0;
+				const burnPercent = readAbilityVar(self, 'passive', 'PercentHealthDamage');
+				const explosionPercent = readAbilityVar(self, 'passive', 'ExplosionDamage');
 				return {
 					HealthDamage: {
-						value: HealthDamage,
+						value: burnPercent !== undefined ? (burnPercent * targetHP) / 100 : Number.NaN,
 					},
 					CalculatedExplosionDamage: {
-						value: CalculatedExplosionDamage,
+						value: explosionPercent !== undefined ? explosionPercent * targetHP : Number.NaN,
 					},
 				};
 			},

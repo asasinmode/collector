@@ -1,37 +1,24 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IFiora from '@lolcalc/data/files/champion/Fiora.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 /* doesn't seem to be in e's data */
 const eBonusRange = 25;
 
 function calculatePassiveMS(progress: number, champion: IChampion, abilityLevel: number) {
-	const bonusMS = championAbilityVariableValue('PercentMS', {
-		abilityKey: 'r',
-		abilityVariant: champion.abilities.r.variants[0]!,
-		abilityLevel,
-		forceAbilityLevel: true,
-	});
-
-	if (typeof bonusMS.value === 'number') {
-		return bonusMS.value * progress;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate passive bonus MS', bonusMS);
-	return Number.NaN;
+	const bonusMS = readAbilityVar(champion, 'r', 'PercentMS', { abilityLevel, forceAbilityLevel: true });
+	return bonusMS !== undefined ? bonusMS * progress : Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
-			isEActive: clamp(0, Math.round(self.internalData.value.isEActive ?? 0), 1),
-			applyW: clamp(0, Math.round(self.internalData.value.applyW ?? 0), 1),
+			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100),
+			isEActive: clampInt(self.internalData.value.isEActive, 1),
+			applyW: clampInt(self.internalData.value.applyW, 1),
 		};
 	},
 	passive: {
@@ -45,15 +32,11 @@ export default {
 				BonusMS: [],
 			},
 			calculate(self, target) {
-				const vitalDamagePercent = championAbilityVariableValue('PassiveDamageTotal', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
+				const vitalDamagePercent = readAbilityVar(self, 'passive', 'PassiveDamageTotal');
 
 				return {
 					VitalDamage: {
-						value: (vitalDamagePercent.value as number) * (target?.stats.value.total.hp ?? 0),
+						value: vitalDamagePercent !== undefined ? vitalDamagePercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 					BonusMS: {
 						value: self.stats.value.variables.fioraPassiveBonusMS,
@@ -91,15 +74,8 @@ export default {
 	},
 	w: {
 		calculateAttackSpeedSlow(champion: IChampion): number {
-			const asSlow = championAbilityVariableValue('AttackSlowPercent', {
-				abilityKey: 'w',
-				abilityVariant: champion.abilities.w.variants[0]!,
-			});
-			if (typeof asSlow.value === 'number') {
-				return -asSlow.value;
-			}
-			console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate w attack speed slow', asSlow);
-			return Number.NaN;
+			const asSlow = readAbilityVar(champion, 'w', 'AttackSlowPercent');
+			return asSlow !== undefined ? -asSlow : Number.NaN;
 		},
 		variables: defineChampionVariables<'Fiora', typeof IFiora, 'w'>()({
 			meta: {
@@ -122,20 +98,10 @@ export default {
 				SecondAttackDamage: [],
 			},
 			calculate(self) {
-				const secondAttackMult = championAbilityVariableValue('AttackTwoPercentTAD', {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					damageSource: self,
-				});
-				let SecondAttackDamage = Number.NaN;
-				if (typeof secondAttackMult.value === 'number') {
-					SecondAttackDamage = self.stats.value.total.attackDamage * secondAttackMult.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate e second attack damage', secondAttackMult);
-				}
+				const secondAttackMult = readAbilityVar(self, 'e', 'AttackTwoPercentTAD');
 				return {
 					SecondAttackDamage: {
-						value: SecondAttackDamage,
+						value: secondAttackMult !== undefined ? self.stats.value.total.attackDamage * secondAttackMult : Number.NaN,
 					},
 				};
 			},
@@ -159,12 +125,8 @@ export default {
 		}),
 	},
 	r: {
-		/* RDamageTotal is from passive */
-		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r', 'RDamageTotal'>()({
+		variables: defineChampionVariables<'Fiora', typeof IFiora, 'r'>()({
 			meta: {
-				RDamageTotal: {
-					displayedName: 'RDamageTotal',
-				},
 				HealPerSecondCalc: {
 					type: VariableType.heal,
 				},
@@ -184,16 +146,9 @@ export default {
 				if (self.internalData.value.isEActive) {
 					championPassiveStats.attackRange = eBonusRange;
 
-					const bonusAS = championAbilityVariableValue('ASPercent', {
-						abilityKey: 'e',
-						abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						abilityLevel: self.abilityLevels.value.e,
-					});
-					if (typeof bonusAS.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = bonusAS.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS fiora] failed to calculate e bonus as', bonusAS);
+					const bonusAS = readAbilityVar(self.champion.value!, 'e', 'ASPercent', { allAbilitiesVariants: self.allAbilityVariants.value, abilityLevel: self.abilityLevels.value.e });
+					if (bonusAS !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = bonusAS;
 					}
 				}
 			},

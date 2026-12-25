@@ -1,15 +1,11 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { calculatesFromPartExtendedEquals, championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IKaisa from '@lolcalc/data/files/champion/Kaisa.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Kaisa'>): number {
-	return (self.champion.value! as typeof IKaisa).abilities.passive.variants[0]!.dataValues.PMaxStacks[1]!;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Kaisa', typeof IKaisa>('passive', 'PMaxStacks');
 
 const eBuffOptions = {
 	none: 0,
@@ -21,47 +17,27 @@ const eBuffOptions = {
 export default {
 	setupData(self) {
 		return {
-			passiveStacksOnTarget: clamp(0, Math.round(self.internalData.value.passiveStacksOnTarget ?? 0), passiveMaxStacks(self)),
-			eBuff: clamp(0, Math.round(self.internalData.value.eBuff ?? 0), eBuffOptions.both),
+			passiveStacksOnTarget: clampInt(self.internalData.value.passiveStacksOnTarget, passiveMaxStacks(self)),
+			eBuff: clampInt(self.internalData.value.eBuff, eBuffOptions.both),
 		};
 	},
 	passive: {
 		maxStacks: passiveMaxStacks,
 		/* Effect2Amount and Effect6Amount are from other spells */
 		variables: defineChampionVariables<'Kaisa', typeof IKaisa, 'passive', 'Effect2Amount' | 'Effect6Amount'>()({
+			staticKnown: {
+				MaxStacksConsumeDamage: ['TODO'],
+			},
 			known: {
 				'f1.1': [0],
 				'f2.1': [0],
 				'f3.1': [0],
 				TotalStackDamage: [],
-				MaxStacksConsumeDamage: [],
 			},
-			calculate(self, _target) {
-				let TotalStackDamage = Number.NaN;
-				// let MaxStacksConsumeDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const stackBaseDmg = championAbilityVariableValue('PBaseDamage', passiveParams);
-				const perStackDmg = championAbilityVariableValue('PCurrentPerStackDamage', passiveParams);
-				if (typeof stackBaseDmg.value === 'number' && typeof perStackDmg.value === 'number') {
-					TotalStackDamage = stackBaseDmg.value + perStackDmg.value * self.internalData.value.passiveStacksOnTarget;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kaisa] failed to calculate passive stack damage vars', stackBaseDmg, perStackDmg);
-				}
-
-				// const consumeHPPercent = championAbilityVariableValue('PExecutePercentage', passiveParams);
-				// if (typeof consumeHPPercent.value === 'number') {
-				// 	const targetMissingHP = target
-				// 		? Math.max(target.stats.value.total.hp - target.currentHealth.value, 0)
-				// 		: 0;
-				// 	MaxStacksConsumeDamage = targetMissingHP * consumeHPPercent.value;
-				// } else {
-				// 	console.warn('[CHAMPION_SPECIFICS kaisa] failed to calculate passive consume var', consumeHPPercent);
-				// }
+			calculate(self) {
+				const stackBaseDmg = readAbilityVar(self, 'passive', 'PBaseDamage');
+				const perStackDmg = readAbilityVar(self, 'passive', 'PCurrentPerStackDamage');
+				const TotalStackDamage = stackBaseDmg !== undefined && perStackDmg !== undefined ? stackBaseDmg + perStackDmg * self.internalData.value.passiveStacksOnTarget : Number.NaN;
 
 				return {
 					'f1.1': {
@@ -75,9 +51,6 @@ export default {
 					},
 					TotalStackDamage: {
 						value: TotalStackDamage,
-					},
-					MaxStacksConsumeDamage: {
-						value: 'TODO',
 					},
 				};
 			},
@@ -242,40 +215,30 @@ export default {
 	calculateHooks: {
 		postBonus: {
 			handler(self, { baseOnLevelStats, championPassiveStats, totalPreMultipliersStats, bonusStats }, { pipeline }) {
-				const eParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'e',
-					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					abilityLevel: self.abilityLevels.value.e,
-					damageSource: {
-						level: { value: self.level.value },
-						stats: {
-							value: { bonus: { bonusAttackSpeedPercent: bonusStats.bonusAttackSpeedPercent } },
-						},
-					} as DamageSource,
+				const eOpts = {
+					level: self.level.value,
+					stats: {
+						bonus: { bonusAttackSpeedPercent: bonusStats.bonusAttackSpeedPercent },
+					},
 				};
 
 				if (self.internalData.value.eBuff & eBuffOptions.moveSpeed) {
-					const msPercent = championAbilityVariableValue('TotalMoveSpeed', eParams);
-					if (typeof msPercent.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += msPercent.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS kaisa] failed to calculate E bonus ms', msPercent);
+					const msPercent = readAbilityVar(self, 'e', 'TotalMoveSpeed', eOpts);
+					if (msPercent !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += msPercent;
 					}
 				}
 
 				if (self.internalData.value.eBuff & eBuffOptions.attackSpeed) {
-					const asPercent = championAbilityVariableValue('Effect5Amount', eParams);
-					if (typeof asPercent.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = asPercent.value;
-						bonusStats.bonusAttackSpeedPercent += asPercent.value;
-						totalPreMultipliersStats.bonusAttackSpeedPercent += asPercent.value;
+					const asPercent = readAbilityVar(self, 'e', 'Effect5Amount', eOpts);
+					if (asPercent !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = asPercent;
+						bonusStats.bonusAttackSpeedPercent += asPercent;
+						totalPreMultipliersStats.bonusAttackSpeedPercent += asPercent;
 
 						championPassiveStats.attackSpeed = championPassiveStats.bonusAttackSpeedPercent * baseOnLevelStats.attackSpeedRatio;
 						bonusStats.attackSpeed += championPassiveStats.attackSpeed;
 						totalPreMultipliersStats.attackSpeed += championPassiveStats.attackSpeed;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS kaisa] failed to calculate E bonus as', asPercent);
 					}
 				}
 			},

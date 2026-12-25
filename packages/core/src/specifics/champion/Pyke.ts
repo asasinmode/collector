@@ -1,9 +1,8 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IPyke from '@lolcalc/data/files/champion/Pyke.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -42,22 +41,16 @@ export default {
 	calculateHooks: {
 		preItemTotal: {
 			handler(self, { championPassiveStats, itemPassivesStats, itemBaseStats }, { pipeline }) {
-				const hpToAd = championAbilityVariableValue('HPPerBAD', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: self,
-				});
+				const hpToAd = readAbilityVar(self, 'passive', 'HPPerBAD');
 
-				if (typeof hpToAd.value === 'number') {
-					pipeline.pykePassiveHpToAd = hpToAd.value;
+				if (hpToAd !== undefined) {
+					pipeline.pykePassiveHpToAd = hpToAd;
 					const bonusHp = itemBaseStats.hp + itemPassivesStats.hp;
 					championPassiveStats.attackDamage = bonusHp / pipeline.pykePassiveHpToAd;
 
 					itemBaseStats.hp = 0;
 					itemPassivesStats.hp = 0;
 				} else {
-					console.warn('[CHAMPION_SPECIFICS pyke] failed to calculate passive hp to ad', hpToAd);
 					pipeline.pykePassiveHpToAd = 0;
 				}
 			},

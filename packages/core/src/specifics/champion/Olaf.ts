@@ -1,10 +1,7 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IOlaf from '@lolcalc/data/files/champion/Olaf.json';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { applyPostTotalAttackSpeed, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -44,38 +41,17 @@ export default {
 				/** max strength at 30% hp, doesn't seem to be in a variable */
 				const passiveStrengthMult = Math.min(1, (1 - currentHealthP) / 0.7);
 
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					abilityKey: 'passive',
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				};
-				const lifesteal = championAbilityVariableValue('MaxLifeSteal', passiveParams);
-				if (typeof lifesteal.value === 'number') {
-					championPassiveStats.lifeSteal = lifesteal.value * passiveStrengthMult;
+				const lifesteal = readAbilityVar(self, 'passive', 'MaxLifeSteal', { level: self.level.value });
+				if (lifesteal !== undefined) {
+					championPassiveStats.lifeSteal = lifesteal * passiveStrengthMult;
 					bonusStats.lifeSteal += championPassiveStats.lifeSteal;
 					totalStats.lifeSteal += championPassiveStats.lifeSteal;
 					totalPreMultipliersStats.lifeSteal += championPassiveStats.lifeSteal;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS olaf] failed to calculate passive lifesteal', lifesteal);
 				}
 
-				const as = championAbilityVariableValue('MaxAttackSpeed', passiveParams);
-				if (typeof as.value === 'number') {
-					championPassiveStats.bonusAttackSpeedPercent = as.value * passiveStrengthMult;
-					championPassiveStats.attackSpeed = championPassiveStats.bonusAttackSpeedPercent * baseOnLevelStats.attackSpeedRatio;
-					bonusStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-					bonusStats.attackSpeed += championPassiveStats.attackSpeed;
-					totalPreMultipliersStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-
-					const crippleValue = championPassiveStats.attackSpeed * debuffs.cripple;
-					const crippledAS = championPassiveStats.attackSpeed - crippleValue;
-					debuffs.totalCrippledAttackSpeed += crippleValue;
-					totalPreMultipliersStats.attackSpeed += crippledAS;
-
-					totalStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-					totalStats.attackSpeed += crippledAS;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS olaf] failed to calculate passive as', as);
+				const as = readAbilityVar(self, 'passive', 'MaxAttackSpeed', { level: self.level.value });
+				if (as !== undefined) {
+					applyPostTotalAttackSpeed(as * passiveStrengthMult, { baseOnLevelStats, championPassiveStats, bonusStats, totalPreMultipliersStats, totalStats }, debuffs);
 				}
 			},
 			priority: HOOK_PRIORITIES.postTotal.Olaf,

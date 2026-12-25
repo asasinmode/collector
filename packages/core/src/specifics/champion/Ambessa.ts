@@ -1,16 +1,12 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IAmbessa from '@lolcalc/data/files/champion/Ambessa.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			hasPassiveStack: clamp(0, Math.round(self.internalData.value.hasPassiveStack ?? 0), 1),
+			hasPassiveStack: clampInt(self.internalData.value.hasPassiveStack, 1),
 		};
 	},
 	passive: {
@@ -31,30 +27,14 @@ export default {
 			},
 			calculate(self, target) {
 				const targetTotalHP = target?.stats.value.total.hp ?? 0;
-				let SweepTotalDamage = Number.NaN;
-				let SlamTotalDamage = Number.NaN;
 
-				const abilityParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
+				const sweepBase = readAbilityVar(self, 'q', 'Calc_Damage_1_Max');
+				const sweepPercent = readAbilityVar(self, 'q', 'Calc_Damage_1_Percent_Max');
+				const SweepTotalDamage = sweepBase !== undefined && sweepPercent !== undefined ? sweepBase + targetTotalHP * sweepPercent : Number.NaN;
 
-				const sweepBase = championAbilityVariableValue('Calc_Damage_1_Max', abilityParams);
-				const sweepPercent = championAbilityVariableValue('Calc_Damage_1_Percent_Max', abilityParams);
-				if (typeof sweepBase.value === 'number' && typeof sweepPercent.value === 'number') {
-					SweepTotalDamage = sweepBase.value + targetTotalHP * sweepPercent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS ambessa] failed to calculate sweep variables', sweepBase, sweepPercent);
-				}
-
-				const slamBase = championAbilityVariableValue('Calc_Damage_2_Max', abilityParams);
-				const slamPercent = championAbilityVariableValue('Calc_Damage_2_Percent_Max', abilityParams);
-				if (typeof slamBase.value === 'number' && typeof slamPercent.value === 'number') {
-					SlamTotalDamage = slamBase.value + targetTotalHP * slamPercent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS ambessa] failed to calculate slam variables', slamBase, slamPercent);
-				}
+				const slamBase = readAbilityVar(self, 'q', 'Calc_Damage_2_Max');
+				const slamPercent = readAbilityVar(self, 'q', 'Calc_Damage_2_Percent_Max');
+				const SlamTotalDamage = slamBase !== undefined && slamPercent !== undefined ? slamBase + targetTotalHP * slamPercent : Number.NaN;
 
 				return {
 					SweepTotalDamage: {
@@ -141,15 +121,9 @@ export default {
 		postInit: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.hasPassiveStack) {
-					const attackRange = championAbilityVariableValue('Attack_Range_Amount', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					});
-					if (typeof attackRange.value === 'number') {
-						championPassiveStats.attackRange = attackRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS ambessa] failed to calculate passive attack range', attackRange);
+					const attackRange = readAbilityVar(self.champion.value!, 'passive', 'Attack_Range_Amount', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (attackRange !== undefined) {
+						championPassiveStats.attackRange = attackRange;
 					}
 				}
 			},
@@ -157,30 +131,16 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.hasPassiveStack) {
-					const attackSpeed = championAbilityVariableValue('Calc_Attack_Speed', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: {} as DamageSource,
-					});
-					if (typeof attackSpeed.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = attackSpeed.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS ambessa] failed to calculate passive attack speed', attackSpeed);
+					const attackSpeed = readAbilityVar(self.champion.value!, 'passive', 'Calc_Attack_Speed', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (attackSpeed !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = attackSpeed;
 					}
 				}
 
 				if (self.abilityLevels.value.r) {
-					const armorPen = championAbilityVariableValue('Armor_Penetration', {
-						abilityKey: 'r',
-						abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { abilityLevels: self.abilityLevels } as DamageSource,
-					});
-					if (typeof armorPen.value === 'number') {
-						championPassiveStats.percentArmorPen = armorPen.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS ambessa] failed to calculate r armor pen', armorPen.value);
+					const armorPen = readAbilityVar(self.champion.value!, 'r', 'Armor_Penetration', { allAbilitiesVariants: self.allAbilityVariants.value, abilityLevel: self.abilityLevels.value.r });
+					if (armorPen !== undefined) {
+						championPassiveStats.percentArmorPen = armorPen;
 					}
 				}
 			},

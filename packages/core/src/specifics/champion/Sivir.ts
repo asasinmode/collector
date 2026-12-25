@@ -1,30 +1,17 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISivir from '@lolcalc/data/files/champion/Sivir.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-const passiveBonusMS: IDeriveProgressFn = (progress, self) => {
-	const bonusMS = championAbilityVariableValue('FlatMS', {
-		abilityKey: 'passive',
-		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		damageSource: self,
-	});
-
-	if (typeof bonusMS.value === 'number') {
-		return (bonusMS.value * progress) / 100;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS sivir] failed to calculate passive bonus MS', bonusMS);
-	return Number.NaN;
+const passiveBonusMS: IDeriveProgressFn<false, 'Sivir'> = (progress, self) => {
+	const bonusMS = readAbilityVar(self, 'passive', 'FlatMS', { level: self.level.value });
+	return bonusMS !== undefined ? (bonusMS * progress) / 100 : Number.NaN;
 };
 
 export default {
 	setupData(self) {
 		return {
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
+			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100),
 		};
 	},
 	passive: {
@@ -54,10 +41,7 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const bonusMS = passiveBonusMS(self.internalData.value.passiveMSProgress, {
-					champion: self.champion,
-					level: self.level,
-				} as DamageSource);
+				const bonusMS = passiveBonusMS(self.internalData.value.passiveMSProgress, self);
 				if (!Number.isNaN(bonusMS)) {
 					championPassiveStats.moveSpeed = bonusMS;
 				}

@@ -1,15 +1,13 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ILissandra from '@lolcalc/data/files/champion/Lissandra.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			applyZombieSlow: clamp(0, Math.round(self.internalData.value.applyZombieSlow ?? 0), 1),
+			applyZombieSlow: clampInt(self.internalData.value.applyZombieSlow, 1),
 		};
 	},
 	passive: {
@@ -22,17 +20,8 @@ export default {
 			uninteresting: ['MoveSpeedMod', 'ExplosionDelay'],
 		}),
 		calculateSlow(champion: IChampion) {
-			const slow = championAbilityVariableValue('MoveSpeedMod', {
-				abilityKey: 'passive',
-				abilityVariant: champion.abilities.passive.variants[0]!,
-			});
-
-			if (typeof slow.value === 'number') {
-				return slow.value * -1;
-			} else {
-				console.warn('[CHAMPION_SPECIFICS lissandra] failed to calculate passive slow', slow);
-				return Number.NaN;
-			}
+			const slow = readAbilityVar(champion, 'passive', 'MoveSpeedMod');
+			return slow !== undefined ? slow * -1 : Number.NaN;
 		},
 	},
 } satisfies IChampionSpecific<'Lissandra'>;

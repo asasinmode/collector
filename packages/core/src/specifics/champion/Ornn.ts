@@ -1,16 +1,11 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IOrnn from '@lolcalc/data/files/champion/Ornn.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import { watch } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMasterworkLevel(self: DamageSource<'Ornn'>): number {
-	return (self.champion.value! as typeof IOrnn).abilities.passive.variants[0]!.dataValues.MasterworkLevel[1]!;
-}
+const passiveMasterworkLevel = dataValueMaxStacks<'Ornn', typeof IOrnn>('passive', 'MasterworkLevel');
 
 const passiveMaxUpgradedAllies = 4;
 
@@ -22,8 +17,8 @@ export default {
 	setupData(self) {
 		const _masterworkLevel = passiveMasterworkLevel(self);
 		return {
-			masterworkItemSlot: self.level.value >= _masterworkLevel ? clamp(-1, Math.round(self.internalData.value.masterworkItemSlot ?? 1), 6) : 1,
-			passiveUpgradedAllies: clamp(0, Math.round(self.internalData.value.passiveUpgradedAllies ?? 0), passiveCalculateMaxUpgradedAllies(self)),
+			masterworkItemSlot: self.level.value >= _masterworkLevel ? clampInt(self.internalData.value.masterworkItemSlot, 6, 1, -1) : 1,
+			passiveUpgradedAllies: clampInt(self.internalData.value.passiveUpgradedAllies, passiveCalculateMaxUpgradedAllies(self)),
 			_masterworkLevel,
 			_watchHandles: [
 				watch(self.level, () => {
@@ -33,21 +28,19 @@ export default {
 		};
 	},
 	passive: {
-		masterworkLevel: passiveMasterworkLevel,
 		calculateMaxUpgradedAllies: passiveCalculateMaxUpgradedAllies,
 		variables: defineChampionVariables<'Ornn', typeof IOrnn, 'passive'>()({
+			staticKnown: {
+				GameModeInteger: [1],
+			},
 			known: {
 				f1: [],
 				f2: [],
 				f3: [],
 				f4: [],
-				GameModeInteger: [1],
 			},
 			calculate(self) {
 				return {
-					GameModeInteger: {
-						value: 1,
-					},
 					f1: {
 						value: self.stats.value.variables.ornnPassiveStatAmp ?? 0,
 					},
@@ -94,20 +87,11 @@ export default {
 	calculateHooks: {
 		postItemTotal: {
 			handler(self, { championPassiveStats, itemPassivesStats, itemTotalStats, totalMultipliersStats }, { variables, pipeline }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: self,
-				};
-				const baseStatAmp = championAbilityVariableValue('BaseStatAmp', passiveParams);
-				const additionalStatAmp = championAbilityVariableValue('AdditionalMythicStatAmp', passiveParams);
+				const baseStatAmp = readAbilityVar(self, 'passive', 'BaseStatAmp');
+				const additionalStatAmp = readAbilityVar(self, 'passive', 'AdditionalMythicStatAmp');
 
-				if (typeof baseStatAmp.value === 'number' && typeof additionalStatAmp.value === 'number') {
-					variables.ornnPassiveStatAmp =
-						baseStatAmp.value + additionalStatAmp.value * (self.internalData.value.passiveUpgradedAllies + (~self.internalData.value.masterworkItemSlot && self.level.value >= passiveMasterworkLevel(self) ? 1 : 0));
-				} else {
-					console.warn('[CHAMPION_SPECIFICS ornn] failed to calculate passive stat amps', baseStatAmp, additionalStatAmp);
+				if (baseStatAmp !== undefined && additionalStatAmp !== undefined) {
+					variables.ornnPassiveStatAmp = baseStatAmp + additionalStatAmp * (self.internalData.value.passiveUpgradedAllies + (~self.internalData.value.masterworkItemSlot && self.level.value >= passiveMasterworkLevel(self) ? 1 : 0));
 				}
 
 				if (!variables.ornnPassiveStatAmp) {

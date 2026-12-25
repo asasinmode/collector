@@ -1,15 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IMalphite from '@lolcalc/data/files/champion/Malphite.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveActive: clamp(0, Math.round(self.internalData.value.isPassiveActive ?? 0), 1),
+			isPassiveActive: clampInt(self.internalData.value.isPassiveActive, 1),
 		};
 	},
 	passive: {
@@ -61,20 +58,15 @@ export default {
 					return;
 				}
 
-				const wParams: IGameVariableValueParameters['championAbility'] = { abilityKey: 'w', abilityVariant: self.champion.value!.abilities.w.variants[0]!, abilityLevel: self.abilityLevels.value.w };
-
-				const baseArmorPercent = championAbilityVariableValue('BonusArmorPassive', wParams);
-				if (typeof baseArmorPercent.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS malphite] failed to calculate w base armor', baseArmorPercent);
+				const baseArmorPercent = readAbilityVar(self.champion.value!, 'w', 'BonusArmorPassive', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
+				if (baseArmorPercent === undefined) {
 					return;
 				}
-				variables.malphiteWBaseArmor = totalStats.armor * baseArmorPercent.value;
+				variables.malphiteWBaseArmor = totalStats.armor * baseArmorPercent;
 
-				const withPassiveMult = championAbilityVariableValue('BonusArmorPassiveMultiplier', wParams);
-				if (typeof withPassiveMult.value === 'number') {
-					variables.malphiteWWithPassiveArmor = variables.malphiteWBaseArmor * withPassiveMult.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS malphite] failed to calculate w passive armor mult', withPassiveMult);
+				const withPassiveMult = readAbilityVar(self.champion.value!, 'w', 'BonusArmorPassiveMultiplier', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
+				if (withPassiveMult !== undefined) {
+					variables.malphiteWWithPassiveArmor = variables.malphiteWBaseArmor * withPassiveMult;
 				}
 
 				const wBonusArmor = self.internalData.value.isPassiveActive ? variables.malphiteWWithPassiveArmor : variables.malphiteWBaseArmor;

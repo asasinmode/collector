@@ -1,16 +1,15 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
+import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISejuani from '@lolcalc/data/files/champion/Sejuani.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { applyPostTotalResists, clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveActive: clamp(0, Math.round(self.internalData.value.isPassiveActive ?? 0), 1),
+			isPassiveActive: clampInt(self.internalData.value.isPassiveActive, 1),
 		};
 	},
 	passive: {
@@ -19,22 +18,10 @@ export default {
 				StunnedTargetDamage: [],
 			},
 			calculate(self, target) {
-				let StunnedTargetDamage = Number.NaN;
-
-				const procDamage = championAbilityVariableValue('PercentHPDamage', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof procDamage.value === 'number') {
-					StunnedTargetDamage = procDamage.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS sejuani] failed to calculate passive percent dmg', procDamage);
-				}
-
+				const procDamage = readAbilityVar(self, 'passive', 'PercentHPDamage');
 				return {
 					StunnedTargetDamage: {
-						value: StunnedTargetDamage,
+						value: procDamage !== undefined ? procDamage * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 				};
 			},
@@ -54,7 +41,7 @@ export default {
 	},
 	calculateHooks: {
 		preShred: {
-			handler(self, { totalStats, championPassiveStats, bonusStats, itemPassivesStats, itemTotalStats, dragonStatMultipliers, totalMultipliersStats, dragonStats }, { variables, pipeline }) {
+			handler(self, { totalStats, totalPreMultipliersStats, championPassiveStats, bonusStats, itemPassivesStats, itemTotalStats, dragonStatMultipliers, totalMultipliersStats, dragonStats }, { variables, pipeline }) {
 				if (!self.internalData.value.isPassiveActive) {
 					return;
 				}
@@ -86,43 +73,10 @@ export default {
 				const mrMultBase = bonusStats.magicResist - (variables.jakShoMagicResist ?? 0) - (dragonStats.magicResist ?? 0);
 
 				/* rounding is sus but it matches the test cases from the game */
-				let armor = Math.round(armorConst + armorPercent * armorMultBase);
-				let mr = Math.round(mrConst + mrPercent * mrMultBase);
+				const armor = Math.round(armorConst + armorPercent * armorMultBase);
+				const mr = Math.round(mrConst + mrPercent * mrMultBase);
 
-				if (pipeline.jakShoBonusResistMultiplier) {
-					const jakShoArmor = armor * pipeline.jakShoBonusResistMultiplier;
-					const jakShoMR = mr * pipeline.jakShoBonusResistMultiplier;
-					variables.jakShoArmor! += jakShoArmor;
-					variables.jakShoMagicResist! += jakShoMR;
-					armor += jakShoArmor;
-					mr += jakShoMR;
-					itemPassivesStats.armor += jakShoArmor;
-					itemPassivesStats.magicResist += jakShoMR;
-					itemTotalStats.armor += jakShoArmor;
-					itemTotalStats.magicResist += jakShoMR;
-					totalMultipliersStats.armor += jakShoArmor;
-					totalMultipliersStats.magicResist += jakShoMR;
-				}
-
-				if (dragonStatMultipliers.armor) {
-					const dragonArmor = armor * dragonStatMultipliers.armor;
-					armor += dragonArmor;
-					dragonStats.armor! += dragonArmor;
-					totalMultipliersStats.armor += dragonArmor;
-				}
-				if (dragonStatMultipliers.magicResist) {
-					const dragonMR = mr * dragonStatMultipliers.magicResist;
-					mr += dragonMR;
-					dragonStats.magicResist! += dragonMR;
-					totalMultipliersStats.magicResist += dragonMR;
-				}
-
-				championPassiveStats.armor = armor;
-				championPassiveStats.magicResist = mr;
-				bonusStats.armor += armor;
-				bonusStats.magicResist += mr;
-				totalStats.armor += armor;
-				totalStats.magicResist += mr;
+				applyPostTotalResists(armor, mr, { championPassiveStats, totalPreMultipliersStats, totalMultipliersStats, itemPassivesStats, itemTotalStats, dragonStats, dragonStatMultipliers, bonusStats, totalStats }, { variables, pipeline });
 			},
 		},
 	},

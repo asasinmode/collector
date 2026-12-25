@@ -1,13 +1,12 @@
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IUdyr from '@lolcalc/data/files/champion/Udyr.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { cooldownReductionPercentageFromHaste, defineChampionVariables } from './shared.ts';
+import { clampInt, cooldownReductionPercentageFromHaste, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			hasPassiveStack: clamp(0, Math.round(self.internalData.value.hasPassiveStack ?? 0), 1),
+			hasPassiveStack: clampInt(self.internalData.value.hasPassiveStack, 1),
 		};
 	},
 	passive: {
@@ -40,15 +39,9 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.hasPassiveStack) {
-					const as = championAbilityVariableValue('AttackSpeed', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					});
-					if (typeof as.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = as.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS udyr] failed to calculate passive as', as);
+					const as = readAbilityVar(self.champion.value!, 'passive', 'AttackSpeed', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (as !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = as;
 					}
 				}
 			},

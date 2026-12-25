@@ -1,14 +1,12 @@
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ILocke from '@lolcalc/data/files/champion/Locke.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			rStacks: Math.max(0, Math.round(self.internalData.value.rStacks ?? 0)),
+			rStacks: nonNegInt(self.internalData.value.rStacks),
 		};
 	},
 	passive: {
@@ -17,21 +15,16 @@ export default {
 				OnHitDamage: [],
 			},
 			calculate(self, target) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const minDamage = championAbilityVariableValue('MinOnHitDamage', passiveParams);
-				const maxDamage = championAbilityVariableValue('MaxOnHitDamage', passiveParams);
+				const minDamage = readAbilityVar(self, 'passive', 'MinOnHitDamage');
+				const maxDamage = readAbilityVar(self, 'passive', 'MaxOnHitDamage');
 				let OnHitDamage = 0;
 
-				if (typeof minDamage.value === 'number' && typeof maxDamage.value === 'number') {
+				if (minDamage !== undefined && maxDamage !== undefined) {
 					/** not saved in an actual variable? */
 					const maxThreshold = 0.3;
 					const targetPercentHealth = target ? Math.min(target.currentHealth.value, target.stats.value.total.hp) / target.stats.value.total.hp || 1 : 0;
 					const damagePercent = Math.max(0, Math.min(1, (1 - targetPercentHealth) / (1 - maxThreshold)));
-					OnHitDamage = minDamage.value + (maxDamage.value - minDamage.value) * damagePercent;
+					OnHitDamage = minDamage + (maxDamage - minDamage) * damagePercent;
 				}
 
 				return {

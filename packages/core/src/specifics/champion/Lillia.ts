@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ILillia from '@lolcalc/data/files/champion/Lillia.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -11,22 +10,10 @@ export default {
 				DotDamage: [],
 			},
 			calculate(self, target) {
-				let DotDamage = Number.NaN;
-
-				const dotPercent = championAbilityVariableValue('DotPercentTooltip', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof dotPercent.value === 'number') {
-					DotDamage = dotPercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS lillia] failed to calculate passive percent dmg', dotPercent);
-				}
-
+				const dotPercent = readAbilityVar(self, 'passive', 'DotPercentTooltip');
 				return {
 					DotDamage: {
-						value: DotDamage,
+						value: dotPercent !== undefined ? dotPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 				};
 			},

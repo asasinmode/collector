@@ -1,12 +1,9 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IGnar from '@lolcalc/data/files/champion/Gnar.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
 import { roundNumber } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -101,41 +98,23 @@ export default {
 		},
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				};
-
 				const { q, w, e } = self.abilityVariantsIndexes.value;
 
 				if (!(q & w & e)) {
 					/* the passive states it grants 0%-99% attack speed but all of it except for the lvl 1 bonus is handled by attack speed per level, so add only the missing lvl 1 value */
-					const attackSpeed = championAbilityVariableValue('TotalAS', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { level: { value: 1 } } as DamageSource,
-					});
-					if (typeof attackSpeed.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = attackSpeed.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS gnar] failed to calculate passive attack speed', attackSpeed);
+					const attackSpeed = readAbilityVar(self, 'passive', 'TotalAS', { level: 1 });
+					if (attackSpeed !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = attackSpeed;
 					}
 
-					const moveSpeed = championAbilityVariableValue('TotalMS', passiveParams);
-					if (typeof moveSpeed.value === 'number') {
-						championPassiveStats.moveSpeed = moveSpeed.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS gnar] failed to calculate passive move speed', moveSpeed);
+					const moveSpeed = readAbilityVar(self, 'passive', 'TotalMS', { level: self.level.value });
+					if (moveSpeed !== undefined) {
+						championPassiveStats.moveSpeed = moveSpeed;
 					}
 
-					const attackRange = championAbilityVariableValue('TotalAttackRange', passiveParams);
-					if (typeof attackRange.value === 'number') {
-						championPassiveStats.attackRange = (championPassiveStats.attackRange ?? 0) + attackRange.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS gnar] failed to calculate passive attack range', attackRange);
+					const attackRange = readAbilityVar(self, 'passive', 'TotalAttackRange', { level: self.level.value });
+					if (attackRange !== undefined) {
+						championPassiveStats.attackRange = (championPassiveStats.attackRange ?? 0) + attackRange;
 					}
 				}
 			},

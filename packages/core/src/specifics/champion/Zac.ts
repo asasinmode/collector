@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IZac from '@lolcalc/data/files/champion/Zac.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -11,22 +10,10 @@ export default {
 				GooHeal: [],
 			},
 			calculate(self) {
-				let GooHeal = Number.NaN;
-
-				const percent = championAbilityVariableValue('HealPercent', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof percent.value === 'number') {
-					GooHeal = percent.value * self.stats.value.total.hp;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS zac] failed to calculate passive blob heal', percent);
-				}
-
+				const percent = readAbilityVar(self, 'passive', 'HealPercent');
 				return {
 					GooHeal: {
-						value: GooHeal,
+						value: percent !== undefined ? percent * self.stats.value.total.hp : Number.NaN,
 					},
 				};
 			},

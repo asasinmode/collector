@@ -1,12 +1,9 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IYone from '@lolcalc/data/files/champion/Yone.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables, windBrotherCalculateHooks, windBrotherCritDamageCalculatesFrom, beforeOnHitDisclaimer } from './shared.ts';
+import { beforeOnHitDisclaimer, clampInt, defineChampionVariables, readAbilityVar, windBrotherCalculateHooks, windBrotherCritDamageCalculatesFrom, windBrotherQVariables } from './shared.ts';
 
 const passiveBladeOptions = {
 	average: 0,
@@ -15,22 +12,13 @@ const passiveBladeOptions = {
 };
 
 function getMagicDamageSplit(self: DamageSource<'Yone'>): number {
-	const split = championAbilityVariableValue('MagicDamageSplit', {
-		abilityKey: 'passive',
-		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		damageSource: self,
-	});
-	if (typeof split.value === 'number') {
-		return split.value;
-	}
-	console.warn('[CHAMPION_SPECIFICS yone] failed to calculate passive magic damage split', split);
-	return Number.NaN;
+	return readAbilityVar(self, 'passive', 'MagicDamageSplit') ?? Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveBlade: clamp(0, Math.round(self.internalData.value.passiveBlade ?? 0), passiveBladeOptions.mixed),
+			passiveBlade: clampInt(self.internalData.value.passiveBlade, passiveBladeOptions.mixed),
 		};
 	},
 	passive: {
@@ -97,75 +85,7 @@ export default {
 		dataOverrides: {
 			isImmobilizing: false,
 		},
-		variables: defineChampionVariables<'Yone', typeof IYone, 'q'>()({
-			known: {
-				SubsequentDamage: [],
-				SubsequentCritDamage: [],
-			},
-			calculate(self) {
-				const qParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const qDamage = championAbilityVariableValue('QDamage', qParams);
-				const totalDamageCrit = championAbilityVariableValue('TotalDamageCrit', qParams);
-
-				let SubsequentDamage = Number.NaN;
-				let SubsequentCritDamage = Number.NaN;
-				if (typeof qDamage.value === 'number') {
-					SubsequentDamage = qDamage.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS yone] failed to calculate q damage', qDamage);
-				}
-				if (typeof totalDamageCrit.value === 'number') {
-					SubsequentCritDamage = totalDamageCrit.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS yone] failed to calculate q total crit damage', totalDamageCrit);
-				}
-
-				return {
-					SubsequentDamage: { value: SubsequentDamage },
-					SubsequentCritDamage: { value: SubsequentCritDamage },
-				};
-			},
-			meta: {
-				QDamage: {
-					type: VariableType.physical,
-					modifyMeta: {
-						source: 'basicAttack',
-					},
-					/* this and other Q variables' `additionalMeta` must be kept in sync with the corresponding ones of Yasuo */
-					additionalInfo: `Damage to the <u>first</u> target struck - acts like a basic attack ${beforeOnHitDisclaimer}`,
-				},
-				TotalDamageCrit: {
-					type: VariableType.physical,
-					modifyMeta: {
-						source: 'basicAttack',
-						isNativeCrit: true,
-					},
-					additionalInfo: `Critical strike damage to the <u>first</u> target struck - acts like a basic attack ${beforeOnHitDisclaimer}`,
-				},
-				SubsequentDamage: {
-					isCustom: true,
-					type: VariableType.physical,
-					modifyMeta: {
-						source: 'ability',
-					},
-					additionalInfo: `Damage to <u>subsequent</u> targets struck - acts like an ability (benefits from ${linkedFormattedItemImage('shojin')} and ignores ${linkedFormattedItemImage('platedSteelcaps')} or ${linkedFormattedItemImage('wardensMail')})`,
-				},
-				SubsequentCritDamage: {
-					isCustom: true,
-					type: VariableType.physical,
-					modifyMeta: {
-						source: 'ability',
-						isNativeCrit: true,
-					},
-					additionalInfo: `Critical strike damage to <u>subsequent</u> targets struck (acts like an ability, still reduced by ${linkedFormattedItemImage('randuinsOmen')})`,
-				},
-			},
-			uninteresting: ['BuffDuration', 'Q3KnockupDuration'],
-		}),
+		variables: windBrotherQVariables<'Yone', typeof IYone>('QDamage', ['BuffDuration', 'Q3KnockupDuration']),
 	},
 	w: {
 		variables: defineChampionVariables<'Yone', typeof IYone, 'w'>()({
@@ -174,20 +94,9 @@ export default {
 				MagicDamage: [],
 			},
 			calculate(self, target) {
-				const wParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'w',
-					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('BaseDamage', wParams);
-				const maxHealthDamage = championAbilityVariableValue('MaxHealthDamage', wParams);
-
-				let halfDamage = Number.NaN;
-				if (typeof baseDamage.value === 'number' && typeof maxHealthDamage.value === 'number') {
-					halfDamage = baseDamage.value * 0.5 + maxHealthDamage.value * 0.5 * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS yone] failed to calculate w split damage', baseDamage, maxHealthDamage);
-				}
+				const baseDamage = readAbilityVar(self, 'w', 'BaseDamage');
+				const maxHealthDamage = readAbilityVar(self, 'w', 'MaxHealthDamage');
+				const halfDamage = baseDamage !== undefined && maxHealthDamage !== undefined ? baseDamage * 0.5 + maxHealthDamage * 0.5 * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
 					PhysicalDamage: { value: halfDamage },

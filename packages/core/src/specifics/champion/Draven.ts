@@ -1,33 +1,21 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IDraven from '@lolcalc/data/files/champion/Draven.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 function wCalculateMS(progress: number, champion: IChampion, abilityLevel: number): number {
-	const bonusMS = championAbilityVariableValue('Temp_MSMod', {
-		abilityKey: 'w',
-		abilityVariant: champion.abilities.w.variants[0]!,
-		abilityLevel,
-	});
-
-	if (typeof bonusMS.value === 'number') {
-		return bonusMS.value * progress * 0.01;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS draven] failed to calculate W bonus MS', bonusMS);
-	return Number.NaN;
+	const bonusMS = readAbilityVar(champion, 'w', 'Temp_MSMod', { abilityLevel });
+	return bonusMS !== undefined ? bonusMS * progress * 0.01 : Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
-			wMSProgress: clamp(0, Math.round(self.internalData.value.wMSProgress ?? 0), 100),
-			applyWAS: clamp(0, Math.round(self.internalData.value.applyWAS ?? 0), 1),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
+			wMSProgress: clampInt(self.internalData.value.wMSProgress, 100),
+			applyWAS: clampInt(self.internalData.value.applyWAS, 1),
 		};
 	},
 	passive: {
@@ -132,11 +120,9 @@ export default {
 				}
 
 				if (self.internalData.value.applyWAS) {
-					const bonusAS = championAbilityVariableValue('Temp_AS', { abilityKey: 'w', abilityVariant: self.champion.value?.abilities.w.variants[0]!, abilityLevel: self.abilityLevels.value.w });
-					if (typeof bonusAS.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = bonusAS.value * 0.01;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS draven] failed to calculate W bonus AS', bonusMS);
+					const bonusAS = readAbilityVar(self.champion.value!, 'w', 'Temp_AS', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
+					if (bonusAS !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = bonusAS * 0.01;
 					}
 				}
 			},

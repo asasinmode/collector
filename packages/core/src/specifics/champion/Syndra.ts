@@ -1,20 +1,15 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type ISyndra from '@lolcalc/data/files/champion/Syndra.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Syndra'>): number {
-	return (self.champion.value! as typeof ISyndra).abilities.passive.variants[0]!.dataValues.MaxStackAmount[1]!;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Syndra', typeof ISyndra>('passive', 'MaxStackAmount');
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveMaxStacks(self)),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -58,29 +53,12 @@ export default {
 				EvolvedBonusTrueDamage: [],
 			},
 			calculate(self) {
-				let f3 = Number.NaN;
-				let EvolvedBonusTrueDamage = Number.NaN;
+				const wUpgradeThreshold = readAbilityVar(self, 'passive', 'WUpgradeThreshold');
+				const f3 = wUpgradeThreshold !== undefined ? (self.internalData.value.passiveStacks >= wUpgradeThreshold ? 1 : 0) : Number.NaN;
 
-				const wUpgradeThreshold = championAbilityVariableValue('WUpgradeThreshold', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				});
-
-				if (typeof wUpgradeThreshold.value === 'number') {
-					f3 = self.internalData.value.passiveStacks >= wUpgradeThreshold.value ? 1 : 0;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate w upgrade threshold', wUpgradeThreshold);
-				}
-
-				const wParams: IGameVariableValueParameters['championAbility'] = { abilityKey: 'w', abilityVariant: self.champion.value!.abilities.w.variants[0]!, damageSource: self };
-				const baseDmg = championAbilityVariableValue('ThrowDamage', wParams);
-				const bonusTruePercent = championAbilityVariableValue('TOOLTIPONLYPassiveBonusPercent', wParams);
-				if (typeof baseDmg.value === 'number' && typeof bonusTruePercent.value === 'number') {
-					EvolvedBonusTrueDamage = baseDmg.value * bonusTruePercent.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate w true damage vars', { baseDmg, bonusTruePercent });
-				}
+				const baseDmg = readAbilityVar(self, 'w', 'ThrowDamage');
+				const bonusTruePercent = readAbilityVar(self, 'w', 'TOOLTIPONLYPassiveBonusPercent');
+				const EvolvedBonusTrueDamage = baseDmg !== undefined && bonusTruePercent !== undefined ? baseDmg * bonusTruePercent : Number.NaN;
 
 				return {
 					f2: championAbilityVariableValue('SlowDuration', {
@@ -149,22 +127,10 @@ export default {
 				ExecutesBelowHP: [],
 			},
 			calculate(self, target) {
-				let ExecutesBelowHP = Number.NaN;
-
-				const thresholdPercent = championAbilityVariableValue('UpgradeExecuteThreshold', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value!.abilities.r.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof thresholdPercent.value === 'number') {
-					ExecutesBelowHP = thresholdPercent.value * (target?.stats.value.total.hp ?? 0);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate passive execute percent', thresholdPercent);
-				}
-
+				const thresholdPercent = readAbilityVar(self, 'r', 'UpgradeExecuteThreshold');
 				return {
 					ExecutesBelowHP: {
-						value: ExecutesBelowHP,
+						value: thresholdPercent !== undefined ? thresholdPercent * (target?.stats.value.total.hp ?? 0) : Number.NaN,
 					},
 				};
 			},
@@ -185,23 +151,12 @@ export default {
 	calculateHooks: {
 		onTotalPreMultipliers: {
 			handler(self, { championPassiveStats, totalMultipliersStats }, { pipeline }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				};
-				const maxStacks = championAbilityVariableValue('MaxStackAmount', passiveParams);
-
-				if (self.internalData.value.passiveStacks === maxStacks.value) {
-					const apIncrease = championAbilityVariableValue('CapstoneAPPerc', passiveParams);
-					if (typeof apIncrease.value === 'number') {
-						championPassiveStats.abilityPower = pipeline.apMultipliersBase * apIncrease.value;
+				if (self.internalData.value.passiveStacks === passiveMaxStacks(self)) {
+					const apIncrease = readAbilityVar(self.champion.value!, 'passive', 'CapstoneAPPerc', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (apIncrease !== undefined) {
+						championPassiveStats.abilityPower = pipeline.apMultipliersBase * apIncrease;
 						totalMultipliersStats.abilityPower += championPassiveStats.abilityPower;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate passive ap increase', apIncrease);
 					}
-				} else if (typeof maxStacks.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS syndra] failed to calculate passive max stacks', maxStacks);
 				}
 			},
 		},

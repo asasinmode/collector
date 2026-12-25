@@ -1,14 +1,13 @@
 import type IViktor from '@lolcalc/data/files/champion/Viktor.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables } from './shared.ts';
 
 const passiveUpgradesMask = 2 ** 4 - 1;
 
 export default {
 	setupData(self) {
-		let passiveAbilityUpgradesMask = clamp(0, Math.round(self.internalData.value.passiveAbilityUpgradesMask ?? 0), passiveUpgradesMask);
+		let passiveAbilityUpgradesMask = clampInt(self.internalData.value.passiveAbilityUpgradesMask, passiveUpgradesMask);
 
 		/* unevolve R if not all basic are evolved */
 		const rBit = 1 << 3;
@@ -22,7 +21,6 @@ export default {
 		};
 	},
 	passive: {
-		upgradesMask: passiveUpgradesMask,
 		variables: defineChampionVariables<'Viktor', typeof IViktor, 'passive'>()({
 			uninteresting: ['EvolutionStackBreakpoint', 'MinionStacks', 'CannonStacks', 'ChampionStacks'],
 		}),

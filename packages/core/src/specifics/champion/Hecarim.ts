@@ -1,32 +1,24 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
+import { readAbilityVar } from './shared.ts';
 
 export default {
 	calculateHooks: {
 		postTotal: {
 			handler(self, { bonusStats, championPassiveStats, totalStats, totalMultipliersStats }, { variables, pipeline }) {
-				const bonusAd = championAbilityVariableValue('BonusAD', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: {
-						level: { value: self.level.value },
-						stats: { value: { bonus: bonusStats } },
-					} as DamageSource,
+				const bonusAd = readAbilityVar(self, 'passive', 'BonusAD', {
+					level: self.level.value,
+					stats: { bonus: bonusStats },
 				});
 
-				if (typeof bonusAd.value === 'number') {
-					championPassiveStats.attackDamage = bonusAd.value;
+				if (bonusAd !== undefined) {
+					championPassiveStats.attackDamage = bonusAd;
 					const multiplierValue = pipeline.midQuestMultiplier * championPassiveStats.attackDamage;
 					totalMultipliersStats.attackDamage += multiplierValue;
 					variables.midQuestAd = (variables.midQuestAd ?? 0) + multiplierValue;
-					const value = bonusAd.value + multiplierValue;
+					const value = bonusAd + multiplierValue;
 					bonusStats.attackDamage += value;
 					totalStats.attackDamage += value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS hecarim] failed to calculate passive attack damage', bonusAd);
 				}
 			},
 			priority: HOOK_PRIORITIES.postTotal.Hecarim,

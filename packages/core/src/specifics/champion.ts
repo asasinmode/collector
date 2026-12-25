@@ -19,9 +19,7 @@ export type IHypotheticalChampionSpecifics = {
 	[Id in IChampionId]?: IChampionSpecific<Id>;
 };
 
-export type IChampionSpecificStrict<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, TLookup<IChampionInternalDataMap, Id>> & {
-	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecificBase<Id>;
-} & {
+type IChampionSpecificCommon<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, TLookup<IChampionInternalDataMap, Id>> & {
 	/** initial `currentAbilityResource` value when the champion is loaded, instead of starting at max */
 	abilityResourceStartAt?: number;
 	/** marks champions whose `calculateHooks` read `self.calculationDamageTarget`, so results copies do not reuse scoreboard stats */
@@ -33,18 +31,13 @@ export type IChampionSpecificStrict<Id extends IChampionId | undefined = undefin
 	basicAttackVars?: IBasicAttackVarsHook<Id>;
 };
 
-export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = IProviderGroupDataSetup<Id, TLookup<IChampionInternalDataMap, Id>> & {
+export type IChampionSpecificStrict<Id extends IChampionId | undefined = undefined> = IChampionSpecificCommon<Id> & {
+	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecificBase<Id>;
+};
+
+export type IChampionSpecific<Id extends IChampionId | undefined = undefined> = IChampionSpecificCommon<Id> & {
 	[AbilityKey in IChampionAbilityKey]?: IChampionAbilitySpecific<Id>;
 } & {
-	/** initial `currentAbilityResource` value when the champion is loaded, instead of starting at max */
-	abilityResourceStartAt?: number;
-	/** marks champions whose `calculateHooks` read `self.calculationDamageTarget`, so results copies do not reuse scoreboard stats */
-	statsDependOnTarget?: true;
-	variables?: ISpecificVariables;
-	calculateHooks?: ICalculateChampionStatsHookSource<Id>;
-	effectOntoTargetVars?: IEffectOntoTargetVarsHook<Id>;
-	damageIOVars?: IDamageIOVarsHook<Id>;
-	basicAttackVars?: IBasicAttackVarsHook<Id>;
 	[key: string]: any;
 };
 

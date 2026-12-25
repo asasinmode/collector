@@ -1,40 +1,28 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IXinZhao from '@lolcalc/data/files/champion/XinZhao.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { applyPostTotalAttackSpeed, clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function calculateEBonusAS(self: DamageSource): number {
-	let rv = Number.NaN;
-
-	const eParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'e',
-		abilityVariant: self.champion.value!.abilities.e.variants[0]!,
-		damageSource: self,
-	};
-	const baseAS = championAbilityVariableValue('ASMod', eParams);
-	const asPerBonusPercent = championAbilityVariableValue('PermanentASToASRatio', eParams);
-	const apPerAS = championAbilityVariableValue('APToASRatio', eParams);
-	if (typeof baseAS.value === 'number' && typeof asPerBonusPercent.value === 'number' && typeof apPerAS.value === 'number') {
-		rv =
-			baseAS.value +
-			(self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0)) / asPerBonusPercent.value +
-			apPerAS.value * self.stats.value.total.abilityPower;
-	} else {
-		console.warn('[CHAMPION_SPECIFICS xin zhao] failed to calculate E as vars', { baseAS, asPerBonusPercent, apPerAS });
+	const baseAS = readAbilityVar(self, 'e', 'ASMod');
+	const asPerBonusPercent = readAbilityVar(self, 'e', 'PermanentASToASRatio');
+	const apPerAS = readAbilityVar(self, 'e', 'APToASRatio');
+	if (baseAS !== undefined && asPerBonusPercent !== undefined && apPerAS !== undefined) {
+		return (
+			baseAS +
+			(self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0)) / asPerBonusPercent +
+			apPerAS * self.stats.value.total.abilityPower
+		);
 	}
-
-	return rv;
+	return Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			isEASActive: clamp(0, Math.round(self.internalData.value.isEASActive ?? 0), 1),
+			isEASActive: clampInt(self.internalData.value.isEASActive, 1),
 		};
 	},
 	passive: {
@@ -97,19 +85,7 @@ export default {
 					abilityLevels: self.abilityLevels,
 				} as DamageSource);
 				if (!Number.isNaN(as)) {
-					championPassiveStats.bonusAttackSpeedPercent = as;
-					championPassiveStats.attackSpeed = championPassiveStats.bonusAttackSpeedPercent * baseOnLevelStats.attackSpeedRatio;
-					bonusStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-					bonusStats.attackSpeed += championPassiveStats.attackSpeed;
-					totalPreMultipliersStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-
-					const crippleValue = championPassiveStats.attackSpeed * debuffs.cripple;
-					const crippledAS = championPassiveStats.attackSpeed - crippleValue;
-					debuffs.totalCrippledAttackSpeed += crippleValue;
-					totalPreMultipliersStats.attackSpeed += crippledAS;
-
-					totalStats.bonusAttackSpeedPercent += championPassiveStats.bonusAttackSpeedPercent;
-					totalStats.attackSpeed += crippledAS;
+					applyPostTotalAttackSpeed(as, { baseOnLevelStats, championPassiveStats, bonusStats, totalPreMultipliersStats, totalStats }, debuffs);
 				}
 			},
 			priority: HOOK_PRIORITIES.postTotal.XinZhao,

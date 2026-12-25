@@ -1,33 +1,22 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IAkshan from '@lolcalc/data/files/champion/Akshan.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function calculatePassiveMS(progress: number, champion: IChampion, level: number, bonusAttackSpeedPercent: number): number {
-	const ms = championAbilityVariableValue('ASModdedMS', {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-		damageSource: {
-			level: { value: level },
-			stats: { value: { bonus: { bonusAttackSpeedPercent } } },
-		} as DamageSource,
+	const ms = readAbilityVar(champion, 'passive', 'ASModdedMS', {
+		level,
+		stats: { bonus: { bonusAttackSpeedPercent } },
 	});
-	if (typeof ms.value === 'number') {
-		return (ms.value * progress) / 100;
-	}
-	console.warn('[CHAMPION_SPECIFICS akshan] failed to calculate passive ms', ms);
-	return Number.NaN;
+	return ms !== undefined ? (ms * progress) / 100 : Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveMSProgress: clamp(0, Math.round(self.internalData.value.passiveMSProgress ?? 0), 100),
+			passiveMSProgress: clampInt(self.internalData.value.passiveMSProgress, 100),
 		};
 	},
 	passive: {

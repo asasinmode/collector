@@ -1,9 +1,8 @@
 import type { DetectChampionVariables } from '@lolcalc/core/types.js';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IRyze from '@lolcalc/data/files/champion/Ryze.json';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -28,15 +27,8 @@ export default {
 	calculateHooks: {
 		postTotal: {
 			handler(self, { totalStats, bonusStats, itemPassivesStats, itemTotalStats, championPassiveStats, dragonStats, dragonStatMultipliers }, { variables, pipeline, debug }) {
-				const apToMana = championAbilityVariableValue('PercentManaIncrease' satisfies DetectChampionVariables<typeof IRyze, 'passive'>, {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-					damageSource: self,
-				});
-
-				if (typeof apToMana.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS ryze] failed to resolve PercentManaIncrease variable', apToMana);
+				const apToMana = readAbilityVar(self, 'passive', 'PercentManaIncrease' satisfies DetectChampionVariables<typeof IRyze, 'passive'>);
+				if (apToMana === undefined) {
 					return;
 				}
 
@@ -48,7 +40,7 @@ export default {
 
 				const effectiveManaToAp = seraphManaToAp + approachFimbulManaToHp * riftmakerBonusHPToAP;
 
-				const apToManaRatio = apToMana.value / 10_000;
+				const apToManaRatio = apToMana / 10_000;
 				const loopDivisor = 1 - totalStats.mana * apToManaRatio * effectiveManaToAp * totalApMultiplier;
 
 				const percentManaIncrease = (totalStats.abilityPower / loopDivisor) * apToManaRatio;

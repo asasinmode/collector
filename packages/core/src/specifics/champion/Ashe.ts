@@ -1,35 +1,24 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IAshe from '@lolcalc/data/files/champion/Ashe.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function calculatePassiveSlow(champion: IChampion, progress: number, level: number) {
-	const passiveParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'passive',
-		abilityVariant: champion.abilities.passive.variants[0]!,
-		damageSource: { level: { value: level } } as DamageSource,
-	};
-	const minSlow = championAbilityVariableValue('SlowAmount', passiveParams);
-	const maxSlow = championAbilityVariableValue('EmpoweredSlowAmount', passiveParams);
+	const minSlow = readAbilityVar(champion, 'passive', 'SlowAmount', { level });
+	const maxSlow = readAbilityVar(champion, 'passive', 'EmpoweredSlowAmount', { level });
 
-	if (typeof minSlow.value === 'number' && typeof maxSlow.value === 'number') {
-		return progress === 1 ? minSlow.value : progress ? minSlow.value + ((maxSlow.value - minSlow.value) * progress) / 100 : 0;
+	if (minSlow !== undefined && maxSlow !== undefined) {
+		return progress === 1 ? minSlow : progress ? minSlow + ((maxSlow - minSlow) * progress) / 100 : 0;
 	}
-
-	console.warn('[CHAMPION_SPECIFICS ashe] failed to calculate passive slow vars', minSlow, maxSlow);
 	return Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			frostShot: clamp(0, Math.round(self.internalData.value.frostShot ?? 0), 100),
+			frostShot: clampInt(self.internalData.value.frostShot, 100),
 		};
 	},
 	passive: {

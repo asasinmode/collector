@@ -1,13 +1,12 @@
 import type ITaric from '@lolcalc/data/files/champion/Taric.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			hasPassiveStack: clamp(0, Math.round(self.internalData.value.hasPassiveStack ?? 0), 1),
+			hasPassiveStack: clampInt(self.internalData.value.hasPassiveStack, 1),
 		};
 	},
 	passive: {

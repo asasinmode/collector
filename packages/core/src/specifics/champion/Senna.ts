@@ -1,32 +1,20 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { linkedFormattedItemImage } from '@lolcalc/core/misc.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISenna from '@lolcalc/data/files/champion/Senna.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 function getPassiveBonusOnHitDamage(self: DamageSource<'Senna'>): number {
-	const bonusOnHit = championAbilityVariableValue('BonusOnHitDamage', {
-		abilityKey: 'passive',
-		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		damageSource: self,
-	});
-	if (typeof bonusOnHit.value === 'number') {
-		return bonusOnHit.value;
-	}
-	console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive bonus on-hit damage', bonusOnHit);
-	return Number.NaN;
+	return readAbilityVar(self, 'passive', 'BonusOnHitDamage') ?? Number.NaN;
 }
 
 export default {
 	statsDependOnTarget: true,
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
-			passiveStealTargetMS: clamp(0, self.internalData.value.passiveStealTargetMS ?? 0, 1),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
+			passiveStealTargetMS: clampInt(self.internalData.value.passiveStealTargetMS, 1),
 		};
 	},
 	passive: {
@@ -41,17 +29,8 @@ export default {
 				BonusOnHitDamageOnCrit: [],
 			},
 			calculate(self, target) {
-				const passiveVarParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-
-				const siphonHpPercent = championAbilityVariableValue('BonusCurentHealthDamage', passiveVarParams);
-				let SiphonCurrentHealthDamage = Number.NaN;
-				if (typeof siphonHpPercent.value === 'number') {
-					SiphonCurrentHealthDamage = (siphonHpPercent.value / 100) * (target?.stats.value.total.hp ?? 0);
-				}
+				const siphonHpPercent = readAbilityVar(self, 'passive', 'BonusCurentHealthDamage');
+				const SiphonCurrentHealthDamage = siphonHpPercent !== undefined ? (siphonHpPercent / 100) * (target?.stats.value.total.hp ?? 0) : Number.NaN;
 
 				return {
 					'{e88568f8}': {
@@ -136,76 +115,51 @@ export default {
 	calculateHooks: {
 		postInit: {
 			handler(self, { championPassiveStats }, { pipeline }) {
-				const params: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-
-				const critDamageMod = championAbilityVariableValue('CritDamageMod', params);
-				if (typeof critDamageMod.value === 'number') {
+				const critDamageMod = readAbilityVar(self, 'passive', 'CritDamageMod');
+				if (critDamageMod !== undefined) {
 					/* base crit damage uses `CritDamageMod` (`0.80`), while bonus crit damage (IE) scales at `0.75` (`182.5%`); see `packages/core/docs/special_mechanics.md#senna`.
 					 * suspected bug - if it's fixed, make sure to update the https://wiki.leagueoflegends.com/en-us/Senna */
-					pipeline.critMultiplierMod = critDamageMod.value;
+					pipeline.critMultiplierMod = critDamageMod;
 					pipeline.bonusCritMultiplierMod = 0.75;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate crit damage multiplier', critDamageMod);
 				}
 
-				const stacksStep = championAbilityVariableValue('StacksForBonus', params);
-				if (typeof stacksStep.value !== 'number') {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive stacks step', stacksStep);
+				const stacksStep = readAbilityVar(self, 'passive', 'StacksForBonus');
+				if (stacksStep === undefined) {
 					return;
 				}
 
-				const sennaPassiveStacksStep = Math.floor(self.internalData.value.passiveStacks / stacksStep.value);
+				const sennaPassiveStacksStep = Math.floor(self.internalData.value.passiveStacks / stacksStep);
 
-				const rangePerStep = championAbilityVariableValue('BonusRange', params);
-				if (typeof rangePerStep.value === 'number') {
-					championPassiveStats.attackRange = rangePerStep.value * sennaPassiveStacksStep;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive range per step', rangePerStep);
+				const rangePerStep = readAbilityVar(self, 'passive', 'BonusRange');
+				if (rangePerStep !== undefined) {
+					championPassiveStats.attackRange = rangePerStep * sennaPassiveStacksStep;
 				}
 
-				const critPerStep = championAbilityVariableValue('BonusCritChance', params);
-				if (typeof critPerStep.value === 'number') {
-					championPassiveStats.critChance = (critPerStep.value * sennaPassiveStacksStep) / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive crit per step', critPerStep);
+				const critPerStep = readAbilityVar(self, 'passive', 'BonusCritChance');
+				if (critPerStep !== undefined) {
+					championPassiveStats.critChance = (critPerStep * sennaPassiveStacksStep) / 100;
 				}
 
-				const adPerStack = championAbilityVariableValue('ADPerStack', params);
-				if (typeof adPerStack.value === 'number') {
-					championPassiveStats.attackDamage = adPerStack.value * self.internalData.value.passiveStacks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive ad per stack', adPerStack);
+				const adPerStack = readAbilityVar(self, 'passive', 'ADPerStack');
+				if (adPerStack !== undefined) {
+					championPassiveStats.attackDamage = adPerStack * self.internalData.value.passiveStacks;
 				}
 
 				if (self.internalData.value.passiveStealTargetMS && self.calculationDamageTarget.value) {
-					const msSteal = championAbilityVariableValue('MSSteal', params);
-					if (typeof msSteal.value === 'number') {
-						championPassiveStats.moveSpeed = msSteal.value * self.calculationDamageTarget.value.stats.value.total.moveSpeed;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive ms steal', msSteal);
+					const msSteal = readAbilityVar(self, 'passive', 'MSSteal');
+					if (msSteal !== undefined) {
+						championPassiveStats.moveSpeed = msSteal * self.calculationDamageTarget.value.stats.value.total.moveSpeed;
 					}
 				}
 			},
 		},
 		onTotalPreMultipliers: {
 			handler(self, { bonusStats, totalPreMultipliersStats, championPassiveStats }) {
-				const params: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-
-				const excessCritToLifesteal = championAbilityVariableValue('CritToLifestealConversionPercent', params);
-				if (typeof excessCritToLifesteal.value === 'number') {
-					championPassiveStats.lifeSteal = excessCritToLifesteal.value * Math.max(0, bonusStats.critChance - 1);
+				const excessCritToLifesteal = readAbilityVar(self, 'passive', 'CritToLifestealConversionPercent');
+				if (excessCritToLifesteal !== undefined) {
+					championPassiveStats.lifeSteal = excessCritToLifesteal * Math.max(0, bonusStats.critChance - 1);
 					bonusStats.lifeSteal += championPassiveStats.lifeSteal;
 					totalPreMultipliersStats.lifeSteal += championPassiveStats.lifeSteal;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS senna] failed to calculate passive ad per stack', excessCritToLifesteal);
 				}
 			},
 		},

@@ -1,9 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type INeeko from '@lolcalc/data/files/champion/Neeko.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 const wMSOptions = {
 	none: 0,
@@ -14,7 +12,7 @@ const wMSOptions = {
 export default {
 	setupData(self) {
 		return {
-			wMSActive: clamp(0, Math.round(self.internalData.value.wMSActive ?? 0), wMSOptions.cloneProjected),
+			wMSActive: clampInt(self.internalData.value.wMSActive, wMSOptions.cloneProjected),
 		};
 	},
 	q: {
@@ -83,15 +81,9 @@ export default {
 				}
 
 				const varName = wMSActive === wMSOptions.thirdHit ? 'PassiveHaste' : 'Haste';
-				const ms = championAbilityVariableValue(varName, {
-					abilityKey: 'w',
-					abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-					abilityLevel: self.abilityLevels.value.w,
-				});
-				if (typeof ms.value === 'number') {
-					pipeline.totalBonusPercentMoveSpeed += ms.value * 0.01;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS neeko] failed to calculate W ms', ms);
+				const ms = readAbilityVar(self.champion.value!, 'w', varName, { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
+				if (ms !== undefined) {
+					pipeline.totalBonusPercentMoveSpeed += ms * 0.01;
 				}
 			},
 		},

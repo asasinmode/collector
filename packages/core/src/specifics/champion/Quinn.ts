@@ -1,8 +1,7 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IQuinn from '@lolcalc/data/files/champion/Quinn.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	passive: {
@@ -11,18 +10,10 @@ export default {
 				f1: [],
 			},
 			calculate(self) {
-				let Cooldown = Number.NaN;
-
-				const baseCD = championAbilityVariableValue('HarrierCooldown', { abilityKey: 'r', abilityVariant: self.champion.value!.abilities.r.variants[0]!, damageSource: self });
-				if (typeof baseCD.value === 'number') {
-					Cooldown = baseCD.value * 0.99 ** (self.stats.value.total.critChance * 100);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS quinn] failed to calculate passive base cd', baseCD);
-				}
-
+				const baseCD = readAbilityVar(self, 'r', 'HarrierCooldown');
 				return {
 					f1: {
-						value: Cooldown,
+						value: baseCD !== undefined ? baseCD * 0.99 ** (self.stats.value.total.critChance * 100) : Number.NaN,
 					},
 				};
 			},

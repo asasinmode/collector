@@ -1,35 +1,24 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type INasus from '@lolcalc/data/files/champion/Nasus.json';
 import type { IChampion } from '@lolcalc/data/types.js';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
 import type { IDeriveProgressFn } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 function wCalculateMS(champion: IChampion, progress: number, wLevel: number): number {
-	const wParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'w',
-		abilityVariant: champion.abilities.w.variants[0]!,
-		abilityLevel: wLevel,
-	};
-	const minMSSlow = championAbilityVariableValue('SlowBase', wParams);
-	const maxMSSlow = championAbilityVariableValue('MaxSlowTooltipOnly', wParams);
+	const minMSSlow = readAbilityVar(champion, 'w', 'SlowBase', { abilityLevel: wLevel });
+	const maxMSSlow = readAbilityVar(champion, 'w', 'MaxSlowTooltipOnly', { abilityLevel: wLevel });
 
-	if (typeof minMSSlow.value === 'number' && typeof maxMSSlow.value === 'number') {
-		return progress === 1 ? minMSSlow.value : progress ? minMSSlow.value + ((maxMSSlow.value - minMSSlow.value) * progress) / 100 : 0;
+	if (minMSSlow !== undefined && maxMSSlow !== undefined) {
+		return progress === 1 ? minMSSlow : progress ? minMSSlow + ((maxMSSlow - minMSSlow) * progress) / 100 : 0;
 	}
-
-	console.warn('[CHAMPION_SPECIFICS nasus] failed to calculate W ms/as slow values', minMSSlow, maxMSSlow);
 	return Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			wProgress: clamp(0, Math.round(self.internalData.value.wProgress ?? 0), 100),
+			wProgress: clampInt(self.internalData.value.wProgress, 100),
 		};
 	},
 	w: {
@@ -75,31 +64,18 @@ export default {
 	calculateHooks: {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
-				const lifeSteal = championAbilityVariableValue('LifestealTooltip', {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: { level: { value: self.level.value } } as DamageSource,
-				});
-
-				if (typeof lifeSteal.value === 'number') {
-					championPassiveStats.lifeSteal = lifeSteal.value / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS nasus] failed to calculate passive life steal', lifeSteal);
+				const lifeSteal = readAbilityVar(self, 'passive', 'LifestealTooltip', { level: self.level.value });
+				if (lifeSteal !== undefined) {
+					championPassiveStats.lifeSteal = lifeSteal / 100;
 				}
 			},
 		},
 	},
 	effectOntoTargetVars(self, vars) {
 		vars.nasusWSlow = wCalculateMS(self.champion.value!, self.internalData.value.wProgress, self.abilityLevels.value.w);
-		const msToASSlowRatio = championAbilityVariableValue('AttackSpeedSlowMult', {
-			abilityKey: 'w',
-			abilityVariant: self.champion.value!.abilities.w.variants[0]!,
-			abilityLevel: self.abilityLevels.value.w,
-		});
-		if (typeof msToASSlowRatio.value === 'number') {
-			vars.nasusWCripple = vars.nasusWSlow * msToASSlowRatio.value;
-		} else {
-			console.warn('[CHAMPION_SPECIFICS nasus] failed to calculate W ms to as slow ratio', msToASSlowRatio);
+		const msToASSlowRatio = readAbilityVar(self.champion.value!, 'w', 'AttackSpeedSlowMult', { abilityLevel: self.abilityLevels.value.w });
+		if (msToASSlowRatio !== undefined) {
+			vars.nasusWCripple = vars.nasusWSlow * msToASSlowRatio;
 		}
 	},
 } satisfies IChampionSpecific<'Nasus'>;

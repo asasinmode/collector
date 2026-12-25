@@ -1,35 +1,24 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IVeigar from '@lolcalc/data/files/champion/Veigar.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 function calculateWCdr(self: DamageSource): number {
-	let Cdr = Number.NaN;
-
-	const passiveParams: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'passive',
-		abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-		damageSource: self,
-	};
-	const stacksForCdr = championAbilityVariableValue('PStacksPerDarkMatterCDR', passiveParams);
-	const cdrForStacks = championAbilityVariableValue('DarkMatterCDRIncrement', passiveParams);
-	if (typeof stacksForCdr.value === 'number' && typeof cdrForStacks.value === 'number') {
+	const stacksForCdr = readAbilityVar(self, 'passive', 'PStacksPerDarkMatterCDR');
+	const cdrForStacks = readAbilityVar(self, 'passive', 'DarkMatterCDRIncrement');
+	if (stacksForCdr !== undefined && cdrForStacks !== undefined) {
 		/* formula according to the wiki */
-		Cdr = (1 - cdrForStacks.value) ** Math.floor(self.internalData.value.passiveStacks / stacksForCdr.value);
-	} else {
-		console.warn('[CHAMPION_SPECIFICS veigar] failed to calculate w stacks cdr', stacksForCdr, cdrForStacks);
+		return 1 - (1 - cdrForStacks) ** Math.floor(self.internalData.value.passiveStacks / stacksForCdr);
 	}
-
-	return 1 - Cdr;
+	return Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
 		};
 	},
 	calculateHooks: {

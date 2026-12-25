@@ -1,13 +1,11 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type IKindred from '@lolcalc/data/files/champion/Kindred.json';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
 		};
 	},
 	variables: defineChampionVariables<'Kindred', typeof IKindred, 'passive'>()({
@@ -35,20 +33,9 @@ export default {
 				FirstTierRangeIncreaseTT: [75],
 			},
 			calculate(self) {
-				let FirstTierRangeIncreaseTT = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				};
-				const rangePerStack = championAbilityVariableValue('RangeIncrease', passiveParams);
-				const firstTierMult = championAbilityVariableValue('FirstTierMultiplier', passiveParams);
-				if (typeof rangePerStack.value === 'number' && typeof firstTierMult.value === 'number') {
-					FirstTierRangeIncreaseTT = rangePerStack.value * firstTierMult.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kindred] failed to calculate passive range vars', rangePerStack, firstTierMult);
-				}
+				const rangePerStack = readAbilityVar(self.champion.value!, 'passive', 'RangeIncrease', { allAbilitiesVariants: self.allAbilityVariants.value });
+				const firstTierMult = readAbilityVar(self.champion.value!, 'passive', 'FirstTierMultiplier', { allAbilitiesVariants: self.allAbilityVariants.value });
+				const FirstTierRangeIncreaseTT = rangePerStack !== undefined && firstTierMult !== undefined ? rangePerStack * firstTierMult : Number.NaN;
 
 				return {
 					f1: {
@@ -79,30 +66,24 @@ export default {
 				const { passiveStacks } = self.internalData.value;
 				if (!passiveStacks) return;
 
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					allAbilitiesVariants: self.allAbilityVariants.value,
-				};
-
-				const firstMarksThreshold = championAbilityVariableValue('InitialMarkThreshold', passiveParams);
-				const subsequentThresholds = championAbilityVariableValue('AdditionalMarkThreshold', passiveParams);
-				const rangePerStep = championAbilityVariableValue('RangeIncrease', passiveParams);
-				const firstTierMult = championAbilityVariableValue('FirstTierMultiplier', passiveParams);
-				if (typeof rangePerStep.value === 'number' && typeof firstTierMult.value === 'number' && typeof firstMarksThreshold.value === 'number' && typeof subsequentThresholds.value === 'number') {
-					let stacksRemaining = passiveStacks - firstMarksThreshold.value;
+				const champion = self.champion.value!;
+				const allAbilitiesVariants = self.allAbilityVariants.value;
+				const firstMarksThreshold = readAbilityVar(champion, 'passive', 'InitialMarkThreshold', { allAbilitiesVariants });
+				const subsequentThresholds = readAbilityVar(champion, 'passive', 'AdditionalMarkThreshold', { allAbilitiesVariants });
+				const rangePerStep = readAbilityVar(champion, 'passive', 'RangeIncrease', { allAbilitiesVariants });
+				const firstTierMult = readAbilityVar(champion, 'passive', 'FirstTierMultiplier', { allAbilitiesVariants });
+				if (rangePerStep !== undefined && firstTierMult !== undefined && firstMarksThreshold !== undefined && subsequentThresholds !== undefined) {
+					let stacksRemaining = passiveStacks - firstMarksThreshold;
 					let totalRange = 0;
 					while (stacksRemaining >= 0) {
 						if (!totalRange) {
-							totalRange += rangePerStep.value * firstTierMult.value;
+							totalRange += rangePerStep * firstTierMult;
 						} else {
-							totalRange += rangePerStep.value;
+							totalRange += rangePerStep;
 						}
-						stacksRemaining -= subsequentThresholds.value;
+						stacksRemaining -= subsequentThresholds;
 					}
 					championPassiveStats.attackRange = totalRange;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS kindred] failed to calculate passive attack range vars', { firstMarksThreshold, subsequentThresholds, rangePerStack: rangePerStep, firstTierMult });
 				}
 			},
 		},

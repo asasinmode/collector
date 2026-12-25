@@ -1,7 +1,7 @@
 import type { IChampionStatName, IChampionStats } from '@lolcalc/shared';
 import { ALL_CHAMPION_STATS_ENTRIES } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
+import { clampInt } from './shared.ts';
 
 /** check `imitateInGame` internal data's property jsdoc */
 const bonusImitatingStats: IChampionStatName[] = ['hp', 'armor', 'magicResist'];
@@ -15,7 +15,7 @@ export default {
 					return [statName, Math.max(0, self.internalData.value[statName] ?? self.stats.value.initial[statName] * (statMeta.isPercentage ? 100 : 1))];
 				}),
 			) as IChampionStats),
-			imitateInGame: clamp(0, Math.round(self.internalData.value.imitateInGame ?? 0), 1),
+			imitateInGame: clampInt(self.internalData.value.imitateInGame, 1),
 		};
 	},
 	calculateHooks: {

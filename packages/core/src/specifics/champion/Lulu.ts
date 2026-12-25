@@ -1,79 +1,38 @@
 import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import { STAT_ICON } from '@lolcalc/data';
 import type ILulu from '@lolcalc/data/files/champion/Lulu.json';
 import type { IChampion } from '@lolcalc/data/types.ts';
 import { EffectObjectName, VariableType } from '@lolcalc/shared';
-import { clamp, roundNumber } from '@lolcalc/shared/utils.ts';
-import { computed } from 'vue';
 import type { IChampionSpecific } from '../champion.ts';
-import type { IEffectControlsProps, IExtraOnValueUpdate } from '../index.ts';
-import { defineChampionVariables } from './shared.ts';
+import type { IExtraOnValueUpdate } from '../index.ts';
+import { apSnapshotControls, clampInt, defineChampionVariables, readAbilityVar, snapshotStat } from './shared.ts';
 
 function calculateWBuff(champion: IChampion, abilityLevel: number, totalAP: number): [bonusMS: number, bonusAS: number] {
-	const abilityVariant = champion.abilities.w.variants[0]!;
-	const bonusMS = championAbilityVariableValue('TotalMS', {
-		abilityKey: 'w',
-		abilityVariant,
-		abilityLevel,
-		damageSource: { stats: { value: { total: { abilityPower: totalAP } } } } as DamageSource,
-	});
-	const bonusAS = championAbilityVariableValue('ASBonus', {
-		abilityKey: 'w',
-		abilityVariant,
-		abilityLevel,
-	});
-
-	if (typeof bonusMS.value !== 'number') {
-		console.warn('[CHAMPION_SPECIFICS lulu] failed to calculate W bonus MS', bonusMS);
-	}
-	if (typeof bonusAS.value !== 'number') {
-		console.warn('[CHAMPION_SPECIFICS lulu] failed to calculate W bonus AS', bonusAS);
-	}
-
-	return [typeof bonusMS.value === 'number' ? bonusMS.value : Number.NaN, typeof bonusAS.value === 'number' ? bonusAS.value : Number.NaN];
+	const bonusMS = readAbilityVar(champion, 'w', 'TotalMS', { abilityLevel, stats: { total: { abilityPower: totalAP } } });
+	const bonusAS = readAbilityVar(champion, 'w', 'ASBonus', { abilityLevel });
+	return [bonusMS ?? Number.NaN, bonusAS ?? Number.NaN];
 }
 
 function calculatePixOnHitDamage(luluChampion: IChampion, source?: DamageSource): [damage: number, ticks: number] {
-	const params: IGameVariableValueParameters['championAbility'] = {
-		abilityKey: 'passive',
-		abilityVariant: luluChampion.abilities.passive.variants[0]!,
-		damageSource: source,
-	};
-	const onHitDamage = championAbilityVariableValue('CombinedDamage', params);
-	const bolts = championAbilityVariableValue('NumberOfBolts', params);
+	const onHitDamage = readAbilityVar(luluChampion, 'passive', 'CombinedDamage', { damageSource: source });
+	const bolts = readAbilityVar(luluChampion, 'passive', 'NumberOfBolts', { damageSource: source });
 
-	if (typeof onHitDamage.value === 'number' && typeof bolts.value === 'number') {
-		return [onHitDamage.value, bolts.value];
+	if (onHitDamage !== undefined && bolts !== undefined) {
+		return [onHitDamage, bolts];
 	}
-
-	console.warn('[CHAMPION_SPECIFICS lulu] failed to calculate Pix on-hit damage', onHitDamage, bolts);
 	return [Number.NaN, 1];
 }
 
 function calculateRBonusHP(champion: IChampion, abilityLevel: number, totalAP: number): number {
-	const bonusHP = championAbilityVariableValue('TotalBonusHealth', {
-		abilityKey: 'r',
-		abilityVariant: champion.abilities.r.variants[0]!,
-		abilityLevel,
-		damageSource: { stats: { value: { total: { abilityPower: totalAP } } } } as DamageSource,
-	});
-
-	if (typeof bonusHP.value === 'number') {
-		return bonusHP.value;
-	}
-
-	console.warn('[CHAMPION_SPECIFICS lulu] failed to calculate R bonus HP', bonusHP);
-	return Number.NaN;
+	return readAbilityVar(champion, 'r', 'TotalBonusHealth', { abilityLevel, stats: { total: { abilityPower: totalAP } } }) ?? Number.NaN;
 }
 
 export default {
 	setupData(self) {
 		return {
-			wSnapshotAP: self.internalData.value.wSnapshotAP !== undefined ? Math.max(0, self.internalData.value.wSnapshotAP) : undefined,
-			applyE: clamp(0, Math.round(self.internalData.value.applyE ?? 0), 1),
-			rSnapshotAP: self.internalData.value.rSnapshotAP !== undefined ? Math.max(0, self.internalData.value.rSnapshotAP) : undefined,
+			wSnapshotAP: snapshotStat(self.internalData.value.wSnapshotAP),
+			applyE: clampInt(self.internalData.value.applyE, 1),
+			rSnapshotAP: snapshotStat(self.internalData.value.rSnapshotAP),
 		};
 	},
 	passive: {
@@ -133,35 +92,7 @@ export default {
 	},
 	w: {
 		calculateBuff: calculateWBuff,
-		effectControls: {
-			model: (self) =>
-				computed({
-					get() {
-						return self.internalData.value.wSnapshotAP === undefined ? 0 : 1;
-					},
-					set(value) {
-						if (value) {
-							self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
-							const effect = self.getEffect(EffectObjectName.luluWBuff)?.[0];
-							if (effect) {
-								effect.data.value[0] = 0;
-							}
-						} else {
-							self.internalData.value.wSnapshotAP = undefined;
-						}
-					},
-				}),
-			refresh(self) {
-				const effect = self.getEffect(EffectObjectName.luluWBuff)?.[0];
-				if (effect) {
-					effect.data.value[0] = 0;
-				}
-				self.internalData.value.wSnapshotAP = self.stats.value.total.abilityPower;
-			},
-			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(self.internalData.value.wSnapshotAP === undefined ? self.stats.value.total.abilityPower : self.internalData.value.wSnapshotAP, 3)}</scaleap>`;
-			},
-		} satisfies IEffectControlsProps<[], 'Lulu'>,
+		effectControls: apSnapshotControls<'Lulu'>('wSnapshotAP', EffectObjectName.luluWBuff),
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'w'>()({
 			meta: {
 				CCDuration: {
@@ -195,35 +126,7 @@ export default {
 	},
 	r: {
 		calculateBonusHP: calculateRBonusHP,
-		effectControls: {
-			model: (self) =>
-				computed({
-					get() {
-						return self.internalData.value.rSnapshotAP === undefined ? 0 : 1;
-					},
-					set(value) {
-						if (value) {
-							self.internalData.value.rSnapshotAP = self.stats.value.total.abilityPower;
-							const effect = self.getEffect(EffectObjectName.luluRWildGrowth)?.[0];
-							if (effect) {
-								effect.data.value[0] = 0;
-							}
-						} else {
-							self.internalData.value.rSnapshotAP = undefined;
-						}
-					},
-				}),
-			refresh(self) {
-				const effect = self.getEffect(EffectObjectName.luluRWildGrowth)?.[0];
-				if (effect) {
-					effect.data.value[0] = 0;
-				}
-				self.internalData.value.rSnapshotAP = self.stats.value.total.abilityPower;
-			},
-			currentlySnapshot(_effectData, self) {
-				return `calculating using: <scaleap>%i:${STAT_ICON.abilityPower}% ${roundNumber(self.internalData.value.rSnapshotAP === undefined ? self.stats.value.total.abilityPower : self.internalData.value.rSnapshotAP, 3)}</scaleap>`;
-			},
-		} satisfies IEffectControlsProps<[], 'Lulu'>,
+		effectControls: apSnapshotControls<'Lulu'>('rSnapshotAP', EffectObjectName.luluRWildGrowth),
 		variables: defineChampionVariables<'Lulu', typeof ILulu, 'r'>()({
 			meta: {
 				SlowPercent: {

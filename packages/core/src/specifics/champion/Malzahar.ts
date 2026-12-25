@@ -3,7 +3,7 @@ import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IMalzahar from '@lolcalc/data/files/champion/Malzahar.json';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { defineChampionVariables, readAbilityVar } from './shared.ts';
 
 /* doesn't seem to be in passive's data */
 const rZoneTicksPerSecond = 2;
@@ -70,22 +70,15 @@ export default {
 				TickDamage: [],
 			},
 			calculate(self) {
-				let TickDamage = Number.NaN;
-				const eParams: IChampionAbilityVariableParams = {
+				const damage = readAbilityVar(self, 'e', 'TotalDamage');
+				const ticks = eTicks({
 					abilityKey: 'e',
 					abilityVariant: self.champion.value!.abilities.e.variants[0]!,
 					damageSource: self,
-				};
-				const damage = championAbilityVariableValue('TotalDamage', eParams);
-				const ticks = eTicks(eParams);
-				if (typeof damage.value === 'number' && ticks !== undefined) {
-					TickDamage = damage.value / ticks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS malzahar] failed to calculate e tick damage', damage, ticks);
-				}
+				});
 				return {
 					TickDamage: {
-						value: TickDamage,
+						value: damage !== undefined && ticks !== undefined ? damage / ticks : Number.NaN,
 					},
 				};
 			},
@@ -112,7 +105,6 @@ export default {
 				ZoneTickDamage: [],
 			},
 			calculate(self, target) {
-				let GraspTickDamage = Number.NaN;
 				let ZoneDamage = Number.NaN;
 				let ZoneTickDamage = Number.NaN;
 				const rParams: IChampionAbilityVariableParams = {
@@ -121,23 +113,17 @@ export default {
 					damageSource: self,
 				};
 
-				const graspDamage = championAbilityVariableValue('TotalDamageTooltip', rParams);
+				const graspDamage = readAbilityVar(self, 'r', 'TotalDamageTooltip');
 				const graspTicks = rGraspTicks(rParams);
-				if (typeof graspDamage.value === 'number' && graspTicks !== undefined) {
-					GraspTickDamage = graspDamage.value / graspTicks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS malzahar] failed to calculate r grasp tick damage', graspDamage, graspTicks);
-				}
+				const GraspTickDamage = graspDamage !== undefined && graspTicks !== undefined ? graspDamage / graspTicks : Number.NaN;
 
-				const zoneDamagePercent = championAbilityVariableValue('ZoneDamageTooltip', rParams);
+				const zoneDamagePercent = readAbilityVar(self, 'r', 'ZoneDamageTooltip');
 				const zoneTicks = rZoneTicks(rParams);
-				if (typeof zoneDamagePercent.value === 'number') {
-					ZoneDamage = zoneDamagePercent.value * (target?.stats.value.total.hp ?? 0);
+				if (zoneDamagePercent !== undefined) {
+					ZoneDamage = zoneDamagePercent * (target?.stats.value.total.hp ?? 0);
 					if (zoneTicks !== undefined) {
 						ZoneTickDamage = ZoneDamage / zoneTicks;
 					}
-				} else {
-					console.warn('[CHAMPION_SPECIFICS malzahar] failed to calculate r zone damage', zoneDamagePercent, zoneTicks);
 				}
 
 				return {

@@ -1,15 +1,12 @@
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import type ISylas from '@lolcalc/data/files/champion/Sylas.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			hasPassiveStack: clamp(0, Math.round(self.internalData.value.hasPassiveStack ?? 0), 1),
+			hasPassiveStack: clampInt(self.internalData.value.hasPassiveStack, 1),
 		};
 	},
 	passive: {
@@ -18,31 +15,18 @@ export default {
 				MonsterDamage: [],
 				MonsterAOEDamage: [],
 			},
-			calculate(self, target) {
-				let MonsterDamage = Number.NaN;
-				let MonsterAOEDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const passiveDamage = championAbilityVariableValue('PassiveDamage', passiveParams);
-				const aoeDamage = championAbilityVariableValue('PassiveAoEDamage', passiveParams);
-				const monsterMult = championAbilityVariableValue('MonsterDamageMulti', passiveParams);
-				if (typeof passiveDamage.value === 'number' && typeof aoeDamage.value === 'number' && typeof monsterMult.value === 'number') {
-					MonsterDamage = passiveDamage.value * monsterMult.value;
-					MonsterAOEDamage = aoeDamage.value * monsterMult.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS sylas] failed to calculate passive monster damage, vars', { passiveDamage, aoeDamage, monsterMult });
-				}
+			calculate(self) {
+				const passiveDamage = readAbilityVar(self, 'passive', 'PassiveDamage');
+				const aoeDamage = readAbilityVar(self, 'passive', 'PassiveAoEDamage');
+				const monsterMult = readAbilityVar(self, 'passive', 'MonsterDamageMulti');
+				const ok = passiveDamage !== undefined && aoeDamage !== undefined && monsterMult !== undefined;
 
 				return {
 					MonsterDamage: {
-						value: MonsterDamage,
+						value: ok ? passiveDamage * monsterMult : Number.NaN,
 					},
 					MonsterAOEDamage: {
-						value: MonsterAOEDamage,
+						value: ok ? aoeDamage * monsterMult : Number.NaN,
 					},
 				};
 			},
@@ -74,15 +58,9 @@ export default {
 		onChampionPassive: {
 			handler(self, { championPassiveStats }) {
 				if (self.internalData.value.hasPassiveStack) {
-					const as = championAbilityVariableValue('PassiveAttackSpeed', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-					});
-					if (typeof as.value === 'number') {
-						championPassiveStats.bonusAttackSpeedPercent = as.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS sylas] failed to calculate passive as', as);
+					const as = readAbilityVar(self.champion.value!, 'passive', 'PassiveAttackSpeed', { allAbilitiesVariants: self.allAbilityVariants.value });
+					if (as !== undefined) {
+						championPassiveStats.bonusAttackSpeedPercent = as;
 					}
 				}
 			},

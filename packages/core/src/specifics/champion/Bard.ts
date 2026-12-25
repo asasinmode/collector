@@ -1,113 +1,86 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
 import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IBard from '@lolcalc/data/files/champion/Bard.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
-function passiveMaxChimeMS(self: DamageSource<'Bard'>): number {
-	return (self.champion.value! as typeof IBard).abilities.passive.variants[0]!.dataValues.MaxSpeedStacks[1]!;
+const passiveMaxChimeMS = dataValueMaxStacks<'Bard', typeof IBard>('passive', 'MaxSpeedStacks');
+
+function lookupStep(stacks: number, steps: readonly [minStacks: number, value: number][], fallback: number): number {
+	for (const [minStacks, value] of steps) {
+		if (stacks >= minStacks) {
+			return value;
+		}
+	}
+	return fallback;
 }
+
+const MEEP_RECHARGE_CD_STEPS: readonly [number, number][] = [
+	[70, 4],
+	[55, 5],
+	[40, 6],
+	[20, 7],
+];
+
+const MEEP_CAP_STEPS: readonly [number, number][] = [
+	[100, 9],
+	[95, 8],
+	[90, 7],
+	[80, 6],
+	[65, 5],
+	[50, 4],
+	[30, 3],
+	[10, 2],
+];
+
+const SPLASH_SLOW_STEPS: readonly [number, number][] = [
+	[85, 75],
+	[75, 65],
+	[60, 55],
+	[45, 45],
+	[25, 35],
+	[5, 25],
+];
 
 export default {
 	setupData(self) {
-		const maxChimes: number = passiveMaxChimeMS(self);
 		return {
-			passiveStacks: Math.max(0, Math.round(self.internalData.value.passiveStacks ?? 0)),
-			chimeMoveSpeed: clamp(0, Math.round(self.internalData.value.chimeMoveSpeed ?? 0), maxChimes),
+			passiveStacks: nonNegInt(self.internalData.value.passiveStacks),
+			chimeMoveSpeed: clampInt(self.internalData.value.chimeMoveSpeed, passiveMaxChimeMS(self)),
 		};
 	},
 	passive: {
 		maxChimeMS: passiveMaxChimeMS,
 		variables: defineChampionVariables<'Bard', typeof IBard, 'passive'>()({
+			staticKnown: {
+				/* doesn't seem to be in a var */
+				f1: [20],
+			},
 			known: {
 				MeepDamage: [],
-				f1: [],
 				f2: [],
 				f4: [],
 				f5: [],
 			},
 			calculate(self) {
 				const { passiveStacks } = self.internalData.value;
-				let MeepDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-					damageSource: self,
-				};
-				const baseMeepDmg = championAbilityVariableValue('MeepDamageNoChime', passiveParams);
-				const checkpointDmg = championAbilityVariableValue('DamagePerCheckpoint', passiveParams);
-				const chimesPerCheckpoint = championAbilityVariableValue('TooltipChimeDamageCheckpoint', passiveParams);
-				if (typeof baseMeepDmg.value === 'number' && typeof checkpointDmg.value === 'number' && typeof chimesPerCheckpoint.value === 'number') {
-					MeepDamage = baseMeepDmg.value + Math.floor(passiveStacks / chimesPerCheckpoint.value) * checkpointDmg.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS bard] failed to calculate chime damage vars', baseMeepDmg, checkpointDmg, chimesPerCheckpoint);
-				}
-
-				let MeepRechargeCD = 8;
-				if (passiveStacks >= 70) {
-					MeepRechargeCD = 4;
-				} else if (passiveStacks >= 55) {
-					MeepRechargeCD = 5;
-				} else if (passiveStacks >= 40) {
-					MeepRechargeCD = 6;
-				} else if (passiveStacks >= 20) {
-					MeepRechargeCD = 7;
-				}
-
-				let MeepCap = 1;
-				if (passiveStacks >= 100) {
-					MeepCap = 9;
-				} else if (passiveStacks >= 95) {
-					MeepCap = 8;
-				} else if (passiveStacks >= 90) {
-					MeepCap = 7;
-				} else if (passiveStacks >= 80) {
-					MeepCap = 6;
-				} else if (passiveStacks >= 65) {
-					MeepCap = 5;
-				} else if (passiveStacks >= 50) {
-					MeepCap = 4;
-				} else if (passiveStacks >= 30) {
-					MeepCap = 3;
-				} else if (passiveStacks >= 10) {
-					MeepCap = 2;
-				}
-
-				let SplashSlow = 0;
-				if (passiveStacks >= 85) {
-					SplashSlow = 75;
-				} else if (passiveStacks >= 75) {
-					SplashSlow = 65;
-				} else if (passiveStacks >= 60) {
-					SplashSlow = 55;
-				} else if (passiveStacks >= 45) {
-					SplashSlow = 45;
-				} else if (passiveStacks >= 25) {
-					SplashSlow = 35;
-				} else if (passiveStacks >= 5) {
-					SplashSlow = 25;
-				}
+				const baseMeepDmg = readAbilityVar(self, 'passive', 'MeepDamageNoChime');
+				const checkpointDmg = readAbilityVar(self, 'passive', 'DamagePerCheckpoint');
+				const chimesPerCheckpoint = readAbilityVar(self, 'passive', 'TooltipChimeDamageCheckpoint');
+				const MeepDamage = baseMeepDmg !== undefined && checkpointDmg !== undefined && chimesPerCheckpoint !== undefined ? baseMeepDmg + Math.floor(passiveStacks / chimesPerCheckpoint) * checkpointDmg : Number.NaN;
 
 				return {
 					MeepDamage: {
 						value: MeepDamage,
 					},
-					f1: {
-						/* doesn't seem to be in a var */
-						value: 20,
-					},
 					f2: {
-						value: SplashSlow,
+						value: lookupStep(passiveStacks, SPLASH_SLOW_STEPS, 0),
 					},
 					f4: {
-						value: MeepCap,
+						value: lookupStep(passiveStacks, MEEP_CAP_STEPS, 1),
 					},
 					f5: {
-						value: MeepRechargeCD,
+						value: lookupStep(passiveStacks, MEEP_RECHARGE_CD_STEPS, 8),
 					},
 				};
 			},
@@ -209,19 +182,13 @@ export default {
 					return;
 				}
 
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'passive',
-					abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-				};
-
-				const msPerChime = championAbilityVariableValue('TooltipMSPerStack', passiveParams);
-				const maxMS = championAbilityVariableValue('TooltipMSMax', passiveParams);
-				const maxStacks = championAbilityVariableValue('MaxSpeedStacks', passiveParams);
-				if (typeof msPerChime.value === 'number' && typeof maxMS.value === 'number' && typeof maxStacks.value === 'number') {
-					const perStackAfterFirst = (maxMS.value - msPerChime.value) / (maxStacks.value - 1);
-					pipeline.totalBonusPercentMoveSpeed += (msPerChime.value + (self.internalData.value.chimeMoveSpeed - 1) * perStackAfterFirst) / 100;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS bard] failed to calculate chime move speed', msPerChime, maxMS, maxStacks);
+				const champion = self.champion.value!;
+				const msPerChime = readAbilityVar(champion, 'passive', 'TooltipMSPerStack');
+				const maxMS = readAbilityVar(champion, 'passive', 'TooltipMSMax');
+				const maxStacks = readAbilityVar(champion, 'passive', 'MaxSpeedStacks');
+				if (msPerChime !== undefined && maxMS !== undefined && maxStacks !== undefined) {
+					const perStackAfterFirst = (maxMS - msPerChime) / (maxStacks - 1);
+					pipeline.totalBonusPercentMoveSpeed += (msPerChime + (self.internalData.value.chimeMoveSpeed - 1) * perStackAfterFirst) / 100;
 				}
 			},
 		},

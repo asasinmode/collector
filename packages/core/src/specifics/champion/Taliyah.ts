@@ -1,14 +1,11 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ITaliyah from '@lolcalc/data/files/champion/Taliyah.json';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			isPassiveMSActive: clamp(0, Math.round(self.internalData.value.isPassiveMSActive ?? 0), 1),
+			isPassiveMSActive: clampInt(self.internalData.value.isPassiveMSActive, 1),
 		};
 	},
 	passive: {
@@ -20,16 +17,9 @@ export default {
 		onChampionPassive: {
 			handler(self, _stats, { pipeline }) {
 				if (self.internalData.value.isPassiveMSActive) {
-					const ms = championAbilityVariableValue('TotalMS', {
-						abilityKey: 'passive',
-						abilityVariant: self.champion.value!.abilities.passive.variants[0]!,
-						allAbilitiesVariants: self.allAbilityVariants.value,
-						damageSource: { level: { value: self.level.value } } as DamageSource,
-					});
-					if (typeof ms.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += ms.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS taliyah] failed to calculate passive ms', ms);
+					const ms = readAbilityVar(self, 'passive', 'TotalMS', { level: self.level.value });
+					if (ms !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += ms;
 					}
 				}
 			},

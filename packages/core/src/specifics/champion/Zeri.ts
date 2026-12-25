@@ -1,16 +1,13 @@
-import type { IGameVariableValueParameters } from '@lolcalc/core/variables/game.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type IZeri from '@lolcalc/data/files/champion/Zeri.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, defineChampionVariables, nonNegInt, readAbilityVar } from './shared.ts';
 
 export default {
 	setupData(self) {
 		return {
-			rActive: clamp(0, self.internalData.value.rActive ?? 0, 1),
-			rStacks: Math.max(0, self.internalData.value.rStacks ?? 0),
+			rActive: clampInt(self.internalData.value.rActive, 1),
+			rStacks: nonNegInt(self.internalData.value.rStacks),
 		};
 	},
 	passive: {
@@ -20,25 +17,11 @@ export default {
 				TotalFullChargeDamage: [],
 			},
 			calculate(self, target) {
-				let TotalFullChargeDamage = Number.NaN;
-
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-				const baseDamage = championAbilityVariableValue('PassiveMaxDamage', passiveParams);
-				const percentHPDmg = championAbilityVariableValue('PassiveMaxChargePercentHealth', passiveParams);
-
-				if (typeof baseDamage.value === 'number' && typeof percentHPDmg.value === 'number') {
-					TotalFullChargeDamage = baseDamage.value + (target?.stats.value.total.hp ?? 0) * percentHPDmg.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS zeri] failed to calculate passive total full charge damage variables', baseDamage, percentHPDmg);
-				}
-
+				const baseDamage = readAbilityVar(self, 'q', 'PassiveMaxDamage');
+				const percentHPDmg = readAbilityVar(self, 'q', 'PassiveMaxChargePercentHealth');
 				return {
 					TotalFullChargeDamage: {
-						value: TotalFullChargeDamage,
+						value: baseDamage !== undefined && percentHPDmg !== undefined ? baseDamage + (target?.stats.value.total.hp ?? 0) * percentHPDmg : Number.NaN,
 					},
 				};
 			},
@@ -81,15 +64,8 @@ export default {
 	},
 	w: {
 		variables: defineChampionVariables<'Zeri', typeof IZeri, 'w'>()({
-			known: {
-				WallCritDamage: [],
-			},
-			calculate() {
-				return {
-					WallCritDamage: {
-						value: 'TODO',
-					},
-				};
+			staticKnown: {
+				WallCritDamage: ['TODO'],
 			},
 			meta: {
 				TotalDamage: {
@@ -148,81 +124,55 @@ export default {
 					return;
 				}
 
-				const rParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value?.abilities.r.variants[0]!,
-					damageSource: self,
-				};
-
-				const ultBonusMS = championAbilityVariableValue('BaseBonusMS', rParams);
-				if (typeof ultBonusMS.value === 'number') {
-					pipeline.totalBonusPercentMoveSpeed += ultBonusMS.value;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate r bonus ms', ultBonusMS);
+				const ultBonusMS = readAbilityVar(self, 'r', 'BaseBonusMS');
+				if (ultBonusMS !== undefined) {
+					pipeline.totalBonusPercentMoveSpeed += ultBonusMS;
 				}
 
 				if (self.internalData.value.rStacks) {
-					const stackMS = championAbilityVariableValue('MSPercent', rParams);
-					if (typeof stackMS.value === 'number') {
-						pipeline.totalBonusPercentMoveSpeed += self.internalData.value.rStacks * stackMS.value;
-					} else {
-						console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate r stacks bonus ms', stackMS);
+					const stackMS = readAbilityVar(self, 'r', 'MSPercent');
+					if (stackMS !== undefined) {
+						pipeline.totalBonusPercentMoveSpeed += self.internalData.value.rStacks * stackMS;
 					}
 				}
 			},
 		},
 		onTotalPreMultipliers: {
 			handler(self, { totalPreMultipliersStats, baseStats, championPassiveStats, bonusStats }, { pipeline, debug }) {
-				const passiveParams: IGameVariableValueParameters['championAbility'] = {
-					abilityKey: 'q',
-					abilityVariant: self.champion.value!.abilities.q.variants[0]!,
-					damageSource: self,
-				};
-
 				let excessAS = 0;
 
-				const passiveASCap = championAbilityVariableValue('AttackSpeedCap', passiveParams);
-				if (typeof passiveASCap.value === 'number') {
-					pipeline.attackSpeedCap = passiveASCap.value;
-					excessAS = Math.max(0, totalPreMultipliersStats.attackSpeed - passiveASCap.value);
-				} else {
-					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate passive attack speed cap', passiveASCap);
+				const passiveASCap = readAbilityVar(self, 'q', 'AttackSpeedCap');
+				if (passiveASCap !== undefined) {
+					pipeline.attackSpeedCap = passiveASCap;
+					excessAS = Math.max(0, totalPreMultipliersStats.attackSpeed - passiveASCap);
 				}
 				debug.zeriExcessAS = excessAS;
 
-				const asToAD = championAbilityVariableValue('ExcessAttackSpeedToADMult', passiveParams);
-				if (typeof asToAD.value === 'number') {
+				const asToAD = readAbilityVar(self, 'q', 'ExcessAttackSpeedToADMult');
+				if (asToAD !== undefined) {
 					const excessASPercent = excessAS / baseStats.attackSpeedRatio;
 					debug.zeriExcessASPercent = excessASPercent;
 					/* passive calculates off of excess bonus % attack speed, so convert raw excess as to it */
-					championPassiveStats.attackDamage = excessASPercent * asToAD.value * 100;
+					championPassiveStats.attackDamage = excessASPercent * asToAD * 100;
 					bonusStats.attackDamage += championPassiveStats.attackDamage;
 					totalPreMultipliersStats.attackDamage += championPassiveStats.attackDamage;
 
 					pipeline.bloodmailRetributionExcludedAd += championPassiveStats.attackDamage * pipeline.midQuestMultiplier;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate attack speed cap', asToAD);
 				}
 
 				if (!self.internalData.value.rActive) {
 					return;
 				}
 
-				const ultASPercent = championAbilityVariableValue('BaseASPercent', {
-					abilityKey: 'r',
-					abilityVariant: self.champion.value?.abilities.r.variants[0]!,
-					damageSource: self,
-				});
-				if (typeof ultASPercent.value === 'number') {
-					pipeline.attackSpeedCap += ultASPercent.value * baseStats.attackSpeedRatio;
-					championPassiveStats.bonusAttackSpeedPercent = ultASPercent.value;
-					championPassiveStats.attackSpeed = baseStats.attackSpeedRatio * ultASPercent.value;
+				const ultASPercent = readAbilityVar(self, 'r', 'BaseASPercent');
+				if (ultASPercent !== undefined) {
+					pipeline.attackSpeedCap += ultASPercent * baseStats.attackSpeedRatio;
+					championPassiveStats.bonusAttackSpeedPercent = ultASPercent;
+					championPassiveStats.attackSpeed = baseStats.attackSpeedRatio * ultASPercent;
 					totalPreMultipliersStats.attackSpeed += championPassiveStats.attackSpeed;
-					totalPreMultipliersStats.bonusAttackSpeedPercent += ultASPercent.value;
-					bonusStats.bonusAttackSpeedPercent = ultASPercent.value;
+					totalPreMultipliersStats.bonusAttackSpeedPercent += ultASPercent;
+					bonusStats.bonusAttackSpeedPercent = ultASPercent;
 					bonusStats.attackSpeed += championPassiveStats.attackSpeed;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS] zeri failed to calculate r attack speed', ultASPercent);
 				}
 			},
 		},

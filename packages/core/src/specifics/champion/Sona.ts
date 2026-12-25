@@ -1,19 +1,14 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
-import { championAbilityVariableValue } from '@lolcalc/core/variables/game.ts';
 import type ISona from '@lolcalc/data/files/champion/Sona.json';
 import { VariableType } from '@lolcalc/shared';
-import { clamp } from '@lolcalc/shared/utils.ts';
 import type { IChampionSpecific } from '../champion.ts';
-import { defineChampionVariables } from './shared.ts';
+import { clampInt, dataValueMaxStacks, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function passiveMaxStacks(self: DamageSource<'Sona'>): number {
-	return (self.champion.value! as typeof ISona).abilities.passive.variants[0]!.dataValues.AccelerandoCap[1]! * 2;
-}
+const passiveMaxStacks = dataValueMaxStacks<'Sona', typeof ISona>('passive', 'AccelerandoCap', 2);
 
 export default {
 	setupData(self) {
 		return {
-			passiveStacks: clamp(0, Math.round(self.internalData.value.passiveStacks ?? 0), passiveMaxStacks(self)),
+			passiveStacks: clampInt(self.internalData.value.passiveStacks, passiveMaxStacks(self)),
 		};
 	},
 	passive: {
@@ -56,11 +51,9 @@ export default {
 			handler(self, { championPassiveStats }) {
 				if (!self.internalData.value.passiveStacks) return;
 
-				const hastePerStack = championAbilityVariableValue('AccelerandoAHPerStack', { abilityKey: 'passive', abilityVariant: self.champion.value!.abilities.passive.variants[0]!, allAbilitiesVariants: self.allAbilityVariants.value });
-				if (typeof hastePerStack.value === 'number') {
-					championPassiveStats.basicHaste = hastePerStack.value * self.internalData.value.passiveStacks;
-				} else {
-					console.warn('[CHAMPION_SPECIFICS sona] failed to calculate passive ah per stack', hastePerStack);
+				const hastePerStack = readAbilityVar(self.champion.value!, 'passive', 'AccelerandoAHPerStack', { allAbilitiesVariants: self.allAbilityVariants.value });
+				if (hastePerStack !== undefined) {
+					championPassiveStats.basicHaste = hastePerStack * self.internalData.value.passiveStacks;
 				}
 			},
 		},
