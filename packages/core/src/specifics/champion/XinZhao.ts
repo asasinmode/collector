@@ -1,20 +1,18 @@
-import type { DamageSource } from '@lolcalc/core/DamageSource.ts';
+import type { IChampionAbilityVariableParams } from '@lolcalc/core/variables/game.ts';
 import type IXinZhao from '@lolcalc/data/files/champion/XinZhao.json';
+import type { IChampion } from '@lolcalc/data/types.ts';
 import { VariableType } from '@lolcalc/shared';
 import type { IChampionSpecific } from '../champion.ts';
 import { HOOK_PRIORITIES } from '../index.ts';
 import { applyPostTotalAttackSpeed, clampInt, defineChampionVariables, readAbilityVar } from './shared.ts';
 
-function calculateEBonusAS(self: DamageSource): number {
-	const baseAS = readAbilityVar(self, 'e', 'ASMod');
-	const asPerBonusPercent = readAbilityVar(self, 'e', 'PermanentASToASRatio');
-	const apPerAS = readAbilityVar(self, 'e', 'APToASRatio');
+function calculateEBonusAS(champion: IChampion, abilityLevel: number, permanentBonusASPercent: number, totalAP: number, allAbilitiesVariants?: IChampionAbilityVariableParams['allAbilitiesVariants']): number {
+	const opts = { abilityLevel, allAbilitiesVariants };
+	const baseAS = readAbilityVar(champion, 'e', 'ASMod', opts);
+	const asPerBonusPercent = readAbilityVar(champion, 'e', 'PermanentASToASRatio', opts);
+	const apPerAS = readAbilityVar(champion, 'e', 'APToASRatio', opts);
 	if (baseAS !== undefined && asPerBonusPercent !== undefined && apPerAS !== undefined) {
-		return (
-			baseAS +
-			(self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0)) / asPerBonusPercent +
-			apPerAS * self.stats.value.total.abilityPower
-		);
+		return baseAS + permanentBonusASPercent / asPerBonusPercent + apPerAS * totalAP;
 	}
 	return Number.NaN;
 }
@@ -39,8 +37,9 @@ export default {
 				f1: [],
 			},
 			calculate(self) {
+				const permanentBonusASPercent = self.stats.value.bonus.bonusAttackSpeedPercent - self.stats.value.effect.bonusAttackSpeedPercent - (self.stats.value.championPassive.bonusAttackSpeedPercent ?? 0);
 				return {
-					f1: calculateEBonusAS(self),
+					f1: calculateEBonusAS(self.champion.value!, self.abilityLevels.value.e, permanentBonusASPercent, self.stats.value.total.abilityPower, self.allAbilityVariants.value),
 				};
 			},
 			meta: {
@@ -60,18 +59,8 @@ export default {
 			handler(self, { baseOnLevelStats, championPassiveStats, bonusStats, effectStats, totalPreMultipliersStats, totalStats }, { debuffs }) {
 				if (!self.internalData.value.isEASActive) return;
 
-				const as = calculateEBonusAS({
-					champion: self.champion,
-					stats: {
-						value: {
-							bonus: { bonusAttackSpeedPercent: bonusStats.bonusAttackSpeedPercent },
-							effect: { bonusAttackSpeedPercent: effectStats.bonusAttackSpeedPercent },
-							total: { abilityPower: totalStats.abilityPower },
-							championPassive: championPassiveStats,
-						},
-					},
-					abilityLevels: self.abilityLevels,
-				} as DamageSource);
+				const permanentBonusASPercent = bonusStats.bonusAttackSpeedPercent - effectStats.bonusAttackSpeedPercent - (championPassiveStats.bonusAttackSpeedPercent ?? 0);
+				const as = calculateEBonusAS(self.champion.value!, self.abilityLevels.value.e, permanentBonusASPercent, totalStats.abilityPower, self.allAbilityVariants.value);
 				if (!Number.isNaN(as)) {
 					applyPostTotalAttackSpeed(as, { baseOnLevelStats, championPassiveStats, bonusStats, totalPreMultipliersStats, totalStats }, debuffs);
 				}

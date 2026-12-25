@@ -24,20 +24,28 @@ export function defineChampionVariables<Id extends IChampionId, T = never, Abili
 
 export { cooldownReductionPercentageFromHaste } from '../../calculate/util.ts';
 
-export interface IReadAbilityVarOptions {
+export type IReadAbilityVarOptions = {
 	variantIndex?: number;
 	abilityLevel?: number;
 	forceAbilityLevel?: boolean;
-	level?: number;
-	stats?: {
-		total?: Partial<IChampionStats>;
-		bonus?: Partial<IChampionStats>;
-		base?: Partial<IChampionStats>;
-	};
 	allAbilitiesVariants?: IChampionAbilityVariableParams['allAbilitiesVariants'];
 	dynamicVariables?: IDynamicVariables;
-	damageSource?: DamageSource;
-}
+} & (
+	| {
+			damageSource?: DamageSource;
+			level?: never;
+			stats?: never;
+	  }
+	| {
+			damageSource?: never;
+			level?: number;
+			stats?: {
+				total?: Partial<IChampionStats>;
+				bonus?: Partial<IChampionStats>;
+				base?: Partial<IChampionStats>;
+			};
+	  }
+);
 
 export function readAbilityVar(source: DamageSource | IChampion, abilityKey: IChampionAbilityKey, variable: string, options?: IReadAbilityVarOptions): number | undefined {
 	const isChampion = 'abilities' in source;
@@ -53,9 +61,9 @@ export function readAbilityVar(source: DamageSource | IChampion, abilityKey: ICh
 	const result = championAbilityVariableValue(variable, {
 		abilityKey,
 		abilityVariant,
-		abilityLevel: options?.abilityLevel ?? (!isChampion && abilityKey !== 'passive' && usePartialSource ? source.abilityLevels.value[abilityKey] : undefined),
+		abilityLevel: options?.abilityLevel ?? (!isChampion && abilityKey !== 'passive' && usePartialSource ? source.abilityLevels?.value?.[abilityKey] : undefined),
 		forceAbilityLevel: options?.forceAbilityLevel,
-		allAbilitiesVariants: options?.allAbilitiesVariants ?? (!isChampion ? source.allAbilityVariants.value : options?.damageSource?.allAbilityVariants.value),
+		allAbilitiesVariants: options?.allAbilitiesVariants ?? (!isChampion ? source.allAbilityVariants?.value : options?.damageSource?.allAbilityVariants?.value),
 		dynamicVariables: options?.dynamicVariables,
 		damageSource,
 		skipCalculatesFrom: true,
@@ -79,13 +87,13 @@ export function snapshotStat(value: number | undefined): number | undefined {
 	return value !== undefined ? Math.max(0, value) : undefined;
 }
 
-type TAbilityDataValueKeys<T, AbilityKey extends IChampionAbilityKey> = T extends { abilities: Record<AbilityKey, { variants: readonly [{ dataValues: infer DV }, ...any[]] }> } ? keyof DV & string : string;
+type TAbilityDataValueKeys<T, AbilityKey extends IChampionAbilityKey> = T extends { abilities: Record<AbilityKey, { variants: readonly (infer V)[] }> } ? (V extends { dataValues: infer DV } ? keyof DV & string : never) : string;
 
-export function dataValueMaxStacks<Id extends IChampionId, T, AbilityKey extends IChampionAbilityKey = 'passive'>(abilityKey: AbilityKey, dataValueKey: TAbilityDataValueKeys<T, AbilityKey>, multiplier = 1, fallback?: number) {
+export function dataValueMaxStacks<Id extends IChampionId, T, AbilityKey extends IChampionAbilityKey = 'passive'>(abilityKey: AbilityKey, dataValueKey: TAbilityDataValueKeys<T, AbilityKey>, multiplier = 1, fallback = 0) {
 	return function (source: DamageSource<Id> | IChampion): number {
 		const champion = 'abilities' in source ? source : source.champion.value;
 		const raw = (champion?.abilities[abilityKey].variants[0]?.dataValues as Record<string, number[]> | undefined)?.[dataValueKey]?.[1];
-		return raw !== undefined ? raw * multiplier : fallback!;
+		return raw !== undefined ? raw * multiplier : fallback;
 	};
 }
 
