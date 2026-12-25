@@ -155,11 +155,11 @@ export default {
 				if (self.internalData.value.wVariantActive) {
 					/* doesn't seem to be in a variable */
 					const mult = self.internalData.value.wVariantActive === wOptions.enhanced ? 2 : 1;
-					const ms = readAbilityVar(self.champion.value!, 'w', 'MoveSpeedBonus', { allAbilitiesVariants: self.allAbilityVariants.value });
+					const ms = readAbilityVar(self.champion.value!, 'w', 'MoveSpeedBonus', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
 					if (ms !== undefined) {
 						pipeline.totalBonusPercentMoveSpeed += ms * 0.01 * mult;
 					}
-					const as = readAbilityVar(self.champion.value!, 'w', 'PassiveASBonus', { allAbilitiesVariants: self.allAbilityVariants.value });
+					const as = readAbilityVar(self.champion.value!, 'w', 'PassiveASBonus', { abilityLevel: self.abilityLevels.value.w, allAbilitiesVariants: self.allAbilityVariants.value });
 					if (as !== undefined) {
 						championPassiveStats.bonusAttackSpeedPercent = as * 0.01 * mult;
 					}
