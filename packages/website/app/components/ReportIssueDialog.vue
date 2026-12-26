@@ -55,6 +55,7 @@ const vDialog = useTemplateRef('vDialog');
 const errorAlert = useTemplateRef('errorAlert');
 const successAlert = useTemplateRef('successAlert');
 const runtimeConfig = useRuntimeConfig();
+const { isOnline } = usePwa();
 
 const title = ref('');
 const category = ref<IIssueCategory>('calculations');
@@ -73,8 +74,23 @@ function countChars(value: string): number {
 }
 
 function readSavedConfiguration(): string {
+	let sessionState: string | null = null;
+	let lastQuery: string | null = null;
 	try {
-		return window.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY) ?? '';
+		sessionState = window.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY);
+		lastQuery = window.sessionStorage.getItem(STATE_LAST_QUERY_SESSION_KEY);
+	} catch {
+		/* ignore storage errors */
+	}
+	const rawSearch = window.location.search.startsWith('?') ? window.location.search.slice(1) : window.location.search;
+	if (rawSearch && new URLSearchParams(rawSearch).has('v')) {
+		return sessionState && ((lastQuery && rawSearch === lastQuery) || sessionState.startsWith(rawSearch)) ? sessionState : rawSearch;
+	}
+	if (sessionState !== null) {
+		return sessionState;
+	}
+	try {
+		return window.localStorage.getItem(STATE_LOCAL_STORAGE_KEY) ?? '';
 	} catch {
 		return '';
 	}
@@ -116,7 +132,7 @@ const isMessageTooLong = computed(() => {
 });
 
 async function submitIssue() {
-	if (isLocked.value) {
+	if (isLocked.value || !isOnline.value) {
 		return;
 	}
 
@@ -281,7 +297,11 @@ defineExpose({
 				there later, but require an account
 			</label>
 			<input id="issue-honeypot" v-model="website" type="text" name="website" aria-hidden="true" tabindex="-1" autocomplete="off" :readonly="isLocked" />
-			<button type="submit" :disabled="isLocked" :aria-busy="isSubmitting" class="other-ui-btn">submit</button>
+			<p v-show="!isOnline" class="alert warning">
+				you appear to be offline and won't be able to submit this form right now
+				<Icon class="i-ph:warning-light" />
+			</p>
+			<button type="submit" :disabled="isLocked || !isOnline" :aria-busy="isSubmitting" class="other-ui-btn">submit</button>
 			<span id="submitting" aria-live="polite">{{ isSubmitting ? 'submitting...' : '' }}</span>
 			<div ref="errorAlert" v-if="submitResult?.kind === 'error'" role="alert" class="alert error status-alert">
 				{{ submitResult.message }}

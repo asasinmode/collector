@@ -31,7 +31,7 @@ export function useDamageSourceThumbnail() {
 			const { primary, primarySlots, secondary } = damageSource.runes.value.paths;
 			if (primary && primarySlots[0]) {
 				const { icon } = RUNES.paths[primary].slots[0]![primarySlots[0]]!;
-				runePrimary.src = imgUrl(`/game/${icon}`);
+				runePrimary.src = imgUrl(`game/${icon}`);
 				runePrimary.width = 256;
 				runePrimary.height = 256;
 			} else {

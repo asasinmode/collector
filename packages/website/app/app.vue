@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { imgUrl, PATCH_VERSION } from '@lolcalc/data';
+import { PWA_THEME_COLOR, WEB_MANIFEST_FILENAME } from '~~/shared/pwa.ts';
 import { acquireClickEater } from '~/composables/useClickEater';
 import { _setupGlobalKeyModifiers } from '~/composables/useGlobalKeyModifiers';
 import type PageIndex from '~/pages/index.vue';
@@ -7,16 +8,25 @@ import { APP_RELEASE_URL, APP_VERSION } from '~/utils/version';
 import type { IDamageResultTableSectionCustomValueRow } from './utils/types';
 
 const runtimeConfig = useRuntimeConfig();
+const baseURL = runtimeConfig.app.baseURL.endsWith('/') ? runtimeConfig.app.baseURL : `${runtimeConfig.app.baseURL}/`;
 const state = initCalculatorState();
 const { saveState, restoreState, isStateTooLargeForQuery } = useManageCalculatorState(state);
 const { vSemver } = PATCH_VERSION;
 const { reportAnIssue } = useDialogs();
+const { updateAvailable, isUpdating, updateError, isBackgroundRefreshing, downloadProgress, applyUpdate, shareOrCopy } = usePwa();
+
+const backgroundRefreshPercent = computed(() => {
+	const { completed, total } = downloadProgress.value;
+	return total ? Math.round((completed / total) * 100) : 0;
+});
 
 useHead({
 	htmlAttrs: { lang: 'en' },
 	link: [
-		{ rel: 'icon', href: 'favicon.png' },
-		{ rel: 'icon', href: 'favicon_dark.png', media: 'prefers-color-scheme: dark' },
+		{ rel: 'icon', href: `${baseURL}favicon.png` },
+		{ rel: 'icon', href: `${baseURL}favicon_dark.png`, media: '(prefers-color-scheme: dark)' },
+		{ rel: 'manifest', href: `${baseURL}${WEB_MANIFEST_FILENAME}` },
+		{ rel: 'apple-touch-icon', sizes: '180x180', href: `${baseURL}apple-touch-icon.png` },
 	],
 	style: [
 		/* putting layers declaration order here because it seems like, especially on dev server, the first declaration sticks and makes it hard to debug if they are out of order */
@@ -28,7 +38,11 @@ useHead({
 }`,
 		},
 	],
-	meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+	meta: [
+		{ name: 'robots', content: 'noindex, nofollow' },
+		{ name: 'theme-color', content: PWA_THEME_COLOR },
+		{ name: 'apple-mobile-web-app-title', content: 'lolcalc' },
+	],
 });
 
 const title = 'lolcalc - Damage Calculator for League of Legends';
@@ -76,10 +90,22 @@ function closeNav() {
 const hasCopiedShareLink = ref(false);
 const shareTextPopover = useTemplateRef('shareTextPopover');
 
-function copyShareLink() {
-	hasCopiedShareLink.value = true;
+async function onShareClick() {
 	saveState();
-	navigator.clipboard.writeText(location.href);
+	const result = await shareOrCopy(location.href, document.title);
+	if (result === 'copied') {
+		hasCopiedShareLink.value = true;
+		showSharePopover();
+	}
+}
+
+function onUpdateClick() {
+	if (updateError.value) {
+		closeNav();
+		void router.push('/app');
+		return;
+	}
+	applyUpdate();
 }
 
 function showSharePopover() {
@@ -114,21 +140,36 @@ onMounted(() => {
 
 	/* calculator state */
 	callOnce(() => {
+		const queryParams = new URLSearchParams();
+		for (const [key, value] of Object.entries(route.query)) {
+			if (Array.isArray(value)) {
+				for (const v of value) {
+					v && queryParams.append(key, v.toString());
+				}
+			} else {
+				queryParams.set(key, value?.toString() ?? '');
+			}
+		}
+		const hasUrlState = 'v' in route.query;
+		const sessionState = window?.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY);
+		const lastQuery = window?.sessionStorage.getItem(STATE_LAST_QUERY_SESSION_KEY);
+		let localState: string | null = null;
+		try {
+			localState = window?.localStorage.getItem(STATE_LOCAL_STORAGE_KEY) ?? null;
+		} catch {
+			/* ignore storage errors */
+		}
+		const rawSearch = window.location.search.startsWith('?') ? window.location.search.slice(1) : window.location.search;
 		let params: URLSearchParams;
-		const storageState = window?.sessionStorage.getItem(STATE_SESSION_STORAGE_KEY);
-		if (storageState) {
-			params = new URLSearchParams(storageState);
+		if (hasUrlState) {
+			/* Preserve full state across same-tab reloads when the URL query was truncated. */
+			params = sessionState && ((lastQuery && rawSearch === lastQuery) || (rawSearch && sessionState.startsWith(rawSearch))) ? new URLSearchParams(sessionState) : queryParams;
+		} else if (sessionState !== null) {
+			params = new URLSearchParams(sessionState);
+		} else if (localState) {
+			params = new URLSearchParams(localState);
 		} else {
 			params = new URLSearchParams();
-			for (const [key, value] of Object.entries(route.query)) {
-				if (Array.isArray(value)) {
-					for (const v of value) {
-						v && params.append(key, v.toString());
-					}
-				} else {
-					params.set(key, value?.toString() ?? '');
-				}
-			}
 		}
 		restoreState(params);
 		const table = (page.value?.pageRef as InstanceType<typeof PageIndex> | undefined)?.resultsTable;
@@ -198,6 +239,10 @@ onMounted(() => {
 	<button id="menu-btn" ref="menuBtn" title="menu" popovertarget="page-nav" @click="pageNav && acquireClickEater(pageNav!, true)">
 		<span>menu</span>
 		<Icon class="i-ph:list-bold" />
+		<span v-if="updateAvailable" class="update-badge">
+			<span>update available</span>
+			<Icon class="i-ph:exclamation-mark-bold" />
+		</span>
 	</button>
 	<header ref="header">
 		<div>
@@ -213,12 +258,17 @@ onMounted(() => {
 					<img src="/asasinmode.webp" width="200" height="200" alt="asasinmode avatar - a white outline of a cupcake with a smily face on a background looking like a galaxy" />
 				</NuxtLink>
 			</span>
+			<button v-if="updateAvailable || isUpdating || updateError" id="pwa-update-btn" type="button" :disabled="isUpdating" @click="onUpdateClick">
+				<Icon v-if="isUpdating" class="i-ph:spinner-gap-bold" />
+				<span>{{ isUpdating ? 'updating...' : updateError ? 'update failed - open app' : 'update to new version' }}</span>
+			</button>
+			<NuxtLink v-else-if="isBackgroundRefreshing" id="pwa-refresh-status" to="/app"> updating offline ({{ backgroundRefreshPercent }}%) </NuxtLink>
 			<nav id="page-nav" ref="pageNav" popover @focusout="closeMenuIfOutside" @toggle="toggleClickEater">
 				<button id="menu-close-btn" title="close menu" popovertargetaction="hide" popovertarget="page-nav">
 					<span>close menu</span>
 					<Icon class="i-ph:x-bold" />
 				</button>
-				<button v-show="$route.name === 'index'" id="share-configuration" class="pretend-ui-btn" @click="copyShareLink" @mouseenter="showSharePopover" @focus="showSharePopover" @mouseleave="hideSharePopover" @blur="hideSharePopover">
+				<button v-show="$route.name === 'index'" id="share-configuration" class="pretend-ui-btn" @click="onShareClick" @mouseenter="showSharePopover" @focus="showSharePopover" @mouseleave="hideSharePopover" @blur="hideSharePopover">
 					share
 					<div ref="shareTextPopover" popover="manual">
 						{{ hasCopiedShareLink ? 'copied' : 'copy link to the current configuration' }}
@@ -227,6 +277,11 @@ onMounted(() => {
 							<Icon class="i-ph:warning-light" />
 						</p>
 					</div>
+				</button>
+				<button v-if="updateAvailable || isUpdating || updateError" id="pwa-update-nav-btn" type="button" class="alert warning" :disabled="isUpdating" @click="onUpdateClick">
+					<Icon v-if="isUpdating" class="i-ph:spinner-gap-bold spin-icon" />
+					<span>{{ isUpdating ? 'updating...' : updateError ? 'update failed - open app' : 'update to new version' }}</span>
+					<Icon class="i-ph:warning-light" />
 				</button>
 				<ul>
 					<li>
@@ -237,6 +292,9 @@ onMounted(() => {
 					</li>
 					<li>
 						<NuxtLink to="/about" @click="closeNav"> about </NuxtLink>
+					</li>
+					<li>
+						<NuxtLink to="/app" @click="closeNav"> app / offline </NuxtLink>
 					</li>
 					<li>
 						<button @click="reportAnIssue">report an issue</button>
@@ -338,6 +396,18 @@ onMounted(() => {
 				--at-apply: '-ms-px -mbs-px';
 			}
 
+			> .update-badge {
+				--at-apply: 'text-amber-950 outline-2 outline-amber-400 outline-offset-1 rounded-full bg-amber-400 grid-center absolute -end-0.5 -top-0.5';
+
+				> span:first-child {
+					--at-apply: 'sr-only';
+				}
+
+				> .icon {
+					--at-apply: 'size-2.5';
+				}
+			}
+
 			@media (width >= 680px) {
 				& {
 					--at-apply: 'hidden';
@@ -400,6 +470,16 @@ onMounted(() => {
 				--at-apply: 'flex items-center relative';
 				grid-column: content-start / content-end;
 
+				@media (680px <= width < 920px) {
+					&:has(> #pwa-update-btn) {
+						--at-apply: 'flex-wrap gap-y-1.5';
+
+						> h1 + span {
+							--at-apply: 'inset-bs-[calc(var(--header-logo-size)-0.8rem)] inset-be-auto';
+						}
+					}
+				}
+
 				> nav {
 					--at-apply: 'fixed of-x-hidden of-y-auto z-10 flex-col items-end inset-bs-0 inset-e-0 max-inline-[80vw] min-inline-60 gap-3';
 					--nav-px: calc(var(--size-page-px) + 2 * var(--spacing));
@@ -417,10 +497,24 @@ onMounted(() => {
 
 						&:popover-open {
 							--at-apply: 'grid grid-cols-[1fr_auto] grid-rows-[auto_max-content_1fr]';
+
+							&:has(> #pwa-update-nav-btn) {
+								--at-apply: 'grid-rows-[auto_auto_max-content_1fr]';
+							}
 						}
 
 						&::backdrop {
 							--at-apply: 'bg-black/30';
+						}
+					}
+
+					#pwa-update-nav-btn {
+						--at-apply: 'col-span-full justify-self-end text-sm font-500 me-[--nav-px]';
+
+						@media (width >= 680px) {
+							& {
+								--at-apply: 'hidden';
+							}
 						}
 					}
 
@@ -429,7 +523,7 @@ onMounted(() => {
 
 						@media (width >= 680px) {
 							& {
-								--at-apply: 'flex-row items-center gap-5 py-0';
+								--at-apply: 'flex-row items-center gap-[--fluid-f680-12-20-t1024] py-0';
 							}
 						}
 
@@ -463,6 +557,10 @@ onMounted(() => {
 							}
 
 							&:nth-child(4) {
+								--accent: theme('colors.cyan.400');
+							}
+
+							&:nth-child(5) {
 								--accent: theme('colors.red.400');
 							}
 						}
@@ -546,10 +644,39 @@ onMounted(() => {
 						& {
 							--at-apply: 'order-2 me-auto';
 						}
+
+						&:has(+ :is(#pwa-update-btn, #pwa-refresh-status)) {
+							--at-apply: 'me-3';
+						}
 					}
 
 					img {
 						--at-apply: 'inline-block rounded-full size-8';
+					}
+				}
+
+				#pwa-update-btn {
+					--at-apply: 'hidden text-amber-400 b b-amber-600 bg-[#170d0b] rounded-md px-2 py-0.5 text-sm font-500 leading-tight whitespace-nowrap hoverable:bg-amber-950/60 hoverable:text-amber-300 items-center gap-1.5 disabled:op-80';
+
+					@media (width >= 680px) {
+						& {
+							--at-apply: 'inline-flex order-2 me-auto';
+						}
+					}
+
+					> .icon {
+						--at-apply: 'size-3.5';
+						animation: pwa-spin 0.9s linear infinite;
+					}
+				}
+
+				#pwa-refresh-status {
+					--at-apply: 'hidden text-xs text-neutral-400 hoverable:text-white whitespace-nowrap';
+
+					@media (width >= 680px) {
+						& {
+							--at-apply: 'inline-block order-2 me-auto';
+						}
 					}
 				}
 
@@ -646,9 +773,24 @@ onMounted(() => {
 	}
 }
 
+@keyframes pwa-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 @layer overrides {
 	#app-warning-popover {
 		--at-apply: 'pointer-events-auto';
+	}
+
+	#pwa-update-nav-btn {
+		--at-apply: 'py-1.5 ps-2.5 pe-5';
+	}
+
+	#pwa-update-nav-btn .spin-icon {
+		--at-apply: 'static text-current size-3.5 me-1 align-[-2px]';
+		animation: pwa-spin 0.9s linear infinite;
 	}
 }
 </style>

@@ -23,6 +23,8 @@ export const ResultSectionId = {
 export type ResultSectionId = (typeof ResultSectionId)[keyof typeof ResultSectionId];
 export const RUNAAN_SECTION_ID = GameAbilityId.stringify(GameAbilityId.build(AbilityType.item, ITEM_NAME_TO_ID.runaan));
 export const STATE_SESSION_STORAGE_KEY = 'lolcalc-calculator-state';
+export const STATE_LAST_QUERY_SESSION_KEY = 'lolcalc-calculator-last-query';
+export const STATE_LOCAL_STORAGE_KEY = 'lolcalc-calculator-state';
 const STATE_VERSION = '1';
 
 export interface ICalculatorState {
@@ -264,6 +266,12 @@ export function useManageCalculatorState(state = useCalculatorState()) {
 		}
 		const data = calculatorStateString();
 		window?.sessionStorage.setItem(STATE_SESSION_STORAGE_KEY, data[0]);
+		window?.sessionStorage.setItem(STATE_LAST_QUERY_SESSION_KEY, data[1]);
+		try {
+			window?.localStorage.setItem(STATE_LOCAL_STORAGE_KEY, data[0]);
+		} catch {
+			/* ignore storage quota or privacy mode errors */
+		}
 		window?.history.replaceState(window?.history.state, '', `${location.pathname}${data[1] ? `?${data[1]}` : ''}`);
 		isStateTooLargeForQuery.value = data[1].length !== data[0].length;
 	}

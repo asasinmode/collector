@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"tsBuildInfoFile": "./.nuxt/cache/typecheck/tsconfig.sw.tsbuildinfo",
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"lib": ["ESNext", "WebWorker"],
+		"types": [],
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"isolatedModules": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"allowImportingTsExtensions": true,
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["./pwa/**/*.ts", "./shared/pwa.ts"]
+}

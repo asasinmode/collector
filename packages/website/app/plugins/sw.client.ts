@@ -1,3 +1,6 @@
-export default defineNuxtPlugin(() => {
-	'serviceWorker' in navigator && navigator.serviceWorker.register(`${useRuntimeConfig().app.baseURL}sw.js`);
+export default defineNuxtPlugin((nuxtApp) => {
+	setPwaBaseUrl(useRuntimeConfig().app.baseURL);
+	nuxtApp.hook('app:mounted', () => {
+		initPwa();
+	});
 });
