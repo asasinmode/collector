@@ -158,7 +158,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<main id="app-page">
+	<main id="pwa">
 		<h1>app / offline</h1>
 
 		<p>Install <strong>lolcalc</strong> as a standalone app or download all game data and icons for offline use.</p>
@@ -341,7 +341,7 @@ onMounted(() => {
 
 <style>
 @layer page {
-	#app-page {
+	#pwa {
 		--at-apply: 'grid grid-cols-[1fr_minmax(0,calc(216*var(--spacing)))_1fr] auto-rows-auto text-lg leading-8 mx-auto pbs-[--fluid-12-32] mbe-[--fluid-28-60] text-neutral-200';
 
 		> * {
@@ -566,7 +566,7 @@ onMounted(() => {
 }
 
 @layer overrides {
-	#app-page {
+	#pwa {
 		.alert {
 			--at-apply: 'w-full pe-6';
 		}

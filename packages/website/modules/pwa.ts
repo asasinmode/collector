@@ -388,7 +388,7 @@ export default defineNuxtModule({
 
 		nuxt.hook('nitro:init', (nitro) => {
 			nitro.hooks.hook('prerender:routes', (routes) => {
-				routes.add('/app');
+				routes.add('/pwa');
 			});
 		});
 

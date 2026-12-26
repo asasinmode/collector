@@ -102,7 +102,7 @@ async function onShareClick() {
 function onUpdateClick() {
 	if (updateError.value) {
 		closeNav();
-		void router.push('/app');
+		void router.push('/pwa');
 		return;
 	}
 	applyUpdate();
@@ -262,7 +262,7 @@ onMounted(() => {
 				<Icon v-if="isUpdating" class="i-ph:spinner-gap-bold" />
 				<span>{{ isUpdating ? 'updating...' : updateError ? 'update failed - open app' : 'update to new version' }}</span>
 			</button>
-			<NuxtLink v-else-if="isBackgroundRefreshing" id="pwa-refresh-status" to="/app"> updating offline ({{ backgroundRefreshPercent }}%) </NuxtLink>
+			<NuxtLink v-else-if="isBackgroundRefreshing" id="pwa-refresh-status" to="/pwa"> updating offline ({{ backgroundRefreshPercent }}%) </NuxtLink>
 			<nav id="page-nav" ref="pageNav" popover @focusout="closeMenuIfOutside" @toggle="toggleClickEater">
 				<button id="menu-close-btn" title="close menu" popovertargetaction="hide" popovertarget="page-nav">
 					<span>close menu</span>
@@ -294,7 +294,7 @@ onMounted(() => {
 						<NuxtLink to="/about" @click="closeNav"> about </NuxtLink>
 					</li>
 					<li>
-						<NuxtLink to="/app" @click="closeNav"> app / offline </NuxtLink>
+						<NuxtLink to="/pwa" @click="closeNav"> app / offline </NuxtLink>
 					</li>
 					<li>
 						<button @click="reportAnIssue">report an issue</button>
