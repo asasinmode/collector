@@ -162,7 +162,7 @@ onMounted(() => {
 		const rawSearch = window.location.search.startsWith('?') ? window.location.search.slice(1) : window.location.search;
 		let params: URLSearchParams;
 		if (hasUrlState) {
-			/* Preserve full state across same-tab reloads when the URL query was truncated. */
+			/* preserve full state across same-tab reloads when the URL query was truncated. */
 			params = sessionState && ((lastQuery && rawSearch === lastQuery) || (rawSearch && sessionState.startsWith(rawSearch))) ? new URLSearchParams(sessionState) : queryParams;
 		} else if (sessionState !== null) {
 			params = new URLSearchParams(sessionState);
@@ -397,7 +397,7 @@ onMounted(() => {
 			}
 
 			> .update-badge {
-				--at-apply: 'text-amber-950 outline-2 outline-amber-400 outline-offset-1 rounded-full bg-amber-400 grid-center absolute -end-0.5 -top-0.5';
+				--at-apply: 'text-amber-950 outline-2 outline-amber-400 outline-offset-1 rounded-full bg-amber-400 grid-center absolute -end-0.25 -top-0.25';
 
 				> span:first-child {
 					--at-apply: 'sr-only';
