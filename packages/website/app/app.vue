@@ -214,8 +214,8 @@ onMounted(() => {
 				</NuxtLink>
 			</span>
 			<nav id="page-nav" ref="pageNav" popover @focusout="closeMenuIfOutside" @toggle="toggleClickEater">
-				<button id="menu-close-btn" title="zamknij menu" popovertargetaction="hide" popovertarget="page-nav">
-					<span>zamknij menu</span>
+				<button id="menu-close-btn" title="close menu" popovertargetaction="hide" popovertarget="page-nav">
+					<span>close menu</span>
 					<Icon class="i-ph:x-bold" />
 				</button>
 				<button v-show="$route.name === 'index'" id="share-configuration" class="pretend-ui-btn" @click="copyShareLink" @mouseenter="showSharePopover" @focus="showSharePopover" @mouseleave="hideSharePopover" @blur="hideSharePopover">
