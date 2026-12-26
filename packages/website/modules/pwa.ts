@@ -12,7 +12,7 @@ const EXCLUDED_PUBLIC_FILES = new Set(['sw.js', '.nojekyll', 'robots.txt', 'riot
 
 const CORE_PUBLIC_ASSETS = new Set(['favicon.png', 'favicon_dark.png', 'logo_dark.webp', 'logo_light.webp', 'asasinmode.webp', 'pwa-192.png', 'pwa-512.png', 'pwa-maskable-512.png', 'apple-touch-icon.png']);
 
-/* Kept in sync with STAT_ICON in packages/data/src/index.ts. */
+/* kept in sync with STAT_ICON in packages/data/src/index.ts. */
 const STAT_ICON_NAMES = [
 	'onhit',
 	'scalead',
@@ -41,10 +41,10 @@ const STAT_ICON_NAMES = [
 
 const STAT_ICON_NAME_SET = new Set<string>(STAT_ICON_NAMES);
 
-/* Kept in sync with replaceGameIcons(replaced, 'challenges') in CalculatorScoreboardItem.vue. */
+/* kept in sync with replaceGameIcons(replaced, 'challenges') in CalculatorScoreboardItem.vue. */
 const CHALLENGES_GAME_ICON_SET = new Set<string>(['tokengold']);
 
-/* Kept in sync with championGameIcons in packages/core/src/misc.ts. */
+/* kept in sync with championGameIcons in packages/core/src/misc.ts. */
 const CHAMPION_GAME_ICON_MAP = new Map<string, string>([
 	['asolstackicon', 'asolstackicon'],
 	['kindredpassiveicon', 'kindredpassiveicon'],
@@ -250,7 +250,7 @@ async function collectDeterministicCdnUrls(dataFilesDir: string, vSemver: string
 		addValidCdnUrl(target, `https://raw.communitydragon.org/${vMinor}/game/assets/ux/lol/rolequest_icon${role}32.png`);
 	}
 
-	/* Role filter SVGs rendered dynamically in LolChampSelect.vue. */
+	/* role filter SVGs rendered dynamically in LolChampSelect.vue. */
 	for (const roleIcon of ['top', 'jungle', 'middle', 'bottom', 'utility']) {
 		addValidCdnUrl(target, `https://raw.communitydragon.org/${vMinor}/plugins/rcp-fe-lol-static-assets/global/default/svg/position-${roleIcon}-light.svg`);
 	}

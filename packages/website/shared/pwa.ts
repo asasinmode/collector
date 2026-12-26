@@ -2,6 +2,7 @@ export const APP_SHELL_CACHE_PREFIX = 'app-shell-';
 export const CDN_IMAGES_CACHE_PREFIX = 'cdn-images-';
 export const OFFLINE_MANIFEST_FILENAME = 'offline-manifest.json';
 export const WEB_MANIFEST_FILENAME = 'manifest.webmanifest';
+/** tailwind `mauve-950` */
 export const PWA_THEME_COLOR = '#0c090c';
 export const CDN_HOSTS = ['ddragon.leagueoflegends.com', 'raw.communitydragon.org', 'wiki.leagueoflegends.com'] as const;
 
@@ -40,7 +41,7 @@ export type ISwMessageFromWorker = { type: 'INFO'; info: ISwInfo } | { type: 'CA
 
 const IMAGE_EXTENSION_RE = /\.(?:png|webp|svg|jpe?g|gif|avif)$/i;
 
-/** Ensures baseUrl always starts and ends with a single forward slash. */
+/** ensures baseUrl always starts and ends with a single forward slash. */
 export function normalizeBaseUrl(baseUrl: string): string {
 	let normalized = baseUrl.trim();
 	if (!normalized || normalized === '/') {
@@ -55,7 +56,7 @@ export function normalizeBaseUrl(baseUrl: string): string {
 	return normalized;
 }
 
-/** Returns true only for cacheable external League CDN asset URLs (excluding wiki articles). */
+/** returns true only for cacheable external League CDN asset URLs (excluding wiki articles). */
 export function isCacheableCdnUrl(url: URL): boolean {
 	if (url.protocol !== 'https:') {
 		return false;
@@ -72,12 +73,12 @@ export function isCacheableCdnUrl(url: URL): boolean {
 	return false;
 }
 
-/** Returns true if a URL pathname ends with a supported raster or vector image extension. */
+/** returns true if a URL pathname ends with a supported raster or vector image extension. */
 export function isValidImagePathname(pathname: string): boolean {
 	return IMAGE_EXTENSION_RE.test(pathname);
 }
 
-/** Returns true for versioned caches owned by this service worker or the legacy monthly CDN cache. */
+/** returns true for versioned caches owned by this service worker or the legacy monthly CDN cache. */
 export function isLegacyOrAppCache(cacheName: string): boolean {
 	return cacheName.startsWith(APP_SHELL_CACHE_PREFIX) || cacheName.startsWith(CDN_IMAGES_CACHE_PREFIX);
 }

@@ -299,7 +299,7 @@ onMounted(() => {
 					<li><strong>Chrome:</strong> open the three-dot menu in the top right and tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
 					<li><strong>Firefox:</strong> open the three-dot menu and tap <b>Add to Home screen</b>.</li>
 				</ul>
-				<!-- Screenshot slot: Android Chrome / Firefox install menu -->
+				<!-- screenshot slot: Android Chrome / Firefox install menu -->
 			</dd>
 
 			<dt id="install-ios">iOS <TextPageSectionLink target="install-ios" text="iOS install" /></dt>
@@ -310,7 +310,7 @@ onMounted(() => {
 						<strong>Firefox:</strong> tap the menu or <b>Share</b> button and choose <b>Add to Home Screen</b>. All iOS browsers use Apple's WebKit engine, and the home screen app keeps its own separate storage from regular browser tabs.
 					</li>
 				</ul>
-				<!-- Screenshot slot: iOS Safari Add to Home Screen -->
+				<!-- screenshot slot: iOS Safari Add to Home Screen -->
 			</dd>
 
 			<dt id="install-desktop">Desktop <TextPageSectionLink target="install-desktop" text="Desktop install" /></dt>
@@ -320,7 +320,7 @@ onMounted(() => {
 					<li><strong>Safari (macOS):</strong> open the menu bar and click <b>File &gt; Add to Dock</b>.</li>
 					<li><strong>Firefox (macOS / Windows):</strong> Firefox desktop does not provide native standalone PWA installation. You can bookmark the page and still use the offline bundle download above.</li>
 				</ul>
-				<!-- Screenshot slot: Desktop Chrome/Edge address bar install or macOS Safari Add to Dock -->
+				<!-- screenshot slot: Desktop Chrome/Edge address bar install or macOS Safari Add to Dock -->
 			</dd>
 		</dl>
 

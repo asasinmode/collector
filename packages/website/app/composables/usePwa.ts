@@ -83,7 +83,7 @@ let hasReloadedForUpdate = false;
 let updateTimeoutId: number | undefined;
 let updateIntervalId: number | undefined;
 
-/** Sets the normalized base URL before hydration without mutating reactive state. */
+/** sets the normalized base URL before hydration without mutating reactive state. */
 export function setPwaBaseUrl(rawBaseUrl: string): void {
 	baseUrl = normalizeBaseUrl(rawBaseUrl);
 }
@@ -299,7 +299,7 @@ async function maybeAutoRefreshOfflineBundle(): Promise<void> {
 	}
 }
 
-/** Triggers activation of the waiting service worker and reloads once it takes control. */
+/** triggers activation of the waiting service worker and reloads once it takes control. */
 function applyUpdate(): void {
 	if (!import.meta.client || isUpdating.value) {
 		return;
@@ -333,7 +333,7 @@ function applyUpdate(): void {
 	registration.waiting.postMessage(message);
 }
 
-/** Downloads all local app assets and external CDN icons into the current versioned caches. */
+/** downloads all local app assets and external CDN icons into the current versioned caches. */
 async function downloadOfflineBundle(options?: { background?: boolean }): Promise<void> {
 	if (!import.meta.client || import.meta.dev || isDownloading.value) {
 		return;
@@ -540,12 +540,12 @@ async function downloadOfflineBundle(options?: { background?: boolean }): Promis
 	await run;
 }
 
-/** Aborts an in-progress offline bundle download. */
+/** aborts an in-progress offline bundle download. */
 function cancelDownload(): void {
 	activeAbortController?.abort();
 }
 
-/** Removes cached offline bundle assets and CDN images while keeping the core app shell available. */
+/** removes cached offline bundle assets and CDN images while keeping the core app shell available. */
 async function clearOfflineData(): Promise<void> {
 	if (!import.meta.client) {
 		return;
@@ -582,7 +582,7 @@ async function clearOfflineData(): Promise<void> {
 	await refreshStorageEstimate();
 }
 
-/** Opens the Chromium install prompt when available. */
+/** opens the Chromium install prompt when available. */
 async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
 	if (!deferredInstallPrompt) {
 		return 'unavailable';
@@ -595,7 +595,7 @@ async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'
 	return choice.outcome;
 }
 
-/** Uses native Web Share on touch devices when supported, falling back to clipboard copy. */
+/** uses native Web Share on touch devices when supported, falling back to clipboard copy. */
 async function shareOrCopy(url: string, title: string): Promise<'shared' | 'copied' | 'failed'> {
 	const isTouchDevice = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 	if (isTouchDevice && typeof navigator.share === 'function') {
@@ -617,7 +617,7 @@ async function shareOrCopy(url: string, title: string): Promise<'shared' | 'copi
 	}
 }
 
-/** Initializes browser listeners, service worker registration, update checks, and offline auto-refresh. */
+/** initializes browser listeners, service worker registration, update checks, and offline auto-refresh. */
 export function initPwa(): void {
 	if (!import.meta.client || initialized) {
 		return;

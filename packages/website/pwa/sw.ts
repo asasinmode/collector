@@ -1,5 +1,3 @@
-/// <reference lib="webworker" />
-
 import { APP_SHELL_CACHE_PREFIX, CDN_IMAGES_CACHE_PREFIX, isCacheableCdnUrl, isLegacyOrAppCache, isValidImagePathname } from '../shared/pwa.ts';
 import type { ISwInfo, ISwMessageFromWorker, ISwMessageToWorker } from '../shared/pwa.ts';
 
@@ -15,7 +13,7 @@ const CDN_IMAGES_CACHE = `${CDN_IMAGES_CACHE_PREFIX}${__PWA_PATCH_VERSION__}`;
 const CORE_SHELL_SET = new Set<string>(__PWA_CORE_SHELL_URLS__);
 const PRECACHE_CONCURRENCY = 8;
 
-/** Removes the redirected flag from responses so cached navigations work reliably offline. */
+/** removes the redirected flag from responses so cached navigations work reliably offline. */
 function stripRedirect(response: Response): Response {
 	if (!response.redirected) {
 		return response;
@@ -27,7 +25,7 @@ function stripRedirect(response: Response): Response {
 	});
 }
 
-/** Resolves an in-scope navigation pathname to its canonical precached HTML key. */
+/** resolves an in-scope navigation pathname to its canonical precached HTML key. */
 function resolveNavigationCacheUrl(pathname: string): string {
 	const baseNoSlash = __PWA_BASE_URL__ === '/' ? '' : __PWA_BASE_URL__.slice(0, -1);
 	const withoutBase = pathname === baseNoSlash ? '' : pathname.startsWith(__PWA_BASE_URL__) ? pathname.slice(__PWA_BASE_URL__.length) : pathname.replace(/^\/+/, '');
@@ -41,7 +39,7 @@ function resolveNavigationCacheUrl(pathname: string): string {
 	return `${__PWA_BASE_URL__}${trimmed}/index.html`;
 }
 
-/** Returns true when a pathname falls inside this app's configured baseURL scope. */
+/** returns true when a pathname falls inside this app's configured baseURL scope. */
 function isInScopePathname(pathname: string): boolean {
 	if (__PWA_BASE_URL__ === '/') {
 		return true;
@@ -49,7 +47,7 @@ function isInScopePathname(pathname: string): boolean {
 	return pathname === __PWA_BASE_URL__.slice(0, -1) || pathname.startsWith(__PWA_BASE_URL__);
 }
 
-/** Slices a cached 200 response into a 206 Partial Content response for offline video playback. */
+/** slices a cached 200 response into a 206 Partial Content response for offline video playback. */
 async function createRangeResponse(cachedResponse: Response, rangeHeader: string): Promise<Response> {
 	const buffer = await cachedResponse.arrayBuffer();
 	const total = buffer.byteLength;
@@ -109,7 +107,7 @@ async function createRangeResponse(cachedResponse: Response, rangeHeader: string
 	});
 }
 
-/** Precaches all core app-shell URLs with bounded concurrency, failing install if any file fails. */
+/** precaches all core app-shell URLs with bounded concurrency, failing install if any file fails. */
 async function precacheCoreShell(): Promise<void> {
 	const cache = await caches.open(APP_SHELL_CACHE);
 	const queue = [...__PWA_CORE_SHELL_URLS__];
@@ -139,7 +137,7 @@ async function precacheCoreShell(): Promise<void> {
 	await Promise.all(Array.from({ length: workerCount }, () => worker()));
 }
 
-/** Serves external CDN images cache-first using CORS mode to avoid opaque responses. */
+/** serves external CDN images cache-first using CORS mode to avoid opaque responses. */
 async function handleCdnImage(url: URL, signal?: AbortSignal): Promise<Response> {
 	const normalizedUrl = new URL(url.href);
 	normalizedUrl.pathname = normalizedUrl.pathname.replace(/\/{2,}/g, '/');
@@ -158,7 +156,7 @@ async function handleCdnImage(url: URL, signal?: AbortSignal): Promise<Response>
 	return response;
 }
 
-/** Serves cached HTML navigations ignoring calculator query parameters, falling back cleanly offline. */
+/** serves cached HTML navigations ignoring calculator query parameters, falling back cleanly offline. */
 async function handleNavigation(request: Request, url: URL): Promise<Response> {
 	const cache = await caches.open(APP_SHELL_CACHE);
 	const canonicalUrl = resolveNavigationCacheUrl(url.pathname);
@@ -194,7 +192,7 @@ async function handleNavigation(request: Request, url: URL): Promise<Response> {
 	return Response.error();
 }
 
-/** Serves same-origin static assets cache-first, caching lazy chunks and guide media on demand. */
+/** serves same-origin static assets cache-first, caching lazy chunks and guide media on demand. */
 async function handleSameOriginAsset(request: Request, url: URL): Promise<Response> {
 	const cache = await caches.open(APP_SHELL_CACHE);
 	const cacheKey = url.pathname;
@@ -219,7 +217,7 @@ async function handleSameOriginAsset(request: Request, url: URL): Promise<Respon
 	return response;
 }
 
-/** Clears cached CDN images and either non-core offline bundle assets or all app-shell caches. */
+/** clears cached CDN images and either non-core offline bundle assets or all app-shell caches. */
 async function clearCaches(scope: 'offline-bundle' | 'all'): Promise<void> {
 	const keys = await caches.keys();
 	const deletions: Promise<boolean>[] = [];
@@ -258,7 +256,7 @@ function getSwInfo(): ISwInfo {
 }
 
 self.addEventListener('install', (event) => {
-	/* Do not call skipWaiting() here so open tabs never mix mismatched hashed chunks. */
+	/* do not call skipWaiting() here so open tabs never mix mismatched hashed chunks. */
 	event.waitUntil(precacheCoreShell());
 });
 
