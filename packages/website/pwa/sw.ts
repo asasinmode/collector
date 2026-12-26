@@ -325,6 +325,10 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
+	if (url.pathname === `${__PWA_BASE_URL__}report-issue`) {
+		return;
+	}
+
 	if (event.request.mode === 'navigate') {
 		event.respondWith(handleNavigation(event.request, url));
 		return;
