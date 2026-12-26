@@ -1,0 +1,15 @@
+{
+	"name": "@lolcalc/issue-reporter",
+	"version": "0.5.0-alpha",
+	"private": true,
+	"description": "cloudflare worker for opening github issues for lolcalc",
+	"bugs": "https://github.com/asasinmode/lolcalc/issues",
+	"license": "AGPL-3.0-only",
+	"author": "Stanisław Perek <stanislaw.perek.ui@gmail.com> (https://github.com/asasinmode)",
+	"scripts": {
+		"dev": "wrangler dev",
+		"build": "worker-build --release",
+		"deploy": "wrangler deploy",
+		"check": "cargo check --target wasm32-unknown-unknown"
+	}
+}

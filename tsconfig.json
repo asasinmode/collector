@@ -29,5 +29,5 @@
 		"verbatimModuleSyntax": true
 	},
 	"include": ["*.ts", "packages", "scripts"],
-	"exclude": ["node_modules", "packages/website"]
+	"exclude": ["node_modules", "packages/website", "packages/issue-reporter"]
 }

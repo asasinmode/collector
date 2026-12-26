@@ -4,7 +4,7 @@
 	"private": true,
 	"description": "collection of tools and apps related to lolcalc",
 	"license": "AGPL-3.0-only",
-	"author": "Stanisław Perek <suportmode@gmail.com> (https://github.com/asasinmode)",
+	"author": "Stanisław Perek <stanislaw.perek.ui@gmail.com> (https://github.com/asasinmode)",
 	"type": "module",
 	"scripts": {
 		"typecheck:packages": "tsc --noEmit",

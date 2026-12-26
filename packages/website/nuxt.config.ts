@@ -4,6 +4,18 @@ import type { registerTS } from 'vue/compiler-sfc';
 export default defineNuxtConfig({
 	compatibilityDate: '2025-07-15',
 	devtools: { enabled: true },
+	runtimeConfig: {
+		public: {
+			reportIssueUrl: 'https://lolcalc.app/report-issue',
+		},
+	},
+	$development: {
+		runtimeConfig: {
+			public: {
+				reportIssueUrl: 'http://localhost:8787/report-issue',
+			},
+		},
+	},
 	experimental: {
 		typescriptPlugin: true,
 		early404: true,

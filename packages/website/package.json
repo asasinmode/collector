@@ -5,7 +5,7 @@
 	"description": "lolcalc.app website",
 	"bugs": "https://github.com/asasinmode/lolcalc/issues",
 	"license": "AGPL-3.0-only",
-	"author": "Stanisław Perek <suportmode@gmail.com> (https://github.com/asasinmode)",
+	"author": "Stanisław Perek <stanislaw.perek.ui@gmail.com> (https://github.com/asasinmode)",
 	"type": "module",
 	"exports": {
 		".": "./external.ts"

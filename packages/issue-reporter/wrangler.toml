@@ -1,0 +1,24 @@
+name = "lolcalc-issue-reporter"
+main = "build/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+
+routes = [{ pattern = "lolcalc.app/report-issue", zone_name = "lolcalc.app" }]
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ALLOWED_ORIGINS = "https://lolcalc.app,https://asasinmode.github.io"
+APP_BASE_URL = "https://lolcalc.app"
+GITHUB_OWNER = "asasinmode"
+GITHUB_REPO = "lolcalc"
+DRY_RUN = "false"
+
+[[ratelimits]]
+name = "ISSUE_RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 5
+period = 60

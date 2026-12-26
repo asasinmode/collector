@@ -1,0 +1,11 @@
+DRY_RUN=true
+ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+APP_BASE_URL=https://lolcalc.app
+GITHUB_OWNER=asasinmode
+GITHUB_REPO=lolcalc
+
+# uncomment and fill these in when testing with a real GitHub App (DRY_RUN=false).
+# GITHUB_APP_PRIVATE_KEY must be a PKCS#8 PEM private key ("BEGIN PRIVATE KEY").
+# GITHUB_APP_ID=123456
+# GITHUB_INSTALLATION_ID=12345678
+# GITHUB_APP_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
