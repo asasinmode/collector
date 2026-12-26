@@ -557,7 +557,7 @@ onMounted(() => {
 							}
 
 							&:nth-child(4) {
-								--accent: theme('colors.cyan.400');
+								--accent: theme('colors.violet.400');
 							}
 
 							&:nth-child(5) {
