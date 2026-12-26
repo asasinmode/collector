@@ -12,6 +12,7 @@
   - `src/GameAbilityId.ts` and `src/misc.ts` - Compact ability identifiers and HTML/icon formatting helpers.
   - `docs/` - Human-readable in-game mechanics and observation logs.
 - `packages/website` - Nuxt 4 (`compatibilityVersion: 5`) + Vue 3.6 Vapor + UnoCSS + LightningCSS app.
+- `packages/issue-reporter` - Minimal dependencies Rust/WASM Cloudflare Worker for opening GitHub issues from requests sent by `packages/website/app/components/ReportIssueDialog.vue`.
 - `scripts/` - `updateData.ts`, `updateTestFixture.ts`, `release.ts`, and `agent/` (AI inspection helpers).
 
 ## `DamageSource`: reactivity vs `isResultsCopy`
